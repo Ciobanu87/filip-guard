@@ -265,8 +265,13 @@ class AutoFixEngine:
             observed = self.gateway.read_authorized(original.site_url, original.resource_type,
                                                     original.resource_id, user_id)
             verify_unchanged(written, observed)
-            if self.post_write_verifier is not None and self.post_write_verifier(plan_id,original,written,'apply') is not True:
-                raise RuntimeError('Independent public verification failed')
+            if self.post_write_verifier is not None:
+                if self.post_write_verifier(plan_id,original,written,'apply') is not True:
+                    raise RuntimeError('Independent public verification failed')
+                # Public verification performs network I/O. Its success cannot
+                # certify a revision that changed while that I/O was in flight.
+                verify_unchanged(written, self.gateway.read_authorized(
+                    original.site_url, original.resource_type, original.resource_id, user_id))
         except Exception:
             # Rollback is conditional on the exact receipt, so a later edit wins.
             try:
@@ -279,8 +284,11 @@ class AutoFixEngine:
                     raise RuntimeError('Invalid rollback receipt')
                 verify_unchanged(restored, self.gateway.read_authorized(
                     original.site_url, original.resource_type, original.resource_id, user_id))
-                if self.post_write_verifier is not None and self.post_write_verifier(plan_id,written,restored,'rollback') is not True:
-                    raise RuntimeError('Independent rollback verification failed')
+                if self.post_write_verifier is not None:
+                    if self.post_write_verifier(plan_id,written,restored,'rollback') is not True:
+                        raise RuntimeError('Independent rollback verification failed')
+                    verify_unchanged(restored, self.gateway.read_authorized(
+                        original.site_url, original.resource_type, original.resource_id, user_id))
             except RevisionMismatchError:
                 return self._finish(plan_id, 'rollback_conflict', backup_id, changes_applied=None,
                                     detail='Concurrent edit preserved; restoration not completed.')

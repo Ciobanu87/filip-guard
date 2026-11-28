@@ -424,6 +424,19 @@ class RealWordPressTests(unittest.TestCase):
         self.assertEqual(self.engine.backups.get_backup(result['backup_id'])['content'],'<p>Original</p>')
         self.assertEqual(self.engine.apply(plan,token,**self.session),result)
 
+    def test_real_edit_during_public_verification_preserves_later_revision(self):
+        plan,token=self.approved()
+        def verify(plan_id,original,written,phase):
+            self.fixture.wpcli('post','update',str(self.post_id),'--post_content=<p>Later editor</p>')
+            return True
+        self.engine.post_write_verifier=verify
+        result=self.engine.apply(plan,token,**self.session)
+        self.assertEqual(result['status'],'rollback_conflict')
+        self.assertTrue(result['requires_intervention'])
+        self.assertEqual(self.snapshot().content,'<p>Later editor</p>')
+        self.assertEqual(self.engine.backups.get_backup(result['backup_id'])['content'],'<p>Original</p>')
+        self.assertEqual(self.engine.apply(plan,token,**self.session),result)
+
     def test_real_revisions_and_core_save_hooks(self):
         before = int(self.fixture.wpcli('eval', f'echo count(wp_get_post_revisions({self.post_id}));'))
         self.fixture.wpcli('option', 'delete', 'fg_fixture_events')

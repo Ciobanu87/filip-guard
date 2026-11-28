@@ -82,3 +82,39 @@ class AutoFixFailureBoundaryTests(unittest.TestCase):
             result=self.apply(self.restart());write.assert_not_called()
         self.assertEqual(result['status'],'applying');self.assertIsNone(result['changes_applied'])
         self.assertEqual(self.f.read().revision,'2')
+
+    def test_edit_during_successful_public_verification_cannot_report_applied(self):
+        def verify(plan, original, written, phase):
+            self.f.gateway.compare_and_swap(written,'Later editor',7,operation_id='later-editor')
+            return True
+        self.f.engine.post_write_verifier=verify
+        result=self.apply()
+        self.assertEqual(result['status'],'rollback_conflict')
+        self.assertEqual(self.f.read().content,'Later editor')
+        self.assertTrue(result['requires_intervention'])
+
+    def test_edit_during_successful_rollback_verification_cannot_report_restored(self):
+        def verify(plan, original, written, phase):
+            if phase=='apply':return False
+            self.f.gateway.compare_and_swap(written,'Later editor',7,operation_id='later-editor')
+            return True
+        self.f.engine.post_write_verifier=verify
+        result=self.apply()
+        self.assertEqual(result['status'],'rollback_conflict')
+        self.assertEqual(self.f.read().content,'Later editor')
+
+    def test_disconnect_after_public_rollback_check_stays_unverified(self):
+        read=self.f.gateway.read_authorized
+        disconnected=[False]
+        def verify(plan, original, written, phase):
+            if phase=='apply':return False
+            disconnected[0]=True
+            return True
+        def observe(*args):
+            if disconnected[0]:raise TimeoutError('Fixture disconnect')
+            return read(*args)
+        self.f.engine.post_write_verifier=verify
+        with patch.object(self.f.gateway,'read_authorized',side_effect=observe):result=self.apply()
+        self.assertEqual(result['status'],'rollback_unverified')
+        with patch.object(self.f.gateway,'compare_and_swap') as write:
+            self.assertEqual(self.apply(self.restart()),result);write.assert_not_called()
