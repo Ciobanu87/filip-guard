@@ -17,3 +17,10 @@ Motor AutoFix comun, independent de platformă, cu adaptoare WordPress, WooComme
 
 ## Criteriul principal
 FILIP trebuie să găsească problema, să investigheze cauza și să o repare efectiv, în limitele accesului și capacităților validate. Dacă o lucrare nu contribuie la această capacitate sau la siguranța și operarea ei, nu este prioritară.
+
+## Cunoaștere și experiență tehnică — cerință fundamentală
+- Bibliotecă proprie de documentație tehnică actualizabilă, cu surse autorizate, pentru limbaje web, servere, baze de date, securitate, CMS și comerț electronic.
+- Investigator AI care consultă cunoștințele, formulează și verifică ipoteze, generează corecturi pentru incidente noi și le testează izolat; nu se limitează la rețete preprogramate.
+- Memorie tehnică proprie: păstrarea și reutilizarea cauzelor, dovezilor și procedurilor de reparare validate și revizuite, fără secrete sau date confidențiale ale clienților. Nu presupune antrenarea unui model de la zero sau învățare autonomă neverificată.
+- Ținta este acoperirea cât mai multor tipuri de site-uri: WordPress, WooCommerce, HTML/CSS/JavaScript, PHP personalizat, Python, Node.js, PrestaShop, Magento și platforme închise precum Shopify, Wix și Squarespace în limitele accesului permis. Nu confunda domeniul comercial al site-ului cu tehnologia sa. Accesul autorizat, compatibilitatea și reparațiile demonstrate determină capacitatea reală.
+- Acestea sunt cerințe de dezvoltare, nu funcții deja implementate. Include-le explicit în planul director și în criteriile de acceptare înainte de aprobarea implementării.
