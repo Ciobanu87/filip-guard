@@ -24,3 +24,6 @@ FILIP trebuie să găsească problema, să investigheze cauza și să o repare e
 - Memorie tehnică proprie: păstrarea și reutilizarea cauzelor, dovezilor și procedurilor de reparare validate și revizuite, fără secrete sau date confidențiale ale clienților. Nu presupune antrenarea unui model de la zero sau învățare autonomă neverificată.
 - Ținta este acoperirea cât mai multor tipuri de site-uri: WordPress, WooCommerce, HTML/CSS/JavaScript, PHP personalizat, Python, Node.js, PrestaShop, Magento și platforme închise precum Shopify, Wix și Squarespace în limitele accesului permis. Nu confunda domeniul comercial al site-ului cu tehnologia sa. Accesul autorizat, compatibilitatea și reparațiile demonstrate determină capacitatea reală.
 - Acestea sunt cerințe de dezvoltare, nu funcții deja implementate. Include-le explicit în planul director și în criteriile de acceptare înainte de aprobarea implementării.
+
+## Standardul proprietarului
+«Vreau să-mi faci un AutoFix de 1 milion de dolari». Obiectiv de excelență tehnică și valoare comercială, nu evaluare financiară garantată. AutoFix trebuie să exceleze în reparații efective, inteligență, cunoaștere, experiență acumulată, acoperire multiplatformă, securitate și fiabilitate. Buget strict 0 lei, toate protecțiile păstrate.
