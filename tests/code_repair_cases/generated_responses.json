@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "provenance": "ChatGPT agent generated from exported request only; in-session supervised exchange, not independently attested runtime inference",
+  "responses": {
+    "shop-cart-runtime": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "91c99f7133fd71bd4ff472ce13762931d75e8ff71a39003fac8ba342c09732c7",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "The source multiplies string prices and adds them to an integer, and the empty total has no quantize method. Parsing decimal strings and accumulating integer coefficients permits exact summation and one final half-up rounding without binary floating-point or decimal context rounding.",
+            "evidence_ids": [
+              "contract_1",
+              "source_0",
+              "public_checks_1",
+              "failure_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.py",
+            "original_sha256": "0d5336a8d8638184ee2792245721e3183ec11d0882000d93df442cac5726236b",
+            "replacement": "from decimal import Decimal, InvalidOperation\n\n\ndef cart_total(items):\n    # Accumulate decimal coefficients as integers to avoid context rounding.\n    total = 0\n    exponent = 0\n    for item in items:\n        quantity = item[\"quantity\"]\n        if type(quantity) is not int or quantity < 0:\n            raise ValueError(\"Quantity must be a nonnegative integer\")\n        raw_price = item[\"price\"]\n        if not isinstance(raw_price, str):\n            raise ValueError(\"Price must be a decimal string\")\n        try:\n            price = Decimal(raw_price)\n        except InvalidOperation as exc:\n            raise ValueError(\"Price must be a finite nonnegative decimal\") from exc\n        if not price.is_finite() or price < 0:\n            raise ValueError(\"Price must be a finite nonnegative decimal\")\n        if quantity == 0 or price.is_zero():\n            continue\n        parts = price.as_tuple()\n        coefficient = 0\n        for digit in parts.digits:\n            coefficient = coefficient * 10 + digit\n        coefficient *= quantity\n        item_exponent = parts.exponent\n        common_exponent = min(exponent, item_exponent)\n        total = (total * 10 ** (exponent - common_exponent)\n                 + coefficient * 10 ** (item_exponent - common_exponent))\n        exponent = common_exponent\n    if exponent >= -2:\n        cents = total * 10 ** (exponent + 2)\n    else:\n        divisor = 10 ** (-exponent - 2)\n        cents, remainder = divmod(total, divisor)\n        if remainder * 2 >= divisor:\n            cents += 1\n    return \"{}.{:02d}\".format(cents // 100, cents % 100)\n"
+          }
+        ]
+      }
+    },
+    "hotel-adjacent-bookings": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "ea1ed0506373301b7fe02ccad4128992dc022d40ef0d87b512db287fde3c3349",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "The inclusive comparisons treat a shared checkout/check-in date as occupied overlap. Strict comparisons express the supplied half-open interval contract while retaining interval validation.",
+            "evidence_ids": [
+              "contract_1",
+              "source_0",
+              "public_checks_1",
+              "failure_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.py",
+            "original_sha256": "97cd64f80454436436fe8b707c3b42586b93589516f0025a7c13c1cb4f71da6f",
+            "replacement": "from datetime import date\n\n\ndef can_book(existing, start, end):\n    start, end = date.fromisoformat(start), date.fromisoformat(end)\n    if start >= end:\n        raise ValueError(\"Stay must include at least one night\")\n    for check_in, check_out in existing:\n        check_in, check_out = date.fromisoformat(check_in), date.fromisoformat(check_out)\n        if check_in >= check_out:\n            raise ValueError(\"Existing stay is invalid\")\n        if start < check_out and check_in < end:\n            return False\n    return True\n"
+          }
+        ]
+      }
+    },
+    "website-config-boolean": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "cda5ac73cb5a826f70bca5fac7ab0ab335369ee95aba0da74bbdded7054629d7",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "Generic truth conversion makes nonempty false text true and accepts types forbidden by the contract. Explicit boolean and normalized text handling supports the listed values and rejects other provided values.",
+            "evidence_ids": [
+              "contract_1",
+              "source_0",
+              "public_checks_1",
+              "failure_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.py",
+            "original_sha256": "ccea9e2dd6b9236818e999533f6a593b451256ee97b9b56e06d2862080aff9ba",
+            "replacement": "def feature_enabled(config, key, default=False):\n    if type(default) is not bool:\n        raise ValueError(\"Default must be boolean\")\n    if key not in config:\n        return default\n    value = config[key]\n    if type(value) is bool:\n        return value\n    if isinstance(value, str):\n        normalized = value.strip().lower()\n        if normalized in (\"true\", \"yes\", \"on\", \"1\"):\n            return True\n        if normalized in (\"false\", \"no\", \"off\", \"0\"):\n            return False\n    raise ValueError(\"Feature value must be boolean or recognized boolean text\")\n"
+          }
+        ]
+      }
+    },
+    "shop-catalog-sql-filter": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "92ac23b440dd695903e0f167e3a41e9609402027da40c84b7e02c49d60c8043f",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "The OR predicate admits either matching categories with no stock or stocked products from other categories. Requiring both predicates expresses the supplied category and availability contract.",
+            "evidence_ids": [
+              "contract_1",
+              "source_0",
+              "public_checks_1",
+              "failure_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.py",
+            "original_sha256": "bf409120336d7766b61c873269955b3c406cd5a340a6f8674c8708db37eb1c62",
+            "replacement": "def in_stock_products(connection, category):\n    rows = connection.execute(\n        \"SELECT name FROM products WHERE category = ? AND stock > 0 ORDER BY id\",\n        (category,),\n    ).fetchall()\n    return [row[0] for row in rows]\n"
+          }
+        ]
+      }
+    }
+  }
+}

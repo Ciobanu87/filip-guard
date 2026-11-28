@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "cases": [
+    {
+      "id": "shop-cart-runtime",
+      "source_path": "site_logic.py",
+      "source": "from decimal import Decimal, ROUND_HALF_UP\n\n\ndef cart_total(items):\n    total = 0\n    for item in items:\n        quantity = item[\"quantity\"]\n        if type(quantity) is not int or quantity < 0:\n            raise ValueError(\"Quantity must be a nonnegative integer\")\n        total += item[\"price\"] * quantity\n    return format(total.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP), \".2f\")\n",
+      "operator_contract": "A shop passes a list of items with nonnegative integer quantity and nonnegative finite decimal price encoded as a string. cart_total(items) returns the exact sum rounded once, at the end, to two decimal places with ROUND_HALF_UP, as a two-decimal string. The empty cart and zero quantities return \"0.00\". Do not change the input list or item dictionaries. Invalid quantities are rejected with ValueError. No binary floating-point currency calculation is permitted.",
+      "public_checks": "import unittest\nimport site_logic\n\n\nclass PublicChecks(unittest.TestCase):\n    def test_numeric_price_strings_are_accepted(self):\n        items = [{\"price\": \"12.50\", \"quantity\": 2}, {\"price\": \"0.75\", \"quantity\": 1}]\n        self.assertEqual(site_logic.cart_total(items), \"25.75\")\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+    },
+    {
+      "id": "hotel-adjacent-bookings",
+      "source_path": "site_logic.py",
+      "source": "from datetime import date\n\n\ndef can_book(existing, start, end):\n    start, end = date.fromisoformat(start), date.fromisoformat(end)\n    if start >= end:\n        raise ValueError(\"Stay must include at least one night\")\n    for check_in, check_out in existing:\n        check_in, check_out = date.fromisoformat(check_in), date.fromisoformat(check_out)\n        if check_in >= check_out:\n            raise ValueError(\"Existing stay is invalid\")\n        if start <= check_out and check_in <= end:\n            return False\n    return True\n",
+      "operator_contract": "A hotel uses half-open booking intervals [check-in, check-out), encoded as ISO dates. A guest may check in on the same date another guest checks out. can_book(existing, start, end) returns True only when the requested stay has no overlapping occupied night. Requested and visited existing intervals must have check-in strictly before check-out; invalid dates or invalid intervals raise ValueError. Existing is a list of two-item date pairs.",
+      "public_checks": "import unittest\nimport site_logic\n\n\nclass PublicChecks(unittest.TestCase):\n    def test_turnover_day_is_not_an_overlap(self):\n        self.assertTrue(site_logic.can_book([(\"2026-12-10\", \"2026-12-12\")], \"2026-12-12\", \"2026-12-14\"))\n\n    def test_shared_occupied_night_is_rejected(self):\n        self.assertFalse(site_logic.can_book([(\"2026-12-10\", \"2026-12-12\")], \"2026-12-11\", \"2026-12-13\"))\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+    },
+    {
+      "id": "website-config-boolean",
+      "source_path": "site_logic.py",
+      "source": "def feature_enabled(config, key, default=False):\n    if type(default) is not bool:\n        raise ValueError(\"Default must be boolean\")\n    if key not in config:\n        return default\n    return bool(config[key])\n",
+      "operator_contract": "Website configuration is loaded from text or JSON. feature_enabled(config, key, default=False) returns a real bool. Missing keys return default, which must be a bool. Explicit bool values are accepted unchanged. Text accepts true/false, yes/no, on/off and 1/0, ignoring surrounding whitespace and letter case. Any other provided value or type, including numeric integers and None, raises ValueError. Do not mutate config.",
+      "public_checks": "import unittest\nimport site_logic\n\n\nclass PublicChecks(unittest.TestCase):\n    def test_text_false_disables_the_feature(self):\n        self.assertIs(site_logic.feature_enabled({\"maintenance\": \"false\"}, \"maintenance\"), False)\n\n    def test_missing_flag_uses_boolean_default(self):\n        self.assertIs(site_logic.feature_enabled({}, \"maintenance\", True), True)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+    },
+    {
+      "id": "shop-catalog-sql-filter",
+      "source_path": "site_logic.py",
+      "source": "def in_stock_products(connection, category):\n    rows = connection.execute(\n        \"SELECT name FROM products WHERE category = ? OR stock > 0 ORDER BY id\",\n        (category,),\n    ).fetchall()\n    return [row[0] for row in rows]\n",
+      "operator_contract": "The shop owns a SQLite products table with columns id INTEGER, name TEXT, category TEXT and stock INTEGER. in_stock_products(connection, category) returns names in ascending id order for exactly the requested category and strictly positive stock. Zero or negative stock is unavailable. An unknown category returns an empty list. Treat category as data, including quotes and SQL-looking characters; use a parameterized query. The function must not modify database rows.",
+      "public_checks": "import sqlite3\nimport unittest\nimport site_logic\n\n\nclass PublicChecks(unittest.TestCase):\n    def test_catalog_excludes_other_categories_and_empty_stock(self):\n        with sqlite3.connect(\":memory:\") as db:\n            db.execute(\"CREATE TABLE products (id INTEGER, name TEXT, category TEXT, stock INTEGER)\")\n            db.executemany(\"INSERT INTO products VALUES (?, ?, ?, ?)\", [(1, \"Book A\", \"books\", 2), (2, \"Book B\", \"books\", 0), (3, \"Game A\", \"games\", 5)])\n            self.assertEqual(site_logic.in_stock_products(db, \"books\"), [\"Book A\"])\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+    }
+  ]
+}
