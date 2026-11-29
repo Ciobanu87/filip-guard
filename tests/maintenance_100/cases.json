@@ -1,0 +1,2206 @@
+{
+  "schema": 1,
+  "description": "Representative planned coverage, not 100 demonstrated repairs. Status changes require execution evidence.",
+  "cases": [
+    {
+      "id": "PY-FORM-001",
+      "domain": "business-site",
+      "technology": "python",
+      "category": "forms",
+      "title": "Contact form accepts whitespace-only required fields",
+      "required_access": [
+        "reviewed-source-snapshot",
+        "disposable-function-sandbox"
+      ],
+      "verification": [
+        "public-reproduction",
+        "independent-return-value-checks",
+        "approved-write",
+        "encrypted-backup-readback",
+        "conditional-rollback"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "PY-HOTEL-002",
+      "domain": "hotel",
+      "technology": "python",
+      "category": "reservations",
+      "title": "Night count fails across month or year boundaries",
+      "required_access": [
+        "reviewed-source-snapshot",
+        "disposable-function-sandbox"
+      ],
+      "verification": [
+        "public-reproduction",
+        "independent-return-value-checks",
+        "approved-write",
+        "encrypted-backup-readback",
+        "conditional-rollback"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "PY-SHOP-003",
+      "domain": "shop",
+      "technology": "python",
+      "category": "checkout",
+      "title": "Percentage discount calculation applies incorrect units",
+      "required_access": [
+        "reviewed-source-snapshot",
+        "disposable-function-sandbox"
+      ],
+      "verification": [
+        "public-reproduction",
+        "independent-return-value-checks",
+        "approved-write",
+        "encrypted-backup-readback",
+        "conditional-rollback"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "PY-CONTENT-004",
+      "domain": "personal-site",
+      "technology": "python",
+      "category": "code",
+      "title": "Content pagination omits the first page",
+      "required_access": [
+        "reviewed-source-snapshot",
+        "disposable-function-sandbox"
+      ],
+      "verification": [
+        "public-reproduction",
+        "independent-return-value-checks",
+        "approved-write",
+        "encrypted-backup-readback",
+        "conditional-rollback"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "PY-INTEGRATION-005",
+      "domain": "application",
+      "technology": "python",
+      "category": "integrations",
+      "title": "Integration digest fails on UTF-8 text payloads",
+      "required_access": [
+        "reviewed-source-snapshot",
+        "disposable-function-sandbox"
+      ],
+      "verification": [
+        "public-reproduction",
+        "independent-return-value-checks",
+        "approved-write",
+        "encrypted-backup-readback",
+        "conditional-rollback"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "PY-CACHE-006",
+      "domain": "business-site",
+      "technology": "python",
+      "category": "performance",
+      "title": "Cache lifetime parser incorrectly converts seconds into milliseconds",
+      "required_access": [
+        "reviewed-source-snapshot",
+        "disposable-function-sandbox"
+      ],
+      "verification": [
+        "public-reproduction",
+        "independent-return-value-checks",
+        "approved-write",
+        "encrypted-backup-readback",
+        "conditional-rollback"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "PY-DATABASE-007",
+      "domain": "shop",
+      "technology": "python",
+      "category": "database",
+      "title": "SQL ordering helper accepts untrusted column and direction text",
+      "required_access": [
+        "reviewed-source-snapshot",
+        "disposable-function-sandbox"
+      ],
+      "verification": [
+        "public-reproduction",
+        "independent-return-value-checks",
+        "approved-write",
+        "encrypted-backup-readback",
+        "conditional-rollback"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "PY-SECURITY-008",
+      "domain": "business-site",
+      "technology": "python",
+      "category": "security",
+      "title": "Local redirect helper accepts a protocol-relative external destination",
+      "required_access": [
+        "reviewed-source-snapshot",
+        "disposable-function-sandbox"
+      ],
+      "verification": [
+        "public-reproduction",
+        "independent-return-value-checks",
+        "approved-write",
+        "encrypted-backup-readback",
+        "conditional-rollback"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "JS-FORM-009",
+      "domain": "restaurant",
+      "technology": "javascript",
+      "category": "forms",
+      "title": "Contact preview fails complete HTML character escaping",
+      "required_access": [
+        "reviewed-source-snapshot",
+        "disposable-function-sandbox"
+      ],
+      "verification": [
+        "public-reproduction",
+        "independent-return-value-checks",
+        "approved-write",
+        "encrypted-backup-readback",
+        "conditional-rollback"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "JS-CHECKOUT-010",
+      "domain": "shop",
+      "technology": "javascript",
+      "category": "checkout",
+      "title": "Free-shipping threshold is incorrectly exclusive",
+      "required_access": [
+        "reviewed-source-snapshot",
+        "disposable-function-sandbox"
+      ],
+      "verification": [
+        "public-reproduction",
+        "independent-return-value-checks",
+        "approved-write",
+        "encrypted-backup-readback",
+        "conditional-rollback"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "JS-INTEGRATION-011",
+      "domain": "application",
+      "technology": "javascript",
+      "category": "integrations",
+      "title": "Webhook response serializes its JSON object twice",
+      "required_access": [
+        "reviewed-source-snapshot",
+        "disposable-function-sandbox"
+      ],
+      "verification": [
+        "public-reproduction",
+        "independent-return-value-checks",
+        "approved-write",
+        "encrypted-backup-readback",
+        "conditional-rollback"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "JS-RESERVATION-012",
+      "domain": "hotel",
+      "technology": "javascript",
+      "category": "reservations",
+      "title": "Reservation quantity parser accepts trailing nonnumeric data",
+      "required_access": [
+        "reviewed-source-snapshot",
+        "disposable-function-sandbox"
+      ],
+      "verification": [
+        "public-reproduction",
+        "independent-return-value-checks",
+        "approved-write",
+        "encrypted-backup-readback",
+        "conditional-rollback"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "JS-API-013",
+      "domain": "personal-site",
+      "technology": "javascript",
+      "category": "code",
+      "title": "API total-page count loses a partially occupied final page",
+      "required_access": [
+        "reviewed-source-snapshot",
+        "disposable-function-sandbox"
+      ],
+      "verification": [
+        "public-reproduction",
+        "independent-return-value-checks",
+        "approved-write",
+        "encrypted-backup-readback",
+        "conditional-rollback"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "JS-SESSION-014",
+      "domain": "application",
+      "technology": "javascript",
+      "category": "security",
+      "title": "Session validity compares milliseconds with epoch seconds",
+      "required_access": [
+        "reviewed-source-snapshot",
+        "disposable-function-sandbox"
+      ],
+      "verification": [
+        "public-reproduction",
+        "independent-return-value-checks",
+        "approved-write",
+        "encrypted-backup-readback",
+        "conditional-rollback"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "PHP-FORM-015",
+      "domain": "restaurant",
+      "technology": "php",
+      "category": "forms",
+      "title": "Required form field rejects the valid text value zero",
+      "required_access": [
+        "reviewed-source-snapshot",
+        "disposable-function-sandbox"
+      ],
+      "verification": [
+        "public-reproduction",
+        "independent-return-value-checks",
+        "approved-write",
+        "encrypted-backup-readback",
+        "conditional-rollback"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "PHP-CHECKOUT-016",
+      "domain": "shop",
+      "technology": "php",
+      "category": "checkout",
+      "title": "Cents-to-display formatter divides by the wrong scale",
+      "required_access": [
+        "reviewed-source-snapshot",
+        "disposable-function-sandbox"
+      ],
+      "verification": [
+        "public-reproduction",
+        "independent-return-value-checks",
+        "approved-write",
+        "encrypted-backup-readback",
+        "conditional-rollback"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "PHP-INTEGRATION-017",
+      "domain": "application",
+      "technology": "php",
+      "category": "integrations",
+      "title": "API encoding silently drops zero and false response values",
+      "required_access": [
+        "reviewed-source-snapshot",
+        "disposable-function-sandbox"
+      ],
+      "verification": [
+        "public-reproduction",
+        "independent-return-value-checks",
+        "approved-write",
+        "encrypted-backup-readback",
+        "conditional-rollback"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "PHP-ROUTE-018",
+      "domain": "business-site",
+      "technology": "php",
+      "category": "security",
+      "title": "Resource-ID parser accepts exponent and fractional text",
+      "required_access": [
+        "reviewed-source-snapshot",
+        "disposable-function-sandbox"
+      ],
+      "verification": [
+        "public-reproduction",
+        "independent-return-value-checks",
+        "approved-write",
+        "encrypted-backup-readback",
+        "conditional-rollback"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WP-001",
+      "domain": "business-site",
+      "technology": "WordPress",
+      "category": "code",
+      "title": "Plugin update causes PHP fatal on a published page",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WP-002",
+      "domain": "business-site",
+      "technology": "WordPress",
+      "category": "code",
+      "title": "Theme child override calls a removed hook",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WP-003",
+      "domain": "business-site",
+      "technology": "WordPress",
+      "category": "configuration",
+      "title": "Permalink rule change makes existing post routes unavailable",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WP-004",
+      "domain": "business-site",
+      "technology": "WordPress",
+      "category": "configuration",
+      "title": "Site URL mismatch produces a redirect loop",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WP-005",
+      "domain": "business-site",
+      "technology": "WordPress",
+      "category": "database",
+      "title": "Autoloaded option growth degrades authenticated requests",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "high",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WP-006",
+      "domain": "business-site",
+      "technology": "WordPress",
+      "category": "integrations",
+      "title": "Scheduled publication is delayed by failed cron dispatch",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WP-007",
+      "domain": "business-site",
+      "technology": "WordPress",
+      "category": "forms",
+      "title": "Contact form request fails nonce validation after caching",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WP-008",
+      "domain": "business-site",
+      "technology": "WordPress",
+      "category": "security",
+      "title": "A vulnerable plugin requires a staged tested update",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "high",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WP-009",
+      "domain": "business-site",
+      "technology": "WordPress",
+      "category": "code",
+      "title": "Gutenberg block content is damaged by incompatible serialization",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WP-010",
+      "domain": "business-site",
+      "technology": "WordPress",
+      "category": "performance",
+      "title": "Persistent object cache returns stale post data",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WP-011",
+      "domain": "business-site",
+      "technology": "WordPress",
+      "category": "database",
+      "title": "A failed migration leaves an expected plugin table absent",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "high",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WP-012",
+      "domain": "business-site",
+      "technology": "WordPress",
+      "category": "configuration",
+      "title": "REST route is blocked by an incorrect local rule",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WP-013",
+      "domain": "business-site",
+      "technology": "WordPress",
+      "category": "code",
+      "title": "Image metadata generation throws on unsupported input",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WP-014",
+      "domain": "business-site",
+      "technology": "WordPress",
+      "category": "security",
+      "title": "An overly broad capability exposes an administrative action",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "high",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WP-015",
+      "domain": "business-site",
+      "technology": "WordPress",
+      "category": "integrations",
+      "title": "SMTP configuration fails an isolated delivery contract",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WP-016",
+      "domain": "business-site",
+      "technology": "WordPress",
+      "category": "performance",
+      "title": "A plugin introduces excessive repeated database reads",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WOO-001",
+      "domain": "shop",
+      "technology": "WooCommerce",
+      "category": "checkout",
+      "title": "Checkout validation rejects a supported shipping address",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "high",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WOO-002",
+      "domain": "shop",
+      "technology": "WooCommerce",
+      "category": "checkout",
+      "title": "Shipping zone priority selects the wrong shipping method",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "high",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WOO-003",
+      "domain": "shop",
+      "technology": "WooCommerce",
+      "category": "checkout",
+      "title": "Coupon stacking incorrectly applies a duplicated discount",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "high",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WOO-004",
+      "domain": "shop",
+      "technology": "WooCommerce",
+      "category": "checkout",
+      "title": "Tax rounding differs between cart and order totals",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "high",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WOO-005",
+      "domain": "shop",
+      "technology": "WooCommerce",
+      "category": "integrations",
+      "title": "Payment webhook is processed twice and duplicates fulfillment",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WOO-006",
+      "domain": "shop",
+      "technology": "WooCommerce",
+      "category": "integrations",
+      "title": "Webhook signature validation reads a reserialized body",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WOO-007",
+      "domain": "shop",
+      "technology": "WooCommerce",
+      "category": "database",
+      "title": "Concurrent stock reservation oversells the final unit",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "high",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WOO-008",
+      "domain": "shop",
+      "technology": "WooCommerce",
+      "category": "database",
+      "title": "Abandoned checkout reservations never release stock",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "high",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WOO-009",
+      "domain": "shop",
+      "technology": "WooCommerce",
+      "category": "code",
+      "title": "Variable product price chooses an unavailable variation",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WOO-010",
+      "domain": "shop",
+      "technology": "WooCommerce",
+      "category": "forms",
+      "title": "Checkout validation drops a required company identifier",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WOO-011",
+      "domain": "shop",
+      "technology": "WooCommerce",
+      "category": "configuration",
+      "title": "Currency formatting mismatches the actual store currency",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WOO-012",
+      "domain": "shop",
+      "technology": "WooCommerce",
+      "category": "integrations",
+      "title": "An inventory import confuses product SKU and database ID",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WOO-013",
+      "domain": "shop",
+      "technology": "WooCommerce",
+      "category": "performance",
+      "title": "Product archive regresses after an unbounded variation query",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WOO-014",
+      "domain": "shop",
+      "technology": "WooCommerce",
+      "category": "security",
+      "title": "A REST permission callback leaks private order details",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "high",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WEB-001",
+      "domain": "personal-site",
+      "technology": "HTML/CSS/JavaScript",
+      "category": "forms",
+      "title": "Form submission loses accented characters through encoding mismatch",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WEB-002",
+      "domain": "personal-site",
+      "technology": "HTML/CSS/JavaScript",
+      "category": "forms",
+      "title": "A disabled submit control remains disabled after a failed request",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WEB-003",
+      "domain": "personal-site",
+      "technology": "HTML/CSS/JavaScript",
+      "category": "code",
+      "title": "Responsive navigation cannot be operated with the keyboard",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WEB-004",
+      "domain": "personal-site",
+      "technology": "HTML/CSS/JavaScript",
+      "category": "code",
+      "title": "A CSS stacking context hides the booking confirmation dialog",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WEB-005",
+      "domain": "personal-site",
+      "technology": "HTML/CSS/JavaScript",
+      "category": "code",
+      "title": "A CSS media query breaks the mobile product grid",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WEB-006",
+      "domain": "personal-site",
+      "technology": "HTML/CSS/JavaScript",
+      "category": "integrations",
+      "title": "A fetch handler reports success for an HTTP error response",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WEB-007",
+      "domain": "personal-site",
+      "technology": "HTML/CSS/JavaScript",
+      "category": "security",
+      "title": "User-supplied content reaches an unsafe HTML insertion point",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "high",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WEB-008",
+      "domain": "personal-site",
+      "technology": "HTML/CSS/JavaScript",
+      "category": "performance",
+      "title": "A rendering loop continually appends duplicate page elements",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WEB-009",
+      "domain": "personal-site",
+      "technology": "HTML/CSS/JavaScript",
+      "category": "configuration",
+      "title": "A static asset base path breaks a subdirectory deployment",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "WEB-010",
+      "domain": "personal-site",
+      "technology": "HTML/CSS/JavaScript",
+      "category": "code",
+      "title": "A service worker keeps serving an obsolete application bundle",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "NODE-001",
+      "domain": "application",
+      "technology": "Node.js",
+      "category": "integrations",
+      "title": "An asynchronous rejection bypasses the request error handler",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "NODE-002",
+      "domain": "application",
+      "technology": "Node.js",
+      "category": "configuration",
+      "title": "A proxy trust setting misidentifies the client protocol",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "NODE-003",
+      "domain": "application",
+      "technology": "Node.js",
+      "category": "database",
+      "title": "A transaction connection is returned to the pool before commit",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "high",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "NODE-004",
+      "domain": "application",
+      "technology": "Node.js",
+      "category": "integrations",
+      "title": "An upstream timeout is absent and exhausts request slots",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "NODE-005",
+      "domain": "application",
+      "technology": "Node.js",
+      "category": "security",
+      "title": "An upload filename can escape its designated storage directory",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "high",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "NODE-006",
+      "domain": "application",
+      "technology": "Node.js",
+      "category": "code",
+      "title": "Timezone conversion shifts a hotel booking date by one day",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "NODE-007",
+      "domain": "application",
+      "technology": "Node.js",
+      "category": "performance",
+      "title": "An unbounded JSON body parser causes memory pressure",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "NODE-008",
+      "domain": "application",
+      "technology": "Node.js",
+      "category": "integrations",
+      "title": "Retry of a non-idempotent integration duplicates an operation",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "PYAPP-001",
+      "domain": "application",
+      "technology": "Python",
+      "category": "database",
+      "title": "A request exception leaves a transaction open",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "high",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "PYAPP-002",
+      "domain": "application",
+      "technology": "Python",
+      "category": "configuration",
+      "title": "Missing environment configuration is silently replaced by an unsafe default",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "PYAPP-003",
+      "domain": "application",
+      "technology": "Python",
+      "category": "integrations",
+      "title": "A webhook authentication check uses the wrong raw payload",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "PYAPP-004",
+      "domain": "application",
+      "technology": "Python",
+      "category": "code",
+      "title": "An exhausted generator causes an empty second-pass calculation",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "PYAPP-005",
+      "domain": "application",
+      "technology": "Python",
+      "category": "forms",
+      "title": "Cross-field validation admits an impossible booking interval",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "PYAPP-006",
+      "domain": "application",
+      "technology": "Python",
+      "category": "performance",
+      "title": "A cache key omits tenant scope and mixes distinct customers",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "PYAPP-007",
+      "domain": "application",
+      "technology": "Python",
+      "category": "security",
+      "title": "An uploaded archive member escapes the extraction directory",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "high",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "PYAPP-008",
+      "domain": "application",
+      "technology": "Python",
+      "category": "integrations",
+      "title": "An integration client treats a partial response as complete",
+      "required_access": [
+        "requires-authorized-staging",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "DB-001",
+      "domain": "shop",
+      "technology": "SQL/database",
+      "category": "database",
+      "title": "An absent uniqueness constraint admits duplicate integration receipts",
+      "required_access": [
+        "requires-database-fixture",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "high",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "DB-002",
+      "domain": "shop",
+      "technology": "SQL/database",
+      "category": "database",
+      "title": "Incorrect join cardinality duplicates order line totals",
+      "required_access": [
+        "requires-database-fixture",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "high",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "DB-003",
+      "domain": "shop",
+      "technology": "SQL/database",
+      "category": "database",
+      "title": "A migration changes the wrong column default",
+      "required_access": [
+        "requires-database-fixture",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "high",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "DB-004",
+      "domain": "shop",
+      "technology": "SQL/database",
+      "category": "database",
+      "title": "A case-insensitive match updates more rows than the reviewed target",
+      "required_access": [
+        "requires-database-fixture",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "high",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "DB-005",
+      "domain": "shop",
+      "technology": "SQL/database",
+      "category": "database",
+      "title": "A missing index causes a verified query-plan regression",
+      "required_access": [
+        "requires-database-fixture",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "high",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "DB-006",
+      "domain": "shop",
+      "technology": "SQL/database",
+      "category": "database",
+      "title": "A timestamp predicate omits the last day of a reporting interval",
+      "required_access": [
+        "requires-database-fixture",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "high",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "DB-007",
+      "domain": "shop",
+      "technology": "SQL/database",
+      "category": "database",
+      "title": "A stale update overwrites a newer editor version",
+      "required_access": [
+        "requires-database-fixture",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "high",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "DB-008",
+      "domain": "shop",
+      "technology": "SQL/database",
+      "category": "database",
+      "title": "A rollback would delete orders created after the backup",
+      "required_access": [
+        "requires-database-fixture",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "high",
+      "status": "planned",
+      "execution_class": "isolation-eligible",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "OPS-001",
+      "domain": "business-site",
+      "technology": "server/security",
+      "category": "configuration",
+      "title": "A reverse-proxy route sends API traffic to the wrong upstream",
+      "required_access": [
+        "manual-review",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "manual-review",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "OPS-002",
+      "domain": "business-site",
+      "technology": "server/security",
+      "category": "configuration",
+      "title": "Certificate renewal configuration fails a staged renewal test",
+      "required_access": [
+        "manual-review",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "manual-review",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "OPS-003",
+      "domain": "business-site",
+      "technology": "server/security",
+      "category": "performance",
+      "title": "An oversized static cache creates disk pressure",
+      "required_access": [
+        "manual-review",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "manual-review",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "OPS-004",
+      "domain": "business-site",
+      "technology": "server/security",
+      "category": "security",
+      "title": "A backup directory is exposed through an unintended public route",
+      "required_access": [
+        "manual-review",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "high",
+      "status": "planned",
+      "execution_class": "manual-review",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "OPS-005",
+      "domain": "business-site",
+      "technology": "server/security",
+      "category": "performance",
+      "title": "A worker concurrency setting exceeds the available memory budget",
+      "required_access": [
+        "manual-review",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "manual-review",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "OPS-006",
+      "domain": "business-site",
+      "technology": "server/security",
+      "category": "security",
+      "title": "A configuration file accidentally contains a reusable credential",
+      "required_access": [
+        "manual-review",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "high",
+      "status": "planned",
+      "execution_class": "manual-review",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "OPS-007",
+      "domain": "business-site",
+      "technology": "server/security",
+      "category": "security",
+      "title": "A suspected compromise requires forensic review before restoration",
+      "required_access": [
+        "manual-review",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "high",
+      "status": "planned",
+      "execution_class": "manual-review",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "OPS-008",
+      "domain": "business-site",
+      "technology": "server/security",
+      "category": "integrations",
+      "title": "DNS resolution failure comes from an external provider outage",
+      "required_access": [
+        "manual-review",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "manual-review",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "PLATFORM-001",
+      "domain": "shop",
+      "technology": "commercial-platform",
+      "category": "integrations",
+      "title": "Shopify theme change requires explicitly permitted theme API access",
+      "required_access": [
+        "blocked-until-platform-access",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "blocked-until-platform-access",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "PLATFORM-002",
+      "domain": "shop",
+      "technology": "commercial-platform",
+      "category": "checkout",
+      "title": "Shopify checkout customization exceeds the shop plan/API capabilities",
+      "required_access": [
+        "blocked-until-platform-access",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "high",
+      "status": "planned",
+      "execution_class": "blocked-until-platform-access",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "PLATFORM-003",
+      "domain": "shop",
+      "technology": "commercial-platform",
+      "category": "forms",
+      "title": "Wix form integration mapping drops a required field",
+      "required_access": [
+        "blocked-until-platform-access",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "blocked-until-platform-access",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "PLATFORM-004",
+      "domain": "shop",
+      "technology": "commercial-platform",
+      "category": "configuration",
+      "title": "Squarespace redirect configuration uses an incorrect destination",
+      "required_access": [
+        "blocked-until-platform-access",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "blocked-until-platform-access",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "PLATFORM-005",
+      "domain": "shop",
+      "technology": "commercial-platform",
+      "category": "code",
+      "title": "PrestaShop module update breaks a product template",
+      "required_access": [
+        "blocked-until-platform-access",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "blocked-until-platform-access",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "PLATFORM-006",
+      "domain": "shop",
+      "technology": "commercial-platform",
+      "category": "database",
+      "title": "PrestaShop migration leaves a partial schema change",
+      "required_access": [
+        "blocked-until-platform-access",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "high",
+      "status": "planned",
+      "execution_class": "blocked-until-platform-access",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "PLATFORM-007",
+      "domain": "shop",
+      "technology": "commercial-platform",
+      "category": "performance",
+      "title": "Magento cache invalidation fails after catalog update",
+      "required_access": [
+        "blocked-until-platform-access",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "blocked-until-platform-access",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "PLATFORM-008",
+      "domain": "shop",
+      "technology": "commercial-platform",
+      "category": "integrations",
+      "title": "Magento consumer failure delays an integration queue",
+      "required_access": [
+        "blocked-until-platform-access",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "medium",
+      "status": "planned",
+      "execution_class": "blocked-until-platform-access",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "PLATFORM-009",
+      "domain": "shop",
+      "technology": "commercial-platform",
+      "category": "security",
+      "title": "Closed-platform provider outage cannot be repaired with merchant-only access",
+      "required_access": [
+        "blocked-until-platform-access",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "high",
+      "status": "planned",
+      "execution_class": "blocked-until-platform-access",
+      "repair_demonstrated": false
+    },
+    {
+      "id": "PLATFORM-010",
+      "domain": "shop",
+      "technology": "commercial-platform",
+      "category": "checkout",
+      "title": "A payment-provider incident cannot be reversed by editing the storefront",
+      "required_access": [
+        "blocked-until-platform-access",
+        "explicit-owner-authorization",
+        "reviewed-backup-and-recovery"
+      ],
+      "verification": [
+        "reproduce-in-disposable-matching-environment",
+        "independent-functional-acceptance",
+        "regression-checks",
+        "interruption-and-recovery-checks"
+      ],
+      "risk": "high",
+      "status": "planned",
+      "execution_class": "blocked-until-platform-access",
+      "repair_demonstrated": false
+    }
+  ]
+}

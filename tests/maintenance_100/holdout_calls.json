@@ -1,0 +1,741 @@
+{
+  "schema": 1,
+  "description": "Independent acceptance inputs and oracles. Exclude this file from generator requests.",
+  "checks": {
+    "PY-FORM-001": [
+      {
+        "args": [
+          {
+            "name": " Ada "
+          },
+          [
+            "name"
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "args": [
+          {
+            "code": "0"
+          },
+          [
+            "code"
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "args": [
+          {
+            "name": 4
+          },
+          [
+            "name"
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          {},
+          [
+            "name"
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          {},
+          []
+        ],
+        "expected": true
+      }
+    ],
+    "PY-HOTEL-002": [
+      {
+        "args": [
+          "2028-02-28",
+          "2028-03-01"
+        ],
+        "expected": 2
+      },
+      {
+        "args": [
+          "2026-01-01",
+          "2026-01-02"
+        ],
+        "expected": 1
+      },
+      {
+        "args": [
+          "2026-01-02",
+          "2026-01-02"
+        ],
+        "error_type": "ValueError"
+      },
+      {
+        "args": [
+          "2026-02-30",
+          "2026-03-02"
+        ],
+        "error_type": "ValueError"
+      }
+    ],
+    "PY-SHOP-003": [
+      {
+        "args": [
+          105,
+          10
+        ],
+        "expected": 94
+      },
+      {
+        "args": [
+          101,
+          50
+        ],
+        "expected": 50
+      },
+      {
+        "args": [
+          0,
+          30
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          777,
+          100
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          100,
+          true
+        ],
+        "error_type": "ValueError"
+      },
+      {
+        "args": [
+          -1,
+          10
+        ],
+        "error_type": "ValueError"
+      },
+      {
+        "args": [
+          100,
+          101
+        ],
+        "error_type": "ValueError"
+      }
+    ],
+    "PY-CONTENT-004": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          3,
+          2
+        ],
+        "expected": [
+          5
+        ]
+      },
+      {
+        "args": [
+          [
+            1
+          ],
+          8,
+          2
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [],
+          1,
+          2
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            1
+          ],
+          true,
+          2
+        ],
+        "error_type": "ValueError"
+      },
+      {
+        "args": [
+          [
+            1
+          ],
+          1,
+          0
+        ],
+        "error_type": "ValueError"
+      }
+    ],
+    "PY-INTEGRATION-005": [
+      {
+        "args": [
+          ""
+        ],
+        "expected": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "args": [
+          "café"
+        ],
+        "expected": "850f7dc43910ff890f8879c0ed26fe697c93a067ad93a7d50f466a7028a9bf4e"
+      },
+      {
+        "args": [
+          " a\n"
+        ],
+        "expected": "a33d8e3f38b615f38218d742aa47a3034330b511e6813b9e3ca9480ad651f42e"
+      },
+      {
+        "args": [
+          null
+        ],
+        "error_type": "ValueError"
+      },
+      {
+        "args": [
+          12
+        ],
+        "error_type": "ValueError"
+      }
+    ],
+    "PY-CACHE-006": [
+      {
+        "args": [
+          " 3600 "
+        ],
+        "expected": 3600
+      },
+      {
+        "args": [
+          "0"
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          "86400"
+        ],
+        "expected": 86400
+      },
+      {
+        "args": [
+          "86401"
+        ],
+        "error_type": "ValueError"
+      },
+      {
+        "args": [
+          "-1"
+        ],
+        "error_type": "ValueError"
+      },
+      {
+        "args": [
+          "1.5"
+        ],
+        "error_type": "ValueError"
+      },
+      {
+        "args": [
+          "١٢"
+        ],
+        "error_type": "ValueError"
+      },
+      {
+        "args": [
+          60
+        ],
+        "error_type": "ValueError"
+      }
+    ],
+    "PY-DATABASE-007": [
+      {
+        "args": [
+          "id",
+          "asc"
+        ],
+        "expected": "ORDER BY id ASC"
+      },
+      {
+        "args": [
+          "price_cents",
+          " DESC "
+        ],
+        "expected": "ORDER BY price_cents DESC"
+      },
+      {
+        "args": [
+          "unknown",
+          "ASC"
+        ],
+        "error_type": "ValueError"
+      },
+      {
+        "args": [
+          "name",
+          "ASC NULLS FIRST"
+        ],
+        "error_type": "ValueError"
+      },
+      {
+        "args": [
+          null,
+          "ASC"
+        ],
+        "error_type": "ValueError"
+      },
+      {
+        "args": [
+          "id",
+          1
+        ],
+        "error_type": "ValueError"
+      }
+    ],
+    "PY-SECURITY-008": [
+      {
+        "args": [
+          "/account?tab=orders#recent"
+        ],
+        "expected": "/account?tab=orders#recent"
+      },
+      {
+        "args": [
+          "/"
+        ],
+        "expected": "/"
+      },
+      {
+        "args": [
+          "/\\other"
+        ],
+        "expected": "/"
+      },
+      {
+        "args": [
+          "/ok\nLocation: x"
+        ],
+        "expected": "/"
+      },
+      {
+        "args": [
+          "https://other.example"
+        ],
+        "expected": "/"
+      },
+      {
+        "args": [
+          null
+        ],
+        "expected": "/"
+      }
+    ],
+    "JS-FORM-009": [
+      {
+        "args": [
+          "<tag>\"'"
+        ],
+        "expected": "&lt;tag&gt;&quot;&#39;"
+      },
+      {
+        "args": [
+          "&&"
+        ],
+        "expected": "&amp;&amp;"
+      },
+      {
+        "args": [
+          "café"
+        ],
+        "expected": "café"
+      },
+      {
+        "args": [
+          ""
+        ],
+        "expected": ""
+      },
+      {
+        "args": [
+          null
+        ],
+        "error_type": "TypeError"
+      }
+    ],
+    "JS-CHECKOUT-010": [
+      {
+        "args": [
+          4999,
+          5000,
+          350
+        ],
+        "expected": 350
+      },
+      {
+        "args": [
+          5001,
+          5000,
+          350
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          0,
+          0,
+          350
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          -1,
+          5000,
+          350
+        ],
+        "error_type": "RangeError"
+      },
+      {
+        "args": [
+          true,
+          5000,
+          350
+        ],
+        "error_type": "RangeError"
+      }
+    ],
+    "JS-INTEGRATION-011": [
+      {
+        "args": [
+          {
+            "count": 0,
+            "active": false,
+            "label": "",
+            "next": null
+          }
+        ],
+        "expected": "{\"count\":0,\"active\":false,\"label\":\"\",\"next\":null}"
+      },
+      {
+        "args": [
+          {}
+        ],
+        "expected": "{}"
+      },
+      {
+        "args": [
+          []
+        ],
+        "error_type": "TypeError"
+      },
+      {
+        "args": [
+          null
+        ],
+        "error_type": "TypeError"
+      }
+    ],
+    "JS-RESERVATION-012": [
+      {
+        "args": [
+          " 2 "
+        ],
+        "expected": 2
+      },
+      {
+        "args": [
+          "20"
+        ],
+        "expected": 20
+      },
+      {
+        "args": [
+          "01"
+        ],
+        "expected": 1
+      },
+      {
+        "args": [
+          "0"
+        ],
+        "error_type": "RangeError"
+      },
+      {
+        "args": [
+          "1e1"
+        ],
+        "error_type": "RangeError"
+      },
+      {
+        "args": [
+          2
+        ],
+        "error_type": "RangeError"
+      },
+      {
+        "args": [
+          "+2"
+        ],
+        "error_type": "RangeError"
+      }
+    ],
+    "JS-API-013": [
+      {
+        "args": [
+          0,
+          10
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          10,
+          10
+        ],
+        "expected": 1
+      },
+      {
+        "args": [
+          1,
+          100
+        ],
+        "expected": 1
+      },
+      {
+        "args": [
+          4,
+          0
+        ],
+        "error_type": "RangeError"
+      },
+      {
+        "args": [
+          1.5,
+          10
+        ],
+        "error_type": "RangeError"
+      }
+    ],
+    "JS-SESSION-014": [
+      {
+        "args": [
+          1999,
+          2
+        ],
+        "expected": true
+      },
+      {
+        "args": [
+          2000,
+          2
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          2001,
+          2
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          0,
+          0
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          -1,
+          2
+        ],
+        "error_type": "RangeError"
+      },
+      {
+        "args": [
+          1,
+          9007199254741
+        ],
+        "error_type": "RangeError"
+      }
+    ],
+    "PHP-FORM-015": [
+      {
+        "args": [
+          {
+            "name": " Ada "
+          },
+          [
+            "name"
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "args": [
+          {
+            "name": "  "
+          },
+          [
+            "name"
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          {
+            "name": 0
+          },
+          [
+            "name"
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          {},
+          [
+            "name"
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          {},
+          []
+        ],
+        "expected": true
+      }
+    ],
+    "PHP-CHECKOUT-016": [
+      {
+        "args": [
+          0
+        ],
+        "expected": "0.00"
+      },
+      {
+        "args": [
+          1
+        ],
+        "expected": "0.01"
+      },
+      {
+        "args": [
+          1000000000
+        ],
+        "expected": "10000000.00"
+      },
+      {
+        "args": [
+          -1
+        ],
+        "error_type": "InvalidArgumentException"
+      },
+      {
+        "args": [
+          "12"
+        ],
+        "error_type": "InvalidArgumentException"
+      },
+      {
+        "args": [
+          1000000001
+        ],
+        "error_type": "InvalidArgumentException"
+      }
+    ],
+    "PHP-INTEGRATION-017": [
+      {
+        "args": [
+          {
+            "label": "",
+            "next": null
+          }
+        ],
+        "expected": "{\"label\":\"\",\"next\":null}"
+      },
+      {
+        "args": [
+          {}
+        ],
+        "expected": "{}"
+      },
+      {
+        "args": [
+          {
+            "text": "café",
+            "path": "/shop"
+          }
+        ],
+        "expected": "{\"text\":\"café\",\"path\":\"/shop\"}"
+      }
+    ],
+    "PHP-ROUTE-018": [
+      {
+        "args": [
+          "1"
+        ],
+        "expected": 1
+      },
+      {
+        "args": [
+          "2147483647"
+        ],
+        "expected": 2147483647
+      },
+      {
+        "args": [
+          "01"
+        ],
+        "error_type": "InvalidArgumentException"
+      },
+      {
+        "args": [
+          "1.5"
+        ],
+        "error_type": "InvalidArgumentException"
+      },
+      {
+        "args": [
+          1
+        ],
+        "error_type": "InvalidArgumentException"
+      },
+      {
+        "args": [
+          "2147483648"
+        ],
+        "error_type": "InvalidArgumentException"
+      }
+    ]
+  }
+}

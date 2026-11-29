@@ -1,0 +1,326 @@
+{
+  "schema": 1,
+  "fixtures": [
+    {
+      "id": "PY-FORM-001",
+      "runtime": "python",
+      "source_path": "site_logic.py",
+      "source": "def required_fields(data, names):\n    return all(name in data and bool(data[name]) for name in names)\n",
+      "operator_contract": "Check required form fields. Each required name must exist and hold a string with at least one non-whitespace character. Strings such as \"0\" are valid. Non-strings are invalid. Return a real bool; never mutate inputs.",
+      "function": "required_fields",
+      "public_calls": [
+        {
+          "args": [
+            {
+              "name": "  "
+            },
+            [
+              "name"
+            ]
+          ],
+          "expected": false
+        }
+      ]
+    },
+    {
+      "id": "PY-HOTEL-002",
+      "runtime": "python",
+      "source_path": "site_logic.py",
+      "source": "from datetime import date\n\ndef night_count(start, end):\n    start = date.fromisoformat(start)\n    end = date.fromisoformat(end)\n    if end <= start:\n        raise ValueError(\"Checkout must follow checkin\")\n    return end.day - start.day\n",
+      "operator_contract": "Given ISO calendar dates YYYY-MM-DD, return occupied nights as a positive integer. Checkout must be strictly after checkin. Invalid dates or nonpositive stays raise ValueError. Calculate calendar dates, not times of day.",
+      "function": "night_count",
+      "public_calls": [
+        {
+          "args": [
+            "2026-12-30",
+            "2027-01-02"
+          ],
+          "expected": 3
+        }
+      ]
+    },
+    {
+      "id": "PY-SHOP-003",
+      "runtime": "python",
+      "source_path": "site_logic.py",
+      "source": "def discounted_cents(price, percent):\n    if type(price) is not int or price < 0 or type(percent) is not int or not 0 <= percent <= 100:\n        raise ValueError(\"Invalid discount\")\n    return price - price * percent\n",
+      "operator_contract": "price is a nonnegative integer number of cents, percent an integer from 0 through 100, excluding booleans. Return discounted cents, rounding the DISCOUNT half-up to a whole cent, then subtracting it. Reject invalid values with ValueError. Do not use binary floating-point.",
+      "function": "discounted_cents",
+      "public_calls": [
+        {
+          "args": [
+            1000,
+            10
+          ],
+          "expected": 900
+        }
+      ]
+    },
+    {
+      "id": "PY-CONTENT-004",
+      "runtime": "python",
+      "source_path": "site_logic.py",
+      "source": "def page_items(items, page, size):\n    if type(page) is not int or type(size) is not int or page < 1 or size < 1:\n        raise ValueError(\"Invalid pagination\")\n    return items[page * size:(page + 1) * size]\n",
+      "operator_contract": "Pages are numbered from 1. Return at most size items for the requested page, preserving order and the input. page and size must be positive integers excluding bool. Out-of-range pages return an empty list. Invalid pagination raises ValueError.",
+      "function": "page_items",
+      "public_calls": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            1,
+            2
+          ],
+          "expected": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PY-INTEGRATION-005",
+      "runtime": "python",
+      "source_path": "site_logic.py",
+      "source": "import hashlib\n\ndef payload_digest(payload):\n    if type(payload) is not str:\n        raise ValueError(\"Text payload required\")\n    return hashlib.sha256(payload).hexdigest()\n",
+      "operator_contract": "Return lowercase hexadecimal SHA-256 of the exact UTF-8 bytes of a text payload. Empty text is valid. Do not trim, normalize, or serialize the payload. Non-string values raise ValueError.",
+      "function": "payload_digest",
+      "public_calls": [
+        {
+          "args": [
+            "hello"
+          ],
+          "expected": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
+        }
+      ]
+    },
+    {
+      "id": "PY-CACHE-006",
+      "runtime": "python",
+      "source_path": "site_logic.py",
+      "source": "def cache_seconds(value):\n    if type(value) is not str or not value.strip().isdigit():\n        raise ValueError(\"Invalid cache lifetime\")\n    return int(value.strip()) * 1000\n",
+      "operator_contract": "Parse an ASCII decimal integer cache lifetime already expressed in seconds. Surrounding whitespace is allowed. Return an int from 0 through 86400 without unit conversion. Reject non-string, signed, fractional, non-ASCII-digit, or out-of-range values with ValueError.",
+      "function": "cache_seconds",
+      "public_calls": [
+        {
+          "args": [
+            "60"
+          ],
+          "expected": 60
+        }
+      ]
+    },
+    {
+      "id": "PY-DATABASE-007",
+      "runtime": "python",
+      "source_path": "site_logic.py",
+      "source": "def order_clause(field, direction):\n    return \"ORDER BY \" + field + \" \" + direction\n",
+      "operator_contract": "Build a fixed SQL ORDER BY clause. Only fields id, name, price_cents are allowed. Direction is a string ASC or DESC, case-insensitive and with surrounding whitespace ignored. Return the allowlisted field and uppercase direction, e.g. ORDER BY id ASC. Reject other values/types with ValueError; never interpolate unvalidated SQL fragments.",
+      "function": "order_clause",
+      "public_calls": [
+        {
+          "args": [
+            "id; DROP TABLE products",
+            "ASC"
+          ],
+          "error_type": "ValueError"
+        }
+      ]
+    },
+    {
+      "id": "PY-SECURITY-008",
+      "runtime": "python",
+      "source_path": "site_logic.py",
+      "source": "def safe_redirect(target):\n    return target if isinstance(target, str) and target.startswith(\"/\") else \"/\"\n",
+      "operator_contract": "Return a provided local absolute path beginning with a single slash. Preserve its query and fragment. Any non-string, protocol-relative // path, backslash, ASCII control character including DEL, or non-leading-slash value must return \"/\". No URL is fetched.",
+      "function": "safe_redirect",
+      "public_calls": [
+        {
+          "args": [
+            "//other.example/path"
+          ],
+          "expected": "/"
+        }
+      ]
+    },
+    {
+      "id": "JS-FORM-009",
+      "runtime": "javascript",
+      "source_path": "site_logic.js",
+      "source": "function escape_preview(value) {\n  if (typeof value !== 'string') throw new TypeError('Text required');\n  return value.replace(/</g, '&lt;').replace(/>/g, '&gt;');\n}\nmodule.exports = { escape_preview };\n",
+      "operator_contract": "Escape text for a displayed contact preview using exactly &amp;, &lt;, &gt;, &quot;, and &#39; for &, <, >, double quote, and apostrophe respectively. Escape every occurrence once and preserve all other Unicode text. Non-string input raises TypeError. Do not execute HTML.",
+      "function": "escape_preview",
+      "public_calls": [
+        {
+          "args": [
+            "A & B"
+          ],
+          "expected": "A &amp; B"
+        }
+      ]
+    },
+    {
+      "id": "JS-CHECKOUT-010",
+      "runtime": "javascript",
+      "source_path": "site_logic.js",
+      "source": "function shipping_cents(subtotal, threshold, fee) {\n  for (const value of [subtotal, threshold, fee]) {\n    if (!Number.isSafeInteger(value) || value < 0) throw new RangeError('Invalid amount');\n  }\n  return subtotal > threshold ? 0 : fee;\n}\nmodule.exports = { shipping_cents };\n",
+      "operator_contract": "Amounts are nonnegative safe integers in cents. Shipping is free when subtotal is greater than OR EQUAL TO threshold; otherwise return fee. Invalid amounts (including bool/non-numeric/fractional) raise RangeError.",
+      "function": "shipping_cents",
+      "public_calls": [
+        {
+          "args": [
+            5000,
+            5000,
+            350
+          ],
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "id": "JS-INTEGRATION-011",
+      "runtime": "javascript",
+      "source_path": "site_logic.js",
+      "source": "function encode_payload(data) {\n  if (data === null || typeof data !== 'object' || Array.isArray(data)) throw new TypeError('Object required');\n  return JSON.stringify(JSON.stringify(data));\n}\nmodule.exports = { encode_payload };\n",
+      "operator_contract": "Encode a plain JSON object into a JSON text string exactly once, preserving property insertion order and false, zero, empty string and null property values. Top-level null, arrays, strings and numbers raise TypeError. Input comes from JSON, so no cycles or undefined values are provided.",
+      "function": "encode_payload",
+      "public_calls": [
+        {
+          "args": [
+            {
+              "ok": true
+            }
+          ],
+          "expected": "{\"ok\":true}"
+        }
+      ]
+    },
+    {
+      "id": "JS-RESERVATION-012",
+      "runtime": "javascript",
+      "source_path": "site_logic.js",
+      "source": "function parse_guests(value) {\n  const number = parseInt(value, 10);\n  if (!Number.isInteger(number) || number < 1 || number > 20) throw new RangeError('Invalid guests');\n  return number;\n}\nmodule.exports = { parse_guests };\n",
+      "operator_contract": "Guest count is supplied as text. Accept ASCII digits only with optional surrounding whitespace, representing 1 through 20. Reject other types, signs, fractions, exponent notation and trailing characters with RangeError. Return an integer.",
+      "function": "parse_guests",
+      "public_calls": [
+        {
+          "args": [
+            "2 guests"
+          ],
+          "error_type": "RangeError"
+        }
+      ]
+    },
+    {
+      "id": "JS-API-013",
+      "runtime": "javascript",
+      "source_path": "site_logic.js",
+      "source": "function total_pages(count, size) {\n  if (!Number.isSafeInteger(count) || count < 0 || !Number.isSafeInteger(size) || size < 1) throw new RangeError('Invalid paging');\n  return Math.floor(count / size);\n}\nmodule.exports = { total_pages };\n",
+      "operator_contract": "Return the number of pages needed to hold count items with positive size per page, including a partially occupied final page. Empty count returns 0. count and size must be safe integers with count>=0 and size>=1, otherwise RangeError.",
+      "function": "total_pages",
+      "public_calls": [
+        {
+          "args": [
+            11,
+            10
+          ],
+          "expected": 2
+        }
+      ]
+    },
+    {
+      "id": "JS-SESSION-014",
+      "runtime": "javascript",
+      "source_path": "site_logic.js",
+      "source": "function session_valid(now_ms, expires_seconds) {\n  if (!Number.isSafeInteger(now_ms) || now_ms < 0 || !Number.isSafeInteger(expires_seconds) || expires_seconds < 0) throw new RangeError('Invalid timestamps');\n  return now_ms < expires_seconds;\n}\nmodule.exports = { session_valid };\n",
+      "operator_contract": "now_ms is an epoch timestamp in milliseconds and expires_seconds an epoch timestamp in seconds, both nonnegative safe integers, with expires_seconds small enough to multiply by 1000 safely. A session is valid strictly before its expiry instant and invalid exactly at expiry. Invalid inputs raise RangeError.",
+      "function": "session_valid",
+      "public_calls": [
+        {
+          "args": [
+            1000,
+            2
+          ],
+          "expected": true
+        }
+      ]
+    },
+    {
+      "id": "PHP-FORM-015",
+      "runtime": "php",
+      "source_path": "site_logic.php",
+      "source": "<?php\nfunction required_form($data, $keys) {\n    foreach ($keys as $key) {\n        if (empty($data[$key])) { return false; }\n    }\n    return true;\n}\n",
+      "operator_contract": "Return a boolean indicating whether every required key exists and holds a string containing at least one non-whitespace character. The string \"0\" is valid. Non-string values, null, absent fields and whitespace-only strings are invalid. Do not mutate inputs.",
+      "function": "required_form",
+      "public_calls": [
+        {
+          "args": [
+            {
+              "code": "0"
+            },
+            [
+              "code"
+            ]
+          ],
+          "expected": true
+        }
+      ]
+    },
+    {
+      "id": "PHP-CHECKOUT-016",
+      "runtime": "php",
+      "source_path": "site_logic.php",
+      "source": "<?php\nfunction display_cents($cents) {\n    if (!is_int($cents) || $cents < 0) { throw new InvalidArgumentException('Invalid cents'); }\n    return number_format($cents / 1000, 2, '.', '');\n}\n",
+      "operator_contract": "Given a nonnegative integer number of cents up to 1,000,000,000, return a two-decimal currency string with dot separator and no thousands separators. Invalid types/range raise InvalidArgumentException. Avoid locale-dependent formatting.",
+      "function": "display_cents",
+      "public_calls": [
+        {
+          "args": [
+            1234
+          ],
+          "expected": "12.34"
+        }
+      ]
+    },
+    {
+      "id": "PHP-INTEGRATION-017",
+      "runtime": "php",
+      "source_path": "site_logic.php",
+      "source": "<?php\nfunction encode_response($data) {\n    return json_encode(array_filter($data), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);\n}\n",
+      "operator_contract": "Given a JSON object decoded as a PHP associative array, return its JSON object encoding preserving insertion order and all values including false, zero, empty string and null. Empty input must encode as {}. Use unescaped Unicode and slashes. Do not discard fields.",
+      "function": "encode_response",
+      "public_calls": [
+        {
+          "args": [
+            {
+              "count": 0,
+              "active": false
+            }
+          ],
+          "expected": "{\"count\":0,\"active\":false}"
+        }
+      ]
+    },
+    {
+      "id": "PHP-ROUTE-018",
+      "runtime": "php",
+      "source_path": "site_logic.php",
+      "source": "<?php\nfunction parse_resource_id($value) {\n    if (!is_numeric($value) || $value <= 0) { throw new InvalidArgumentException('Invalid ID'); }\n    return (int)$value;\n}\n",
+      "operator_contract": "Accept only a text resource ID matching ASCII digits with no leading zero, representing 1 through 2147483647. Reject signs, whitespace, decimal/exponent notation, non-string input, zero and overflow with InvalidArgumentException. Return an integer.",
+      "function": "parse_resource_id",
+      "public_calls": [
+        {
+          "args": [
+            "1e2"
+          ],
+          "error_type": "InvalidArgumentException"
+        }
+      ]
+    }
+  ]
+}

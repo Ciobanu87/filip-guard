@@ -150,7 +150,8 @@ class NamespacePythonSandbox:
 class IsolatedCodeAdapter:
     """Atomic updates to a disposable file only. No runtime/hosting connection."""
     name='isolated-python-file-v1'
-    def __init__(self, root, *, origin='https://code-lab.filip-guard.test'):
+    def __init__(self, root, *, origin='https://code-lab.filip-guard.test',
+                 resource_name='site_logic.py', resource_kind='python-source'):
         from wordpress_execution_gate import _origin
         self.origin='https://'+_origin(origin)
         if not self.origin.endswith('.test'):raise ValueError('Disposable test origin required')
@@ -159,12 +160,20 @@ class IsolatedCodeAdapter:
             raise ValueError('Symlinked lab root rejected')
         if not self.root.is_dir() or self.root.stat().st_mode&0o077:
             raise ValueError('Existing private disposable root required')
-        self.path=self.root/'site_logic.py'
+        allowed={'python-source':'.py','javascript-source':'.js','php-source':'.php',
+                 'json-config':'.json','html-source':'.html','css-source':'.css'}
+        if (resource_kind not in allowed or type(resource_name) is not str
+                or not re.fullmatch('[A-Za-z][A-Za-z0-9_-]{0,63}'+re.escape(allowed[resource_kind]),resource_name)):
+            raise ValueError('Reviewed single-file laboratory type required')
+        self.resource_name,self.resource_kind=resource_name,resource_kind
+        if resource_kind!='python-source' or resource_name!='site_logic.py':
+            self.name='isolated-'+resource_kind+'-file-v1'
+        self.path=self.root/resource_name
         self.lock=self.root/'adapter.lock'
 
     @property
     def target(self):
-        return {'origin':self.origin,'kind':'python-source','resource':'site_logic.py'}
+        return {'origin':self.origin,'kind':self.resource_kind,'resource':self.resource_name}
 
     def _target(self,target):
         if target!=self.target:raise PermissionError('Resource outside disposable lab')
@@ -188,7 +197,7 @@ class IsolatedCodeAdapter:
                 or len(raw)>64000):raise PermissionError('Bounded private source required')
         content=raw.decode('utf-8')
         revision=sha256(raw+str((info.st_ino,info.st_mtime_ns,info.st_ctime_ns)).encode()).hexdigest()
-        return Snapshot(self.origin,'python-source','site_logic.py',content,revision)
+        return Snapshot(self.origin,self.resource_kind,self.resource_name,content,revision)
 
     def read(self,target):
         self._target(target)

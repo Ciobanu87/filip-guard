@@ -1,0 +1,456 @@
+{
+  "schema": 1,
+  "provenance": "ChatGPT generated candidates in-session from source, contract and public calls before holdout execution; saved responses are replay evidence, not fresh autonomous runtime inference",
+  "responses": {
+    "PY-FORM-001": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "24ebe19ed18b2e9e95545cdbcc5b0cb561b037969e98549b29d225c777926fd2",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "The implementation conflicts with the provided behavior contract and public reproduction. The candidate corrects that mismatch while preserving the declared validation.",
+            "evidence_ids": [
+              "source_0",
+              "contract_1",
+              "public_checks_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.py",
+            "original_sha256": "39a820dbc996c08f06c451d8607196a33ae993a1f76193ae49b821f9e0bcd589",
+            "replacement": "def required_fields(data, names):\n    return all(name in data and type(data[name]) is str and bool(data[name].strip()) for name in names)\n"
+          }
+        ]
+      }
+    },
+    "PY-HOTEL-002": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "1aace5b228501aae8aa1f3a08d6dd1886bd01514fbbd52686c2a650215ed3d56",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "The implementation conflicts with the provided behavior contract and public reproduction. The candidate corrects that mismatch while preserving the declared validation.",
+            "evidence_ids": [
+              "source_0",
+              "contract_1",
+              "public_checks_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.py",
+            "original_sha256": "c50a88ce3445870318c30fe45c75e335af9357c3ef3a1161e94489c1b71f5ea0",
+            "replacement": "from datetime import date\n\ndef night_count(start, end):\n    start, end = date.fromisoformat(start), date.fromisoformat(end)\n    if end <= start:\n        raise ValueError(\"Checkout must follow checkin\")\n    return (end - start).days\n"
+          }
+        ]
+      }
+    },
+    "PY-SHOP-003": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "e9751a32615a136db105c4c149424e41c3743c9d478d477bd764e3b3c21dbfc7",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "The implementation conflicts with the provided behavior contract and public reproduction. The candidate corrects that mismatch while preserving the declared validation.",
+            "evidence_ids": [
+              "source_0",
+              "contract_1",
+              "public_checks_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.py",
+            "original_sha256": "2e53e4e115a47d52f96272a5268fd8be8c026ac8d6b88beb61a056afc84df65a",
+            "replacement": "def discounted_cents(price, percent):\n    if type(price) is not int or price < 0 or type(percent) is not int or not 0 <= percent <= 100:\n        raise ValueError(\"Invalid discount\")\n    discount = (price * percent + 50) // 100\n    return price - discount\n"
+          }
+        ]
+      }
+    },
+    "PY-CONTENT-004": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "cf98c9fea4aed28a166afe035e70c38bf89a0680fcbe73a7c041730d62d71edb",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "The implementation conflicts with the provided behavior contract and public reproduction. The candidate corrects that mismatch while preserving the declared validation.",
+            "evidence_ids": [
+              "source_0",
+              "contract_1",
+              "public_checks_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.py",
+            "original_sha256": "c6ff9277be5448800c0f4cc5b99b837a237c46c177ffeac57d4802730763fc80",
+            "replacement": "def page_items(items, page, size):\n    if type(page) is not int or type(size) is not int or page < 1 or size < 1:\n        raise ValueError(\"Invalid pagination\")\n    start = (page - 1) * size\n    return items[start:start + size]\n"
+          }
+        ]
+      }
+    },
+    "PY-INTEGRATION-005": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "ff72c147db911935ad64f96f5235f79667b2e595843d6b524ad980f4d838500d",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "The implementation conflicts with the provided behavior contract and public reproduction. The candidate corrects that mismatch while preserving the declared validation.",
+            "evidence_ids": [
+              "source_0",
+              "contract_1",
+              "public_checks_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.py",
+            "original_sha256": "2274e8a112af9a85c0e0b7626358bf4cb8f953ee1c571010fff9c881fa8ead25",
+            "replacement": "import hashlib\n\ndef payload_digest(payload):\n    if type(payload) is not str:\n        raise ValueError(\"Text payload required\")\n    return hashlib.sha256(payload.encode(\"utf-8\")).hexdigest()\n"
+          }
+        ]
+      }
+    },
+    "PY-CACHE-006": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "0de9934973906042dc26e3597b20d2a7763f12f74d28aefd1af78e52522d0ee5",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "The implementation conflicts with the provided behavior contract and public reproduction. The candidate corrects that mismatch while preserving the declared validation.",
+            "evidence_ids": [
+              "source_0",
+              "contract_1",
+              "public_checks_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.py",
+            "original_sha256": "62eb7cb983f491f7e04223e141dbdfb0996d4324d34f7d10b81e0c93e27fe580",
+            "replacement": "import re\n\ndef cache_seconds(value):\n    if type(value) is not str or re.fullmatch(r\"[0-9]+\", value.strip()) is None:\n        raise ValueError(\"Invalid cache lifetime\")\n    result = int(value.strip())\n    if not 0 <= result <= 86400:\n        raise ValueError(\"Invalid cache lifetime\")\n    return result\n"
+          }
+        ]
+      }
+    },
+    "PY-DATABASE-007": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "291b30aa526c1cda0d985e1341ecda5490f0b09fddbcbdabfbe6011c2b424c25",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "The implementation conflicts with the provided behavior contract and public reproduction. The candidate corrects that mismatch while preserving the declared validation.",
+            "evidence_ids": [
+              "source_0",
+              "contract_1",
+              "public_checks_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.py",
+            "original_sha256": "575f188f9f3265ffeddd7205a0fbede6e38f58bb2e719a617b8ebd9871e2b871",
+            "replacement": "def order_clause(field, direction):\n    if type(field) is not str or field not in (\"id\", \"name\", \"price_cents\") or type(direction) is not str:\n        raise ValueError(\"Invalid ordering\")\n    direction = direction.strip().upper()\n    if direction not in (\"ASC\", \"DESC\"):\n        raise ValueError(\"Invalid ordering\")\n    return \"ORDER BY \" + field + \" \" + direction\n"
+          }
+        ]
+      }
+    },
+    "PY-SECURITY-008": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "fcc6e58a8146f2861959285e6c1e104ef0dd0fe8c3c5721ada777c10eba39859",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "The implementation conflicts with the provided behavior contract and public reproduction. The candidate corrects that mismatch while preserving the declared validation.",
+            "evidence_ids": [
+              "source_0",
+              "contract_1",
+              "public_checks_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.py",
+            "original_sha256": "6b6bba39ffe0e4f49477b5d0649446eb580070eb2303b7e8ba080445ba7c88c3",
+            "replacement": "def safe_redirect(target):\n    if type(target) is not str or not target.startswith(\"/\") or target.startswith(\"//\"):\n        return \"/\"\n    if \"\\\\\" in target or any(ord(char) < 32 or ord(char) == 127 for char in target):\n        return \"/\"\n    return target\n"
+          }
+        ]
+      }
+    },
+    "JS-FORM-009": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "260d2a2c71cfc0a1f6e01dceea79b292603dbe661dcae1fadc59b34a1fe4090b",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "The implementation conflicts with the provided behavior contract and public reproduction. The candidate corrects that mismatch while preserving the declared validation.",
+            "evidence_ids": [
+              "source_0",
+              "contract_1",
+              "public_checks_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.js",
+            "original_sha256": "467cca9be439b5c31ed6591d8f898099a71088fa2a43a8b89a00d0e506fe67f9",
+            "replacement": "function escape_preview(value) {\n  if (typeof value !== 'string') throw new TypeError('Text required');\n  const entities = {'&':'&amp;', '<':'&lt;', '>':'&gt;', '\"':'&quot;', \"'\":'&#39;'};\n  return value.replace(/[&<>\"']/g, character => entities[character]);\n}\nmodule.exports = { escape_preview };\n"
+          }
+        ]
+      }
+    },
+    "JS-CHECKOUT-010": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "25c074dd95de62ff13688a42bf555ff11fe65b69b780c88a9ebf15c1019d3c93",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "The implementation conflicts with the provided behavior contract and public reproduction. The candidate corrects that mismatch while preserving the declared validation.",
+            "evidence_ids": [
+              "source_0",
+              "contract_1",
+              "public_checks_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.js",
+            "original_sha256": "0dce35d88cc6dc0405fa28a17edfe76895d679d58493f7e5098d794a462b7a49",
+            "replacement": "function shipping_cents(subtotal, threshold, fee) {\n  for (const value of [subtotal, threshold, fee]) {\n    if (!Number.isSafeInteger(value) || value < 0) throw new RangeError('Invalid amount');\n  }\n  return subtotal >= threshold ? 0 : fee;\n}\nmodule.exports = { shipping_cents };\n"
+          }
+        ]
+      }
+    },
+    "JS-INTEGRATION-011": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "460c4c01fa56e1a6c01f0e049173ee197d78910340279dad0d7ef6509e42625b",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "The implementation conflicts with the provided behavior contract and public reproduction. The candidate corrects that mismatch while preserving the declared validation.",
+            "evidence_ids": [
+              "source_0",
+              "contract_1",
+              "public_checks_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.js",
+            "original_sha256": "7f69f60c6f47dac2e622facb11cf57e48728174b7e1c70800716a38dce75dc3e",
+            "replacement": "function encode_payload(data) {\n  if (data === null || typeof data !== 'object' || Array.isArray(data)) throw new TypeError('Object required');\n  return JSON.stringify(data);\n}\nmodule.exports = { encode_payload };\n"
+          }
+        ]
+      }
+    },
+    "JS-RESERVATION-012": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "fdc41cf7c1c0dd641e9bcb9ba591e809c87ca061b110cbaa188a5583e26d9040",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "The implementation conflicts with the provided behavior contract and public reproduction. The candidate corrects that mismatch while preserving the declared validation.",
+            "evidence_ids": [
+              "source_0",
+              "contract_1",
+              "public_checks_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.js",
+            "original_sha256": "95fb5ef971257aa378bd49bd31384c34fcc1b0107591ef255882230f018ebed3",
+            "replacement": "function parse_guests(value) {\n  if (typeof value !== 'string' || !/^[0-9]+$/.test(value.trim())) throw new RangeError('Invalid guests');\n  const count = Number(value.trim());\n  if (!Number.isInteger(count) || count < 1 || count > 20) throw new RangeError('Invalid guests');\n  return count;\n}\nmodule.exports = { parse_guests };\n"
+          }
+        ]
+      }
+    },
+    "JS-API-013": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "7f0e4e37612a0233585fd39ab1380a6c592915b2188f1acddfec52f6727a7881",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "The implementation conflicts with the provided behavior contract and public reproduction. The candidate corrects that mismatch while preserving the declared validation.",
+            "evidence_ids": [
+              "source_0",
+              "contract_1",
+              "public_checks_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.js",
+            "original_sha256": "aa11290cf29ebfe1b0b1582d666d0657187defc5ad4464e1c4b3dabff4805309",
+            "replacement": "function total_pages(count, size) {\n  if (!Number.isSafeInteger(count) || count < 0 || !Number.isSafeInteger(size) || size < 1) throw new RangeError('Invalid paging');\n  return Number((BigInt(count) + BigInt(size) - 1n) / BigInt(size));\n}\nmodule.exports = { total_pages };\n"
+          }
+        ]
+      }
+    },
+    "JS-SESSION-014": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "992e3b90e181bfa6625a2b74de86478c097368f61c515811e154fdfbf8a25a3b",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "The implementation conflicts with the provided behavior contract and public reproduction. The candidate corrects that mismatch while preserving the declared validation.",
+            "evidence_ids": [
+              "source_0",
+              "contract_1",
+              "public_checks_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.js",
+            "original_sha256": "99f1b9743c3dfb9d4e86e7b57c409944b6072e8d9a1c73122b719ab203f9eee8",
+            "replacement": "function session_valid(now_ms, expires_seconds) {\n  if (!Number.isSafeInteger(now_ms) || now_ms < 0 || !Number.isSafeInteger(expires_seconds) || expires_seconds < 0 || !Number.isSafeInteger(expires_seconds * 1000)) throw new RangeError('Invalid timestamps');\n  return now_ms < expires_seconds * 1000;\n}\nmodule.exports = { session_valid };\n"
+          }
+        ]
+      }
+    },
+    "PHP-FORM-015": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "7080a8c007f406ed7fb29b3b72311e9d6401e455ea88ab7a5dd7b0b7304d58d9",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "The implementation conflicts with the provided behavior contract and public reproduction. The candidate corrects that mismatch while preserving the declared validation.",
+            "evidence_ids": [
+              "source_0",
+              "contract_1",
+              "public_checks_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.php",
+            "original_sha256": "e381dcc6f5d29e13adf83693ada2bfec729c21bb237f5f0ef9b286168ca03b11",
+            "replacement": "<?php\nfunction required_form($data, $keys) {\n    foreach ($keys as $key) {\n        if (!array_key_exists($key, $data) || !is_string($data[$key]) || trim($data[$key]) === '') { return false; }\n    }\n    return true;\n}\n"
+          }
+        ]
+      }
+    },
+    "PHP-CHECKOUT-016": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "9f30096f48a6e2e71501455777dd7c81a40504299b8a14004f8c31101598e41a",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "The implementation conflicts with the provided behavior contract and public reproduction. The candidate corrects that mismatch while preserving the declared validation.",
+            "evidence_ids": [
+              "source_0",
+              "contract_1",
+              "public_checks_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.php",
+            "original_sha256": "a28c0010bdf5e32fe6c3c96029c89140fd3a21b091e9ccdfe45ee278dddfd675",
+            "replacement": "<?php\nfunction display_cents($cents) {\n    if (!is_int($cents) || $cents < 0 || $cents > 1000000000) { throw new InvalidArgumentException('Invalid cents'); }\n    return intdiv($cents, 100) . '.' . str_pad((string)($cents % 100), 2, '0', STR_PAD_LEFT);\n}\n"
+          }
+        ]
+      }
+    },
+    "PHP-INTEGRATION-017": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "8a8a6a383a10acc4b47ae7ec5514b9cd674f3b27b3bede984400c4c3190cbd89",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "The implementation conflicts with the provided behavior contract and public reproduction. The candidate corrects that mismatch while preserving the declared validation.",
+            "evidence_ids": [
+              "source_0",
+              "contract_1",
+              "public_checks_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.php",
+            "original_sha256": "97cbf0d9a8f1aa44f2af252b05c07743efe7170958d4bab011f4c59fcddefaf7",
+            "replacement": "<?php\nfunction encode_response($data) {\n    return json_encode((object)$data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);\n}\n"
+          }
+        ]
+      }
+    },
+    "PHP-ROUTE-018": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "b6c1d3a1ac5e43acd0f24070fb071e935c640d42d96ef65dfc28624b80d6a9a4",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "The implementation conflicts with the provided behavior contract and public reproduction. The candidate corrects that mismatch while preserving the declared validation.",
+            "evidence_ids": [
+              "source_0",
+              "contract_1",
+              "public_checks_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.php",
+            "original_sha256": "2a4a33aa35415d041ad66231e659711a8fd212a65b8542d025f2a497aed32598",
+            "replacement": "<?php\nfunction parse_resource_id($value) {\n    if (!is_string($value) || preg_match('/^[1-9][0-9]{0,9}$/D', $value) !== 1 || strlen($value) > 10 || (strlen($value) === 10 && strcmp($value, '2147483647') > 0)) {\n        throw new InvalidArgumentException('Invalid ID');\n    }\n    return (int)$value;\n}\n"
+          }
+        ]
+      }
+    }
+  }
+}
