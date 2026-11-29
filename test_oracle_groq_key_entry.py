@@ -125,7 +125,13 @@ class GroqCatalogueMetadataTests(unittest.TestCase):
     def test_existing_ssh_workflow_is_explicitly_suspended_before_source_publish(self):
         text=(Path(__file__).parent/'.github/workflows/oracle-groq-presence.yml').read_text()
         self.assertIn('if: false && github.repository',text)
-        self.assertNotIn('FG_OCI_GROQ_METADATA_AUTHORIZED:',text)
+        legacy=text.split('  approved-catalogue-once:')[0]
+        self.assertNotIn('FG_OCI_GROQ_METADATA_AUTHORIZED:',legacy)
+        if '  approved-catalogue-once:' in text:
+            self.assertIn('github.run_attempt == 1',text)
+            self.assertIn("github.event.before == '538e4e33f690b527dbb106cf00958326f62bb23e'",text)
+            self.assertIn("github.event.repository.private == false",text)
+            self.assertIn(' --comparison-catalogue',text)
 
 
 if __name__=='__main__':unittest.main()

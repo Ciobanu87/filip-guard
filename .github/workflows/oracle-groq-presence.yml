@@ -2,7 +2,7 @@ name: Oracle Groq credential presence only
 on:
   push:
     branches: [filip-guard-development]
-    paths: [operations_oracle_groq_presence.py]
+    paths: [operations_oracle_groq_presence.py, deployment/oracle-groq-catalogue-once-request.json]
 permissions:
   contents: read
 concurrency:
@@ -31,3 +31,42 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           FG_GROQ_API_KEY: ${{ secrets.FG_GROQ_API_KEY }}
         run: python operations_oracle_groq_presence.py
+
+  approved-catalogue-once:
+    # Exact owner-approved transition only; reruns and later source pushes cannot execute.
+    if: >-
+      github.repository == 'Ciobanu87/filip-guard' &&
+      github.event.repository.private == false &&
+      github.ref == 'refs/heads/filip-guard-development' &&
+      github.run_attempt == 1 &&
+      github.event.before == '538e4e33f690b527dbb106cf00958326f62bb23e' &&
+      github.event.head_commit.message == 'ops: owner-approved single Groq catalogue GET 20261129'
+    environment: filip-guard-oracle
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify owner request and source commitment before credentials are used
+        run: |
+          python - <<'PYVERIFY'
+          import hashlib,json
+          from pathlib import Path
+          request=json.loads(Path('deployment/oracle-groq-catalogue-once-request.json').read_text())
+          assert request['max_metadata_requests']==1 and request['max_inference_calls']==0
+          assert request['automatic_retries']==0 and request['configuration_writes']==False
+          assert request['parent_commit']=='538e4e33f690b527dbb106cf00958326f62bb23e'
+          assert request['source_sha256']==hashlib.sha256(Path('operations_oracle_groq_presence.py').read_bytes()).hexdigest()
+          PYVERIFY
+      - name: One approved catalogue GET using the installed key only on Oracle
+        env:
+          FG_OCI_SSH_PROBE_AUTHORIZED: '1'
+          FG_OCI_GROQ_METADATA_AUTHORIZED: '1'
+          FG_OCI_HOST: ${{ secrets.FG_OCI_HOST }}
+          FG_OCI_HOST_ED25519_SHA256: ${{ secrets.FG_OCI_HOST_ED25519_SHA256 }}
+          FG_OCI_SSH_PRIVATE_KEY: ${{ secrets.FG_OCI_SSH_PRIVATE_KEY }}
+        run: python operations_oracle_groq_presence.py --comparison-catalogue

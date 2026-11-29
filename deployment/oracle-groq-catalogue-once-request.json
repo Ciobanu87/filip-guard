@@ -1,0 +1,12 @@
+{
+  "scope": "owner-approved-single-catalogue-metadata-get-only",
+  "parent_commit": "538e4e33f690b527dbb106cf00958326f62bb23e",
+  "source_sha256": "6d4046575010f085eaf07199b802a43df3e3e33b07142e80c5255b16a2fcb825",
+  "max_metadata_requests": 1,
+  "max_inference_calls": 0,
+  "automatic_retries": 0,
+  "configuration_writes": false,
+  "services_started": false,
+  "key_export_allowed": false,
+  "paid_services_allowed": false
+}
