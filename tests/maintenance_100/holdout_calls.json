@@ -1541,6 +1541,58 @@
         ],
         "expected": 0
       }
+    ],
+    "PYAPP-001": [
+      {
+        "args": [
+          {
+            "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE reservations(id INTEGER PRIMARY KEY,ref TEXT);\nINSERT INTO \"reservations\" VALUES(1,'booking-a');\nINSERT INTO \"reservations\" VALUES(2,'new-booking');\nCOMMIT;"
+          },
+          true
+        ],
+        "expected": {
+          "failed": true,
+          "transaction_open": false
+        }
+      },
+      {
+        "args": [
+          {
+            "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE reservations(id INTEGER PRIMARY KEY,ref TEXT);\nCOMMIT;"
+          },
+          true
+        ],
+        "expected": {
+          "failed": true,
+          "transaction_open": false
+        }
+      },
+      {
+        "args": [
+          {
+            "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE reservations(id INTEGER PRIMARY KEY,ref TEXT);\nINSERT INTO \"reservations\" VALUES(1,'booking-a');\nINSERT INTO \"reservations\" VALUES(2,'new-booking');\nCOMMIT;"
+          },
+          false
+        ],
+        "expected": {
+          "failed": false,
+          "count": 2,
+          "transaction_open": false
+        }
+      },
+      {
+        "args": [
+          {
+            "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE reservations(id INTEGER PRIMARY KEY,ref TEXT);\nCOMMIT;"
+          },
+          false
+        ],
+        "expected": {
+          "failed": false,
+          "count": 0,
+          "transaction_open": false
+        }
+      }
     ]
   }
 }

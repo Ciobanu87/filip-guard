@@ -859,6 +859,31 @@
           }
         ]
       }
+    },
+    "PYAPP-001": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "d5e9be32180a153258779ede251457e3e39ffa89ff10ea5498a0fa9731e510b4",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "The exception branch leaves the request-owned read transaction open because it has no rollback.",
+            "evidence_ids": [
+              "source_0",
+              "contract_1",
+              "public_checks_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.py",
+            "original_sha256": "9bb6257ea5aa58dfb63bb80f4dabc7ca7f1b7ec327fec249f3aae7eb5312ef36",
+            "replacement": "def request_read(db, fail):\n    db.execute('BEGIN')\n    try:\n        count=db.execute('SELECT COUNT(*) FROM reservations').fetchone()[0]\n        if fail:\n            raise ValueError('synthetic-request-failure')\n        db.commit()\n        return {'count':count,'failed':False,'transaction_open':db.in_transaction}\n    except ValueError:\n        db.rollback()\n        return {'failed':True,'transaction_open':db.in_transaction}\n"
+          }
+        ]
+      }
     }
   }
 }

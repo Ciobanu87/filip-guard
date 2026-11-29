@@ -1,0 +1,81 @@
+{
+  "case_id": "PYAPP-001",
+  "reports": [
+    {
+      "id": "PYAPP-001",
+      "runtime": "python",
+      "baseline": {
+        "passed": false,
+        "available": true,
+        "tests": 1,
+        "failed_checks": [
+          "check-0"
+        ],
+        "reason": "behavior-mismatch"
+      },
+      "status": "applied",
+      "fresh_inference_performed": false,
+      "changes_applied": true,
+      "autonomous_model_success_claimed": false,
+      "public": {
+        "passed": true,
+        "available": true,
+        "tests": 1,
+        "failed_checks": [],
+        "reason": "checks-passed"
+      },
+      "independent": {
+        "passed": true,
+        "available": true,
+        "tests": 4,
+        "failed_checks": [],
+        "reason": "checks-passed"
+      },
+      "encrypted_backup_verified": true,
+      "final_source_matches_original": false,
+      "followup_checks": {
+        "passed": true,
+        "available": true,
+        "tests": 4,
+        "failed_checks": [],
+        "reason": "checks-passed"
+      }
+    },
+    {
+      "id": "PYAPP-001",
+      "runtime": "python",
+      "baseline": {
+        "passed": false,
+        "available": true,
+        "tests": 1,
+        "failed_checks": [
+          "check-0"
+        ],
+        "reason": "behavior-mismatch"
+      },
+      "status": "rolled_back",
+      "fresh_inference_performed": false,
+      "changes_applied": false,
+      "autonomous_model_success_claimed": false,
+      "public": {
+        "passed": true,
+        "available": true,
+        "tests": 1,
+        "failed_checks": [],
+        "reason": "checks-passed"
+      },
+      "independent": {
+        "passed": true,
+        "available": true,
+        "tests": 4,
+        "failed_checks": [],
+        "reason": "checks-passed"
+      },
+      "encrypted_backup_verified": true,
+      "final_source_matches_original": true
+    }
+  ],
+  "fresh_model_inference": false,
+  "candidate_origin": "reviewed-maintainer-authored",
+  "production_active": false
+}

@@ -17,8 +17,8 @@ def main():
     fixtures=read('fixtures.json')['fixtures']
     holdouts=read('holdout_calls.json')['checks']
     replies=read('generated_candidates.json')['responses']
-    if len(fixtures)!=35 or len({f['id'] for f in fixtures})!=35:
-        raise ValueError('Exactly thirty-five distinct executable fixtures required')
+    if len(fixtures)!=36 or len({f['id'] for f in fixtures})!=36:
+        raise ValueError('Exactly thirty-six distinct executable fixtures required')
     reports=[execute_fixture(f,holdouts[f['id']],replies[f['id']],approve_disposable=True) for f in fixtures]
     recovery=[]
     for runtime in ('python','javascript','php'):

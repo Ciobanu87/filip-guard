@@ -635,6 +635,28 @@
           "expected": 18
         }
       ]
+    },
+    {
+      "id": "PYAPP-001",
+      "runtime": "python",
+      "source_path": "site_logic.py",
+      "source": "def request_read(db, fail):\n    db.execute('BEGIN')\n    try:\n        count=db.execute('SELECT COUNT(*) FROM reservations').fetchone()[0]\n        if fail:\n            raise ValueError('synthetic-request-failure')\n        db.commit()\n        return {'count':count,'failed':False,'transaction_open':db.in_transaction}\n    except ValueError:\n        return {'failed':True,'transaction_open':db.in_transaction}\n",
+      "function": "request_read",
+      "operator_contract": "The request owns a new read-only SQLite transaction; input connection initially has no open transaction. Count reservations on success. On synthetic request ValueError return failed true and close the owned transaction before returning. Preserve every existing reservation. Never commit partial failed work. This fixture covers read-only request exceptions, not write transactions or arbitrary database recovery.",
+      "public_calls": [
+        {
+          "args": [
+            {
+              "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE reservations(id INTEGER PRIMARY KEY,ref TEXT);\nINSERT INTO \"reservations\" VALUES(1,'booking-a');\nCOMMIT;"
+            },
+            true
+          ],
+          "expected": {
+            "failed": true,
+            "transaction_open": false
+          }
+        }
+      ]
     }
   ]
 }

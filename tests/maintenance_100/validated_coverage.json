@@ -2,8 +2,8 @@
   "schema": 1,
   "measured_on": "2026-11-29",
   "catalogue_scenarios": 100,
-  "repair_verified": 47,
-  "not_executed": 53,
+  "repair_verified": 48,
+  "not_executed": 52,
   "fresh_autonomous_inference_verified": true,
   "external_model_calls": 0,
   "production_active": false,
@@ -96,6 +96,18 @@
       "verified_repairs": 1,
       "scope": "fixed synthetic worker configuration and bounded buffer profile; no general live-host sizing guarantee",
       "forced_recovery": "same worker config while active process remains running"
+    },
+    {
+      "code_parent_commit": "46696315320c3e4b0080b9e2856148d81a6fa267",
+      "workflow_run": null,
+      "verification_environment": "local Linux namespace and seccomp sandbox",
+      "verified_case_ids": [
+        "PYAPP-001"
+      ],
+      "verified_repairs": 1,
+      "report": "reports/transaction_request_repair_2026_11_29.json",
+      "forced_recovery": "PYAPP-001",
+      "scope": "request-owned read-only SQLite transaction; no write-transaction recovery claim"
     }
   ],
   "limitations": [
@@ -103,7 +115,7 @@
     "Synthetic Node transaction/upstream fixtures do not prove real pool/provider integration.",
     "Permission repair is additional evidence, not another catalogue scenario.",
     "Resource backups do not establish complete customer-database recovery.",
-    "53 catalogue scenarios remain unexecuted."
+    "52 catalogue scenarios remain unexecuted."
   ],
   "real_local_inference_completed": true,
   "autonomous_repairs_verified": 0,
