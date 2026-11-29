@@ -32,7 +32,7 @@ Interleave categories and candidates; alternate which model runs first. No repla
 | 30 incidents, at most 3 turns each | 90 maximum | 180 maximum |
 | Initial comparison total | **91 maximum** | **182 maximum** |
 | Optional five representative stability incidents, at most 3 turns | 15 maximum | 30 maximum |
-| Total including separately approved stability | **106 maximum** | **212 maximum** |
+| Total only if stability separately approved | **106 maximum** | **212 maximum** |
 
 If every incident succeeds or terminates after one turn: 62 calls including calibration, or 72 including optional stability. Actual adaptive consumption cannot be known before execution; the exact numbers above are ceilings, not a false prediction of calls used. The optional stage must not silently consume initial-stage authority. No automatic network retry, paid fallback, extra model, tool service or model-based judge.
 
@@ -69,3 +69,18 @@ Final v2 baseline validation: CI 46274870168 at af1af114d231f183449836779564ae21
 The owner explicitly approved at most 182 real calls for GPT-OSS 120B/20B, only after confirmation of Free plan, model permissions and available request/token quota. The additional 30 stability calls are NOT approved. The existing initial request ceiling is unchanged; no new approval is requested for routine preparation. This approval does not waive transport, deterministic token admission, independent verification, backup or isolation requirements.
 
 The owner-provided account Limits screenshot confirms configured per-model ceilings of 30 RPM, 1,000 RPD, 8,000 TPM and 200,000 TPD for both candidates. It does not show current billing plan, allowed/blocked model selection or remaining allowance/reset. The cloud Settings page still shows a sign-in form rather than authenticated account controls. Thus actual execution gates remain false and zero calls from this 182-call approval have been made. No Oracle key was accessed. No automatic optional stage, paid fallback or repeated Qwen experiment is permitted.
+
+
+## Read-only permission review — owner evidence received 2026-11-29
+
+The full Select Models modal is an unsaved editor: Only Allow appears selected and every model checkbox is empty. The owner confirms no changes. This does not establish a saved empty allowlist or effective access. No checkbox, Save, permission policy or Qwen configuration was changed.
+
+Official documentation (https://console.groq.com/docs/model-permissions) describes organization restrictions cascading to project restrictions, with blocked inference returning 403 and model_permission_blocked_org or model_permission_blocked_project. It documents Console configuration, not a public read-permissions endpoint. The active-model catalogue at https://console.groq.com/docs/models is not evidence of effective inference permission. No undocumented Console endpoint, session extraction or inference permission probe is used.
+
+The owner's Cost screenshot explicitly says the amount is a projected calculation and will not be billed until upgrade. This supports non-enrollment in billing at capture time; $0.01 displayed is not an established charge. The screenshot is not a live billing attestation for future execution. The configured organization limits remain 30 RPM / 1000 RPD / 8000 TPM / 200000 TPD per candidate. Current project overrides, remaining allowance and reset state are unconfirmed; historical Qwen traffic is not a GPT-OSS permission check.
+
+The current cloud Console visibly requires login, and the execution environment has no Groq key environment variable available. No Oracle credential was accessed. Effective permission/account quota verification is therefore blocked by missing authenticated account access. No new login message was requested and no secret is requested in chat. Account verification needs an authenticated authorized session; it cannot be substituted by more offline tests.
+
+Preparation remains frozen at corpus v2: 30 cases, identical caps and independent evaluation for each model. Maximum 182 initial calls (2 calibration + 180 bounded incident turns), reservation 1291472 tokens; the extra 30 calls remain unapproved. Calls used under this approval: 0. Hosted admission, deterministic input-token accounting and telemetry remain unfinished; the planning flags remain fail-closed and are not an execution gate implementation. No fresh autonomous model repair or contest winner is claimed.
+
+Read-only review only: zero spend, no download, no real AI call, Qwen access unchanged; main, production and Oracle untouched. No unchanged repair tests were rerun for this documentation checkpoint.
