@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "measured_on": "2026-11-29",
+  "catalogue_scenarios": 100,
+  "repair_verified": 34,
+  "not_executed": 66,
+  "fresh_autonomous_inference_verified": false,
+  "external_model_calls": 0,
+  "production_active": false,
+  "evidence": [
+    {
+      "commit": "b8ec07842a659ebcee6302b019fac05126105958",
+      "workflow_run": 46240278696,
+      "job_id": 141275293643,
+      "verified_case_ids": [
+        "PY-FORM-001",
+        "PY-HOTEL-002",
+        "PY-SHOP-003",
+        "PY-CONTENT-004",
+        "PY-INTEGRATION-005",
+        "PY-CACHE-006",
+        "PY-DATABASE-007",
+        "PY-SECURITY-008",
+        "JS-FORM-009",
+        "JS-CHECKOUT-010",
+        "JS-INTEGRATION-011",
+        "JS-RESERVATION-012",
+        "JS-API-013",
+        "JS-SESSION-014",
+        "PHP-FORM-015",
+        "PHP-CHECKOUT-016",
+        "PHP-INTEGRATION-017",
+        "PHP-ROUTE-018",
+        "PYAPP-002",
+        "PYAPP-003",
+        "PYAPP-004",
+        "PYAPP-005",
+        "PYAPP-006",
+        "PYAPP-007",
+        "PYAPP-008"
+      ],
+      "verified_repairs": 25,
+      "forced_language_rollbacks": [
+        "python",
+        "javascript",
+        "php"
+      ]
+    },
+    {
+      "commit": "c55aef9e13b1b10a599a89d82aa67bc074c428f9",
+      "workflow_run": 46239948616,
+      "job_id": 141274248290,
+      "verified_case_ids": [
+        "WEB-001",
+        "WEB-002",
+        "WEB-003",
+        "WEB-004",
+        "WEB-005",
+        "WEB-006",
+        "WEB-007",
+        "WEB-008",
+        "WEB-009"
+      ],
+      "verified_repairs": 9,
+      "forced_recovery": "WEB-002"
+    }
+  ],
+  "limitations": [
+    "Captured authored candidates are replayed, not freshly inferred by an autonomous model.",
+    "Function/browser fixtures do not prove full real-platform or commerce compatibility.",
+    "Encrypted external-store fixtures do not demonstrate a new real B2 upload.",
+    "Only resource-scoped recovery was exercised; no complete customer database restoration."
+  ]
+}
