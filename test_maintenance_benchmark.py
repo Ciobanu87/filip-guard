@@ -27,6 +27,17 @@ class BenchmarkContracts(unittest.TestCase):
         record={'id':catalogue[0]['id'],'status':'held','baseline':{'available':True,'passed':False}}
         with self.assertRaises(ValueError):summarize(catalogue,[record,record])
         with self.assertRaises(ValueError):summarize(catalogue,[{**record,'id':'unlisted'}])
+    def test_applied_without_successful_followup_is_not_a_verified_repair(self):
+        catalogue=self.read('cases.json')['cases']
+        check={'passed':True,'available':True}
+        record={'id':catalogue[0]['id'],'status':'applied',
+            'baseline':{'available':True,'passed':False},'encrypted_backup_verified':True,
+            'public':check,'independent':check,'followup_checks':{'passed':False,'available':True}}
+        result=summarize(catalogue,[record])
+        self.assertEqual(result['applied_verified'],0)
+        self.assertEqual(result['applied_without_complete_proof'],1)
+        self.assertEqual(result['repair_rate_on_reproduced_available'],0)
+
     def test_holdouts_are_separate_from_generation_contract(self):
         fixture=self.read('fixtures.json')['fixtures'][0]
         request=investigation_request(fixture)

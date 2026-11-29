@@ -117,8 +117,13 @@ def summarize(catalogue,reports):
         if record['id'] not in ids or record['id'] in seen:raise ValueError('Reports must bind distinct catalogue scenarios')
         seen.add(record['id']);states[record['status']]=states.get(record['status'],0)+1
     applicable=sum(1 for record in reports if record['baseline']['available'] and not record['baseline']['passed'])
-    repaired=states.get('applied',0)
+    repaired=sum(1 for record in reports if record['status']=='applied'
+        and record.get('encrypted_backup_verified') is True
+        and all(record.get(stage,{}).get('passed') is True
+                and record.get(stage,{}).get('available') is True
+                for stage in ('public','independent','followup_checks')))
+    unproven_applied=states.get('applied',0)-repaired
     return {'catalogue_scenarios':100,'attempted_scenarios':len(reports),
         'not_executed':100-len(reports),'states':states,'reproduced_and_available':applicable,
-        'applied_verified':repaired,'repair_rate_on_reproduced_available':repaired/applicable if applicable else None,
+        'applied_verified':repaired,'applied_without_complete_proof':unproven_applied,'repair_rate_on_reproduced_available':repaired/applicable if applicable else None,
         'fresh_model_inference_cases':0,'autonomous_model_repair_rate':None}
