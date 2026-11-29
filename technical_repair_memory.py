@@ -61,6 +61,7 @@ class RepairMemory:
                 lesson TEXT NOT NULL,reviewer TEXT NOT NULL,created REAL NOT NULL,
                 expires REAL NOT NULL,revoked INTEGER NOT NULL DEFAULT 0,
                 UNIQUE(scope_digest,outcome_digest))''')
+            db.execute('CREATE TABLE IF NOT EXISTS reviewed_failure_outcomes(memory_id TEXT PRIMARY KEY,kind TEXT NOT NULL)')
 
     @contextmanager
     def db(self):
@@ -69,7 +70,17 @@ class RepairMemory:
             with db:yield db
         finally:db.close()
 
-    def record_validated(self,engine,plan_id,*,actor,session,technology,category,cause,
+    def record_validated(self,engine,plan_id,**fields):
+        return self._record_reviewed(engine,plan_id,outcome='applied',**fields)
+
+    def record_failure(self,engine,plan_id,**fields):
+        """Retain only a reviewed failed candidate with verified rollback.
+
+        Unknown/unverified operations are incidents, never validated experience.
+        """
+        return self._record_reviewed(engine,plan_id,outcome='rolled_back',**fields)
+
+    def _record_reviewed(self,engine,plan_id,*,outcome,actor,session,technology,category,cause,
                          conditions,lesson,reviewer,reviewed=False,now=None,ttl_days=30):
         if type(engine) is not CommonAutoFix or reviewed is not True:
             raise PermissionError('Common-engine outcome and explicit privacy review required')
@@ -81,12 +92,20 @@ class RepairMemory:
         conditions=_conditions(conditions)
         row,payload=engine._load(plan_id,actor,session,history=True)
         result=json.loads(row['result']) if row['result'] else {}
-        if row['state']!='applied' or result.get('status')!='applied' or not result.get('verified_snapshot'):
-            raise PermissionError('Only independently verified applied repairs may be retained')
-        verified=Snapshot(**result['verified_snapshot'])
-        if verified.target!=payload['target'] or verified.content!=payload['proposed_content']:
-            raise PermissionError('Validated outcome binding rejected')
-        unchanged(verified,engine.adapter.read(payload['target']))
+        if row['state']!=outcome or result.get('status')!=outcome:
+            raise PermissionError('Independently verified operation outcome required')
+        if outcome=='applied':
+            if not result.get('verified_snapshot'):
+                raise PermissionError('Verified applied snapshot required')
+            verified=Snapshot(**result['verified_snapshot'])
+            if verified.target!=payload['target'] or verified.content!=payload['proposed_content']:
+                raise PermissionError('Validated outcome binding rejected')
+            unchanged(verified,engine.adapter.read(payload['target']))
+        else:
+            current=engine.adapter.read(payload['target'])
+            if current.target!=payload['target'] or current.content!=payload['original']['content']:
+                raise PermissionError('Failed candidate recovery is no longer current')
+            unchanged(current,engine.adapter.read(payload['target']))
         # Readback must still recover the exact original, before learning from it.
         backup=engine.backups.get_backup(result['backup_id'])
         if not backup or backup.get('content')!=payload['original']['content']:
@@ -100,6 +119,7 @@ class RepairMemory:
                 (identifier,scope,outcome_digest,technology,category,cause,json.dumps(conditions),
                  lesson,reviewer,stamp,stamp+ttl_days*86400))
             except sqlite3.IntegrityError:raise PermissionError('Outcome already retained') from None
+            if outcome=='rolled_back':db.execute('INSERT INTO reviewed_failure_outcomes VALUES(?,?)',(identifier,'validated-failure'))
         return {'memory_id':identifier,'reviewed':True,'writes_authorized':False,
                 'raw_source_or_patch_stored':False,'privacy_reviewed':True,
                 'privacy_guaranteed_by_pattern_filter':False,'root_cause_verified':False}
@@ -110,7 +130,7 @@ class RepairMemory:
         compatibility=set(_conditions(conditions));stamp=_stamp(now)
         tokens=set(re.findall('[a-z0-9_-]{2,}',query.lower()));matches=[]
         with self.db() as db:
-            rows=db.execute('SELECT * FROM reviewed_repair_memory WHERE scope_digest=? AND technology=? AND revoked=0 AND created<=? AND expires>? LIMIT 1001',
+            rows=db.execute('SELECT m.*,f.kind AS failure_kind FROM reviewed_repair_memory m LEFT JOIN reviewed_failure_outcomes f ON f.memory_id=m.memory_id WHERE scope_digest=? AND technology=? AND revoked=0 AND created<=? AND expires>? LIMIT 1001',
                 (scope,technology,stamp,stamp)).fetchall()
         if len(rows)>1000:raise ValueError('Reviewed memory inventory exceeds retrieval budget')
         for row in rows:
@@ -122,7 +142,8 @@ class RepairMemory:
         return [{'memory_id':row['memory_id'],'technology':row['technology'],'category':row['category'],
                  'cause':row['cause'],'conditions':json.loads(row['conditions']),'lesson':row['lesson'],
                  'reviewed':True,'untrusted_reference':True,'writes_authorized':False,
-                 'requires_fresh_diagnosis':True,'root_cause_verified':False} for _,__,row in matches[:limit]]
+                 'requires_fresh_diagnosis':True,'root_cause_verified':False,
+                 **({'outcome':'validated-failure','reuse_as_success_allowed':False} if row['failure_kind'] else {})} for _,__,row in matches[:limit]]
 
     def scoped_context(self,*,principal,technology,conditions,limit=3,clock=time.time):
         """Bind retrieval to a trusted session-resolving callback, never a UI actor.

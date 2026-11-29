@@ -44,12 +44,17 @@ def _reference(kind,record):
     elif kind=='memory':
         expected={'memory_id','technology','category','cause','conditions','lesson','reviewed',
                   'untrusted_reference','writes_authorized','requires_fresh_diagnosis','root_cause_verified'}
-        if (set(record)!=expected or record['reviewed'] is not True
+        failure_fields={'outcome','reuse_as_success_allowed'}
+        if (set(record) not in (expected,expected|failure_fields)
+                or (failure_fields<=set(record) and (record['outcome']!='validated-failure' or record['reuse_as_success_allowed'] is not False))
+                or record['reviewed'] is not True
                 or record['untrusted_reference'] is not True or record['writes_authorized'] is not False
                 or record['requires_fresh_diagnosis'] is not True or record['root_cause_verified'] is not False):
             raise InvestigationHeld('Reviewed scoped memory reference required')
         identifier=record['memory_id'];summary=record['cause']+' '+record['lesson']
         provenance={key:record[key] for key in ('technology','category','conditions','reviewed','root_cause_verified')}
+        if 'outcome' in record:
+            provenance.update(outcome=record['outcome'],reuse_as_success_allowed=False)
     else:raise InvestigationHeld('Reference kind rejected')
     if (type(identifier) is not str or not re.fullmatch('[A-Za-z0-9_-]{1,96}',identifier)
             or type(summary) is not str or not 1<=len(summary.encode())<=1200):
