@@ -167,3 +167,67 @@ if __name__=='__main__':
     try:main()
     except Exception:
         print('{"status":"groq-presence-unverified","groq_api_calls":0}');raise SystemExit(1)
+
+
+# Pure preparation helpers. No CLI mode or workflow invokes a comparison.
+COMPARISON_MODULES=(
+    ('advisor_provider','advisor_provider.py'),
+    ('advisor_diagnostics','advisor_diagnostics.py'),
+    ('advisor_credentials','advisor_credentials.py'),
+    ('advisor_quota','advisor_quota.py'),
+    ('wordpress_dns_deadline','wordpress_dns_deadline.py'),
+    ('wordpress_secure_https','wordpress_secure_https.py'),
+    ('code_investigator','code_investigator.py'),
+    ('advisor_groq','advisor_groq.py'),
+    ('fg_comparison_budget','tests/ai_model_evaluation/budget.py'),
+)
+
+
+def comparison_source_bundle(root):
+    """Freeze only reviewed source for a future memory-only Oracle process.
+
+    No key, environment, customer data, hidden evaluator or generated patch is
+    read. Producing this bundle is not deployment or execution authorization.
+    """
+    from hashlib import sha256
+    root=Path(root)
+    entries=[]
+    for name,path in COMPARISON_MODULES:
+        source=(root/path).read_text()
+        entries.append({'name':name,'source':source,'sha256':sha256(source.encode()).hexdigest()})
+    bundle={'protocol':'filip-guard-comparison-runtime-v1','modules':entries}
+    encoded=json.dumps(bundle,sort_keys=True,separators=(',',':')).encode()
+    if len(encoded)>2*1024*1024:raise ValueError('Bounded trusted source bundle required')
+    return bundle,sha256(encoded).hexdigest()
+
+
+def load_comparison_bundle(bundle,*,expected_sha256,trusted_source_approved=False):
+    """Load reviewed source in a dedicated interpreter; never execute candidates.
+
+    expected_sha256 must come from the trusted owner-approved source commitment,
+    not from a model or the same untrusted delivery. No network or file writes.
+    Call only in a dedicated subprocess because it registers module names.
+    """
+    from hashlib import sha256
+    import types
+    if trusted_source_approved is not True:raise ValueError('Reviewed source approval required')
+    encoded=json.dumps(bundle,sort_keys=True,separators=(',',':')).encode()
+    if len(encoded)>2*1024*1024 or sha256(encoded).hexdigest()!=expected_sha256:
+        raise ValueError('Trusted runtime commitment rejected')
+    if (type(bundle) is not dict or set(bundle)!={'protocol','modules'}
+            or bundle['protocol']!='filip-guard-comparison-runtime-v1' or type(bundle['modules']) is not list
+            or [m.get('name') for m in bundle['modules']]!=[name for name,path in COMPARISON_MODULES]):
+        raise ValueError('Fixed reviewed module registry required')
+    # Validate EVERY source before loading any of it.
+    for record in bundle['modules']:
+        if (set(record)!={'name','source','sha256'} or type(record['source']) is not str
+                or sha256(record['source'].encode()).hexdigest()!=record['sha256']):
+            raise ValueError('Source commitment rejected')
+        compile(record['source'],'<reviewed-runtime/'+record['name']+'>','exec')
+    loaded={}
+    for record in bundle['modules']:
+        module=types.ModuleType(record['name']);module.__file__='<reviewed-runtime/'+record['name']+'.py>'
+        sys.modules[record['name']]=module
+        exec(compile(record['source'],module.__file__,'exec'),module.__dict__)
+        loaded[record['name']]=module
+    return loaded['fg_comparison_budget']

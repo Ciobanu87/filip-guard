@@ -37,9 +37,9 @@ def framed_complete(raw):
     return False
 
 
-def cloud_exchange(body,key,timeout):
+def _fixed_exchange(body,key,timeout):
     """Credentials go only to a fixed verified public host; no redirects/retries."""
-    if type(body) is not bytes or len(body)>32768 or not 1<=timeout<=20:raise ValueError('Bounded cloud request required')
+    if type(body) is not bytes or len(body)>32768 or not 1<=timeout<=60:raise ValueError('Bounded cloud request required')
     if type(key) is not str or not re.fullmatch(r'gsk_[A-Za-z0-9_-]{16,200}',key):raise ValueError('Explicit Groq key required')
     deadline=time.monotonic()+timeout;connection=None;stage='connect';status_hint=None
     try:
@@ -83,6 +83,29 @@ def cloud_exchange(body,key,timeout):
     finally:
         key=None
         if connection is not None:connection.close()
+
+
+def cloud_exchange(body,key,timeout):
+    """Preserve the existing Qwen transport's twenty-second public bound."""
+    if type(timeout) not in (int,float) or not 1<=timeout<=20:
+        raise ValueError('Bounded cloud request required')
+    return _fixed_exchange(body,key,timeout)
+
+
+def comparison_exchange(body,key,timeout):
+    """Laboratory-only fixed transport; no credential factory or auto selection.
+
+    The trusted comparison broker must admit/reserve before invoking this raw
+    transport. This function alone does not verify account or owner authority.
+    """
+    if type(body) is not bytes or len(body)>32768:raise ValueError('Bounded packet required')
+    payload=strict_json(body.decode('utf-8'))
+    if (type(payload) is not dict or payload.get('model') not in ('openai/gpt-oss-120b','openai/gpt-oss-20b')
+            or payload.get('reasoning_effort')!='high' or payload.get('stream') is not False
+            or type(payload.get('max_completion_tokens')) is not int or payload['max_completion_tokens']!=4096
+            or type(timeout) not in (int,float) or not 1<=timeout<=60):
+        raise ValueError('Fixed comparison profile required')
+    return _fixed_exchange(body,key,timeout)
 
 
 def build_payload(messages,schema,*,model=MODEL,max_output_tokens=1200):

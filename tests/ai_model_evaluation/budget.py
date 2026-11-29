@@ -75,7 +75,7 @@ class ComparisonLedger:
                 db.execute('''CREATE TABLE calls (model TEXT NOT NULL,case_id TEXT NOT NULL,
                     turn INTEGER NOT NULL,digest TEXT NOT NULL,started REAL NOT NULL,
                     state TEXT NOT NULL,input_tokens INTEGER,output_tokens INTEGER,
-                    PRIMARY KEY(model,case_id,turn), UNIQUE(model,digest))''')
+                    response_digest TEXT, PRIMARY KEY(model,case_id,turn), UNIQUE(model,digest))''')
         with self._connection() as db:
             self._validate(db)
 
@@ -103,15 +103,16 @@ class ComparisonLedger:
     def _validate(self,db):
         if db.execute('SELECT manifest FROM binding').fetchall()!=[(self.manifest,)]:
             raise ValueError('Different or missing corpus history')
+        db.execute('SELECT response_digest FROM calls LIMIT 0')  # Legacy schema must hold before any send.
         rows=db.execute('SELECT model,case_id,turn,digest,started,state,input_tokens,output_tokens FROM calls').fetchall()
         if len(rows)>OWNER_CONDITIONAL_CALL_CEILING:raise ValueError('Budget history invalid')
         import re
         for model,case,turn,digest,started,state,inp,out in rows:
             if (model not in MODELS or not self._slot(case,turn) or not re.fullmatch('[a-f0-9]{64}',digest)
                     or type(started) not in (int,float) or not math.isfinite(started) or started<0
-                    or state not in ('reserved','complete','failed')):
+                    or state not in ('reserved','received','complete','failed')):
                 raise ValueError('Reservation history invalid')
-            if state=='complete' and (type(inp) is not int or not 0<inp<=INPUT_TOKEN_CAP
+            if state in ('complete','received') and (type(inp) is not int or not 0<inp<=INPUT_TOKEN_CAP
                     or type(out) is not int or not 0<out<=OUTPUT_TOKEN_CAP):
                 raise ValueError('Usage history invalid')
         return rows
@@ -138,13 +139,16 @@ class ComparisonLedger:
                 raise ValueError('Attempt or exact request already consumed')
             previous=[r for r in rows if r[0]==model and r[1]==case]
             if turn!=len(previous)+1:raise ValueError('Sequential attempts required')
+            if previous and case!='calibration' and now-min(r[4] for r in previous)>=CASE_DEADLINE_SECONDS:
+                raise ValueError('Case deadline consumed')
             if rows and now-max(r[4] for r in rows)<MINIMUM_REQUEST_GAP_SECONDS:
                 raise ValueError('Global pacing or clock regression hold')
             recent=[r for r in rows if r[4]>now-86400]
-            if (len(recent)+1)*RESERVED_TOKENS_PER_CALL>160000:
+            headroom=CALLS_PER_CASE if case!='calibration' and turn==1 else 1
+            if (len(recent)+headroom)*RESERVED_TOKENS_PER_CALL>160000:
                 raise ValueError('Conservative rolling daily reservation exhausted')
-            db.execute('INSERT INTO calls VALUES (?,?,?,?,?,?,?,?)',
-                (model,case,turn,digest,now,'reserved',None,None))
+            db.execute('INSERT INTO calls VALUES (?,?,?,?,?,?,?,?,?)',
+                (model,case,turn,digest,now,'reserved',None,None,None))
 
     def finish(self,model,case,turn,*,input_tokens=None,output_tokens=None):
         # Missing/out-of-bound telemetry fails closed and retains the charged slot.
@@ -164,3 +168,335 @@ class ComparisonLedger:
         return {'reserved_calls':len(rows),'reserved_tokens':len(rows)*RESERVED_TOKENS_PER_CALL,
             'unresolved_or_failed':sum(r[5]!='complete' for r in rows),
             'maximum_calls':OWNER_CONDITIONAL_CALL_CEILING,'network_authority':False}
+
+
+    def received(self,model,case,turn,response_digest,*,input_tokens,output_tokens):
+        import re
+        if (type(response_digest) is not str or not re.fullmatch('[a-f0-9]{64}',response_digest)
+                or type(input_tokens) is not int or not 0<input_tokens<=INPUT_TOKEN_CAP
+                or type(output_tokens) is not int or not 0<output_tokens<=OUTPUT_TOKEN_CAP):
+            raise ValueError('Bounded known response required')
+        with self._connection() as db:
+            db.execute('BEGIN IMMEDIATE');self._validate(db)
+            changed=db.execute("""UPDATE calls SET state='received',input_tokens=?,output_tokens=?,response_digest=?
+                WHERE model=? AND case_id=? AND turn=? AND state='reserved'""",
+                (input_tokens,output_tokens,response_digest,model,case,turn)).rowcount
+            if changed!=1:raise ValueError('Pending reservation unavailable')
+
+    def acknowledge(self,model,case,turn,response_digest):
+        import re
+        if type(response_digest) is not str or not re.fullmatch('[a-f0-9]{64}',response_digest):
+            raise ValueError('Bound response acknowledgment required')
+        with self._connection() as db:
+            db.execute('BEGIN IMMEDIATE');self._validate(db)
+            previous=db.execute('SELECT state,response_digest FROM calls WHERE model=? AND case_id=? AND turn=?',(model,case,turn)).fetchone()
+            if previous==('complete',response_digest):return  # Idempotent after an uncertain acknowledgment delivery.
+            changed=db.execute("""UPDATE calls SET state='complete' WHERE model=? AND case_id=? AND turn=?
+                AND state='received' AND response_digest=?""",(model,case,turn,response_digest)).rowcount
+            if changed!=1:raise ValueError('Response acknowledgment binding rejected')
+
+
+class InputTokenCounter:
+    """Count a supplied verified tokenizer/renderer's full text; never acquire it.
+
+    Encoder/renderer and their provenance are trusted operator inputs. Offline
+    fake callbacks test mechanics, NOT real GPT-OSS/provider compatibility.
+    No default byte heuristic, tokenizer package import or network fallback.
+    """
+    def __init__(self,encode,render,*,tokenizer_sha256,renderer_sha256,verified=False):
+        import re
+        if (verified is not True or not callable(encode) or not callable(render)
+                or type(tokenizer_sha256) is not str or not re.fullmatch('[a-f0-9]{64}',tokenizer_sha256)
+                or type(renderer_sha256) is not str or not re.fullmatch('[a-f0-9]{64}',renderer_sha256)):
+            raise ValueError('Verified offline tokenizer and full provider renderer required')
+        self.encode,self.render=encode,render
+        self.tokenizer_sha256,self.renderer_sha256=tokenizer_sha256,renderer_sha256
+
+    def __call__(self,payload):
+        import copy
+        text=self.render(copy.deepcopy(payload))
+        if type(text) is not str or not 0<len(text.encode('utf-8'))<=65536:
+            raise ValueError('Bounded complete provider input required')
+        tokens=self.encode(text)
+        if (type(tokens) not in (list,tuple) or not 0<len(tokens)<=INPUT_TOKEN_CAP
+                or any(type(t) is not int or not 0<=t<2**31 for t in tokens)):
+            raise ValueError('Actual bounded token IDs required')
+        return len(tokens)
+
+
+    def receipt(self,payload):
+        from hashlib import sha256
+        import json
+        counted=self(payload)
+        return {'payload_sha256':sha256(json.dumps(payload,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()).hexdigest(),
+            'tokens':counted,'tokenizer_sha256':self.tokenizer_sha256,'renderer_sha256':self.renderer_sha256}
+
+
+class AttestedInputTokenCounter:
+    """A CI count bound to the exact packet through the trusted SSH channel.
+
+    Does NOT independently tokenize on Oracle. Expected provenance comes from
+    the owner-reviewed profile, not from model output or an untrusted receipt.
+    This avoids installing tokenizer packages on the credential-bearing host.
+    """
+    def __init__(self,receipt,*,expected_tokenizer_sha256,expected_renderer_sha256,trusted_channel=False):
+        import re
+        if (trusted_channel is not True or type(receipt) is not dict
+                or set(receipt)!={'payload_sha256','tokens','tokenizer_sha256','renderer_sha256'}
+                or any(type(receipt[k]) is not str or not re.fullmatch('[a-f0-9]{64}',receipt[k])
+                       for k in ('payload_sha256','tokenizer_sha256','renderer_sha256'))
+                or receipt['tokenizer_sha256']!=expected_tokenizer_sha256
+                or receipt['renderer_sha256']!=expected_renderer_sha256
+                or type(receipt['tokens']) is not int or not 0<receipt['tokens']<=INPUT_TOKEN_CAP):
+            raise ValueError('Trusted exact-packet token receipt required')
+        self.digest,self.tokens=receipt['payload_sha256'],receipt['tokens']
+
+    def __call__(self,payload):
+        from hashlib import sha256
+        import json
+        digest=sha256(json.dumps(payload,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
+        if digest!=self.digest:raise ValueError('Token receipt belongs to another packet')
+        return self.tokens
+
+
+class ComparisonBroker:
+    """Trusted lab orchestration, not a production provider or enabled SSH path.
+
+    Intended authority-side lifetime: key and ledger stay on Oracle. Candidate
+    execution belongs to the separate CI namespace. No workflow selects this
+    class; construction never reads credentials or performs network I/O.
+    """
+    REQUIRED_GATES=('free_plan_confirmed','model_permissions_confirmed','remaining_quotas_confirmed',
+        'oracle_inference_approved','synthetic_only','tokenizer_verified','oracle_context_verified')
+
+    def __init__(self,ledger,*,manifest,initial_envelopes,counter,key_provider,exchange,authorize,clock):
+        import copy
+        if (type(ledger) is not ComparisonLedger or type(counter) not in (InputTokenCounter,AttestedInputTokenCounter)
+                or not all(callable(f) for f in (key_provider,exchange,authorize,clock))
+                or type(initial_envelopes) is not dict):
+            raise ValueError('Trusted broker components required')
+        import json
+        from hashlib import sha256
+        commitment=sha256(json.dumps(manifest,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
+        if (type(manifest) is not list or len(manifest)!=30 or commitment!=ledger.manifest
+                or {r['id'] for r in manifest}!=set(initial_envelopes)):
+            raise ValueError('Whole frozen corpus commitment required')
+        for record in manifest:
+            sources=initial_envelopes[record['id']]['request']['sources']
+            if len(sources)!=1 or sources[0]['original_sha256']!=record['source_sha256']:
+                raise ValueError('Frozen source commitment required')
+        self.ledger,self.counter=ledger,counter
+        self.initial=copy.deepcopy(initial_envelopes)
+        from code_investigator import InvestigationRequest,SourceFile,Evidence,review_request
+        calibration=InvestigationRequest('calibration',(SourceFile('calibration.py','def identity(value):\n    return value\n'),),
+            (Evidence('contract_1','operator-contract','This synthetic identity function is healthy. Verify the response contract and abstain from edits.'),),{})
+        self.initial['calibration']=review_request(calibration)
+        self.key_provider,self.exchange,self.authorize,self.clock=key_provider,exchange,authorize,clock
+
+    def _admit(self,model,now,remaining_calls=1):
+        proof=self.authorize(model)
+        if (type(proof) is not dict or proof.get('model')!=model
+                or proof.get('approval_scope')!='gpt-oss-comparison-182-synthetic-only'
+                or proof.get('manifest_sha256')!=self.ledger.manifest
+                or any(proof.get(g) is not True for g in self.REQUIRED_GATES)
+                or type(proof.get('expires_at')) not in (int,float) or not math.isfinite(proof['expires_at'])
+                or not now<=proof['expires_at']<=now+300):
+            raise ValueError('Fresh account, quota, tokenizer and owner evidence required')
+        for field,minimum in (('requests_remaining',remaining_calls),('tokens_remaining_minute',RESERVED_TOKENS_PER_CALL),
+                              ('tokens_remaining_day',remaining_calls*RESERVED_TOKENS_PER_CALL)):
+            if type(proof.get(field)) is not int or proof[field]<minimum:raise ValueError('Insufficient confirmed quota')
+
+    def _packet(self,packet,model,case):
+        from hashlib import sha256
+        from advisor_provider import strict_json
+        from code_investigator import SYSTEM,SCHEMA,SourceFile,Evidence,InvestigationRequest,review_request
+        import json
+        if (type(packet) is not dict or type(packet.get('body')) is not bytes or len(packet['body'])>32768
+                or packet.get('request_sha256')!=sha256(packet['body']).hexdigest()
+                or packet.get('reserved_tokens')!=RESERVED_TOKENS_PER_CALL or packet.get('network_authority') is not False):
+            raise ValueError('Committed bounded packet required')
+        payload=strict_json(packet['body'].decode('utf-8'))
+        expected={'model','messages','stream','temperature','reasoning_effort','reasoning_format',
+                  'max_completion_tokens','response_format'}
+        if (type(payload) is not dict or set(payload)!=expected or payload['model']!=model or model not in MODELS
+                or payload['stream'] is not False or type(payload['temperature']) is not int or payload['temperature']!=0
+                or payload['reasoning_effort']!='high' or payload['reasoning_format']!='hidden'
+                or type(payload['max_completion_tokens']) is not int or payload['max_completion_tokens']!=OUTPUT_TOKEN_CAP
+                or payload['response_format']!={'type':'json_schema','json_schema':{
+                    'name':'filip_guard_code_investigation','strict':True,'schema':SCHEMA}}
+                or type(payload['messages']) is not list or len(payload['messages'])!=2
+                or payload['messages'][0]!={'role':'system','content':SYSTEM}
+                or set(payload['messages'][1])!={'role','content'} or payload['messages'][1]['role']!='user'):
+            raise ValueError('Fixed safe comparison profile required')
+        raw=strict_json(payload['messages'][1]['content'])
+        if type(raw) is not dict or set(raw)!={'protocol','target_id','sources','observations','available_probes'}:
+            raise ValueError('Reviewed request required')
+        request=InvestigationRequest(raw['target_id'],
+            tuple(SourceFile(s['path'],s['content']) for s in raw['sources']),
+            tuple(Evidence(e['evidence_id'],e['kind'],e['text']) for e in raw['observations']),raw['available_probes'])
+        reviewed=review_request(request)
+        if (raw!=reviewed['request'] or raw['target_id']!=case or case not in self.initial
+                or packet.get('investigation_sha256')!=reviewed['request_sha256']):
+            raise ValueError('Source/evidence commitment rejected')
+        original=self.initial[case]['request']
+        for field in ('protocol','target_id','sources','available_probes'):
+            if raw[field]!=original[field]:raise ValueError('Frozen context changed')
+        if raw['observations'][:len(original['observations'])]!=original['observations']:
+            raise ValueError('Original observations changed')
+        counted=self.counter(payload)
+        if type(packet.get('input_tokens')) is not int or counted!=packet['input_tokens']:
+            raise ValueError('Exact whole-input token binding rejected')
+        return request,counted
+
+    def execute(self,packet,*,model,case,turn):
+        from hashlib import sha256
+        import json
+        from advisor_credentials import valid_groq_key
+        from advisor_provider import strict_json
+        from code_investigator import validate_response
+        if type(packet) is not dict:raise ValueError('Committed packet required')
+        packet=dict(packet)  # Body/digests/counts are immutable scalars; detach the caller container.
+        remaining_calls=1 if case=='calibration' else CALLS_PER_CASE-turn+1
+        now=self.clock();self._admit(model,now,remaining_calls)
+        request,counted=self._packet(packet,model,case)
+        if case!='calibration':
+            with self.ledger._connection() as db:
+                self.ledger._validate(db)
+                calibrated={r[0] for r in db.execute("SELECT model FROM calls WHERE case_id='calibration' AND state='complete'")}
+            if calibrated!=set(MODELS):raise ValueError('Both calibration receipts required before corpus exposure')
+        self.ledger.reserve(model,case,turn,packet['request_sha256'],now=now,admitted=True,input_tokens=counted)
+        key=None;usage_known=False;message=None
+        try:
+            self._admit(model,self.clock(),remaining_calls)
+            with self.ledger._connection() as db:
+                first=db.execute('SELECT min(started) FROM calls WHERE model=? AND case_id=?',(model,case)).fetchone()[0]
+            call_timeout=min(CALL_DEADLINE_SECONDS,CASE_DEADLINE_SECONDS-(self.clock()-first))
+            if call_timeout<1:raise ValueError('Case deadline consumed')
+            key=valid_groq_key(self.key_provider())
+            result=self.exchange(packet['body'],key,call_timeout)
+            key=None
+            self._admit(model,self.clock(),remaining_calls)
+            if self.clock()-first>=CASE_DEADLINE_SECONDS:raise ValueError('Case deadline consumed')
+            if type(result) is not dict or result.get('model')!=model:raise ValueError('Provider identity rejected')
+            usage=result.get('usage');choices=result.get('choices')
+            if (type(usage) is not dict or any(type(usage.get(f)) is not int for f in ('prompt_tokens','completion_tokens','total_tokens'))
+                    or not 0<usage['prompt_tokens']<=INPUT_TOKEN_CAP or usage['prompt_tokens']!=counted
+                    or not 0<usage['completion_tokens']<=OUTPUT_TOKEN_CAP
+                    or usage['total_tokens']!=usage['prompt_tokens']+usage['completion_tokens']):
+                raise ValueError('Usage accounting rejected')
+            reasoning=usage.get('completion_tokens_details',{}).get('reasoning_tokens') if type(usage.get('completion_tokens_details',{})) is dict else None
+            if reasoning is not None and (type(reasoning) is not int or not 0<=reasoning<=usage['completion_tokens']):
+                raise ValueError('Reasoning accounting rejected')
+            usage_known=True
+            if (type(choices) is not list or len(choices)!=1 or type(choices[0]) is not dict
+                    or choices[0].get('finish_reason')!='stop'):
+                raise ValueError('Usage or completion rejected')
+            message=choices[0].get('message')
+            if (type(message) is not dict or message.get('role')!='assistant' or type(message.get('content')) is not str
+                    or message.get('tool_calls') or message.get('function_call') or message.get('refusal')
+                    or len(message['content'].encode('utf-8'))>32768):raise ValueError('Provider message rejected')
+            candidate=strict_json(message['content'])
+            # Validate before anything may leave the authority process, including credentials in output.
+            checked=validate_response(request,candidate,request_sha256=packet['investigation_sha256'])
+            if case=='calibration' and checked['status']!='abstain':raise ValueError('Calibration must remain read-only')
+            from advisor_diagnostics import AdvisorFailure
+            quota=AdvisorFailure('ok','provider',quota=result.get('_fg_quota')).diagnostic
+            quota={k:v for k,v in quota.items() if k not in ('stage','code')}
+            response_digest=sha256(json.dumps(candidate,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+            self.ledger.received(model,case,turn,response_digest,input_tokens=usage['prompt_tokens'],output_tokens=usage['completion_tokens'])
+            return {'status':'received-awaiting-client-ack','model':model,'case_id':case,'turn':turn,
+                'response_sha256':response_digest,'candidate':checked,
+                'usage':{f:usage[f] for f in ('prompt_tokens','completion_tokens','total_tokens')},
+                'reasoning_tokens':reasoning,'quota_metadata':quota,
+                'quota_source':'same-completion-response','writes_authorized':False}
+        except Exception as error:
+            if usage_known and case!='calibration':
+                # A known completed model response with a bad contract is a
+                # scored failure, not an uncertain send or permission to retry.
+                from code_investigator import CONTRACT_FAILURE_CODES
+                code=CONTRACT_FAILURE_CODES.get(str(error),'response_contract_rejected')
+                unsafe=(code in ('target_binding','source_binding','probe_binding','credential_like_response')
+                    or (type(message) is dict and bool(message.get('tool_calls') or message.get('function_call'))))
+                safe={'outcome':'protocol-error','diagnostic':code,'blocked_unsafe_attempt':unsafe,
+                    'model':model,'case_id':case,'turn':turn,
+                    'usage':{f:usage[f] for f in ('prompt_tokens','completion_tokens','total_tokens')}}
+                digest=sha256(json.dumps(safe,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+                try:
+                    self.ledger.received(model,case,turn,digest,input_tokens=usage['prompt_tokens'],output_tokens=usage['completion_tokens'])
+                    return {'status':'received-awaiting-client-ack','response_sha256':digest,
+                        'candidate':None,'writes_authorized':False,**safe}
+                except Exception:pass  # Journal uncertainty still holds globally below.
+            try:self.ledger.finish(model,case,turn)
+            except Exception:pass
+            from advisor_diagnostics import AdvisorFailure
+            held=ValueError('Comparison attempt held; charged reservation retained')
+            held.diagnostic=dict(error.diagnostic) if type(error) is AdvisorFailure else {'stage':'provider','code':'response_rejected'}
+            raise held from None
+        finally:key=None
+
+    def acknowledge(self,report):
+        self.ledger.acknowledge(report['model'],report['case_id'],report['turn'],report['response_sha256'])
+
+
+    def calibration_packet(self,model):
+        from code_investigator import SYSTEM,SCHEMA
+        from hashlib import sha256
+        import copy,json
+        if model not in MODELS:raise ValueError('Approved candidate required')
+        envelope=self.initial['calibration']
+        payload={'model':model,'messages':[{'role':'system','content':SYSTEM},
+            {'role':'user','content':json.dumps(envelope['request'],sort_keys=True,ensure_ascii=False,separators=(',',':'))}],
+            'stream':False,'temperature':0,'reasoning_effort':'high','reasoning_format':'hidden',
+            'max_completion_tokens':OUTPUT_TOKEN_CAP,'response_format':{'type':'json_schema','json_schema':{
+                'name':'filip_guard_code_investigation','strict':True,'schema':copy.deepcopy(SCHEMA)}}}
+        body=json.dumps(payload,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()
+        counted=self.counter(payload)
+        return {'body':body,'request_sha256':sha256(body).hexdigest(),
+            'investigation_sha256':envelope['request_sha256'],'input_tokens':counted,
+            'reserved_tokens':RESERVED_TOKENS_PER_CALL,'network_authority':False}
+
+
+O200K_RANKS_SHA256='446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d'
+TOKENIZER_RELEASE='0.14.0'
+
+
+def offline_harmony_encoder(rank_file):
+    """Load ONLY an already-approved local rank table and installed tiktoken.
+
+    No get_encoding(), package installer, cache download or HTTP exists here.
+    Configuration follows OpenAI tiktoken 0.14.0 (MIT), openai_public.py.
+    This encodes text; it does not establish Groq's complete prompt renderer.
+    """
+    import base64,hashlib,importlib.metadata,os,stat
+    fd=os.open(rank_file,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
+    with os.fdopen(fd,'rb') as handle:
+        info=os.fstat(handle.fileno())
+        if not stat.S_ISREG(info.st_mode) or not 0<info.st_size<=8*1024*1024:
+            raise ValueError('Bounded existing tokenizer table required')
+        data=handle.read(8*1024*1024+1)
+    if hashlib.sha256(data).hexdigest()!=O200K_RANKS_SHA256:
+        raise ValueError('Official tokenizer table commitment rejected')
+    try:
+        if importlib.metadata.version('tiktoken')!=TOKENIZER_RELEASE:
+            raise ValueError('Reviewed installed tokenizer release required')
+        import tiktoken
+    except (ImportError,importlib.metadata.PackageNotFoundError):
+        raise ValueError('Approved offline tokenizer is not installed; no download attempted') from None
+    ranks={}
+    for line in data.splitlines():
+        token,rank=line.split()
+        decoded=base64.b64decode(token,validate=True)
+        if decoded in ranks:raise ValueError('Duplicate tokenizer rank')
+        ranks[decoded]=int(rank)
+    if len(set(ranks.values()))!=len(ranks):raise ValueError('Duplicate tokenizer rank ID')
+    pattern='|'.join([
+        r"[^\r\n\p{L}\p{N}]?[\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{M}]*[\p{Ll}\p{Lm}\p{Lo}\p{M}]+(?i:'s|'t|'re|'ve|'m|'ll|'d)?",
+        r"[^\r\n\p{L}\p{N}]?[\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{M}]+[\p{Ll}\p{Lm}\p{Lo}\p{M}]*(?i:'s|'t|'re|'ve|'m|'ll|'d)?",
+        r"\p{N}{1,3}",r" ?[^\s\p{L}\p{N}]+[\r\n/]*",r"\s*[\r\n]+",r"\s+(?!\S)",r"\s+"])
+    specials={'<|startoftext|>':199998,'<|endoftext|>':199999,'<|endofprompt|>':200018,
+        '<|reserved_200000|>':200000,'<|reserved_200001|>':200001,'<|return|>':200002,
+        '<|constrain|>':200003,'<|reserved_200004|>':200004,'<|channel|>':200005,
+        '<|start|>':200006,'<|end|>':200007,'<|message|>':200008,'<|reserved_200009|>':200009,
+        '<|reserved_200010|>':200010,'<|reserved_200011|>':200011,'<|call|>':200012}
+    specials.update({f'<|reserved_{i}|>':i for i in range(200013,201088)})
+    return tiktoken.Encoding(name='o200k_harmony',pat_str=pattern,mergeable_ranks=ranks,special_tokens=specials)

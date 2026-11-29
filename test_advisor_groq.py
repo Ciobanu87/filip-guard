@@ -108,3 +108,48 @@ class GroqProviderTests(unittest.TestCase):
                 self.assertEqual(ContextualAdvisor(path,provider,clock=lambda:101).analyze(ROWS,CONTEXT,scope='c'*32+':'+'d'*32)['status'],'rate-limit')
                 self.assertEqual(ContextualAdvisor(path,provider,clock=lambda:161).analyze(ROWS,CONTEXT,scope='c'*32+':'+'d'*32)['status'],'model-assisted')
                 self.assertEqual(network.call_count,2)
+
+
+class ComparisonTransportTests(unittest.TestCase):
+    def body(self,**changes):
+        data={'model':'openai/gpt-oss-120b','stream':False,'reasoning_effort':'high','max_completion_tokens':4096}
+        data.update(changes);return json.dumps(data).encode()
+
+    def test_comparison_uses_fixed_verified_host_with_sixty_second_bound(self):
+        from advisor_groq import comparison_exchange
+        reply=response();reply['model']='openai/gpt-oss-120b'
+        socket=Mock();socket.recv.side_effect=[raw_response(body=reply)]
+        with patch('advisor_groq.create_verified_connection',return_value=socket) as connect:
+            self.assertEqual(comparison_exchange(self.body(),KEY,60)['model'],reply['model'])
+        connect.assert_called_once_with('api.groq.com',timeout=60)
+        self.assertTrue(socket.sendall.call_args.args[0].startswith(b'POST /openai/v1/chat/completions HTTP/1.1'))
+        socket.close.assert_called_once()
+
+    def test_qwen_public_transport_and_factory_cannot_expand_to_comparison_profile(self):
+        with patch('advisor_groq.create_verified_connection') as connect:
+            with self.assertRaises(ValueError):cloud_exchange(b'{}',KEY,60)
+            for model in ('openai/gpt-oss-20b','openai/gpt-oss-120b'):
+                with self.assertRaises(ValueError):GroqFreeProvider(lambda:KEY,model=model,free_plan_confirmed=True,data_consent=True)
+            connect.assert_not_called()
+
+    def test_wrong_model_profile_or_timeout_rejected_before_socket(self):
+        from advisor_groq import comparison_exchange
+        with patch('advisor_groq.create_verified_connection') as connect:
+            for body,timeout in ((self.body(model=MODEL),60),(self.body(reasoning_effort='none'),60),
+                                 (self.body(stream=True),60),(self.body(max_completion_tokens=True),60),
+                                 (self.body(),True),(self.body(),61)):
+                with self.assertRaises(ValueError):comparison_exchange(body,KEY,timeout)
+            connect.assert_not_called()
+
+    def test_official_permission_errors_are_allowlisted_without_raw_error_text(self):
+        from advisor_groq import comparison_exchange
+        for code in ('model_permission_blocked_org','model_permission_blocked_project'):
+            socket=Mock();socket.recv.side_effect=[raw_response(403,{'error':{'code':code,'type':'permissions_error','message':KEY}})]
+            with patch('advisor_groq.create_verified_connection',return_value=socket) as connect,self.assertRaises(ProviderUnavailable) as caught:
+                comparison_exchange(self.body(),KEY,60)
+            self.assertEqual(caught.exception.diagnostic['provider_code'],code)
+            self.assertEqual(caught.exception.diagnostic['provider_type'],'permissions_error')
+            self.assertNotIn(KEY,str(caught.exception));connect.assert_called_once();socket.close.assert_called_once()
+
+
+if __name__=='__main__':unittest.main()

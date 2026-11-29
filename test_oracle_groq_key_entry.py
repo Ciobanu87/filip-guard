@@ -134,4 +134,34 @@ class GroqCatalogueMetadataTests(unittest.TestCase):
             self.assertIn(' --comparison-catalogue',text)
 
 
+
+class ComparisonMemoryBundleTests(unittest.TestCase):
+    def test_pinned_bundle_loads_broker_in_child_without_network_key_or_install(self):
+        import json,subprocess,sys
+        import operations_oracle_groq_presence as operation
+        root=Path(__file__).parent
+        bundle,digest=operation.comparison_source_bundle(root)
+        self.assertEqual(len(bundle['modules']),9)
+        self.assertFalse(any('evaluator_only' in m['source'] for m in bundle['modules']))
+        code='''import json,socket,sys
+from operations_oracle_groq_presence import load_comparison_bundle
+bundle,digest=json.loads(sys.stdin.read())
+def deny(*a,**k):raise AssertionError('Network forbidden')
+socket.create_connection=deny;socket.getaddrinfo=deny
+runtime=load_comparison_bundle(bundle,expected_sha256=digest,trusted_source_approved=True)
+print(json.dumps({'broker_available':hasattr(runtime,'ComparisonBroker'),'network_calls':0,'key_reads':0}))
+'''
+        result=subprocess.run([sys.executable,'-B','-c',code],input=json.dumps([bundle,digest]),
+            cwd=root,capture_output=True,text=True,timeout=10,check=True)
+        self.assertEqual(json.loads(result.stdout),{'broker_available':True,'network_calls':0,'key_reads':0})
+
+    def test_missing_approval_or_changed_runtime_is_rejected_before_execution(self):
+        import copy
+        import operations_oracle_groq_presence as operation
+        bundle,digest=operation.comparison_source_bundle(Path(__file__).parent)
+        with self.assertRaises(ValueError):operation.load_comparison_bundle(bundle,expected_sha256=digest)
+        changed=copy.deepcopy(bundle);changed['modules'][0]['source']+='\nraise RuntimeError("must never execute")'
+        with self.assertRaises(ValueError):operation.load_comparison_bundle(changed,expected_sha256=digest,trusted_source_approved=True)
+
+
 if __name__=='__main__':unittest.main()

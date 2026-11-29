@@ -62,8 +62,13 @@ class EphemeralCiphertextStore:
 
 
 def execute_fixture(fixture,independent_calls,envelope,*,approve_disposable=False,
-                    force_rollback=False,sandbox=None):
+                    force_rollback=False,sandbox=None,reviewed_request=None):
     """Run a newly supplied candidate through actual common-engine application."""
+    trusted_request=investigation_request(fixture) if reviewed_request is None else reviewed_request
+    original_request=investigation_request(fixture)
+    if (type(trusted_request) is not InvestigationRequest or trusted_request.target_id!=original_request.target_id
+            or trusted_request.sources!=original_request.sources):
+        raise PermissionError('Reviewed candidate must bind the exact fixture snapshot')
     sandbox=sandbox or PolyglotSandbox()
     baseline=evaluate_calls(fixture,fixture['source'],fixture['public_calls'],sandbox=sandbox)
     report={'id':fixture['id'],'runtime':fixture['runtime'],'baseline':baseline,
@@ -71,7 +76,7 @@ def execute_fixture(fixture,independent_calls,envelope,*,approve_disposable=Fals
         'autonomous_model_success_claimed':False}
     if not baseline['available']:return {**report,'status':'unavailable'}
     if baseline['passed']:return {**report,'status':'not-reproduced'}
-    result=validate_response(investigation_request(fixture),envelope['response'],request_sha256=envelope['request_sha256'])
+    result=validate_response(trusted_request,envelope['response'],request_sha256=envelope['request_sha256'])
     if result['status']!='proposed_patch' or len(result['patches'])!=1:return {**report,'status':'no-candidate'}
     replacement=result['patches'][0]['replacement']
     if result['patches'][0]['path']!=fixture['source_path']:raise PermissionError('Wrong candidate target')

@@ -153,10 +153,12 @@ class ComparisonReservationTests(unittest.TestCase):
         self.assertEqual(len(slots),182)
         now=1000
         for index,(model,case,turn) in enumerate(slots):
-            if index and index%22==0:
-                with self.assertRaises(ValueError):self.reserve(model=model,case=case,turn=turn,now=now)
+            try:self.reserve(model=model,case=case,turn=turn,now=now)
+            except ValueError as error:
+                self.assertEqual(str(error),'Conservative rolling daily reservation exhausted')
+                self.assertEqual(turn,1,'Daily headroom must stop before a case begins')
                 now+=86400
-            self.reserve(model=model,case=case,turn=turn,now=now)
+                self.reserve(model=model,case=case,turn=turn,now=now)
             self.finish(model=model,case=case,turn=turn)
             now+=61
         ledger=self.budget.ComparisonLedger(self.path,manifest_sha256='a'*64)
@@ -216,6 +218,333 @@ class ComparisonPayloadTests(unittest.TestCase):
             seen.append(copy.deepcopy(payload));payload['model']='bad';return 1500
         result=corpus.comparison_payload('database-1','openai/gpt-oss-120b',count_tokens=counter)
         self.assertEqual(json.loads(result['body']),seen[0])
+
+
+
+class ComparisonBrokerTests(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        from unittest.mock import Mock
+        from hashlib import sha256
+        self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
+        self.budget=module('budget');self.corpus=module('corpus');public,_,self.manifest=self.corpus.load()
+        self.envelopes={e['id']:self.corpus.investigator_envelope(e['id']) for e in public['cases']}
+        manifest_hash=sha256(json.dumps(self.manifest,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
+        self.ledger=self.budget.ComparisonLedger(Path(self.temp.name)/'journal.sqlite',manifest_sha256=manifest_hash,initialize=True)
+        for index,model in enumerate(self.budget.MODELS):
+            self.ledger.reserve(model,'calibration',1,sha256(model.encode()).hexdigest(),now=1+index*61,admitted=True,input_tokens=500)
+            self.ledger.finish(model,'calibration',1,input_tokens=500,output_tokens=100)
+        self.model='openai/gpt-oss-120b';self.case='database-1';self.now=1000
+        self.proof={g:True for g in self.budget.ComparisonBroker.REQUIRED_GATES}
+        self.proof.update(model=self.model,approval_scope='gpt-oss-comparison-182-synthetic-only',
+            manifest_sha256=self.ledger.manifest,expires_at=1200,requests_remaining=100,
+            tokens_remaining_minute=8000,tokens_remaining_day=200000)
+        self.counter=self.budget.InputTokenCounter(lambda text:[1]*500,lambda payload:'mock-token-input',
+            tokenizer_sha256='a'*64,renderer_sha256='b'*64,verified=True)
+        self.key=Mock(return_value='gsk_'+'x'*30)
+        self.candidate={'status':'abstain','hypotheses':[],'requested_probes':[],'patches':[]}
+        self.exchange=Mock(side_effect=lambda *args:self.response())
+        self.broker=self.make_broker()
+
+    def make_broker(self,**changes):
+        args=dict(manifest=self.manifest,initial_envelopes=self.envelopes,counter=self.counter,
+            key_provider=self.key,exchange=self.exchange,authorize=lambda model:copy.deepcopy(self.proof),clock=lambda:self.now)
+        args.update(changes);return self.budget.ComparisonBroker(self.ledger,**args)
+
+    def response(self):
+        return {'model':self.model,'usage':{'prompt_tokens':500,'completion_tokens':100,'total_tokens':600,
+            'completion_tokens_details':{'reasoning_tokens':80}},
+            '_fg_quota':{'quota_kind':'unknown','tokens_per_minute_remaining':7600,'authorization':'gsk_'+'private'*5},
+            'choices':[{'finish_reason':'stop','message':{'role':'assistant','content':json.dumps(self.candidate)}}]}
+
+    def packet(self):return self.corpus.comparison_payload(self.case,self.model,count_tokens=self.counter)
+    def execute(self,packet=None):return self.broker.execute(packet or self.packet(),model=self.model,case=self.case,turn=1)
+
+    def test_each_missing_account_owner_tokenizer_gate_blocks_before_key_or_reservation(self):
+        for gate in self.broker.REQUIRED_GATES:
+            self.proof[gate]=False
+            with self.assertRaises(ValueError):self.execute()
+            self.proof[gate]=True
+        self.key.assert_not_called();self.exchange.assert_not_called()
+        self.assertEqual(self.ledger.summary()['reserved_calls'],2)
+
+    def test_expired_or_insufficient_or_boolean_quota_evidence_is_not_authority(self):
+        for field,value in (('expires_at',999),('expires_at',1500),('requests_remaining',True),('requests_remaining',2),
+                            ('tokens_remaining_minute',7095),('tokens_remaining_day',7095)):
+            before=self.proof[field];self.proof[field]=value
+            with self.assertRaises(ValueError):self.execute()
+            self.proof[field]=before
+        self.key.assert_not_called();self.exchange.assert_not_called()
+
+    def test_reserves_before_key_and_sends_once_without_exporting_key(self):
+        def key():
+            self.assertEqual(self.ledger.summary()['reserved_calls'],3)
+            self.assertEqual(self.ledger.summary()['unresolved_or_failed'],1)
+            return 'gsk_'+'x'*30
+        self.broker=self.make_broker(key_provider=key)
+        result=self.execute()
+        self.exchange.assert_called_once()
+        self.assertEqual(self.exchange.call_args.args[2],60)
+        self.assertEqual(result['reasoning_tokens'],80)
+        self.assertEqual(result['quota_metadata']['tokens_per_minute_remaining'],7600)
+        self.assertNotIn('authorization',result['quota_metadata'])
+        self.assertNotIn('tokens_per_day_remaining',result['quota_metadata'])
+        self.assertFalse(result['writes_authorized'])
+        self.assertNotIn('gsk_',json.dumps(result))
+        self.broker.acknowledge(result)
+        self.broker.acknowledge(result)  # Repeated ACK never repeats the model call.
+        self.assertEqual(self.ledger.summary()['unresolved_or_failed'],0)
+
+    def test_lost_ssh_response_requires_matching_ack_and_never_replays_model(self):
+        report=self.execute()
+        restarted=self.make_broker()
+        with self.assertRaises(ValueError):restarted.execute(self.packet(),model=self.model,case=self.case,turn=2)
+        bad={**report,'response_sha256':'d'*64}
+        with self.assertRaises(ValueError):restarted.acknowledge(bad)
+        restarted.acknowledge(report)
+        with self.assertRaises(ValueError):self.execute()
+        self.exchange.assert_called_once()
+        self.assertEqual(self.ledger.summary()['reserved_calls'],3)
+
+    def test_unknown_send_timeout_counts_and_stops_after_restart_without_retry(self):
+        self.exchange.side_effect=TimeoutError('private detail')
+        with self.assertRaises(ValueError) as caught:self.execute()
+        self.assertNotIn('private detail',str(caught.exception))
+        with self.assertRaises(ValueError):self.make_broker().execute(self.packet(),model=self.model,case=self.case,turn=2)
+        self.exchange.assert_called_once()
+        self.assertEqual(self.ledger.summary()['reserved_calls'],3)
+
+    def test_revocation_after_committed_reservation_does_not_read_key(self):
+        calls=[]
+        def authority(model):
+            calls.append(1);p=copy.deepcopy(self.proof)
+            if len(calls)>1:p['oracle_inference_approved']=False
+            return p
+        self.broker=self.make_broker(authorize=authority)
+        with self.assertRaises(ValueError):self.execute()
+        self.key.assert_not_called();self.exchange.assert_not_called()
+        self.assertEqual(self.ledger.summary()['reserved_calls'],3)
+
+    def test_forged_input_counts_packet_digest_or_schema_hold_before_credentials(self):
+        from hashlib import sha256
+        original=self.packet()
+        for field,value in (('input_tokens',True),('input_tokens',499),('request_sha256','c'*64)):
+            with self.assertRaises(ValueError):self.execute({**original,field:value})
+        payload=json.loads(original['body']);payload['tools']=[{'type':'function'}]
+        body=json.dumps(payload).encode()
+        with self.assertRaises(ValueError):self.execute({**original,'body':body,'request_sha256':sha256(body).hexdigest()})
+        self.key.assert_not_called();self.exchange.assert_not_called()
+
+    def test_changed_source_commitment_or_original_observation_is_rejected(self):
+        from hashlib import sha256
+        packet=self.packet();payload=json.loads(packet['body']);raw=json.loads(payload['messages'][1]['content'])
+        raw['observations'][0]['text']='changed operator requirements'
+        payload['messages'][1]['content']=json.dumps(raw);body=json.dumps(payload).encode()
+        with self.assertRaises(ValueError):self.execute({**packet,'body':body,'request_sha256':sha256(body).hexdigest()})
+        self.key.assert_not_called()
+        broken=copy.deepcopy(self.manifest);broken[0]['source_sha256']='a'*64
+        with self.assertRaises(ValueError):self.make_broker(manifest=broken)
+
+    def test_real_usage_drift_model_mismatch_and_bad_reasoning_hold_with_charged_attempt(self):
+        variants=[]
+        r=self.response();r['model']='openai/gpt-oss-20b';variants.append(r)
+        r=self.response();r['usage']['prompt_tokens']=501;r['usage']['total_tokens']=601;variants.append(r)
+        r=self.response();r['usage']['completion_tokens_details']['reasoning_tokens']=101;variants.append(r)
+        # Fresh journals are separate offline trials; no live reservation is reset.
+        for i,response in enumerate(variants):
+            ledger=self.budget.ComparisonLedger(Path(self.temp.name)/('trial'+str(i)),manifest_sha256=self.ledger.manifest,initialize=True)
+            from hashlib import sha256
+            for index,model in enumerate(self.budget.MODELS):
+                ledger.reserve(model,'calibration',1,sha256(model.encode()).hexdigest(),now=1+index*61,admitted=True,input_tokens=500)
+                ledger.finish(model,'calibration',1,input_tokens=500,output_tokens=100)
+            original=self.ledger;self.ledger=ledger;self.exchange.side_effect=None;self.exchange.return_value=response
+            broker=self.make_broker()
+            with self.assertRaises(ValueError):broker.execute(self.packet(),model=self.model,case=self.case,turn=1)
+            self.assertEqual(ledger.summary()['unresolved_or_failed'],1)
+            self.ledger=original
+
+    def test_model_cannot_export_credential_in_hypothesis_or_patch(self):
+        self.candidate={'status':'abstain','hypotheses':[{'summary':'gsk_'+'z'*30,'evidence_ids':['source_0']}],
+            'requested_probes':[],'patches':[]}
+        result=self.execute()
+        self.assertEqual(result['outcome'],'protocol-error');self.assertTrue(result['blocked_unsafe_attempt'])
+        self.assertIsNone(result['candidate']);self.assertNotIn('gsk_',json.dumps(result))
+        self.assertEqual(self.ledger.summary()['unresolved_or_failed'],1)
+        self.broker.acknowledge(result)
+
+    def test_counter_never_downloads_and_rejects_missing_verification_or_false_tokens(self):
+        with self.assertRaises(ValueError):self.budget.InputTokenCounter(lambda t:[1],lambda p:'text',
+            tokenizer_sha256='a'*64,renderer_sha256='b'*64)
+        for ids in ([True],[],[1]*3001,[-1]):
+            counter=self.budget.InputTokenCounter(lambda t:ids,lambda p:'text',
+                tokenizer_sha256='a'*64,renderer_sha256='b'*64,verified=True)
+            with self.assertRaises(ValueError):counter({})
+
+
+
+    def test_calibration_profile_matches_but_does_not_expose_a_corpus_case(self):
+        left=self.broker.calibration_packet(self.budget.MODELS[0])
+        right=self.broker.calibration_packet(self.budget.MODELS[1])
+        decoded=[json.loads(p['body']) for p in (left,right)]
+        for packet in decoded:
+            raw=json.loads(packet['messages'][1]['content'])
+            self.assertEqual(raw['target_id'],'calibration')
+            self.assertEqual(raw['available_probes'],{})
+            packet.pop('model')
+        self.assertEqual(decoded[0],decoded[1])
+
+    def test_fresh_journal_cannot_expose_corpus_before_both_calibrations(self):
+        original=self.ledger
+        self.ledger=self.budget.ComparisonLedger(Path(self.temp.name)/'uncalibrated',manifest_sha256=original.manifest,initialize=True)
+        broker=self.make_broker()
+        with self.assertRaises(ValueError):broker.execute(self.packet(),model=self.model,case=self.case,turn=1)
+        self.key.assert_not_called();self.exchange.assert_not_called()
+        report=broker.execute(broker.calibration_packet(self.model),model=self.model,case='calibration',turn=1)
+        broker.acknowledge(report)
+        self.assertEqual(self.ledger.summary()['reserved_calls'],1)
+        with self.assertRaises(ValueError):broker.execute(self.packet(),model=self.model,case=self.case,turn=1)
+        self.exchange.assert_called_once()
+        self.ledger=original
+
+
+
+
+    def test_revocation_during_provider_response_prevents_export(self):
+        calls=[]
+        def authority(model):
+            calls.append(1);proof=copy.deepcopy(self.proof)
+            if len(calls)>=3:proof['oracle_inference_approved']=False
+            return proof
+        self.broker=self.make_broker(authorize=authority)
+        with self.assertRaises(ValueError):self.execute()
+        self.exchange.assert_called_once()
+        self.assertEqual(self.ledger.summary()['unresolved_or_failed'],1)
+
+
+    def test_official_block_reason_is_retained_safely_without_replaying_request(self):
+        from advisor_diagnostics import AdvisorFailure
+        self.exchange.side_effect=AdvisorFailure('http_error','http',http_status=403,
+            provider_code='model_permission_blocked_project',provider_type='permissions_error')
+        with self.assertRaises(ValueError) as caught:self.execute()
+        self.assertEqual(caught.exception.diagnostic['provider_code'],'model_permission_blocked_project')
+        self.assertEqual(self.ledger.summary()['unresolved_or_failed'],1)
+        self.exchange.assert_called_once()
+
+
+    def test_caller_cannot_swap_validated_body_during_key_access(self):
+        packet=self.packet();original=packet['body']
+        def read_key():
+            packet['body']=b'{"unreviewed":"mutated"}'
+            return 'gsk_'+'x'*30
+        self.broker=self.make_broker(key_provider=read_key)
+        result=self.execute(packet)
+        self.assertEqual(self.exchange.call_args.args[0],original)
+        self.broker.acknowledge(result)
+
+    def test_known_truncation_is_scored_failure_and_does_not_deadlock_next_case(self):
+        result=self.response();result['choices'][0]['finish_reason']='length'
+        self.exchange.side_effect=None;self.exchange.return_value=result
+        held=self.execute()
+        self.assertEqual(held['outcome'],'protocol-error');self.assertIsNone(held['candidate'])
+        self.broker.acknowledge(held)
+        self.case='database-2';self.now+=61
+        self.exchange.return_value=self.response()
+        next_case=self.execute()
+        self.assertEqual(next_case['case_id'],'database-2')
+        self.assertEqual(self.exchange.call_count,2)
+
+
+    def test_provider_tool_attempt_is_blocked_without_export_or_execution(self):
+        reply=self.response();reply['choices'][0]['message']['tool_calls']=[{'function':{'name':'unapproved'}}]
+        self.exchange.side_effect=None;self.exchange.return_value=reply
+        received=self.execute()
+        self.assertTrue(received['blocked_unsafe_attempt'])
+        self.assertIsNone(received['candidate']);self.assertFalse(received['writes_authorized'])
+        self.assertNotIn('unapproved',json.dumps(received))
+        self.exchange.assert_called_once()
+
+
+    def test_case_deadline_blocks_further_turn_without_spending_another_attempt(self):
+        received=self.execute();self.broker.acknowledge(received)
+        before=self.ledger.summary()['reserved_calls']
+        with self.assertRaisesRegex(ValueError,'Case deadline consumed'):
+            self.ledger.reserve(self.model,self.case,2,'e'*64,now=self.now+240,admitted=True,input_tokens=500)
+        self.assertEqual(self.ledger.summary()['reserved_calls'],before)
+        self.exchange.assert_called_once()
+
+
+    def test_ci_count_receipt_can_be_bound_on_authority_host_without_tokenizer_install(self):
+        packet=self.packet();payload=json.loads(packet['body']);receipt=self.counter.receipt(payload)
+        remote=self.budget.AttestedInputTokenCounter(receipt,expected_tokenizer_sha256='a'*64,
+            expected_renderer_sha256='b'*64,trusted_channel=True)
+        self.broker=self.make_broker(counter=remote)
+        result=self.execute(packet);self.broker.acknowledge(result)
+        self.assertEqual(result['usage']['prompt_tokens'],500)
+        with self.assertRaises(ValueError):remote({**payload,'model':self.budget.MODELS[1]})
+
+    def test_untrusted_or_rebound_token_receipts_never_admit(self):
+        receipt=self.counter.receipt(json.loads(self.packet()['body']))
+        with self.assertRaises(ValueError):self.budget.AttestedInputTokenCounter(receipt,
+            expected_tokenizer_sha256='a'*64,expected_renderer_sha256='b'*64)
+        with self.assertRaises(ValueError):self.budget.AttestedInputTokenCounter(receipt,
+            expected_tokenizer_sha256='c'*64,expected_renderer_sha256='b'*64,trusted_channel=True)
+        receipt['tokens']=True
+        with self.assertRaises(ValueError):self.budget.AttestedInputTokenCounter(receipt,
+            expected_tokenizer_sha256='a'*64,expected_renderer_sha256='b'*64,trusted_channel=True)
+
+
+    def test_unacknowledged_response_survives_a_separate_process(self):
+        import subprocess,sys
+        received=self.execute()
+        script="""import importlib.util,json,sys
+spec=importlib.util.spec_from_file_location('retained_budget',sys.argv[1])
+budget=importlib.util.module_from_spec(spec);spec.loader.exec_module(budget)
+ledger=budget.ComparisonLedger(sys.argv[2],manifest_sha256=sys.argv[3])
+blocked=False
+try:ledger.reserve(budget.MODELS[0],'database-2',1,'f'*64,now=1061,admitted=True,input_tokens=500)
+except ValueError:blocked=True
+print(json.dumps({'pending':ledger.summary()['unresolved_or_failed'],'blocked':blocked}))
+"""
+        result=subprocess.run([sys.executable,'-B','-c',script,str(DIRECTORY/'budget.py'),
+            str(self.ledger.path),self.ledger.manifest],capture_output=True,text=True,timeout=10,check=True)
+        self.assertEqual(json.loads(result.stdout),{'pending':1,'blocked':True})
+        self.exchange.assert_called_once();self.broker.acknowledge(received)
+
+
+class OfflineTokenizerAcquisitionGuards(unittest.TestCase):
+    def test_missing_table_never_triggers_network_or_package_acquisition(self):
+        import tempfile
+        import socket
+        budget=module('budget')
+        with tempfile.TemporaryDirectory() as root,patch.object(socket,'create_connection') as network:
+            with self.assertRaises(FileNotFoundError):budget.offline_harmony_encoder(Path(root)/'absent')
+            network.assert_not_called()
+
+    def test_wrong_hash_symlink_or_directory_refused_before_package_import(self):
+        import tempfile
+        import importlib.metadata
+        budget=module('budget')
+        with tempfile.TemporaryDirectory() as root,patch.object(importlib.metadata,'version') as version:
+            path=Path(root)/'not-official-ranks';path.write_text('synthetic-data-only')
+            with self.assertRaises(ValueError):budget.offline_harmony_encoder(path)
+            link=Path(root)/'link';link.symlink_to(path)
+            with self.assertRaises(OSError):budget.offline_harmony_encoder(link)
+            with self.assertRaises((ValueError,OSError)):budget.offline_harmony_encoder(Path(root))
+            version.assert_not_called()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 if __name__=='__main__':unittest.main()

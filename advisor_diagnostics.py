@@ -13,8 +13,8 @@ class AdvisorFailure(ValueError,ProviderUnavailable):
             self.diagnostic['binding_reason']=binding_reason
         if type(http_status) is int and 100<=http_status<=599:self.diagnostic['http_status']=http_status
         if type(retry_after) in (int,float) and 0<=retry_after<=31*86400:self.diagnostic['retry_after_seconds']=retry_after
-        provider_codes={'json_validate_failed','invalid_api_key','rate_limit_exceeded','model_not_found','context_length_exceeded','invalid_json_schema','invalid_request_error'}
-        provider_types={'invalid_request_error','authentication_error','rate_limit_error','server_error','tokens'}
+        provider_codes={'json_validate_failed','invalid_api_key','rate_limit_exceeded','model_not_found','context_length_exceeded','invalid_json_schema','invalid_request_error','model_permission_blocked_org','model_permission_blocked_project'}
+        provider_types={'invalid_request_error','authentication_error','rate_limit_error','server_error','tokens','permissions_error'}
         if type(provider_code) is str and provider_code in provider_codes:self.diagnostic['provider_code']=provider_code
         if type(provider_type) is str and provider_type in provider_types:self.diagnostic['provider_type']=provider_type
         if type(quota) is dict:

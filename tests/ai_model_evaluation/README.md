@@ -22,3 +22,6 @@ The pack reuses 26 reviewed defect lineages and four new SQLite query instances.
 
 
 The existing budget.py also contains ComparisonLedger, a laboratory-only durable reservation primitive. It performs no network calls and loads no credential. Authorization, deterministic tokenization, account evidence and secure transport remain external prerequisites. It cannot be selected as a product provider or bypass the local-only investigator admission. See AI_EVALUATION_RUN_PLAN.md and ORACLE_COMPARISON_EXECUTION_PROPOSAL.md for implementation limits and the separately gated execution proposal.
+
+
+Current offline bridge: ComparisonBroker now joins exact committed requests, fresh trusted admission, the retained ledger, the fixed GPT-OSS transport and client response acknowledgments. Both calibration receipts are required before case exposure. Token receipts can be verified across the trusted CI/SSH boundary without installing a tokenizer on Oracle. offline_harmony_encoder loads only already approved local data/packages; none has been acquired here. The source-bundle and real namespace/common-engine integration tests do not imply actual inference or a ready hosted loop. See BROKER_PREPARATION_2026_11_29.md for blockers and limits; no Oracle job is enabled.
