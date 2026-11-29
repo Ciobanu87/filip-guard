@@ -17,10 +17,13 @@ from local_model_repair_validation import run_case,measured_profile
 
 
 def runtime_env(models):
-    return {'PATH':'/usr/bin:/bin','LANG':'C.UTF-8','OLLAMA_MODELS':str(models),
+    if not os.environ.get('HOME'):
+        raise RuntimeError('Existing CI home is required by the official runtime')
+    # Preserve the existing home unchanged; never substitute a task directory.
+    return {'HOME':os.environ['HOME'],**{'PATH':'/usr/bin:/bin','LANG':'C.UTF-8','OLLAMA_MODELS':str(models),
         'OLLAMA_HOST':'127.0.0.1:11434','OLLAMA_NO_CLOUD':'1','OLLAMA_KEEP_ALIVE':'0',
         'OLLAMA_NUM_PARALLEL':'1','OLLAMA_MAX_LOADED_MODELS':'1','OLLAMA_CONTEXT_LENGTH':'8192',
-        'CUDA_VISIBLE_DEVICES':'-1','GGML_VK_VISIBLE_DEVICES':'-1','GOMEMLIMIT':'4GiB'}
+        'CUDA_VISIBLE_DEVICES':'-1','GGML_VK_VISIBLE_DEVICES':'-1','GOMEMLIMIT':'4GiB'}}
 
 
 def daemon(binary,models,log):

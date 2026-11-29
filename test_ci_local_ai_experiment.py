@@ -33,6 +33,17 @@ class CIModelExperimentTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory,patch.dict('os.environ',{},clear=True),patch('urllib.request.urlopen') as network:
             with self.assertRaises(RuntimeError):prepare.acquire({},Path(directory))
         network.assert_not_called()
+    def test_runtime_preserves_existing_home_without_inheriting_credentials(self):
+        sys.path.insert(0,str(DIRECTORY))
+        try:runtime=module('ci_runtime_environment','experiment.py')
+        finally:sys.path.pop(0)
+        with patch.dict('os.environ',{'HOME':'/existing-ci-home','GROQ_API_KEY':'synthetic-canary'},clear=True):
+            environment=runtime.runtime_env(Path('/synthetic-models'))
+        self.assertEqual(environment['HOME'],'/existing-ci-home')
+        self.assertNotIn('GROQ_API_KEY',environment)
+        self.assertEqual(environment['OLLAMA_NO_CLOUD'],'1')
+        self.assertEqual(environment['OLLAMA_HOST'],'127.0.0.1:11434')
+
     def test_real_decode_schema_binds_only_identifiers_not_replacement(self):
         provider=OllamaProvider('qwen3:0.6b')
         with patch.object(provider,'generate',return_value=candidate()) as generate:
