@@ -2,8 +2,8 @@
   "schema": 1,
   "measured_on": "2026-11-29",
   "catalogue_scenarios": 100,
-  "repair_verified": 50,
-  "not_executed": 50,
+  "repair_verified": 53,
+  "not_executed": 47,
   "fresh_autonomous_inference_verified": true,
   "external_model_calls": 0,
   "production_active": false,
@@ -127,6 +127,34 @@
       "preflight": "separate-same-pinned-core-wordpress-fixture",
       "independent_performance_oracle": "caller-owned MySQL query observer rejects metric-only spoof before plan creation",
       "scope": "synthetic local REST rule and repeated count query in actual WordPress/MySQL, not arbitrary platform recovery"
+    },
+    {
+      "commit": "8316a6f551a5e55943c64947809eecf4a0c8c967",
+      "workflow_run": 46275171813,
+      "job_id": 141384680382,
+      "verified_case_ids": [
+        "WP-002",
+        "WP-013"
+      ],
+      "verified_repairs": 2,
+      "forced_recovery": [
+        "WP-002",
+        "WP-013"
+      ],
+      "preflight": "separate-same-pinned-core-wordpress-fixture",
+      "scope": "optional retired child-theme helper and allowlisted synthetic image metadata, preserving active theme/normal posts/valid image"
+    },
+    {
+      "commit": "8316a6f551a5e55943c64947809eecf4a0c8c967",
+      "workflow_run": 46275171813,
+      "job_id": 141384680579,
+      "verified_case_ids": [
+        "OPS-001"
+      ],
+      "verified_repairs": 1,
+      "forced_recovery": "OPS-001",
+      "scope": "loopback-only Python reverse proxy configuration; no nginx/Apache/systemd or live-host support",
+      "new_transactions_preserved": "reservation/payment arrive after encrypted config backup and conditional write"
     }
   ],
   "limitations": [
@@ -134,7 +162,7 @@
     "Synthetic Node transaction/upstream fixtures do not prove real pool/provider integration.",
     "Permission repair is additional evidence, not another catalogue scenario.",
     "Resource backups do not establish complete customer-database recovery.",
-    "50 catalogue scenarios remain unexecuted."
+    "47 catalogue scenarios remain unexecuted."
   ],
   "real_local_inference_completed": true,
   "autonomous_repairs_verified": 0,

@@ -4,7 +4,7 @@ The current COMPANY_MISSION.md, AI_MODEL_EVALUATION.md and ARCHITECTURE_PRINCIPL
 
 ## Demonstrated repair coverage
 
-50 distinct catalogue scenarios now have repair evidence: 36 function cases, nine browser cases, four actual WordPress cases and one controlled synthetic worker configuration case (OPS-005). There are 50 unexecuted scenarios. Case IDs and exact CI evidence are recorded in `tests/maintenance_100/validated_coverage.json`. Earlier counts are included, not additional repairs.
+53 distinct catalogue scenarios now have repair evidence: 36 function cases, nine browser cases, six actual WordPress cases and two controlled runtime configuration cases (OPS-001 and OPS-005). There are 47 unexecuted scenarios. Case IDs and exact CI evidence are recorded in `tests/maintenance_100/validated_coverage.json`. Earlier counts are included, not additional repairs.
 
 The separate actual Qwen3:0.6b experiment produced zero validated autonomous repairs from three fresh instances; it does not increase catalogue coverage. Its negative result is retained in `REAL_AI_RESULT_2026_11_29.md` and the sanitized JSON report.
 
@@ -17,10 +17,10 @@ The separate actual Qwen3:0.6b experiment produced zero validated autonomous rep
 | 3. Recent-change correlation | Bounded admitted source comparison exposes changed paths/hashes and observed-path overlap. No automatic causal claim or live Git/log collector. |
 | 4. Faithful lab | Exact measured runtime/component/configuration digest contract; mismatch/drift blocks local investigation. Actual WordPress code repairs additionally pass a separate same-core/same-runtime installation. Automatic complete customer-platform cloning is not implemented. |
 | 5. Granular recovery | Resource CAS/rollback and SQLite settings recovery preserve synthetic new orders/reservations/payments. Broad schema/data migrations and full commerce transaction recovery remain unproven. |
-| 6. Runtime environment repair | Approved JSON/SQLite settings repairs, cache TTL fixture and actual permission-only repair with content-preserving rollback. Controlled synthetic worker replacement is now tested with readiness before the old process stops and new transactions preserved. Live service/cron and arbitrary host repair remain unimplemented. |
+| 6. Runtime environment repair | Approved JSON/SQLite settings repairs, cache TTL fixture and actual permission-only repair with content-preserving rollback. Controlled synthetic worker replacement is now tested with readiness before the old process stops and new transactions preserved. Loopback Python reverse-proxy routing is also validated with the existing JSON adapter; this does not establish nginx/Apache/systemd support. Live service/cron and arbitrary host repair remain unimplemented. |
 | 7. Compatible technical memory | Reviewed provenance, compatibility/version tags, expiry and revocation also apply to failure memory. Recalled text grants no repair authority. |
 | 8. AI manipulation protection | Existing strict response/path/hash/probe contracts and isolated execution retained; retrieved knowledge, memory and change evidence remain untrusted data. No claim of universal injection resistance. |
-| 9. AI resource limits/reuse | Local loop uses retained shared ledger budget and bounded iterations/context, with knowledge/memory retrieval. No replacement budget or unapproved external provider. No autonomous reuse success rate claimed. |
+| 9. AI resource limits/reuse | Local loop uses retained shared ledger budget and bounded iterations/context, with knowledge/memory retrieval. No replacement budget or unapproved external provider. Repeated unchanged probe evidence now holds before another model call. No autonomous reuse success rate claimed. |
 | 10. Idempotency | Existing durable repair claims/CAS and local inference duplicate reservations survive restart; uncertain identical inference is never automatically retried. No live multi-host deployment claim. |
 
 ## Autonomous investigation limit
@@ -67,3 +67,13 @@ CI 46264034919 at dc6c002 passed all seven jobs. Its 33 actual WordPress tests v
 The approved comparison now has an offline scorer and 17 unit tests, not a completed 30-case model competition. See tests/ai_model_evaluation/README.md. Model/account admission, full corpus and actual authorized inference remain open; no winner or production capacity is claimed.
 
 Final source confirmation: code head 1c129b9 / CI 46264175975 passed every job, including the independent transaction oracle, query observer and spoof rejection. 1133 general tests, 32 isolated execution tests and 33 actual WordPress tests. Catalogue coverage remains 50/100; no autonomous model repair added. The mission remains unfinished; remaining work and exact inference authorization gates are recorded in RESUMPTION_CHECKPOINT_2026_11_29.md.
+
+## Frozen comparison corpus and continued execution — 2026-11-29
+
+Read the complete current owner mission, comparison protocol and architecture principles. Corpus v2 is frozen with six cases in each category, no reference patches in investigator context and a separate evaluator/diagnostic split. CI 46275171813 at 8316a6f confirms all 30 public and all 30 independent baseline failures, zero model calls. This is readiness evidence, not 30 new repairs or autonomous AI success. Existing defect lineages and function-level (not full WordPress/WooCommerce) scope are disclosed in AI_EVALUATION_RUN_PLAN.md.
+
+Additional verified repairs: WP-002 optional retired helper in an actual child theme, WP-013 unsupported image metadata preserving a valid image, OPS-001 actual loopback Python reverse-proxy configuration. Explicit disposable approval, encrypted backup readback, independent preflight/postchecks and forced rollback passed. The proxy case preserves newer transactions arriving after config backup/write; this is resource-granular config recovery, not full database restoration. Total distinct catalogue repairs 53; 47 remain unexecuted. All candidates were maintainer-authored/reviewed, not generated by a newly run model.
+
+Final CI 46275171813: every one of seven jobs succeeded; 1142 general tests, 32 isolated execution tests, 37 actual WordPress tests, plus all 30 comparison baseline cases. Existing unrelated fixture runs occur through the established CI regression workflow; no second documentation-only run is required.
+
+The exact proposed call ceilings are 182 initially and 212 only if optional stability is separately authorized. No real AI calls approved or performed. Public Groq model support and reference quotas were verified, but actual account quotas/tier/privacy remain blocked by sign-in. Deterministic token accounting and hosted transport/admission integration remain gates before execution. No production readiness, model winner or completed ten-consolidation claim. See COMPARISON_PREPARATION_CHECKPOINT.md and AI_EVALUATION_RUN_PLAN.md.

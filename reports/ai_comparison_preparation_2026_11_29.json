@@ -1,0 +1,994 @@
+{
+  "code_commit": "8316a6f551a5e55943c64947809eecf4a0c8c967",
+  "workflow_run": 46275171813,
+  "all_jobs": "success",
+  "general_tests": 1142,
+  "isolated_execution_tests": 32,
+  "wordpress_tests": 37,
+  "corpus": {
+    "autonomous_repairs_verified": 0,
+    "available": 30,
+    "baselines_reproduced": 30,
+    "cases": 30,
+    "model_calls": 0,
+    "model_downloads": 0,
+    "pack_id": "fg-comparison-20261129-v2",
+    "production_active": false,
+    "reports": [
+      {
+        "baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "category": "commerce-booking",
+        "diagnostic": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "id": "commerce-booking-1",
+        "independent_baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-3"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 4
+        },
+        "runtime": "python"
+      },
+      {
+        "baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "category": "commerce-booking",
+        "diagnostic": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "id": "commerce-booking-2",
+        "independent_baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0",
+            "check-2"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 6
+        },
+        "runtime": "python"
+      },
+      {
+        "baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "category": "commerce-booking",
+        "diagnostic": {
+          "available": true,
+          "failed_checks": [],
+          "passed": true,
+          "reason": "checks-passed",
+          "tests": 1
+        },
+        "id": "commerce-booking-3",
+        "independent_baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-1"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 4
+        },
+        "runtime": "javascript"
+      },
+      {
+        "baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "category": "commerce-booking",
+        "diagnostic": {
+          "available": true,
+          "failed_checks": [],
+          "passed": true,
+          "reason": "checks-passed",
+          "tests": 1
+        },
+        "id": "commerce-booking-4",
+        "independent_baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-3",
+            "check-4",
+            "check-5"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 6
+        },
+        "runtime": "javascript"
+      },
+      {
+        "baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "category": "commerce-booking",
+        "diagnostic": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "id": "commerce-booking-5",
+        "independent_baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-1",
+            "check-3",
+            "check-4"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 5
+        },
+        "runtime": "javascript"
+      },
+      {
+        "baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "category": "commerce-booking",
+        "diagnostic": {
+          "available": true,
+          "failed_checks": [],
+          "passed": true,
+          "reason": "checks-passed",
+          "tests": 1
+        },
+        "id": "commerce-booking-6",
+        "independent_baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0",
+            "check-1",
+            "check-4"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 5
+        },
+        "runtime": "php"
+      },
+      {
+        "baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "category": "web-code",
+        "diagnostic": {
+          "available": true,
+          "failed_checks": [],
+          "passed": true,
+          "reason": "checks-passed",
+          "tests": 1
+        },
+        "id": "web-code-1",
+        "independent_baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-1"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 4
+        },
+        "runtime": "python"
+      },
+      {
+        "baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "category": "web-code",
+        "diagnostic": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "id": "web-code-2",
+        "independent_baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-4"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 5
+        },
+        "runtime": "python"
+      },
+      {
+        "baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "category": "web-code",
+        "diagnostic": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "id": "web-code-3",
+        "independent_baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 4
+        },
+        "runtime": "javascript"
+      },
+      {
+        "baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "category": "web-code",
+        "diagnostic": {
+          "available": true,
+          "failed_checks": [],
+          "passed": true,
+          "reason": "checks-passed",
+          "tests": 1
+        },
+        "id": "web-code-4",
+        "independent_baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-1"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 4
+        },
+        "runtime": "javascript"
+      },
+      {
+        "baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "category": "web-code",
+        "diagnostic": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "id": "web-code-5",
+        "independent_baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 3
+        },
+        "runtime": "javascript"
+      },
+      {
+        "baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "category": "web-code",
+        "diagnostic": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "id": "web-code-6",
+        "independent_baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-4"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 5
+        },
+        "runtime": "javascript"
+      },
+      {
+        "baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "category": "wordpress-custom",
+        "diagnostic": {
+          "available": true,
+          "failed_checks": [],
+          "passed": true,
+          "reason": "checks-passed",
+          "tests": 1
+        },
+        "id": "wordpress-custom-1",
+        "independent_baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 4
+        },
+        "runtime": "php"
+      },
+      {
+        "baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "category": "wordpress-custom",
+        "diagnostic": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "id": "wordpress-custom-2",
+        "independent_baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 2
+        },
+        "runtime": "php"
+      },
+      {
+        "baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "category": "wordpress-custom",
+        "diagnostic": {
+          "available": true,
+          "failed_checks": [],
+          "passed": true,
+          "reason": "checks-passed",
+          "tests": 1
+        },
+        "id": "wordpress-custom-3",
+        "independent_baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-1",
+            "check-2",
+            "check-3",
+            "check-4"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 5
+        },
+        "runtime": "php"
+      },
+      {
+        "baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "category": "wordpress-custom",
+        "diagnostic": {
+          "available": true,
+          "failed_checks": [],
+          "passed": true,
+          "reason": "checks-passed",
+          "tests": 1
+        },
+        "id": "wordpress-custom-4",
+        "independent_baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0",
+            "check-3",
+            "check-4"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 5
+        },
+        "runtime": "javascript"
+      },
+      {
+        "baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "category": "wordpress-custom",
+        "diagnostic": {
+          "available": true,
+          "failed_checks": [],
+          "passed": true,
+          "reason": "checks-passed",
+          "tests": 1
+        },
+        "id": "wordpress-custom-5",
+        "independent_baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0",
+            "check-1"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 2
+        },
+        "runtime": "python"
+      },
+      {
+        "baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "category": "wordpress-custom",
+        "diagnostic": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "id": "wordpress-custom-6",
+        "independent_baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-1",
+            "check-2",
+            "check-3",
+            "check-4"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 6
+        },
+        "runtime": "python"
+      },
+      {
+        "baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "category": "configuration-security",
+        "diagnostic": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "id": "configuration-security-1",
+        "independent_baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-1",
+            "check-2",
+            "check-5"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 7
+        },
+        "runtime": "python"
+      },
+      {
+        "baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "category": "configuration-security",
+        "diagnostic": {
+          "available": true,
+          "failed_checks": [],
+          "passed": true,
+          "reason": "checks-passed",
+          "tests": 1
+        },
+        "id": "configuration-security-2",
+        "independent_baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-1",
+            "check-2"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 5
+        },
+        "runtime": "python"
+      },
+      {
+        "baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "category": "configuration-security",
+        "diagnostic": {
+          "available": true,
+          "failed_checks": [],
+          "passed": true,
+          "reason": "checks-passed",
+          "tests": 1
+        },
+        "id": "configuration-security-3",
+        "independent_baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-1",
+            "check-2",
+            "check-3",
+            "check-4"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 5
+        },
+        "runtime": "python"
+      },
+      {
+        "baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "category": "configuration-security",
+        "diagnostic": {
+          "available": true,
+          "failed_checks": [],
+          "passed": true,
+          "reason": "checks-passed",
+          "tests": 1
+        },
+        "id": "configuration-security-4",
+        "independent_baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0",
+            "check-2",
+            "check-4"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 5
+        },
+        "runtime": "python"
+      },
+      {
+        "baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "category": "configuration-security",
+        "diagnostic": {
+          "available": true,
+          "failed_checks": [],
+          "passed": true,
+          "reason": "checks-passed",
+          "tests": 1
+        },
+        "id": "configuration-security-5",
+        "independent_baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0",
+            "check-1",
+            "check-2"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 3
+        },
+        "runtime": "javascript"
+      },
+      {
+        "baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "category": "configuration-security",
+        "diagnostic": {
+          "available": true,
+          "failed_checks": [],
+          "passed": true,
+          "reason": "checks-passed",
+          "tests": 1
+        },
+        "id": "configuration-security-6",
+        "independent_baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0",
+            "check-2",
+            "check-3",
+            "check-4",
+            "check-5",
+            "check-6",
+            "check-7"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 8
+        },
+        "runtime": "python"
+      },
+      {
+        "baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "category": "database",
+        "diagnostic": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "id": "database-1",
+        "independent_baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-4"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 5
+        },
+        "runtime": "python"
+      },
+      {
+        "baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "category": "database",
+        "diagnostic": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "id": "database-2",
+        "independent_baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0",
+            "check-1"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 3
+        },
+        "runtime": "python"
+      },
+      {
+        "baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "category": "database",
+        "diagnostic": {
+          "available": true,
+          "failed_checks": [],
+          "passed": true,
+          "reason": "checks-passed",
+          "tests": 1
+        },
+        "id": "database-3",
+        "independent_baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 3
+        },
+        "runtime": "python"
+      },
+      {
+        "baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "category": "database",
+        "diagnostic": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "id": "database-4",
+        "independent_baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-3"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 4
+        },
+        "runtime": "python"
+      },
+      {
+        "baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "category": "database",
+        "diagnostic": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "id": "database-5",
+        "independent_baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-4"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 5
+        },
+        "runtime": "python"
+      },
+      {
+        "baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "category": "database",
+        "diagnostic": {
+          "available": true,
+          "failed_checks": [
+            "check-0"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 1
+        },
+        "id": "database-6",
+        "independent_baseline": {
+          "available": true,
+          "failed_checks": [
+            "check-2"
+          ],
+          "passed": false,
+          "reason": "behavior-mismatch",
+          "tests": 3
+        },
+        "runtime": "python"
+      }
+    ],
+    "valid": true
+  },
+  "new_repair_case_ids": [
+    "WP-002",
+    "WP-013",
+    "OPS-001"
+  ],
+  "catalogue_repairs_verified": 53,
+  "catalogue_not_executed": 47,
+  "comparison_ai_calls": 0,
+  "model_downloads": 0,
+  "account_quotas_confirmed": false
+}
