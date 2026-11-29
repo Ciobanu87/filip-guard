@@ -1,10 +1,10 @@
-"""Bounded simulation of investigation, evidence gathering and patch revision.
+"""Bounded local investigation, evidence gathering and patch revision.
 
 This orchestrator has no credential/model factory and grants no mutation
 authority. The existing code-investigator response/evidence/hash contract is
 reused. Trusted callbacks own reproduction and isolated evaluation. Independent
 acceptance failures hold instead of exposing hidden expectations to the model.
-Real-provider admission and retained global inference budgets remain separate.
+Explicit local-model calls require trusted persistent admission; cloud calls remain disabled.
 """
 from dataclasses import dataclass
 import json
@@ -121,7 +121,7 @@ class SimulationTranscriptProvider:
 
 
 class InvestigationLoop:
-    """Simulated provider-neutral loop ending at a validated *proposal*.
+    """Provider-neutral local loop ending at a validated *proposal*.
 
     ``authorize(request)`` is required before and after every callback. Probes
     are trusted callables selected from an exact registry, never model commands.
@@ -132,10 +132,19 @@ class InvestigationLoop:
     def __init__(self, provider, *, reproduce, probes, evaluate_candidate,
                  independent_acceptance, authorize, knowledge=None, memory=None,
                  max_model_calls=4, max_probe_calls=3, max_seconds=60,
-                 clock=time.monotonic):
-        if (getattr(provider, 'simulation_only', None) is not True
-                or not callable(getattr(provider, 'generate', None))):
-            raise InvestigationHeld('Only explicit local simulations are admitted')
+                 clock=time.monotonic, local_inference_authorized=False,
+                 call_admission=None):
+        self.local_mode = local_inference_authorized is True
+        if self.local_mode:
+            # Exact opt-in local adapter and trusted persistent admission only.
+            self.investigator = CodeInvestigator(provider,
+                local_inference_authorized=True, call_admission=call_admission)
+        else:
+            if (getattr(provider, 'simulation_only', None) is not True
+                    or not callable(getattr(provider, 'generate', None))
+                    or local_inference_authorized is not False or call_admission is not None):
+                raise InvestigationHeld('Explicit simulation or authorized local inference required')
+            self.investigator = CodeInvestigator(provider, fixture_provider=True)
         if (not all(callable(item) for item in (reproduce, evaluate_candidate,
                                                independent_acceptance, authorize, clock))
                 or type(probes) is not dict or len(probes) > 8
@@ -165,7 +174,7 @@ class InvestigationLoop:
                   'references': [],
                   'changes_applied': False, 'writes_authorized': False,
                   'requires_explicit_approval': True, 'root_cause_verified': False,
-                  'inference_mode': 'local-simulation',
+                  'inference_mode': 'authorized-local-model' if self.local_mode else 'local-simulation',
                   'fresh_inference_performed': False,
                   'autonomous_repair_demonstrated': False,
                   'external_provider_calls': 0}
@@ -217,7 +226,7 @@ class InvestigationLoop:
                 return finish('no-reproduced-defect', 'baseline-already-passes')
             dynamic.append(Evidence('baseline_1', 'trusted-reproduction-summary',
                 json.dumps(baseline, sort_keys=True)))
-            investigator = CodeInvestigator(self.provider, fixture_provider=True)
+            investigator = self.investigator
             for number in range(self.max_calls):
                 checkpoint()
                 # Original evidence is never silently rewritten. Only bounded
@@ -228,6 +237,8 @@ class InvestigationLoop:
                 current_envelope = review_request(current)
                 report['model_calls'] += 1  # Reserve before an uncertain call.
                 proposal = callback(investigator.investigate, current)
+                if self.local_mode:
+                    report['fresh_inference_performed'] = True
                 step = {'attempt': number + 1,
                         'request_sha256': current_envelope['request_sha256'],
                         'response_status': proposal['status']}

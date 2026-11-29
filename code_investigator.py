@@ -297,8 +297,84 @@ class CodeInvestigator:
         messages = [{'role': 'system', 'content': SYSTEM},
                     {'role': 'user', 'content': serialized}]
         payload = self.provider.generate(messages, SCHEMA, timeout=20, max_output_tokens=1600)
+        if self.mode != 'fixture-contract-only':
+            completed = getattr(self.admit, 'complete', None)
+            if callable(completed):completed(request_hash)
         result = _validate(payload, files, evidence, probes)
         return {**result, 'request_sha256': request_hash, 'inference_mode': self.mode,
                 'root_cause_verified': False, 'writes_authorized': False,
                 'requires_explicit_approval': True, 'independent_validation_required': True,
                 'autonomous_repair_demonstrated': False}
+
+
+class LocalInvestigationAdmission:
+    """Reserve local inference in an existing shared ledger, never reset history.
+
+    Duplicate/uncertain requests remain held even after their advisory TTL.
+    The trusted scope resolver is checked around each committed reservation.
+    No provider credentials, prompt, source or model response is stored here.
+    """
+    def __init__(self,path,*,provider,scope,authorize,daily_calls=8,clock=None):
+        from advisor_ledger import require_existing_advisor_ledger
+        import time
+        if type(provider) is not OllamaProvider or not callable(scope) or not callable(authorize):
+            raise InvestigationHeld('Trusted local provider and scope admission required')
+        if type(daily_calls) is not int or not 1<=daily_calls<=20:
+            raise InvestigationHeld('Bounded local inference budget required')
+        self.path=require_existing_advisor_ledger(path)
+        self.provider,self.scope,self.authorize=provider,scope,authorize
+        self.daily_calls=daily_calls;self.clock=clock or time.time
+
+    def __call__(self,request_hash):
+        import math
+        import sqlite3
+        from advisor_ledger import require_existing_advisor_ledger,validate_budget_history
+        import advisor_quota
+        if type(request_hash) is not str or not re.fullmatch('[0-9a-f]{64}',request_hash):
+            raise InvestigationHeld('Bounded inference digest required')
+        scope=self.scope()
+        if type(scope) is not str or not re.fullmatch('[0-9a-f]{32}:[0-9a-f]{32}',scope):
+            raise PermissionError('Trusted investigation scope required')
+        if self.authorize() is not True:raise PermissionError('Local inference is not authorized')
+        now=self.clock()
+        if type(now) not in (int,float) or not math.isfinite(now) or now<0:
+            raise InvestigationHeld('Finite server clock required')
+        # Separate purpose and model identity without introducing a second budget.
+        digest=sha256(('code-investigation-v1:'+self.provider.name+':'+self.provider.model+':'+request_hash).encode()).hexdigest()
+        require_existing_advisor_ledger(self.path)
+        db=sqlite3.connect(Path(self.path).resolve().as_uri()+'?mode=rw',uri=True,timeout=5)
+        try:
+            with db:
+                db.execute('BEGIN IMMEDIATE');validate_budget_history(db)
+                if self.scope()!=scope or self.authorize() is not True:
+                    raise PermissionError('Inference scope changed')
+                if db.execute('SELECT 1 FROM advisor_requests WHERE scope=? AND request_hash=?',(scope,digest)).fetchone():return False
+                if advisor_quota.active(db,self.provider.name+':'+self.provider.model,now):return False
+                if db.execute("SELECT 1 FROM advisor_requests WHERE state='pending' AND expires>? LIMIT 1",(now,)).fetchone():return False
+                day=int(now//86400)
+                db.execute('INSERT OR IGNORE INTO advisor_budget VALUES(?,0)',(day,))
+                if db.execute('UPDATE advisor_budget SET calls=calls+1 WHERE day=? AND calls<?',(day,self.daily_calls)).rowcount!=1:return False
+                db.execute('INSERT INTO advisor_requests VALUES(?,?,?,?,?,?,NULL)',(scope,digest,now,now+30,day,'pending'))
+        finally:db.close()
+        # Committed uncertainty consumes budget even if access is revoked here.
+        if self.scope()!=scope or self.authorize() is not True:
+            raise PermissionError('Inference authorization revoked after reservation')
+        return True
+
+    def complete(self,request_hash):
+        """Release only the in-flight hold after a known provider response.
+
+        The permanent reservation and spent budget remain; this does not grant
+        retry, accept the candidate or imply independently successful repair.
+        """
+        import sqlite3
+        scope=self.scope()
+        if self.authorize() is not True:raise PermissionError('Inference authorization revoked')
+        digest=sha256(('code-investigation-v1:'+self.provider.name+':'+self.provider.model+':'+request_hash).encode()).hexdigest()
+        from advisor_ledger import require_existing_advisor_ledger
+        require_existing_advisor_ledger(self.path)
+        with sqlite3.connect(Path(self.path).resolve().as_uri()+'?mode=rw',uri=True,timeout=5) as db:
+            db.execute('BEGIN IMMEDIATE')
+            if self.scope()!=scope:raise PermissionError('Inference scope changed')
+            if db.execute("UPDATE advisor_requests SET state='code-response-received' WHERE scope=? AND request_hash=? AND state='pending'",(scope,digest)).rowcount!=1:
+                raise InvestigationHeld('Inference reservation unavailable')
