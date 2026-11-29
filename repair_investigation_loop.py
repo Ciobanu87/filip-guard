@@ -138,8 +138,13 @@ class InvestigationLoop:
                  independent_acceptance, authorize, knowledge=None, memory=None,
                  max_model_calls=4, max_probe_calls=3, max_seconds=60,
                  clock=time.monotonic, local_inference_authorized=False,
-                 call_admission=None):
+                 call_admission=None, lab_profile=None):
+        if lab_profile is not None and not callable(lab_profile):
+            raise InvestigationHeld('Trusted lab profile callback required')
+        self.lab_profile = lab_profile
         self.local_mode = local_inference_authorized is True
+        if self.local_mode and not callable(lab_profile):
+            raise InvestigationHeld('Measured matching lab profile required before local inference')
         if self.local_mode:
             # Exact opt-in local adapter and trusted persistent admission only.
             self.investigator = CodeInvestigator(provider,
@@ -184,10 +189,19 @@ class InvestigationLoop:
                   'autonomous_repair_demonstrated': False,
                   'external_provider_calls': 0}
         began = self.clock()
+        profile_digest = None
 
         def checkpoint():
+            nonlocal profile_digest
             if self.authorize(request) is not True:
                 raise PermissionError('Investigation authorization unavailable')
+            if self.lab_profile is not None:
+                measured = self.lab_profile(request)
+                if type(measured) is not str or not re.fullmatch('[0-9a-f]{64}',measured):
+                    raise InvestigationHeld('Lab compatibility not demonstrated')
+                if profile_digest is not None and measured != profile_digest:
+                    raise InvestigationHeld('Lab profile changed during investigation')
+                profile_digest = measured
             elapsed = self.clock() - began
             if not math.isfinite(elapsed) or not 0 <= elapsed < self.max_seconds:
                 raise TimeoutError('Investigation time budget exhausted')
@@ -212,6 +226,8 @@ class InvestigationLoop:
             if set(request.probes) != set(self.probes):
                 return finish('held', 'probe-registry-mismatch')
             dynamic = []
+            if profile_digest is not None:
+                dynamic.append(Evidence('lab_profile_1','trusted-lab-profile-digest',profile_digest))
             for kind, retrieve, limit in (('knowledge', self.knowledge, 2),
                                            ('memory', self.memory, 1)):
                 if retrieve is None or not context_query:

@@ -23,6 +23,7 @@ class LocalLoopTests(unittest.TestCase):
             authorize=lambda:self.allowed,daily_calls=limit,clock=lambda:self.now)
     def loop(self,admit):
         return InvestigationLoop(self.provider,local_inference_authorized=True,call_admission=admit,
+            lab_profile=lambda req:'a'*64,
             authorize=lambda req:self.allowed,reproduce=lambda req:Evaluation(False,1,('mismatch',)),
             probes={'reproduce':lambda req:Evaluation(False,1,('mismatch',))},
             evaluate_candidate=lambda req,patches:Evaluation(True,2),

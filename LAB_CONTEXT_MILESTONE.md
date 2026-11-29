@@ -1,0 +1,7 @@
+# Measured lab context and recent-change evidence
+
+The real local-model loop now additionally requires a trusted lab-profile callback. It must report the digest of matched measured environments, not a success boolean. The callback is rechecked around every phase; a missing digest or profile drift holds investigation before further model/probe/test work. The bounded fingerprint binds runtime/version, component versions and configuration digest without retaining configuration text. This is an integration contract, not a remote site measurement or faithful clone implementation.
+
+A helper compares already-admitted previous/current source snapshots and returns bounded changed paths/hashes plus overlap with supplied observed paths. It explicitly labels correlation as untrusted evidence and does not claim root cause. It invokes no Git command, filesystem discovery, shell or external service; existing prompt/credential/path limits remain in force. Callers may append this evidence to the existing request observations.
+
+46 focused tests passed. Five new tests cover exact version/configuration binding, mismatch/drift rejection, digest-only context, changed-file correlation without source retention, unchanged source and invalid observed paths. Real local inference is still unvalidated because no model is installed. Main, production, real sites, paid services and external provider calls remain untouched.

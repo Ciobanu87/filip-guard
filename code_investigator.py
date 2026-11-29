@@ -1,9 +1,9 @@
 """Bounded code investigation and proposals, never an execution authority.
 
 The existing AdvisorProvider.generate contract is reused. There is deliberately no
-configured cloud factory: the website-advice quota ledger does not yet authorize
-code inference. Production/Groq entry remains held rather than silently creating
-another budget. Explicit local Ollama inference requires a trusted per-call
+configured cloud factory. Explicit local admission may reserve code inference
+in an existing shared quota ledger. Production/Groq entry remains held; no
+replacement budget is created. Explicit local Ollama inference requires a trusted per-call
 admission callback. Fixture providers prove contracts, NOT autonomous AI repairs.
 
 Source and observations are untrusted data. Model output can select only trusted
@@ -378,3 +378,46 @@ class LocalInvestigationAdmission:
             if self.scope()!=scope:raise PermissionError('Inference scope changed')
             if db.execute("UPDATE advisor_requests SET state='code-response-received' WHERE scope=? AND request_hash=? AND state='pending'",(scope,digest)).rowcount!=1:
                 raise InvestigationHeld('Inference reservation unavailable')
+
+
+def lab_profile_digest(*,runtime,version,components,settings_sha256):
+    """Fingerprint trusted collected lab metadata; never model declarations.
+
+    Exact matching is deliberately conservative. Callers must measure both
+    environments, including relevant configuration, rather than invent defaults.
+    This function does not collect or attest remote customer measurements.
+    """
+    if (type(runtime) is not str or not re.fullmatch('[a-z][a-z0-9_-]{1,31}',runtime)
+            or type(version) is not str or not re.fullmatch('[0-9][a-zA-Z0-9._+-]{0,39}',version)
+            or type(components) is not dict or len(components)>24
+            or any(type(k) is not str or not re.fullmatch('[a-z][a-z0-9_-]{1,47}',k)
+                   or type(v) is not str or not re.fullmatch('[0-9][a-zA-Z0-9._+-]{0,39}',v) for k,v in components.items())
+            or type(settings_sha256) is not str or not re.fullmatch('[0-9a-f]{64}',settings_sha256)):
+        raise InvestigationHeld('Measured bounded runtime profile required')
+    return sha256(json.dumps([runtime,version,components,settings_sha256],sort_keys=True,separators=(',',':')).encode()).hexdigest()
+
+
+def recent_change_evidence(previous,current,*,observed_paths=()):
+    """Correlate bounded supplied source snapshots without claiming causation."""
+    if (type(previous) is not tuple or type(current) is not tuple
+            or not 1<=len(previous)<=4 or not 1<=len(current)<=4
+            or type(observed_paths) is not tuple or len(observed_paths)>4):
+        raise InvestigationHeld('Bounded reviewed source comparison required')
+    for sources in (previous,current):
+        if any(type(s) is not SourceFile for s in sources) or len({s.path for s in sources})!=len(sources):
+            raise InvestigationHeld('Distinct source snapshots required')
+        # Reuse existing path, secret and source size admission, without inference.
+        review_request(InvestigationRequest('change-comparison',sources,
+            (Evidence('comparison_1','reviewed-intent','Compare supplied source digests without cause inference.'),),{}))
+    before={s.path:s for s in previous};after={s.path:s for s in current}
+    if any(type(p) is not str or p not in after for p in observed_paths):
+        raise InvestigationHeld('Observed paths must belong to the reviewed snapshot')
+    changes=[]
+    for path in sorted(set(before)|set(after)):
+        old,new=before.get(path),after.get(path)
+        if old is not None and new is not None and old.sha256==new.sha256:continue
+        changes.append({'path':path,'before_sha256':old.sha256 if old else None,
+            'after_sha256':new.sha256 if new else None,'observed_path_overlap':path in observed_paths})
+    text=json.dumps({'changes':changes,'root_cause_proven':False,'tools_authorized':False,
+        'provenance':'caller-supplied-reviewed-snapshots'},sort_keys=True)
+    return Evidence('recent_change_1','untrusted-change-correlation',text)
