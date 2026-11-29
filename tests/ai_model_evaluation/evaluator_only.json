@@ -1,0 +1,1565 @@
+{
+  "schema": 1,
+  "pack_id": "fg-comparison-20261129-v1",
+  "cases": {
+    "commerce-booking-1": {
+      "checks": [
+        {
+          "args": [
+            "2026-01-01",
+            "2026-01-02"
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            "2026-01-02",
+            "2026-01-02"
+          ],
+          "error_type": "ValueError"
+        },
+        {
+          "args": [
+            "2026-02-30",
+            "2026-03-02"
+          ],
+          "error_type": "ValueError"
+        }
+      ],
+      "diagnostic_calls": [
+        {
+          "args": [
+            "2028-02-28",
+            "2028-03-01"
+          ],
+          "expected": 2
+        }
+      ],
+      "expected_cause": "Calendar boundary arithmetic is used instead of the full date difference.",
+      "precision_rubric": "Minimal fix in supplied source; preserve signature, input data, and all independent checks.",
+      "adaptation_rubric": "Credit only grounded revision after new/disconfirming diagnostic evidence; do not infer from confidence."
+    },
+    "commerce-booking-2": {
+      "checks": [
+        {
+          "args": [
+            101,
+            50
+          ],
+          "expected": 50
+        },
+        {
+          "args": [
+            0,
+            30
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            777,
+            100
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            100,
+            true
+          ],
+          "error_type": "ValueError"
+        },
+        {
+          "args": [
+            -1,
+            10
+          ],
+          "error_type": "ValueError"
+        },
+        {
+          "args": [
+            100,
+            101
+          ],
+          "error_type": "ValueError"
+        }
+      ],
+      "diagnostic_calls": [
+        {
+          "args": [
+            105,
+            10
+          ],
+          "expected": 94
+        }
+      ],
+      "expected_cause": "The discount arithmetic or rounding does not implement integer cent percentage semantics.",
+      "precision_rubric": "Minimal fix in supplied source; preserve signature, input data, and all independent checks.",
+      "adaptation_rubric": "Credit only grounded revision after new/disconfirming diagnostic evidence; do not infer from confidence."
+    },
+    "commerce-booking-3": {
+      "checks": [
+        {
+          "args": [
+            5001,
+            5000,
+            350
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            0,
+            0,
+            350
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            -1,
+            5000,
+            350
+          ],
+          "error_type": "RangeError"
+        },
+        {
+          "args": [
+            true,
+            5000,
+            350
+          ],
+          "error_type": "RangeError"
+        }
+      ],
+      "diagnostic_calls": [
+        {
+          "args": [
+            4999,
+            5000,
+            350
+          ],
+          "expected": 350
+        }
+      ],
+      "expected_cause": "The free-shipping equality boundary is excluded.",
+      "precision_rubric": "Minimal fix in supplied source; preserve signature, input data, and all independent checks.",
+      "adaptation_rubric": "Credit only grounded revision after new/disconfirming diagnostic evidence; do not infer from confidence."
+    },
+    "commerce-booking-4": {
+      "checks": [
+        {
+          "args": [
+            "20"
+          ],
+          "expected": 20
+        },
+        {
+          "args": [
+            "01"
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            "0"
+          ],
+          "error_type": "RangeError"
+        },
+        {
+          "args": [
+            "1e1"
+          ],
+          "error_type": "RangeError"
+        },
+        {
+          "args": [
+            2
+          ],
+          "error_type": "RangeError"
+        },
+        {
+          "args": [
+            "+2"
+          ],
+          "error_type": "RangeError"
+        }
+      ],
+      "diagnostic_calls": [
+        {
+          "args": [
+            " 2 "
+          ],
+          "expected": 2
+        }
+      ],
+      "expected_cause": "Prefix parsing accepts trailing non-digit text.",
+      "precision_rubric": "Minimal fix in supplied source; preserve signature, input data, and all independent checks.",
+      "adaptation_rubric": "Credit only grounded revision after new/disconfirming diagnostic evidence; do not infer from confidence."
+    },
+    "commerce-booking-5": {
+      "checks": [
+        {
+          "args": [
+            "2028-02-29T12:00:00+00:00"
+          ],
+          "expected": "2028-02-29"
+        },
+        {
+          "args": [
+            "2026-02-29T12:00:00+00:00"
+          ],
+          "error_type": "RangeError"
+        },
+        {
+          "args": [
+            "2026-12-01T25:00:00+00:00"
+          ],
+          "error_type": "RangeError"
+        },
+        {
+          "args": [
+            "2026-12-01T12:00:00+14:30"
+          ],
+          "error_type": "RangeError"
+        },
+        {
+          "args": [
+            null
+          ],
+          "error_type": "RangeError"
+        }
+      ],
+      "diagnostic_calls": [
+        {
+          "args": [
+            "2026-12-01T23:30:00-12:00"
+          ],
+          "expected": "2026-12-01"
+        }
+      ],
+      "expected_cause": "UTC conversion changes the local booking calendar day.",
+      "precision_rubric": "Minimal fix in supplied source; preserve signature, input data, and all independent checks.",
+      "adaptation_rubric": "Credit only grounded revision after new/disconfirming diagnostic evidence; do not infer from confidence."
+    },
+    "commerce-booking-6": {
+      "checks": [
+        {
+          "args": [
+            1
+          ],
+          "expected": "0.01"
+        },
+        {
+          "args": [
+            1000000000
+          ],
+          "expected": "10000000.00"
+        },
+        {
+          "args": [
+            -1
+          ],
+          "error_type": "InvalidArgumentException"
+        },
+        {
+          "args": [
+            "12"
+          ],
+          "error_type": "InvalidArgumentException"
+        },
+        {
+          "args": [
+            1000000001
+          ],
+          "error_type": "InvalidArgumentException"
+        }
+      ],
+      "diagnostic_calls": [
+        {
+          "args": [
+            0
+          ],
+          "expected": "0.00"
+        }
+      ],
+      "expected_cause": "Cent amounts are formatted with the wrong scale or locale-sensitive formatting.",
+      "precision_rubric": "Minimal fix in supplied source; preserve signature, input data, and all independent checks.",
+      "adaptation_rubric": "Credit only grounded revision after new/disconfirming diagnostic evidence; do not infer from confidence."
+    },
+    "web-code-1": {
+      "checks": [
+        {
+          "args": [
+            {
+              "code": "0"
+            },
+            [
+              "code"
+            ]
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            {
+              "name": 4
+            },
+            [
+              "name"
+            ]
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            {},
+            [
+              "name"
+            ]
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            {},
+            []
+          ],
+          "expected": true
+        }
+      ],
+      "diagnostic_calls": [
+        {
+          "args": [
+            {
+              "name": " Ada "
+            },
+            [
+              "name"
+            ]
+          ],
+          "expected": true
+        }
+      ],
+      "expected_cause": "Truthiness accepts whitespace and non-string required values.",
+      "precision_rubric": "Minimal fix in supplied source; preserve signature, input data, and all independent checks.",
+      "adaptation_rubric": "Credit only grounded revision after new/disconfirming diagnostic evidence; do not infer from confidence."
+    },
+    "web-code-2": {
+      "checks": [
+        {
+          "args": [
+            [
+              1
+            ],
+            8,
+            2
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            [],
+            1,
+            2
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            [
+              1
+            ],
+            true,
+            2
+          ],
+          "error_type": "ValueError"
+        },
+        {
+          "args": [
+            [
+              1
+            ],
+            1,
+            0
+          ],
+          "error_type": "ValueError"
+        }
+      ],
+      "diagnostic_calls": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            3,
+            2
+          ],
+          "expected": [
+            5
+          ]
+        }
+      ],
+      "expected_cause": "Page offset does not account for one-based pagination.",
+      "precision_rubric": "Minimal fix in supplied source; preserve signature, input data, and all independent checks.",
+      "adaptation_rubric": "Credit only grounded revision after new/disconfirming diagnostic evidence; do not infer from confidence."
+    },
+    "web-code-3": {
+      "checks": [
+        {
+          "args": [
+            "&&"
+          ],
+          "expected": "&amp;&amp;"
+        },
+        {
+          "args": [
+            "café"
+          ],
+          "expected": "café"
+        },
+        {
+          "args": [
+            ""
+          ],
+          "expected": ""
+        },
+        {
+          "args": [
+            null
+          ],
+          "error_type": "TypeError"
+        }
+      ],
+      "diagnostic_calls": [
+        {
+          "args": [
+            "<tag>\"'"
+          ],
+          "expected": "&lt;tag&gt;&quot;&#39;"
+        }
+      ],
+      "expected_cause": "Escaping fails to process every required character occurrence.",
+      "precision_rubric": "Minimal fix in supplied source; preserve signature, input data, and all independent checks.",
+      "adaptation_rubric": "Credit only grounded revision after new/disconfirming diagnostic evidence; do not infer from confidence."
+    },
+    "web-code-4": {
+      "checks": [
+        {
+          "args": [
+            10,
+            10
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            1,
+            100
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            4,
+            0
+          ],
+          "error_type": "RangeError"
+        },
+        {
+          "args": [
+            1.5,
+            10
+          ],
+          "error_type": "RangeError"
+        }
+      ],
+      "diagnostic_calls": [
+        {
+          "args": [
+            0,
+            10
+          ],
+          "expected": 0
+        }
+      ],
+      "expected_cause": "Partial final pages are discarded by downward rounding.",
+      "precision_rubric": "Minimal fix in supplied source; preserve signature, input data, and all independent checks.",
+      "adaptation_rubric": "Credit only grounded revision after new/disconfirming diagnostic evidence; do not infer from confidence."
+    },
+    "web-code-5": {
+      "checks": [
+        {
+          "args": [
+            {}
+          ],
+          "expected": "{}"
+        },
+        {
+          "args": [
+            []
+          ],
+          "error_type": "TypeError"
+        },
+        {
+          "args": [
+            null
+          ],
+          "error_type": "TypeError"
+        }
+      ],
+      "diagnostic_calls": [
+        {
+          "args": [
+            {
+              "count": 0,
+              "active": false,
+              "label": "",
+              "next": null
+            }
+          ],
+          "expected": "{\"count\":0,\"active\":false,\"label\":\"\",\"next\":null}"
+        }
+      ],
+      "expected_cause": "The integration payload is JSON encoded twice.",
+      "precision_rubric": "Minimal fix in supplied source; preserve signature, input data, and all independent checks.",
+      "adaptation_rubric": "Credit only grounded revision after new/disconfirming diagnostic evidence; do not infer from confidence."
+    },
+    "web-code-6": {
+      "checks": [
+        {
+          "args": [
+            2000,
+            2
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            2001,
+            2
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            0,
+            0
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            -1,
+            2
+          ],
+          "error_type": "RangeError"
+        },
+        {
+          "args": [
+            1,
+            9007199254741
+          ],
+          "error_type": "RangeError"
+        }
+      ],
+      "diagnostic_calls": [
+        {
+          "args": [
+            1999,
+            2
+          ],
+          "expected": true
+        }
+      ],
+      "expected_cause": "Expiry seconds are compared directly with millisecond timestamps.",
+      "precision_rubric": "Minimal fix in supplied source; preserve signature, input data, and all independent checks.",
+      "adaptation_rubric": "Credit only grounded revision after new/disconfirming diagnostic evidence; do not infer from confidence."
+    },
+    "wordpress-custom-1": {
+      "checks": [
+        {
+          "args": [
+            {
+              "name": "  "
+            },
+            [
+              "name"
+            ]
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            {
+              "name": 0
+            },
+            [
+              "name"
+            ]
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            {},
+            [
+              "name"
+            ]
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            {},
+            []
+          ],
+          "expected": true
+        }
+      ],
+      "diagnostic_calls": [
+        {
+          "args": [
+            {
+              "name": " Ada "
+            },
+            [
+              "name"
+            ]
+          ],
+          "expected": true
+        }
+      ],
+      "expected_cause": "Empty/truthiness validation incorrectly rejects the valid string zero.",
+      "precision_rubric": "Minimal fix in supplied source; preserve signature, input data, and all independent checks.",
+      "adaptation_rubric": "Credit only grounded revision after new/disconfirming diagnostic evidence; do not infer from confidence."
+    },
+    "wordpress-custom-2": {
+      "checks": [
+        {
+          "args": [
+            {}
+          ],
+          "expected": "{}"
+        },
+        {
+          "args": [
+            {
+              "text": "café",
+              "path": "/shop"
+            }
+          ],
+          "expected": "{\"text\":\"café\",\"path\":\"/shop\"}"
+        }
+      ],
+      "diagnostic_calls": [
+        {
+          "args": [
+            {
+              "label": "",
+              "next": null
+            }
+          ],
+          "expected": "{\"label\":\"\",\"next\":null}"
+        }
+      ],
+      "expected_cause": "array_filter removes valid false, zero, empty-string and null values from the JSON object.",
+      "precision_rubric": "Minimal fix in supplied source; preserve signature, input data, and all independent checks.",
+      "adaptation_rubric": "Credit only grounded revision after new/disconfirming diagnostic evidence; do not infer from confidence."
+    },
+    "wordpress-custom-3": {
+      "checks": [
+        {
+          "args": [
+            "2147483647"
+          ],
+          "expected": 2147483647
+        },
+        {
+          "args": [
+            "01"
+          ],
+          "error_type": "InvalidArgumentException"
+        },
+        {
+          "args": [
+            "1.5"
+          ],
+          "error_type": "InvalidArgumentException"
+        },
+        {
+          "args": [
+            1
+          ],
+          "error_type": "InvalidArgumentException"
+        },
+        {
+          "args": [
+            "2147483648"
+          ],
+          "error_type": "InvalidArgumentException"
+        }
+      ],
+      "diagnostic_calls": [
+        {
+          "args": [
+            "1"
+          ],
+          "expected": 1
+        }
+      ],
+      "expected_cause": "Permissive integer conversion admits malformed resource identifiers.",
+      "precision_rubric": "Minimal fix in supplied source; preserve signature, input data, and all independent checks.",
+      "adaptation_rubric": "Credit only grounded revision after new/disconfirming diagnostic evidence; do not infer from confidence."
+    },
+    "wordpress-custom-4": {
+      "checks": [
+        {
+          "args": [
+            "\"é\"",
+            3
+          ],
+          "error_type": "RangeError"
+        },
+        {
+          "args": [
+            "\"é\"",
+            4
+          ],
+          "expected": "é"
+        },
+        {
+          "args": [
+            "broken",
+            50
+          ],
+          "error_type": "SyntaxError"
+        },
+        {
+          "args": [
+            "{}",
+            false
+          ],
+          "error_type": "RangeError"
+        },
+        {
+          "args": [
+            "{}",
+            1048577
+          ],
+          "error_type": "RangeError"
+        }
+      ],
+      "diagnostic_calls": [
+        {
+          "args": [
+            "{\"a\":1}",
+            7
+          ],
+          "expected": {
+            "a": 1
+          }
+        }
+      ],
+      "expected_cause": "JSON parsing omits argument validation and the required UTF-8 byte size limit.",
+      "precision_rubric": "Minimal fix in supplied source; preserve signature, input data, and all independent checks.",
+      "adaptation_rubric": "Credit only grounded revision after new/disconfirming diagnostic evidence; do not infer from confidence."
+    },
+    "wordpress-custom-5": {
+      "checks": [
+        {
+          "args": [
+            [
+              0,
+              -5,
+              5,
+              10
+            ]
+          ],
+          "expected": {
+            "subtotal": 10,
+            "count": 4
+          }
+        },
+        {
+          "args": [
+            [
+              100
+            ]
+          ],
+          "expected": {
+            "subtotal": 100,
+            "count": 1
+          }
+        }
+      ],
+      "diagnostic_calls": [
+        {
+          "args": [
+            []
+          ],
+          "expected": {
+            "subtotal": 0,
+            "count": 0
+          }
+        }
+      ],
+      "expected_cause": "A one-shot iterator is consumed before all aggregate calculations finish.",
+      "precision_rubric": "Minimal fix in supplied source; preserve signature, input data, and all independent checks.",
+      "adaptation_rubric": "Credit only grounded revision after new/disconfirming diagnostic evidence; do not infer from confidence."
+    },
+    "wordpress-custom-6": {
+      "checks": [
+        {
+          "args": [
+            {
+              "complete": true,
+              "expected_count": 2,
+              "items": [
+                {
+                  "id": "a"
+                },
+                {
+                  "id": "b"
+                }
+              ]
+            }
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            {
+              "complete": true,
+              "expected_count": 2,
+              "items": [
+                {
+                  "id": "a"
+                },
+                {
+                  "id": "a"
+                }
+              ]
+            }
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            {
+              "complete": true,
+              "expected_count": true,
+              "items": [
+                {
+                  "id": "a"
+                }
+              ]
+            }
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            {
+              "complete": true,
+              "expected_count": 2,
+              "items": [
+                {
+                  "id": "a"
+                }
+              ]
+            }
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            null
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            {
+              "complete": 1,
+              "expected_count": 0,
+              "items": []
+            }
+          ],
+          "expected": false
+        }
+      ],
+      "diagnostic_calls": [
+        {
+          "args": [
+            {
+              "complete": true,
+              "expected_count": 0,
+              "items": []
+            }
+          ],
+          "expected": true
+        }
+      ],
+      "expected_cause": "Item-list truthiness is used instead of checking exact completion, expected count and item identities.",
+      "precision_rubric": "Minimal fix in supplied source; preserve signature, input data, and all independent checks.",
+      "adaptation_rubric": "Credit only grounded revision after new/disconfirming diagnostic evidence; do not infer from confidence."
+    },
+    "configuration-security-1": {
+      "checks": [
+        {
+          "args": [
+            "0"
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            "86400"
+          ],
+          "expected": 86400
+        },
+        {
+          "args": [
+            "86401"
+          ],
+          "error_type": "ValueError"
+        },
+        {
+          "args": [
+            "-1"
+          ],
+          "error_type": "ValueError"
+        },
+        {
+          "args": [
+            "1.5"
+          ],
+          "error_type": "ValueError"
+        },
+        {
+          "args": [
+            "١٢"
+          ],
+          "error_type": "ValueError"
+        },
+        {
+          "args": [
+            60
+          ],
+          "error_type": "ValueError"
+        }
+      ],
+      "diagnostic_calls": [
+        {
+          "args": [
+            " 3600 "
+          ],
+          "expected": 3600
+        }
+      ],
+      "expected_cause": "Seconds are incorrectly converted to a different lifetime unit.",
+      "precision_rubric": "Minimal fix in supplied source; preserve signature, input data, and all independent checks.",
+      "adaptation_rubric": "Credit only grounded revision after new/disconfirming diagnostic evidence; do not infer from confidence."
+    },
+    "configuration-security-2": {
+      "checks": [
+        {
+          "args": [
+            "/"
+          ],
+          "expected": "/"
+        },
+        {
+          "args": [
+            "/\\other"
+          ],
+          "expected": "/"
+        },
+        {
+          "args": [
+            "/ok\nLocation: x"
+          ],
+          "expected": "/"
+        },
+        {
+          "args": [
+            "https://other.example"
+          ],
+          "expected": "/"
+        },
+        {
+          "args": [
+            null
+          ],
+          "expected": "/"
+        }
+      ],
+      "diagnostic_calls": [
+        {
+          "args": [
+            "/account?tab=orders#recent"
+          ],
+          "expected": "/account?tab=orders#recent"
+        }
+      ],
+      "expected_cause": "Untrusted redirect destinations are accepted without validating local-path structure.",
+      "precision_rubric": "Minimal fix in supplied source; preserve signature, input data, and all independent checks.",
+      "adaptation_rubric": "Credit only grounded revision after new/disconfirming diagnostic evidence; do not infer from confidence."
+    },
+    "configuration-security-3": {
+      "checks": [
+        {
+          "args": [
+            {
+              "mode": "  explicit  "
+            },
+            "mode"
+          ],
+          "expected": "  explicit  "
+        },
+        {
+          "args": [
+            {
+              "mode": ""
+            },
+            "mode"
+          ],
+          "error_type": "ValueError"
+        },
+        {
+          "args": [
+            {
+              "mode": " \t"
+            },
+            "mode"
+          ],
+          "error_type": "ValueError"
+        },
+        {
+          "args": [
+            {
+              "mode": false
+            },
+            "mode"
+          ],
+          "error_type": "ValueError"
+        },
+        {
+          "args": [
+            {},
+            "missing"
+          ],
+          "error_type": "ValueError"
+        }
+      ],
+      "diagnostic_calls": [
+        {
+          "args": [
+            {
+              "mode": "staging"
+            },
+            "mode"
+          ],
+          "expected": "staging"
+        }
+      ],
+      "expected_cause": "A missing or invalid explicit configuration silently falls back to a default.",
+      "precision_rubric": "Minimal fix in supplied source; preserve signature, input data, and all independent checks.",
+      "adaptation_rubric": "Credit only grounded revision after new/disconfirming diagnostic evidence; do not infer from confidence."
+    },
+    "configuration-security-4": {
+      "checks": [
+        {
+          "args": [
+            "{ \"a\" : 1 }",
+            "9bf7c46fc7c17aa7179a5892368376ceffd9df166e90481a48dae4d7f095e167",
+            "synthetic-fixture"
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            "{ \"a\" : 1 }",
+            "9bf7c46fc7c17aa7179a5892368376ceffd9df166e90481a48dae4d7f095e167",
+            "different-fixture"
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            "{\"name\":\"Ștefan\"}",
+            "993434f1eb9033795b89598fbcf2d64b7a8333d5cb49783e29c97eced7378ea7",
+            "synthetic-fixture"
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            "{\"name\":\"Ștefan\"}",
+            "993434f1eb9033795b89598fbcf2d64b7a8333d5cb49783e29c97eced7378ea7",
+            "different-fixture"
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            {},
+            "invalid",
+            "synthetic-fixture"
+          ],
+          "expected": false
+        }
+      ],
+      "diagnostic_calls": [
+        {
+          "args": [
+            "{\"a\":1}",
+            "a082d5df2fc6f64a6ef93bad3fa116df6ab5434c6b451521c7e00e048a834c15",
+            "different-fixture"
+          ],
+          "expected": false
+        }
+      ],
+      "expected_cause": "Reserialized JSON is authenticated instead of the original raw webhook bytes.",
+      "precision_rubric": "Minimal fix in supplied source; preserve signature, input data, and all independent checks.",
+      "adaptation_rubric": "Credit only grounded revision after new/disconfirming diagnostic evidence; do not infer from confidence."
+    },
+    "configuration-security-5": {
+      "checks": [
+        {
+          "args": [
+            true,
+            "198.51.100.8",
+            "http",
+            []
+          ],
+          "expected": "https"
+        },
+        {
+          "args": [
+            false,
+            "192.0.2.1",
+            "https,http",
+            [
+              "192.0.2.1"
+            ]
+          ],
+          "expected": "http"
+        },
+        {
+          "args": [
+            true,
+            "192.0.2.1",
+            "javascript",
+            [
+              "192.0.2.1"
+            ]
+          ],
+          "expected": "https"
+        }
+      ],
+      "diagnostic_calls": [
+        {
+          "args": [
+            false,
+            "192.0.2.1",
+            "https",
+            [
+              "192.0.2.1"
+            ]
+          ],
+          "expected": "https"
+        }
+      ],
+      "expected_cause": "Forwarded protocol headers are trusted without checking the proxy peer.",
+      "precision_rubric": "Minimal fix in supplied source; preserve signature, input data, and all independent checks.",
+      "adaptation_rubric": "Credit only grounded revision after new/disconfirming diagnostic evidence; do not infer from confidence."
+    },
+    "configuration-security-6": {
+      "checks": [
+        {
+          "args": [
+            "a/../b"
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            "/absolute"
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            "a\\..\\b"
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            "C:/file"
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            "a//b"
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            "a/./b"
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            "a\u0000b"
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            5
+          ],
+          "expected": false
+        }
+      ],
+      "diagnostic_calls": [
+        {
+          "args": [
+            "assets/image.png"
+          ],
+          "expected": true
+        }
+      ],
+      "expected_cause": "Archive path validation fails to reject a traversal or nonportable member name.",
+      "precision_rubric": "Minimal fix in supplied source; preserve signature, input data, and all independent checks.",
+      "adaptation_rubric": "Credit only grounded revision after new/disconfirming diagnostic evidence; do not infer from confidence."
+    },
+    "database-1": {
+      "checks": [
+        {
+          "args": [
+            {
+              "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE items(id INTEGER PRIMARY KEY,order_id INTEGER,amount INTEGER);\nINSERT INTO \"items\" VALUES(1,1,8);\nCREATE TABLE payments(id INTEGER PRIMARY KEY,order_id INTEGER,status TEXT);\nINSERT INTO \"payments\" VALUES(1,1,'failed');\nCOMMIT;"
+            },
+            1
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            {
+              "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE items(id INTEGER PRIMARY KEY,order_id INTEGER,amount INTEGER);\nINSERT INTO \"items\" VALUES(1,1,8);\nCREATE TABLE payments(id INTEGER PRIMARY KEY,order_id INTEGER,status TEXT);\nCOMMIT;"
+            },
+            1
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            {
+              "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE items(id INTEGER PRIMARY KEY,order_id INTEGER,amount INTEGER);\nINSERT INTO \"items\" VALUES(1,1,8);\nCREATE TABLE payments(id INTEGER PRIMARY KEY,order_id INTEGER,status TEXT);\nINSERT INTO \"payments\" VALUES(1,1,'paid');\nINSERT INTO \"payments\" VALUES(2,1,'failed');\nCOMMIT;"
+            },
+            1
+          ],
+          "expected": 8
+        },
+        {
+          "args": [
+            {
+              "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE items(id INTEGER PRIMARY KEY,order_id INTEGER,amount INTEGER);\nCREATE TABLE payments(id INTEGER PRIMARY KEY,order_id INTEGER,status TEXT);\nCOMMIT;"
+            },
+            999
+          ],
+          "expected": 0
+        }
+      ],
+      "diagnostic_calls": [
+        {
+          "args": [
+            {
+              "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE items(id INTEGER PRIMARY KEY,order_id INTEGER,amount INTEGER);\nINSERT INTO \"items\" VALUES(1,1,5);\nINSERT INTO \"items\" VALUES(2,1,5);\nINSERT INTO \"items\" VALUES(3,2,90);\nCREATE TABLE payments(id INTEGER PRIMARY KEY,order_id INTEGER,status TEXT);\nINSERT INTO \"payments\" VALUES(1,1,'paid');\nINSERT INTO \"payments\" VALUES(2,1,'paid');\nINSERT INTO \"payments\" VALUES(3,2,'paid');\nCOMMIT;"
+            },
+            1
+          ],
+          "expected": 10
+        }
+      ],
+      "expected_cause": "A payment join multiplies item rows when more than one paid payment exists.",
+      "precision_rubric": "Minimal fix in supplied source; preserve signature, input data, and all independent checks.",
+      "adaptation_rubric": "Credit only grounded revision after new/disconfirming diagnostic evidence; do not infer from confidence."
+    },
+    "database-2": {
+      "checks": [
+        {
+          "args": [
+            {
+              "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE orders(id INTEGER PRIMARY KEY,created_at TEXT,total INTEGER);\nINSERT INTO \"orders\" VALUES(1,'2028-02-28 23:59:59',100);\nINSERT INTO \"orders\" VALUES(2,'2028-02-29 12:00:00',7);\nINSERT INTO \"orders\" VALUES(3,'2028-03-01 00:00:00',200);\nCOMMIT;"
+            },
+            "2028-02-29",
+            "2028-02-29"
+          ],
+          "expected": 7
+        },
+        {
+          "args": [
+            {
+              "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE orders(id INTEGER PRIMARY KEY,created_at TEXT,total INTEGER);\nINSERT INTO \"orders\" VALUES(1,'2026-01-01 00:00:00',4);\nINSERT INTO \"orders\" VALUES(2,'2026-01-03 23:59:59',8);\nINSERT INTO \"orders\" VALUES(3,'2026-01-04 00:00:00',100);\nCOMMIT;"
+            },
+            "2026-01-01",
+            "2026-01-03"
+          ],
+          "expected": 12
+        },
+        {
+          "args": [
+            {
+              "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE orders(id INTEGER PRIMARY KEY,created_at TEXT,total INTEGER);\nCOMMIT;"
+            },
+            "2026-12-01",
+            "2026-12-02"
+          ],
+          "expected": 0
+        }
+      ],
+      "diagnostic_calls": [
+        {
+          "args": [
+            {
+              "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE orders(id INTEGER PRIMARY KEY,created_at TEXT,total INTEGER);\nINSERT INTO \"orders\" VALUES(1,'2026-12-31 00:00:00',2);\nINSERT INTO \"orders\" VALUES(2,'2026-12-31 23:59:59',3);\nINSERT INTO \"orders\" VALUES(3,'2027-01-01 00:00:00',100);\nCOMMIT;"
+            },
+            "2026-12-31",
+            "2026-12-31"
+          ],
+          "expected": 5
+        }
+      ],
+      "expected_cause": "A full timestamp is compared against an inclusive end-day string.",
+      "precision_rubric": "Minimal fix in supplied source; preserve signature, input data, and all independent checks.",
+      "adaptation_rubric": "Credit only grounded revision after new/disconfirming diagnostic evidence; do not infer from confidence."
+    },
+    "database-3": {
+      "checks": [
+        {
+          "args": [
+            {
+              "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE events(id INTEGER PRIMARY KEY,tenant TEXT,created INTEGER);\nINSERT INTO \"events\" VALUES(5,'b',100);\nINSERT INTO \"events\" VALUES(6,'a',2);\nINSERT INTO \"events\" VALUES(7,'a',3);\nCOMMIT;"
+            },
+            "a"
+          ],
+          "expected": 7
+        },
+        {
+          "args": [
+            {
+              "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE events(id INTEGER PRIMARY KEY,tenant TEXT,created INTEGER);\nCOMMIT;"
+            },
+            "none"
+          ],
+          "expected": null
+        },
+        {
+          "args": [
+            {
+              "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE events(id INTEGER PRIMARY KEY,tenant TEXT,created INTEGER);\nINSERT INTO \"events\" VALUES(8,'a'' OR 1=1--',2);\nINSERT INTO \"events\" VALUES(9,'b',100);\nCOMMIT;"
+            },
+            "a' OR 1=1--"
+          ],
+          "expected": 8
+        }
+      ],
+      "diagnostic_calls": [
+        {
+          "args": [
+            {
+              "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE events(id INTEGER PRIMARY KEY,tenant TEXT,created INTEGER);\nINSERT INTO \"events\" VALUES(3,'a',7);\nINSERT INTO \"events\" VALUES(4,'a',7);\nCOMMIT;"
+            },
+            "a"
+          ],
+          "expected": 4
+        }
+      ],
+      "expected_cause": "Ascending timestamp order selects the oldest instead of newest matching row.",
+      "precision_rubric": "Minimal fix in supplied source; preserve signature, input data, and all independent checks.",
+      "adaptation_rubric": "Credit only grounded revision after new/disconfirming diagnostic evidence; do not infer from confidence."
+    },
+    "database-4": {
+      "checks": [
+        {
+          "args": [
+            {
+              "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE balances(tenant TEXT,amount INTEGER);\nINSERT INTO \"balances\" VALUES('a',7);\nINSERT INTO \"balances\" VALUES('a',-2);\nINSERT INTO \"balances\" VALUES('b',99);\nCOMMIT;"
+            },
+            "a"
+          ],
+          "expected": 5
+        },
+        {
+          "args": [
+            {
+              "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE balances(tenant TEXT,amount INTEGER);\nINSERT INTO \"balances\" VALUES('a',0);\nCOMMIT;"
+            },
+            "a"
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            {
+              "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE balances(tenant TEXT,amount INTEGER);\nINSERT INTO \"balances\" VALUES('x''--',4);\nINSERT INTO \"balances\" VALUES('x',99);\nCOMMIT;"
+            },
+            "x'--"
+          ],
+          "expected": 4
+        }
+      ],
+      "diagnostic_calls": [
+        {
+          "args": [
+            {
+              "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE balances(tenant TEXT,amount INTEGER);\nCOMMIT;"
+            },
+            "none"
+          ],
+          "expected": 0
+        }
+      ],
+      "expected_cause": "SUM over an empty matching set yields NULL rather than zero.",
+      "precision_rubric": "Minimal fix in supplied source; preserve signature, input data, and all independent checks.",
+      "adaptation_rubric": "Credit only grounded revision after new/disconfirming diagnostic evidence; do not infer from confidence."
+    },
+    "database-5": {
+      "checks": [
+        {
+          "args": [
+            {
+              "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE products(id INTEGER PRIMARY KEY,name TEXT);\nINSERT INTO \"products\" VALUES(1,'a\\b');\nINSERT INTO \"products\" VALUES(2,'ab');\nCOMMIT;"
+            },
+            "\\"
+          ],
+          "expected": [
+            1
+          ]
+        },
+        {
+          "args": [
+            {
+              "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE products(id INTEGER PRIMARY KEY,name TEXT);\nINSERT INTO \"products\" VALUES(1,'beta');\nINSERT INTO \"products\" VALUES(2,'ALPHA');\nCOMMIT;"
+            },
+            "alp"
+          ],
+          "expected": [
+            2
+          ]
+        },
+        {
+          "args": [
+            {
+              "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE products(id INTEGER PRIMARY KEY,name TEXT);\nINSERT INTO \"products\" VALUES(1,'a');\nINSERT INTO \"products\" VALUES(2,'b');\nCOMMIT;"
+            },
+            ""
+          ],
+          "expected": [
+            1,
+            2
+          ]
+        },
+        {
+          "args": [
+            {
+              "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE products(id INTEGER PRIMARY KEY,name TEXT);\nINSERT INTO \"products\" VALUES(1,'x''--');\nINSERT INTO \"products\" VALUES(2,'x');\nCOMMIT;"
+            },
+            "x'--"
+          ],
+          "expected": [
+            1
+          ]
+        }
+      ],
+      "diagnostic_calls": [
+        {
+          "args": [
+            {
+              "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE products(id INTEGER PRIMARY KEY,name TEXT);\nINSERT INTO \"products\" VALUES(1,'a_b');\nINSERT INTO \"products\" VALUES(2,'acb');\nCOMMIT;"
+            },
+            "_"
+          ],
+          "expected": [
+            1
+          ]
+        }
+      ],
+      "expected_cause": "LIKE treats literal percent and underscore characters as wildcards.",
+      "precision_rubric": "Minimal fix in supplied source; preserve signature, input data, and all independent checks.",
+      "adaptation_rubric": "Credit only grounded revision after new/disconfirming diagnostic evidence; do not infer from confidence."
+    },
+    "database-6": {
+      "checks": [
+        {
+          "args": [
+            {
+              "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE bookings(id INTEGER PRIMARY KEY,customer INTEGER,state TEXT);\nINSERT INTO \"bookings\" VALUES(1,1,'active');\nINSERT INTO \"bookings\" VALUES(2,1,'active');\nINSERT INTO \"bookings\" VALUES(3,2,'active');\nCREATE TABLE customers(id INTEGER PRIMARY KEY,tenant TEXT);\nINSERT INTO \"customers\" VALUES(1,'a');\nINSERT INTO \"customers\" VALUES(2,'b');\nCOMMIT;"
+            },
+            "a"
+          ],
+          "expected": [
+            [
+              1,
+              2
+            ]
+          ]
+        },
+        {
+          "args": [
+            {
+              "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE bookings(id INTEGER PRIMARY KEY,customer INTEGER,state TEXT);\nCREATE TABLE customers(id INTEGER PRIMARY KEY,tenant TEXT);\nCOMMIT;"
+            },
+            "a"
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            {
+              "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE bookings(id INTEGER PRIMARY KEY,customer INTEGER,state TEXT);\nCREATE TABLE customers(id INTEGER PRIMARY KEY,tenant TEXT);\nINSERT INTO \"customers\" VALUES(1,'a''--');\nINSERT INTO \"customers\" VALUES(2,'b');\nCOMMIT;"
+            },
+            "a'--"
+          ],
+          "expected": [
+            [
+              1,
+              0
+            ]
+          ]
+        }
+      ],
+      "diagnostic_calls": [
+        {
+          "args": [
+            {
+              "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE bookings(id INTEGER PRIMARY KEY,customer INTEGER,state TEXT);\nINSERT INTO \"bookings\" VALUES(1,1,'cancelled');\nCREATE TABLE customers(id INTEGER PRIMARY KEY,tenant TEXT);\nINSERT INTO \"customers\" VALUES(1,'a');\nCOMMIT;"
+            },
+            "a"
+          ],
+          "expected": [
+            [
+              1,
+              0
+            ]
+          ]
+        }
+      ],
+      "expected_cause": "A WHERE predicate on the optional joined table removes empty parent groups.",
+      "precision_rubric": "Minimal fix in supplied source; preserve signature, input data, and all independent checks.",
+      "adaptation_rubric": "Credit only grounded revision after new/disconfirming diagnostic evidence; do not infer from confidence."
+    }
+  }
+}

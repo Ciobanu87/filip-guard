@@ -75,6 +75,7 @@ jobs:
           FG_CODE_PYTHON="$(command -v python)"
           sudo -n env PATH="$PATH" FG_POLYGLOT_REQUIRE_PHP=1 "$FG_CODE_PYTHON" tests/code_repair_execution/run.py
           sudo -n env PATH="$PATH" "$FG_CODE_PYTHON" tests/maintenance_100/run.py --require-all-runtimes
+          sudo -n env PATH="$PATH" "$FG_CODE_PYTHON" tests/ai_model_evaluation/corpus.py --require-all-runtimes
 
   real-wordpress:
     runs-on: ubuntu-latest

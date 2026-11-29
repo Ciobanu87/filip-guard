@@ -1,0 +1,52 @@
+{
+  "initial": {
+    "models": [
+      "openai/gpt-oss-120b",
+      "openai/gpt-oss-20b"
+    ],
+    "cases_per_model": 30,
+    "max_calls_per_case": 3,
+    "calibration_calls": 2,
+    "stability_included": false,
+    "minimum_calls_if_one_call_per_incident": 62,
+    "maximum_calls_per_model": 91,
+    "maximum_calls_total": 182,
+    "max_input_tokens_per_call": 3000,
+    "max_completion_tokens_per_call": 4096,
+    "reserved_tokens_per_call": 7096,
+    "reserved_tokens_total": 1291472,
+    "max_tokens_per_case": 21288,
+    "request_gap_seconds": 61,
+    "daily_call_ceiling_at_reference_quota_with_reserve": 22,
+    "quota_days_at_full_reservation_shared_pool": 9,
+    "account_quotas_confirmed": false,
+    "real_inference_authorized": false,
+    "paid_fallback_allowed": false,
+    "budget_lei": 0
+  },
+  "with_optional_stability": {
+    "models": [
+      "openai/gpt-oss-120b",
+      "openai/gpt-oss-20b"
+    ],
+    "cases_per_model": 30,
+    "max_calls_per_case": 3,
+    "calibration_calls": 2,
+    "stability_included": true,
+    "minimum_calls_if_one_call_per_incident": 72,
+    "maximum_calls_per_model": 106,
+    "maximum_calls_total": 212,
+    "max_input_tokens_per_call": 3000,
+    "max_completion_tokens_per_call": 4096,
+    "reserved_tokens_per_call": 7096,
+    "reserved_tokens_total": 1504352,
+    "max_tokens_per_case": 21288,
+    "request_gap_seconds": 61,
+    "daily_call_ceiling_at_reference_quota_with_reserve": 22,
+    "quota_days_at_full_reservation_shared_pool": 10,
+    "account_quotas_confirmed": false,
+    "real_inference_authorized": false,
+    "paid_fallback_allowed": false,
+    "budget_lei": 0
+  }
+}

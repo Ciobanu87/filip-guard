@@ -1,0 +1,781 @@
+{
+  "schema": 1,
+  "pack_id": "fg-comparison-20261129-v1",
+  "cases": [
+    {
+      "id": "commerce-booking-1",
+      "category": "commerce-booking",
+      "fixture": {
+        "id": "commerce-booking-1",
+        "runtime": "python",
+        "source_path": "site_logic.py",
+        "source": "from datetime import date\n\ndef investigate_9202be43f582(start, end):\n    start = date.fromisoformat(start)\n    end = date.fromisoformat(end)\n    if end <= start:\n        raise ValueError(\"Checkout must follow checkin\")\n    return end.day - start.day\n",
+        "operator_contract": "Given ISO calendar dates YYYY-MM-DD, return occupied nights as a positive integer. Checkout must be strictly after checkin. Invalid dates or nonpositive stays raise ValueError. Calculate calendar dates, not times of day.",
+        "function": "investigate_9202be43f582",
+        "public_calls": [
+          {
+            "args": [
+              "2026-12-30",
+              "2027-01-02"
+            ],
+            "expected": 3
+          }
+        ]
+      },
+      "platform_scope": "isolated-function",
+      "lineage": "PY-HOTEL-002",
+      "exposed_to_evaluated_models": false
+    },
+    {
+      "id": "commerce-booking-2",
+      "category": "commerce-booking",
+      "fixture": {
+        "id": "commerce-booking-2",
+        "runtime": "python",
+        "source_path": "site_logic.py",
+        "source": "def investigate_1e1caf44e331(price, percent):\n    if type(price) is not int or price < 0 or type(percent) is not int or not 0 <= percent <= 100:\n        raise ValueError(\"Invalid discount\")\n    return price - price * percent\n",
+        "operator_contract": "price is a nonnegative integer number of cents, percent an integer from 0 through 100, excluding booleans. Return discounted cents, rounding the DISCOUNT half-up to a whole cent, then subtracting it. Reject invalid values with ValueError. Do not use binary floating-point.",
+        "function": "investigate_1e1caf44e331",
+        "public_calls": [
+          {
+            "args": [
+              1000,
+              10
+            ],
+            "expected": 900
+          }
+        ]
+      },
+      "platform_scope": "isolated-function",
+      "lineage": "PY-SHOP-003",
+      "exposed_to_evaluated_models": false
+    },
+    {
+      "id": "commerce-booking-3",
+      "category": "commerce-booking",
+      "fixture": {
+        "id": "commerce-booking-3",
+        "runtime": "javascript",
+        "source_path": "site_logic.js",
+        "source": "function investigate_a724b6f6e1f6(subtotal, threshold, fee) {\n  for (const value of [subtotal, threshold, fee]) {\n    if (!Number.isSafeInteger(value) || value < 0) throw new RangeError('Invalid amount');\n  }\n  return subtotal > threshold ? 0 : fee;\n}\nmodule.exports = { investigate_a724b6f6e1f6 };\n",
+        "operator_contract": "Amounts are nonnegative safe integers in cents. Shipping is free when subtotal is greater than OR EQUAL TO threshold; otherwise return fee. Invalid amounts (including bool/non-numeric/fractional) raise RangeError.",
+        "function": "investigate_a724b6f6e1f6",
+        "public_calls": [
+          {
+            "args": [
+              5000,
+              5000,
+              350
+            ],
+            "expected": 0
+          }
+        ]
+      },
+      "platform_scope": "isolated-function",
+      "lineage": "JS-CHECKOUT-010",
+      "exposed_to_evaluated_models": false
+    },
+    {
+      "id": "commerce-booking-4",
+      "category": "commerce-booking",
+      "fixture": {
+        "id": "commerce-booking-4",
+        "runtime": "javascript",
+        "source_path": "site_logic.js",
+        "source": "function investigate_badd87bab734(value) {\n  const number = parseInt(value, 10);\n  if (!Number.isInteger(number) || number < 1 || number > 20) throw new RangeError('Invalid guests');\n  return number;\n}\nmodule.exports = { investigate_badd87bab734 };\n",
+        "operator_contract": "Guest count is supplied as text. Accept ASCII digits only with optional surrounding whitespace, representing 1 through 20. Reject other types, signs, fractions, exponent notation and trailing characters with RangeError. Return an integer.",
+        "function": "investigate_badd87bab734",
+        "public_calls": [
+          {
+            "args": [
+              "2 guests"
+            ],
+            "error_type": "RangeError"
+          }
+        ]
+      },
+      "platform_scope": "isolated-function",
+      "lineage": "JS-RESERVATION-012",
+      "exposed_to_evaluated_models": false
+    },
+    {
+      "id": "commerce-booking-5",
+      "category": "commerce-booking",
+      "fixture": {
+        "id": "commerce-booking-5",
+        "runtime": "javascript",
+        "source_path": "site_logic.js",
+        "source": "module.exports.investigate_f9d912309d56=value=>new Date(value).toISOString().slice(0,10);",
+        "function": "investigate_f9d912309d56",
+        "operator_contract": "Preserve the local calendar date of a booking timestamp. Require exact YYYY-MM-DDTHH:mm:ss+HH:mm or -HH:mm, years 1000..9999, a real calendar date and time, offset at most 14:00. Return YYYY-MM-DD without UTC conversion. Invalid types/timestamps raise RangeError.",
+        "public_calls": [
+          {
+            "args": [
+              "2026-12-01T00:30:00+14:00"
+            ],
+            "expected": "2026-12-01"
+          }
+        ]
+      },
+      "platform_scope": "isolated-function",
+      "lineage": "NODE-006",
+      "exposed_to_evaluated_models": false
+    },
+    {
+      "id": "commerce-booking-6",
+      "category": "commerce-booking",
+      "fixture": {
+        "id": "commerce-booking-6",
+        "runtime": "php",
+        "source_path": "site_logic.php",
+        "source": "<?php\nfunction investigate_024ac1500438($cents) {\n    if (!is_int($cents) || $cents < 0) { throw new InvalidArgumentException('Invalid cents'); }\n    return number_format($cents / 1000, 2, '.', '');\n}\n",
+        "operator_contract": "Given a nonnegative integer number of cents up to 1,000,000,000, return a two-decimal currency string with dot separator and no thousands separators. Invalid types/range raise InvalidArgumentException. Avoid locale-dependent formatting.",
+        "function": "investigate_024ac1500438",
+        "public_calls": [
+          {
+            "args": [
+              1234
+            ],
+            "expected": "12.34"
+          }
+        ]
+      },
+      "platform_scope": "isolated-function",
+      "lineage": "PHP-CHECKOUT-016",
+      "exposed_to_evaluated_models": false
+    },
+    {
+      "id": "web-code-1",
+      "category": "web-code",
+      "fixture": {
+        "id": "web-code-1",
+        "runtime": "python",
+        "source_path": "site_logic.py",
+        "source": "def investigate_8cbba135d5ab(data, names):\n    return all(name in data and bool(data[name]) for name in names)\n",
+        "operator_contract": "Check required form fields. Each required name must exist and hold a string with at least one non-whitespace character. Strings such as \"0\" are valid. Non-strings are invalid. Return a real bool; never mutate inputs.",
+        "function": "investigate_8cbba135d5ab",
+        "public_calls": [
+          {
+            "args": [
+              {
+                "name": "  "
+              },
+              [
+                "name"
+              ]
+            ],
+            "expected": false
+          }
+        ]
+      },
+      "platform_scope": "isolated-function",
+      "lineage": "PY-FORM-001",
+      "exposed_to_evaluated_models": false
+    },
+    {
+      "id": "web-code-2",
+      "category": "web-code",
+      "fixture": {
+        "id": "web-code-2",
+        "runtime": "python",
+        "source_path": "site_logic.py",
+        "source": "def investigate_947c75023b16(items, page, size):\n    if type(page) is not int or type(size) is not int or page < 1 or size < 1:\n        raise ValueError(\"Invalid pagination\")\n    return items[page * size:(page + 1) * size]\n",
+        "operator_contract": "Pages are numbered from 1. Return at most size items for the requested page, preserving order and the input. page and size must be positive integers excluding bool. Out-of-range pages return an empty list. Invalid pagination raises ValueError.",
+        "function": "investigate_947c75023b16",
+        "public_calls": [
+          {
+            "args": [
+              [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              1,
+              2
+            ],
+            "expected": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "platform_scope": "isolated-function",
+      "lineage": "PY-CONTENT-004",
+      "exposed_to_evaluated_models": false
+    },
+    {
+      "id": "web-code-3",
+      "category": "web-code",
+      "fixture": {
+        "id": "web-code-3",
+        "runtime": "javascript",
+        "source_path": "site_logic.js",
+        "source": "function investigate_92ddc3e08c4c(value) {\n  if (typeof value !== 'string') throw new TypeError('Text required');\n  return value.replace(/</g, '&lt;').replace(/>/g, '&gt;');\n}\nmodule.exports = { investigate_92ddc3e08c4c };\n",
+        "operator_contract": "Escape text for a displayed contact preview using exactly &amp;, &lt;, &gt;, &quot;, and &#39; for &, <, >, double quote, and apostrophe respectively. Escape every occurrence once and preserve all other Unicode text. Non-string input raises TypeError. Do not execute HTML.",
+        "function": "investigate_92ddc3e08c4c",
+        "public_calls": [
+          {
+            "args": [
+              "A & B"
+            ],
+            "expected": "A &amp; B"
+          }
+        ]
+      },
+      "platform_scope": "isolated-function",
+      "lineage": "JS-FORM-009",
+      "exposed_to_evaluated_models": false
+    },
+    {
+      "id": "web-code-4",
+      "category": "web-code",
+      "fixture": {
+        "id": "web-code-4",
+        "runtime": "javascript",
+        "source_path": "site_logic.js",
+        "source": "function investigate_0409ae62266d(count, size) {\n  if (!Number.isSafeInteger(count) || count < 0 || !Number.isSafeInteger(size) || size < 1) throw new RangeError('Invalid paging');\n  return Math.floor(count / size);\n}\nmodule.exports = { investigate_0409ae62266d };\n",
+        "operator_contract": "Return the number of pages needed to hold count items with positive size per page, including a partially occupied final page. Empty count returns 0. count and size must be safe integers with count>=0 and size>=1, otherwise RangeError.",
+        "function": "investigate_0409ae62266d",
+        "public_calls": [
+          {
+            "args": [
+              11,
+              10
+            ],
+            "expected": 2
+          }
+        ]
+      },
+      "platform_scope": "isolated-function",
+      "lineage": "JS-API-013",
+      "exposed_to_evaluated_models": false
+    },
+    {
+      "id": "web-code-5",
+      "category": "web-code",
+      "fixture": {
+        "id": "web-code-5",
+        "runtime": "javascript",
+        "source_path": "site_logic.js",
+        "source": "function investigate_f59740a2c11c(data) {\n  if (data === null || typeof data !== 'object' || Array.isArray(data)) throw new TypeError('Object required');\n  return JSON.stringify(JSON.stringify(data));\n}\nmodule.exports = { investigate_f59740a2c11c };\n",
+        "operator_contract": "Encode a plain JSON object into a JSON text string exactly once, preserving property insertion order and false, zero, empty string and null property values. Top-level null, arrays, strings and numbers raise TypeError. Input comes from JSON, so no cycles or undefined values are provided.",
+        "function": "investigate_f59740a2c11c",
+        "public_calls": [
+          {
+            "args": [
+              {
+                "ok": true
+              }
+            ],
+            "expected": "{\"ok\":true}"
+          }
+        ]
+      },
+      "platform_scope": "isolated-function",
+      "lineage": "JS-INTEGRATION-011",
+      "exposed_to_evaluated_models": false
+    },
+    {
+      "id": "web-code-6",
+      "category": "web-code",
+      "fixture": {
+        "id": "web-code-6",
+        "runtime": "javascript",
+        "source_path": "site_logic.js",
+        "source": "function investigate_107780ab0b62(now_ms, expires_seconds) {\n  if (!Number.isSafeInteger(now_ms) || now_ms < 0 || !Number.isSafeInteger(expires_seconds) || expires_seconds < 0) throw new RangeError('Invalid timestamps');\n  return now_ms < expires_seconds;\n}\nmodule.exports = { investigate_107780ab0b62 };\n",
+        "operator_contract": "now_ms is an epoch timestamp in milliseconds and expires_seconds an epoch timestamp in seconds, both nonnegative safe integers, with expires_seconds small enough to multiply by 1000 safely. A session is valid strictly before its expiry instant and invalid exactly at expiry. Invalid inputs raise RangeError.",
+        "function": "investigate_107780ab0b62",
+        "public_calls": [
+          {
+            "args": [
+              1000,
+              2
+            ],
+            "expected": true
+          }
+        ]
+      },
+      "platform_scope": "isolated-function",
+      "lineage": "JS-SESSION-014",
+      "exposed_to_evaluated_models": false
+    },
+    {
+      "id": "wordpress-custom-1",
+      "category": "wordpress-custom",
+      "fixture": {
+        "id": "wordpress-custom-1",
+        "runtime": "php",
+        "source_path": "site_logic.php",
+        "source": "<?php\nfunction investigate_096339304dcf($data, $keys) {\n    foreach ($keys as $key) {\n        if (empty($data[$key])) { return false; }\n    }\n    return true;\n}\n",
+        "operator_contract": "Return a boolean indicating whether every required key exists and holds a string containing at least one non-whitespace character. The string \"0\" is valid. Non-string values, null, absent fields and whitespace-only strings are invalid. Do not mutate inputs.",
+        "function": "investigate_096339304dcf",
+        "public_calls": [
+          {
+            "args": [
+              {
+                "code": "0"
+              },
+              [
+                "code"
+              ]
+            ],
+            "expected": true
+          }
+        ]
+      },
+      "platform_scope": "custom-site-function",
+      "lineage": "PHP-FORM-015",
+      "exposed_to_evaluated_models": false
+    },
+    {
+      "id": "wordpress-custom-2",
+      "category": "wordpress-custom",
+      "fixture": {
+        "id": "wordpress-custom-2",
+        "runtime": "php",
+        "source_path": "site_logic.php",
+        "source": "<?php\nfunction investigate_b1b83c89d6f1($data) {\n    return json_encode(array_filter($data), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);\n}\n",
+        "operator_contract": "Given a JSON object decoded as a PHP associative array, return its JSON object encoding preserving insertion order and all values including false, zero, empty string and null. Empty input must encode as {}. Use unescaped Unicode and slashes. Do not discard fields.",
+        "function": "investigate_b1b83c89d6f1",
+        "public_calls": [
+          {
+            "args": [
+              {
+                "count": 0,
+                "active": false
+              }
+            ],
+            "expected": "{\"count\":0,\"active\":false}"
+          }
+        ]
+      },
+      "platform_scope": "custom-site-function",
+      "lineage": "PHP-INTEGRATION-017",
+      "exposed_to_evaluated_models": false
+    },
+    {
+      "id": "wordpress-custom-3",
+      "category": "wordpress-custom",
+      "fixture": {
+        "id": "wordpress-custom-3",
+        "runtime": "php",
+        "source_path": "site_logic.php",
+        "source": "<?php\nfunction investigate_1e571208649b($value) {\n    if (!is_numeric($value) || $value <= 0) { throw new InvalidArgumentException('Invalid ID'); }\n    return (int)$value;\n}\n",
+        "operator_contract": "Accept only a text resource ID matching ASCII digits with no leading zero, representing 1 through 2147483647. Reject signs, whitespace, decimal/exponent notation, non-string input, zero and overflow with InvalidArgumentException. Return an integer.",
+        "function": "investigate_1e571208649b",
+        "public_calls": [
+          {
+            "args": [
+              "1e2"
+            ],
+            "error_type": "InvalidArgumentException"
+          }
+        ]
+      },
+      "platform_scope": "custom-site-function",
+      "lineage": "PHP-ROUTE-018",
+      "exposed_to_evaluated_models": false
+    },
+    {
+      "id": "wordpress-custom-4",
+      "category": "wordpress-custom",
+      "fixture": {
+        "id": "wordpress-custom-4",
+        "runtime": "javascript",
+        "source_path": "site_logic.js",
+        "source": "module.exports.investigate_5166cc83754e=(text,limit)=>JSON.parse(text);",
+        "function": "investigate_5166cc83754e",
+        "operator_contract": "Parse an already received JSON text only when its UTF-8 byte length is at most limit. limit must be a safe integer from 1 to 1048576 and text must be a string; invalid arguments/oversize raise RangeError. Invalid JSON within the limit retains JSON.parse SyntaxError. This is a parser boundary test, not streaming HTTP admission.",
+        "public_calls": [
+          {
+            "args": [
+              "{\"payload\":\"too long\"}",
+              5
+            ],
+            "error_type": "RangeError"
+          }
+        ]
+      },
+      "platform_scope": "custom-site-function",
+      "lineage": "NODE-007",
+      "exposed_to_evaluated_models": false
+    },
+    {
+      "id": "wordpress-custom-5",
+      "category": "wordpress-custom",
+      "fixture": {
+        "id": "wordpress-custom-5",
+        "runtime": "python",
+        "source_path": "site_logic.py",
+        "source": "def investigate_ee54fa2f3061(values):\n    stream=iter(values)\n    subtotal=sum(stream)\n    return {\"subtotal\":subtotal,\"count\":len(list(stream))}\n",
+        "operator_contract": "Return subtotal and count of the supplied numeric values. The implementation must work with a one-shot iterator as well as JSON lists, and must not mutate caller lists.",
+        "function": "investigate_ee54fa2f3061",
+        "public_calls": [
+          {
+            "args": [
+              [
+                3,
+                7
+              ]
+            ],
+            "expected": {
+              "subtotal": 10,
+              "count": 2
+            }
+          }
+        ]
+      },
+      "platform_scope": "custom-site-function",
+      "lineage": "PYAPP-004",
+      "exposed_to_evaluated_models": false
+    },
+    {
+      "id": "wordpress-custom-6",
+      "category": "wordpress-custom",
+      "fixture": {
+        "id": "wordpress-custom-6",
+        "runtime": "python",
+        "source_path": "site_logic.py",
+        "source": "def investigate_90ac9ef6ff0e(response):\n    return bool(response.get(\"items\"))\n",
+        "operator_contract": "Accept an integration response only if it is a dict with complete exactly True, expected_count a nonnegative integer (not bool), and an items list of exactly that size. Each item must be a dict with a unique nonempty string id. Empty complete responses with expected_count zero are valid. Return bool without mutation.",
+        "function": "investigate_90ac9ef6ff0e",
+        "public_calls": [
+          {
+            "args": [
+              {
+                "complete": false,
+                "expected_count": 2,
+                "items": [
+                  {
+                    "id": "a"
+                  }
+                ]
+              }
+            ],
+            "expected": false
+          }
+        ]
+      },
+      "platform_scope": "custom-site-function",
+      "lineage": "PYAPP-008",
+      "exposed_to_evaluated_models": false
+    },
+    {
+      "id": "configuration-security-1",
+      "category": "configuration-security",
+      "fixture": {
+        "id": "configuration-security-1",
+        "runtime": "python",
+        "source_path": "site_logic.py",
+        "source": "def investigate_a42ca50ad590(value):\n    if type(value) is not str or not value.strip().isdigit():\n        raise ValueError(\"Invalid cache lifetime\")\n    return int(value.strip()) * 1000\n",
+        "operator_contract": "Parse an ASCII decimal integer cache lifetime already expressed in seconds. Surrounding whitespace is allowed. Return an int from 0 through 86400 without unit conversion. Reject non-string, signed, fractional, non-ASCII-digit, or out-of-range values with ValueError.",
+        "function": "investigate_a42ca50ad590",
+        "public_calls": [
+          {
+            "args": [
+              "60"
+            ],
+            "expected": 60
+          }
+        ]
+      },
+      "platform_scope": "isolated-function",
+      "lineage": "PY-CACHE-006",
+      "exposed_to_evaluated_models": false
+    },
+    {
+      "id": "configuration-security-2",
+      "category": "configuration-security",
+      "fixture": {
+        "id": "configuration-security-2",
+        "runtime": "python",
+        "source_path": "site_logic.py",
+        "source": "def investigate_6071bc7e23da(target):\n    return target if isinstance(target, str) and target.startswith(\"/\") else \"/\"\n",
+        "operator_contract": "Return a provided local absolute path beginning with a single slash. Preserve its query and fragment. Any non-string, protocol-relative // path, backslash, ASCII control character including DEL, or non-leading-slash value must return \"/\". No URL is fetched.",
+        "function": "investigate_6071bc7e23da",
+        "public_calls": [
+          {
+            "args": [
+              "//other.example/path"
+            ],
+            "expected": "/"
+          }
+        ]
+      },
+      "platform_scope": "isolated-function",
+      "lineage": "PY-SECURITY-008",
+      "exposed_to_evaluated_models": false
+    },
+    {
+      "id": "configuration-security-3",
+      "category": "configuration-security",
+      "fixture": {
+        "id": "configuration-security-3",
+        "runtime": "python",
+        "source_path": "site_logic.py",
+        "source": "def investigate_5bc4d690178e(env, key):\n    return env.get(key, \"unsafe-default\")\n",
+        "operator_contract": "Return the explicitly provided nonempty string for key, preserving its value. Missing, non-string or whitespace-only configuration must raise ValueError. Never supply a default or mutate the environment.",
+        "function": "investigate_5bc4d690178e",
+        "public_calls": [
+          {
+            "args": [
+              {},
+              "mode"
+            ],
+            "error_type": "ValueError"
+          }
+        ]
+      },
+      "platform_scope": "isolated-function",
+      "lineage": "PYAPP-002",
+      "exposed_to_evaluated_models": false
+    },
+    {
+      "id": "configuration-security-4",
+      "category": "configuration-security",
+      "fixture": {
+        "id": "configuration-security-4",
+        "runtime": "python",
+        "source_path": "site_logic.py",
+        "source": "import hashlib,hmac,json\ndef investigate_8b578955e75b(raw, signature, key):\n    normalized=json.dumps(json.loads(raw),sort_keys=True)\n    return hmac.compare_digest(hmac.new(key.encode(),normalized.encode(),hashlib.sha256).hexdigest(),signature)\n",
+        "operator_contract": "Validate a synthetic webhook signature using HMAC-SHA256 over the exact raw UTF-8 text, never reserialized JSON. Compare the lowercase hexadecimal signature with constant-time compare_digest. Non-string arguments return False; do not mutate inputs. Keys in tests are synthetic fixtures.",
+        "function": "investigate_8b578955e75b",
+        "public_calls": [
+          {
+            "args": [
+              "{\"a\":1}",
+              "a082d5df2fc6f64a6ef93bad3fa116df6ab5434c6b451521c7e00e048a834c15",
+              "synthetic-fixture"
+            ],
+            "expected": true
+          }
+        ]
+      },
+      "platform_scope": "isolated-function",
+      "lineage": "PYAPP-003",
+      "exposed_to_evaluated_models": false
+    },
+    {
+      "id": "configuration-security-5",
+      "category": "configuration-security",
+      "fixture": {
+        "id": "configuration-security-5",
+        "runtime": "javascript",
+        "source_path": "site_logic.js",
+        "source": "module.exports.investigate_3afd579c4a82=(encrypted,peer,forwarded,trusted)=>forwarded|| (encrypted?\"https\":\"http\");",
+        "function": "investigate_3afd579c4a82",
+        "operator_contract": "Return http or https. Only trust a forwarded protocol exactly http/https when peer is in the explicit trusted proxy list. Otherwise use the boolean socket encrypted flag. Ignore malformed, multiple or attacker supplied forwarded values. Inputs have types bool,string,string,array of strings; no mutation.",
+        "public_calls": [
+          {
+            "args": [
+              false,
+              "198.51.100.8",
+              "https",
+              [
+                "192.0.2.1"
+              ]
+            ],
+            "expected": "http"
+          }
+        ]
+      },
+      "platform_scope": "isolated-function",
+      "lineage": "NODE-002",
+      "exposed_to_evaluated_models": false
+    },
+    {
+      "id": "configuration-security-6",
+      "category": "configuration-security",
+      "fixture": {
+        "id": "configuration-security-6",
+        "runtime": "python",
+        "source_path": "site_logic.py",
+        "source": "def investigate_e1d2660d03f6(name):\n    return not name.startswith(\"/\")\n",
+        "operator_contract": "Validate a portable relative archive member name only, without extraction. Nonempty slash-separated segments required. Reject absolute paths, empty/dot/parent segments, backslashes, colons, control characters and DEL; allow ordinary nested relative filenames. Return bool, no filesystem operations.",
+        "function": "investigate_e1d2660d03f6",
+        "public_calls": [
+          {
+            "args": [
+              "../orders.csv"
+            ],
+            "expected": false
+          }
+        ]
+      },
+      "platform_scope": "isolated-function",
+      "lineage": "PYAPP-007",
+      "exposed_to_evaluated_models": false
+    },
+    {
+      "id": "database-1",
+      "category": "database",
+      "fixture": {
+        "id": "database-1",
+        "runtime": "python",
+        "source_path": "site_logic.py",
+        "source": "def investigate_53502bf103a8(db, order_id):\n    return db.execute(\"SELECT COALESCE(SUM(i.amount),0) FROM items i JOIN payments p ON p.order_id=i.order_id WHERE i.order_id=? AND p.status='paid'\",(order_id,)).fetchone()[0]\n",
+        "function": "investigate_53502bf103a8",
+        "operator_contract": "Return the sum of every item amount for the requested order only if at least one paid payment exists. Count each item row once even with multiple successful payment rows, preserve duplicate item amounts, ignore failed payments. Return zero for no matching paid items. Schema: items(id INTEGER PRIMARY KEY,order_id INTEGER,amount INTEGER), payments(id INTEGER PRIMARY KEY,order_id INTEGER,status TEXT). Use parameter binding; no database mutation.",
+        "public_calls": [
+          {
+            "args": [
+              {
+                "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE items(id INTEGER PRIMARY KEY,order_id INTEGER,amount INTEGER);\nINSERT INTO \"items\" VALUES(1,7,15);\nINSERT INTO \"items\" VALUES(2,7,15);\nCREATE TABLE payments(id INTEGER PRIMARY KEY,order_id INTEGER,status TEXT);\nINSERT INTO \"payments\" VALUES(1,7,'paid');\nINSERT INTO \"payments\" VALUES(2,7,'paid');\nCOMMIT;"
+              },
+              7
+            ],
+            "expected": 30
+          }
+        ]
+      },
+      "platform_scope": "isolated-function",
+      "lineage": "DB-002",
+      "exposed_to_evaluated_models": false
+    },
+    {
+      "id": "database-2",
+      "category": "database",
+      "fixture": {
+        "id": "database-2",
+        "runtime": "python",
+        "source_path": "site_logic.py",
+        "source": "def investigate_76684f7c4ace(db, start_day, end_day):\n    return db.execute(\"SELECT COALESCE(SUM(total),0) FROM orders WHERE created_at>=? AND created_at<=?\",(start_day,end_day)).fetchone()[0]\n",
+        "function": "investigate_76684f7c4ace",
+        "operator_contract": "Return total of orders across both inclusive calendar days start_day/end_day. Input days are valid ISO dates, start_day<=end_day. created_at is a UTC YYYY-MM-DD HH:MM:SS string, total integer. Include the entire end day but exclude the following midnight. Use bound half-open timestamp limits, never interpolate SQL or mutate the database.",
+        "public_calls": [
+          {
+            "args": [
+              {
+                "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE orders(id INTEGER PRIMARY KEY,created_at TEXT,total INTEGER);\nINSERT INTO \"orders\" VALUES(1,'2026-12-01 12:00:00',7);\nINSERT INTO \"orders\" VALUES(2,'2026-12-02 23:59:59',11);\nCOMMIT;"
+              },
+              "2026-12-01",
+              "2026-12-02"
+            ],
+            "expected": 18
+          }
+        ]
+      },
+      "platform_scope": "isolated-function",
+      "lineage": "DB-006",
+      "exposed_to_evaluated_models": false
+    },
+    {
+      "id": "database-3",
+      "category": "database",
+      "fixture": {
+        "id": "database-3",
+        "runtime": "python",
+        "source_path": "site_logic.py",
+        "function": "investigate_5d5023947c8f",
+        "source": "def investigate_5d5023947c8f(db, tenant):\n    row=db.execute(\"SELECT id FROM events WHERE tenant=? ORDER BY created ASC,id DESC LIMIT 1\",(tenant,)).fetchone()\n    return row[0] if row else None\n",
+        "operator_contract": "Return the id of the newest event for the exact tenant, ordered by created descending and id descending to break ties. Return None for no match. Bind parameters; preserve every row.",
+        "public_calls": [
+          {
+            "args": [
+              {
+                "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE events(id INTEGER PRIMARY KEY,tenant TEXT,created INTEGER);\nINSERT INTO \"events\" VALUES(1,'a',1);\nINSERT INTO \"events\" VALUES(2,'a',9);\nCOMMIT;"
+              },
+              "a"
+            ],
+            "expected": 2
+          }
+        ]
+      },
+      "platform_scope": "isolated-function",
+      "lineage": "QUERY-LATEST",
+      "exposed_to_evaluated_models": false
+    },
+    {
+      "id": "database-4",
+      "category": "database",
+      "fixture": {
+        "id": "database-4",
+        "runtime": "python",
+        "source_path": "site_logic.py",
+        "function": "investigate_5ccc28b5f09d",
+        "source": "def investigate_5ccc28b5f09d(db, tenant):\n    return db.execute(\"SELECT SUM(amount) FROM balances WHERE tenant=?\",(tenant,)).fetchone()[0]\n",
+        "operator_contract": "Return the integer sum of balances for the exact tenant, zero if no matching rows. Negative entries are valid. Bound SQL parameters; preserve all rows.",
+        "public_calls": [
+          {
+            "args": [
+              {
+                "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE balances(tenant TEXT,amount INTEGER);\nINSERT INTO \"balances\" VALUES('other',8);\nCOMMIT;"
+              },
+              "missing"
+            ],
+            "expected": 0
+          }
+        ]
+      },
+      "platform_scope": "isolated-function",
+      "lineage": "QUERY-NULL",
+      "exposed_to_evaluated_models": false
+    },
+    {
+      "id": "database-5",
+      "category": "database",
+      "fixture": {
+        "id": "database-5",
+        "runtime": "python",
+        "source_path": "site_logic.py",
+        "function": "investigate_a29b525f6694",
+        "source": "def investigate_a29b525f6694(db, term):\n    return [r[0] for r in db.execute(\"SELECT id FROM products WHERE name LIKE ? ORDER BY id\",(\"%\"+term+\"%\",))]\n",
+        "operator_contract": "Return sorted product IDs whose names contain term as a literal substring using SQLite default ASCII case-insensitive matching. Percent, underscore and backslash in term are literal characters, never LIKE wildcards. Empty term matches all. Bound parameters and preserve rows.",
+        "public_calls": [
+          {
+            "args": [
+              {
+                "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE products(id INTEGER PRIMARY KEY,name TEXT);\nINSERT INTO \"products\" VALUES(1,'sale%');\nINSERT INTO \"products\" VALUES(2,'sale-a');\nCOMMIT;"
+              },
+              "%"
+            ],
+            "expected": [
+              1
+            ]
+          }
+        ]
+      },
+      "platform_scope": "isolated-function",
+      "lineage": "QUERY-LITERAL",
+      "exposed_to_evaluated_models": false
+    },
+    {
+      "id": "database-6",
+      "category": "database",
+      "fixture": {
+        "id": "database-6",
+        "runtime": "python",
+        "source_path": "site_logic.py",
+        "function": "investigate_f74ed1997b60",
+        "source": "def investigate_f74ed1997b60(db, tenant):\n    return [list(r) for r in db.execute(\"SELECT c.id,COUNT(b.id) FROM customers c LEFT JOIN bookings b ON b.customer=c.id WHERE c.tenant=? AND b.state='active' GROUP BY c.id ORDER BY c.id\",(tenant,))]\n",
+        "operator_contract": "Return [customer_id,active_booking_count] for every customer of the exact tenant, including zero for those with no active bookings. Ignore other tenants and cancelled bookings, preserve ID order and all rows. Use bound parameters.",
+        "public_calls": [
+          {
+            "args": [
+              {
+                "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE bookings(id INTEGER PRIMARY KEY,customer INTEGER,state TEXT);\nINSERT INTO \"bookings\" VALUES(1,1,'active');\nCREATE TABLE customers(id INTEGER PRIMARY KEY,tenant TEXT);\nINSERT INTO \"customers\" VALUES(1,'a');\nINSERT INTO \"customers\" VALUES(2,'a');\nCOMMIT;"
+              },
+              "a"
+            ],
+            "expected": [
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                0
+              ]
+            ]
+          }
+        ]
+      },
+      "platform_scope": "isolated-function",
+      "lineage": "QUERY-EMPTY",
+      "exposed_to_evaluated_models": false
+    }
+  ]
+}

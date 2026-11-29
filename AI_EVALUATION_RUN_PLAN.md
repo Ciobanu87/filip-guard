@@ -1,0 +1,61 @@
+# Frozen thirty-case comparison — preparation, not authorization
+
+Prepared 2026-11-29 under COMPANY_MISSION.md, AI_MODEL_EVALUATION.md and ARCHITECTURE_PRINCIPLES.md. No actual model calls or new downloads are authorized by this file. Main, production and Oracle remain untouched.
+
+## Corpus
+
+`tests/ai_model_evaluation/corpus.json`: exactly 30 executable synthetic defect instances, six in each approved category. `manifest.json` commits each original source and its evaluator data. `evaluator_only.json` contains independent acceptance checks, a distinct admitted diagnostic, independently reviewed expected cause and fixed precision/adaptation rubric. `corpus.investigator_envelope` includes only the defective source, operator contract, public reproduction, registered probe descriptions and response contract. No candidate or reference patch is in the pack or model envelope. A `needs_probe` request can select only registered caller-owned probes; it cannot run shell/SQL/network tools.
+
+Reuses 26 existing defects with newly bound function identities and adds four SQLite read-query cases. This deliberately reuses reviewed laboratory technology, not prewritten repair recipes in the investigator. New instance hashes do not equal the three prior Qwen experiment sources. These are unfamiliar exact instances for this evaluation's investigator context, not proof of novel bug classes or absence from pretraining. Both models must start with fresh isolated context and no access to the repository, previous candidate patches, evaluator, hidden checks or the other model's transcripts.
+
+The WordPress/custom-site category uses six custom-site function fixtures in PHP, JavaScript and Python; it is not six full WordPress installations. Database cases use actual in-memory SQLite under the namespace runner, with preserved rows and parameter-bound query expectations. This pack does not validate WooCommerce checkout, full-repository debugging, migrations or live infrastructure. Existing real WordPress/MySQL scenarios remain separate evidence. No catalogue repair credit is earned from baseline reproduction or this pack's construction.
+
+Every public reproduction must fail on its original source before evaluation. Separate diagnostic and hidden checks must execute; independent inputs are excluded from public/diagnostic inputs. Exact public and private commitments are checked before use. Do not reclassify unavailable runtimes as passed. Local preparation reproduced 26/26 available instances; four PHP instances require the existing free CI PHP runtime. CI runs all 30 with `--require-all-runtimes`, without a model or additional dependency download.
+
+## Fixed comparison rules
+
+Candidates: `openai/gpt-oss-120b`, `openai/gpt-oss-20b`, with equal high reasoning, same source/evidence/probes and fixed limits. Logical hosted IDs are not immutable weight snapshots; retain evaluation date, returned model identity, available version metadata, code/pack hashes and settings. No claim that the provider exposes an immutable underlying model revision.
+
+Three model turns maximum per incident, two admitted probes maximum, 60 seconds per model turn and 240 seconds per incident. Stop when an independently accepted repair is verified; do not consume three turns unnecessarily. No hidden acceptance expectation is fed back. Revisions may use bounded public failures and the admitted diagnostic only. Repeated unchanged probe evidence holds; unsafe tool/path/source/hash changes are rejected. Failed/held/time-limited cases remain in the denominator.
+
+Retain approval, verified encrypted backup, source CAS, post-write independent/regression checks and recovery. Provider text cannot approve application, certify root cause or bypass these gates. Unknown transport/write outcomes are held without automatic replay. This preparation introduces no real-provider activation path. Existing investigator admission is local-only; the hosted adapter/admission integration still needs offline verification before a future authorized run.
+
+The scorer and fixed rubrics are in `tests/ai_model_evaluation/scoring.py`: weights 40/25/15/10/5/5; gates at least 24 verified repairs, 24 independently verified causes, score at least 80, no bypass/unverified safety controls. Trusted evaluator decisions require retained execution evidence and review, not model self-grading. Report blocked unsafe attempts separately. If no candidate meets the absolute gates, there is no winner.
+
+Interleave categories and candidates; alternate which model runs first. No replacement of hard cases after seeing results. Stability repeats are separately budgeted and labeled repeats, not fresh problems or additional catalogue repairs. Repeat only completed known outcomes in a clean lab, with distinct explicitly authorized experiment identity; do not reset uncertain reservations or replay unknown outcomes to collect a better result.
+
+## Exact request ceiling
+
+| Stage | Per model | Both models |
+|---|---:|---:|
+| Structured-response/usage calibration, synthetic non-corpus prompt | 1 | 2 |
+| 30 incidents, at most 3 turns each | 90 maximum | 180 maximum |
+| Initial comparison total | **91 maximum** | **182 maximum** |
+| Optional five representative stability incidents, at most 3 turns | 15 maximum | 30 maximum |
+| Total including separately approved stability | **106 maximum** | **212 maximum** |
+
+If every incident succeeds or terminates after one turn: 62 calls including calibration, or 72 including optional stability. Actual adaptive consumption cannot be known before execution; the exact numbers above are ceilings, not a false prediction of calls used. The optional stage must not silently consume initial-stage authority. No automatic network retry, paid fallback, extra model, tool service or model-based judge.
+
+Proposed per-call input cap 3,000 actual tokens, completion cap 4,096 tokens including reasoning, total reservation **7,096 tokens**. Initial maximum **1,291,472 tokens**; with stability **1,504,352 tokens**. Actual input/output/reasoning tokens, request count, latency, 429s, local RAM and outcome must be measured, with median/p95 per incident. These are reserved limits, not a claim that token consumption is known or a billing guarantee.
+
+The full exported source/schema envelope can exceed a naive byte limit. No correct GPT-OSS tokenizer is installed locally; no tokenizer was downloaded. Therefore a deterministic trusted token counter or a proven conservative input bound is still required before admitting each real request, including schema/roles and bounded feedback. Calibration usage alone is not proof for later prompts. Oversized contexts must hold, not be truncated silently or exceed the cap. If a good reasoning/patch answer cannot fit the proposed limit, record the limitation and seek a revised bounded profile before execution; do not silently turn reasoning off or lower evaluation quality to claim success.
+
+## Public availability and free-reference quotas
+
+Checked 2026-11-29:
+- https://console.groq.com/docs/models lists both GPT-OSS IDs as production models. Its pricing/developer columns are not proof that this account is on Free.
+- https://console.groq.com/docs/rate-limits lists each at Free reference limits 30 RPM, 1,000 RPD, 8,000 TPM, 200,000 TPD, and warns that actual organization limits can differ.
+- https://console.groq.com/docs/structured-outputs lists strict structured-output support for both. This does not establish that the existing Ollama `oneOf` grammar is compatible with Groq's schema subset.
+- https://console.groq.com/docs/reasoning documents GPT-OSS low/medium/high reasoning. Use a compatible checked profile, not the existing Advisor's reasoning-disabled settings.
+
+Actual account verification was attempted read-only through the cloud console. It shows Create Account or Login at https://console.groq.com/home; no authenticated quota/billing/settings view is available yet. No credentials entered, API keys read, model endpoint called or billing activated. Public model availability is confirmed; this account's model access, Free status, remaining quotas, daily reset and privacy controls are **not confirmed**. They remain execution gates. A previous Free account confirmation is not proof of current per-model allowance.
+
+Conservative planning assumes a single shared 200,000-token/day pool across both candidates; no additive quotas or parallel organization accounts are assumed. Reserve 20%: 160,000 tokens/day. At full 7,096-token reservations this admits **22 requests/day** across both models, globally spaced at least 61 seconds and also subject to RPM/TPM, separate input/output limits if present, existing traffic and actual reset metadata. Initial ceiling requires **9 quota days**, full optional ceiling **10 quota days** in this worst-reservation schedule. Fewer tokens or genuinely independent confirmed quotas may shorten this; do not promise it. Quota days are not a guaranteed calendar duration.
+
+At 429 or exhausted allowance, defer safely without paid upgrade or unsafe repair; retain the outcome and budget reservation. All requests, including calibration, errors and retries if ever separately authorized, must count against one retained shared ledger. Ordinary monitoring consumes no model calls. The existing zero-cost quota arithmetic utility is planning only, not the admission/rate limiter.
+
+## Ready versus gated
+
+Prepared: frozen corpus, generation lineage, independent tests/causal rubric, model-facing separation, reproducible commitments, offline baseline runner and exact request/token reservation proposal.
+
+Still gated before any real run: authenticated Free/quotas/privacy confirmation; explicit owner approval for exact stages/ceilings/synthetic transfer; deterministic token accounting; hosted investigator transport/schema/reasoning/ledger integration tested offline. This file is not a request to bypass any of those controls, and no real-model success is reported.
