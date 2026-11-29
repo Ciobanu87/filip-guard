@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "pack_id": "fg-comparison-20261129-v1",
+  "pack_id": "fg-comparison-20261129-v2",
   "cases": {
     "commerce-booking-1": {
       "checks": [
@@ -24,6 +24,13 @@
             "2026-03-02"
           ],
           "error_type": "ValueError"
+        },
+        {
+          "args": [
+            "2027-12-31",
+            "2028-01-02"
+          ],
+          "expected": 2
         }
       ],
       "diagnostic_calls": [
@@ -384,6 +391,25 @@
             0
           ],
           "error_type": "ValueError"
+        },
+        {
+          "args": [
+            [
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17
+            ],
+            2,
+            2
+          ],
+          "expected": [
+            13,
+            14
+          ]
         }
       ],
       "diagnostic_calls": [
@@ -1280,6 +1306,15 @@
             999
           ],
           "expected": 0
+        },
+        {
+          "args": [
+            {
+              "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE items(id INTEGER PRIMARY KEY,order_id INTEGER,amount INTEGER);\nINSERT INTO \"items\" VALUES(10,5,7);\nINSERT INTO \"items\" VALUES(11,5,7);\nINSERT INTO \"items\" VALUES(12,6,99);\nCREATE TABLE payments(id INTEGER PRIMARY KEY,order_id INTEGER,status TEXT);\nINSERT INTO \"payments\" VALUES(20,5,'paid');\nINSERT INTO \"payments\" VALUES(21,5,'paid');\nINSERT INTO \"payments\" VALUES(22,6,'paid');\nCOMMIT;"
+            },
+            5
+          ],
+          "expected": 14
         }
       ],
       "diagnostic_calls": [
@@ -1419,6 +1454,15 @@
             "x'--"
           ],
           "expected": 4
+        },
+        {
+          "args": [
+            {
+              "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE balances(tenant TEXT,amount INTEGER);\nINSERT INTO \"balances\" VALUES('different',17);\nCOMMIT;"
+            },
+            "absent-tenant"
+          ],
+          "expected": 0
         }
       ],
       "diagnostic_calls": [
@@ -1478,6 +1522,17 @@
               "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE products(id INTEGER PRIMARY KEY,name TEXT);\nINSERT INTO \"products\" VALUES(1,'x''--');\nINSERT INTO \"products\" VALUES(2,'x');\nCOMMIT;"
             },
             "x'--"
+          ],
+          "expected": [
+            1
+          ]
+        },
+        {
+          "args": [
+            {
+              "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE products(id INTEGER PRIMARY KEY,name TEXT);\nINSERT INTO \"products\" VALUES(1,'sale50%_off');\nINSERT INTO \"products\" VALUES(2,'sale500xoff');\nINSERT INTO \"products\" VALUES(3,'sale50%Yoff');\nCOMMIT;"
+            },
+            "50%_"
           ],
           "expected": [
             1

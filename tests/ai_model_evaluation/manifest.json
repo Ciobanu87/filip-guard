@@ -3,7 +3,7 @@
     "id": "commerce-booking-1",
     "category": "commerce-booking",
     "source_sha256": "78f85e146d052f957ff9300cc01606f4c9ab024255e77c8ce92683317bb4f4af",
-    "hidden_tests_sha256": "c1149ff9f06c9ffab3cbd9f51a528227102be371d5133ce8e6e5858140039e64"
+    "hidden_tests_sha256": "4ac8f7afc5f124fcee8f210aeaef64ee1e39d6db89a999410fcdb0917c9aa130"
   },
   {
     "id": "commerce-booking-2",
@@ -45,7 +45,7 @@
     "id": "web-code-2",
     "category": "web-code",
     "source_sha256": "03ab96b724edd21c2e2c177b3917f0474879849b80f31170f41c91fe216405c9",
-    "hidden_tests_sha256": "cd0e2d050b1a999b65a23a4aa1e6a5cee0ddf2e1776220113bf5f8d475001163"
+    "hidden_tests_sha256": "84369af78b5edac498b1136b944c8f4d6e37ea7bb12c2abb55df95588ea827b6"
   },
   {
     "id": "web-code-3",
@@ -147,7 +147,7 @@
     "id": "database-1",
     "category": "database",
     "source_sha256": "1333d7b220bb74d47c33f0504fab69b48a6f69a5d51b80a751b886264b85d1a2",
-    "hidden_tests_sha256": "f22afbb44aab2ebd02fc740feeef93f4ec8eed989b881cc5a2654c7a5dba55d6"
+    "hidden_tests_sha256": "1818baec073dca78df04061e194ff9456dc6bb11da5afa6286144080ef772c21"
   },
   {
     "id": "database-2",
@@ -165,13 +165,13 @@
     "id": "database-4",
     "category": "database",
     "source_sha256": "922026bd3a5bda78d07e1efbb83ea60713aa86daf96012a3cece76afd392893a",
-    "hidden_tests_sha256": "176a22a1b42293135aad26d92f3ae10f5b5c0b5e153525a1b9a90009a8b804be"
+    "hidden_tests_sha256": "ebff3ad45491d0d6e4920d9a774bcad5f3056b777d8fce943a1cd4ec54241261"
   },
   {
     "id": "database-5",
     "category": "database",
     "source_sha256": "9b2d4668bc7c84bb083da66fbdd69c511a2dc2bc6bcdcf6fe90fab471d0ed8d6",
-    "hidden_tests_sha256": "25952d2155c8d10a6a5d629c4520eb81f9430d4776aaabc6adf44fa06e36147f"
+    "hidden_tests_sha256": "2b370e1345a5b6411c1daac2c99d03288a05313d72706f88be21347ba36bc547"
   },
   {
     "id": "database-6",

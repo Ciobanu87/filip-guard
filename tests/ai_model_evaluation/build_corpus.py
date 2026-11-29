@@ -105,6 +105,18 @@ def build():
     fixtures={f['id']:f for f in json.loads((base/'fixtures.json').read_text())['fixtures']}
     checks=json.loads((base/'holdout_calls.json').read_text())['checks']
     for f,h in query_cases():fixtures[f['id']]=f;checks[f['id']]=h
+    # Strengthen independent root-defect checks after diagnostic partitioning.
+    # These are evaluator inputs, never candidate fixes or model context.
+    checks['PY-HOTEL-002'].append({'args':['2027-12-31','2028-01-02'],'expected':2})
+    checks['PY-CONTENT-004'].append({'args':[[11,12,13,14,15,16,17],2,2],'expected':[13,14]})
+    duplicate_paid=database('CREATE TABLE items(id INTEGER PRIMARY KEY,order_id INTEGER,amount INTEGER);CREATE TABLE payments(id INTEGER PRIMARY KEY,order_id INTEGER,status TEXT);',[
+        ('INSERT INTO items VALUES(?,?,?)',[(10,5,7),(11,5,7),(12,6,99)]),
+        ('INSERT INTO payments VALUES(?,?,?)',[(20,5,'paid'),(21,5,'paid'),(22,6,'paid')])])
+    checks['DB-002'].append({'args':[duplicate_paid,5],'expected':14})
+    checks['QUERY-NULL'].append({'args':[database('CREATE TABLE balances(tenant TEXT,amount INTEGER);',[
+        ('INSERT INTO balances VALUES(?,?)',[('different',17)])]),'absent-tenant'],'expected':0})
+    checks['QUERY-LITERAL'].append({'args':[database('CREATE TABLE products(id INTEGER PRIMARY KEY,name TEXT);',[
+        ('INSERT INTO products VALUES(?,?)',[(1,'sale50%_off'),(2,'sale500xoff'),(3,'sale50%Yoff')])]),'50%_'],'expected':[1]})
     public=[];hidden={};manifest=[]
     for category,selected in GROUPS.items():
         for index,old_id in enumerate(selected,1):
@@ -129,7 +141,7 @@ def build():
             public.append(entry);hidden[identifier]=private
             manifest.append({'id':identifier,'category':category,'source_sha256':sha256(f['source'].encode()).hexdigest(),
                 'hidden_tests_sha256':digest(private)})
-    result={'schema':1,'pack_id':'fg-comparison-20261129-v1','cases':public}
+    result={'schema':1,'pack_id':'fg-comparison-20261129-v2','cases':public}
     private={'schema':1,'pack_id':result['pack_id'],'cases':hidden}
     return result,private,manifest
 

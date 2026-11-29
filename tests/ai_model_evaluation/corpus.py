@@ -67,7 +67,8 @@ def verify_baselines(*,require_all_runtimes=False):
         (not r['baseline']['available'] and not require_all_runtimes) for r in reports)
     # Every independent/diagnostic set must be executable when that runtime exists.
     valid=valid and all(not r['baseline']['available'] or
-        (r['diagnostic']['available'] and r['independent_baseline']['available']) for r in reports)
+        (r['diagnostic']['available'] and r['independent_baseline']['available']
+         and not r['independent_baseline']['passed']) for r in reports)
     return {'pack_id':public['pack_id'],'cases':30,'available':available,'baselines_reproduced':sum(
         r['baseline']['available'] and not r['baseline']['passed'] for r in reports),
         'valid':valid,'reports':reports,'model_calls':0,'model_downloads':0,
