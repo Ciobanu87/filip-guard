@@ -69,7 +69,8 @@ def verify_model_store(models, expected_prefix):
 
 
 def acquire(request,root):
-    if (os.environ.get('GITHUB_ACTIONS')!='true' or os.environ.get('GITHUB_REPOSITORY')!='Ciobanu87/filip-guard'
+    if (request.get('authorization_state')!='approved' or request.get('repeat_authorized') is not False
+            or os.environ.get('GITHUB_ACTIONS')!='true' or os.environ.get('GITHUB_REPOSITORY')!='Ciobanu87/filip-guard'
             or os.environ.get('GITHUB_REF')!='refs/heads/filip-guard-development'
             or os.environ.get('GITHUB_RUN_ATTEMPT')!='1' or os.environ.get('FG_PUBLIC_REPOSITORY')!='true'
             or request['experiment_id']!='owner-approved-local-ai-2026-11-29'

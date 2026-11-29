@@ -193,6 +193,7 @@ class InvestigationLoop:
                   'external_provider_calls': 0}
         began = self.clock()
         profile_digest = None
+        probe_results = {}  # Per-run evidence only; never shared across tenants.
 
         def checkpoint():
             nonlocal profile_digest
@@ -276,6 +277,9 @@ class InvestigationLoop:
                     for probe_id in requested:
                         report['probe_calls'] += 1
                         result = _evaluation(callback(self.probes[probe_id], request))
+                        if probe_results.get(probe_id) == result:
+                            return finish('held', 'probe-returned-no-new-evidence')
+                        probe_results[probe_id] = result
                         dynamic.append(Evidence('probe_' + str(report['probe_calls']),
                             'trusted-probe-summary', json.dumps(result, sort_keys=True)))
                     continue

@@ -10,7 +10,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   local-model-experiment:
+    # Owner suspended further experiments; the prior one-shot approval is consumed.
     if: >-
+      false &&
       github.repository == 'Ciobanu87/filip-guard' &&
       github.event.repository.private == false &&
       github.ref == 'refs/heads/filip-guard-development' &&

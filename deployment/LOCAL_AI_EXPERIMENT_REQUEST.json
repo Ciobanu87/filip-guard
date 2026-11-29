@@ -11,5 +11,7 @@
     "bytes": 1649689331
   },
   "installation_continuation": 4,
-  "continuation_reason": "Resolve official v0.40 v2 content-addressed manifest instead of the reserialized legacy downgrade anchor; check registry metadata before large payloads"
+  "continuation_reason": "Resolve official v0.40 v2 content-addressed manifest instead of the reserialized legacy downgrade anchor; check registry metadata before large payloads",
+  "authorization_state": "consumed",
+  "repeat_authorized": false
 }

@@ -33,6 +33,21 @@ class CIModelExperimentTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory,patch.dict('os.environ',{},clear=True),patch('urllib.request.urlopen') as network:
             with self.assertRaises(RuntimeError):prepare.acquire({},Path(directory))
         network.assert_not_called()
+    def test_consumed_approval_rejects_even_valid_ci_before_network_or_files(self):
+        sys.path.insert(0,str(DIRECTORY))
+        try:prepare=module('ci_consumed_approval','prepare.py')
+        finally:sys.path.pop(0)
+        request=json.loads((DIRECTORY.parents[1]/'deployment/LOCAL_AI_EXPERIMENT_REQUEST.json').read_text())
+        environment={'GITHUB_ACTIONS':'true','GITHUB_REPOSITORY':'Ciobanu87/filip-guard',
+            'GITHUB_REF':'refs/heads/filip-guard-development','GITHUB_RUN_ATTEMPT':'1',
+            'FG_PUBLIC_REPOSITORY':'true'}
+        self.assertEqual(request['authorization_state'],'consumed')
+        with tempfile.TemporaryDirectory() as directory,patch.dict('os.environ',environment,clear=True),patch('urllib.request.urlopen') as network:
+            target=Path(directory)/'not-created'
+            with self.assertRaises(RuntimeError):prepare.acquire(request,target)
+            self.assertFalse(target.exists())
+        network.assert_not_called()
+
     def test_plain_and_variant_manifests_verify_every_blob_and_reject_tampering(self):
         from hashlib import sha256
         sys.path.insert(0,str(DIRECTORY))

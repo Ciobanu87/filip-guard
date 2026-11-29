@@ -104,6 +104,36 @@ class InvestigationLoopTests(unittest.TestCase):
         self.assertEqual(result['reason'], 'probe-budget')
         self.assertEqual(result['probe_calls'], 1)
 
+    def test_identical_probe_result_stops_before_another_model_call(self):
+        calls = []
+        def probe(req):
+            calls.append(True)
+            return Evaluation(False, 1, ('public-result',))
+        loop, provider = self.loop([need_probe(), need_probe(), candidate()],
+            probes={'reproduce': probe})
+        result = loop.run(request())
+        self.assertEqual(result['reason'], 'probe-returned-no-new-evidence')
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(provider.calls, 2)
+        self.assertFalse(result['changes_applied'])
+        self.assertNotIn('proposal', result)
+
+    def test_changed_probe_evidence_allows_investigation_to_continue(self):
+        results = iter([Evaluation(False, 1, ('public-result',)),
+                        Evaluation(False, 2, ('public-boundary',))])
+        loop, provider = self.loop([need_probe(), need_probe(), candidate()],
+            probes={'reproduce': lambda req: next(results)})
+        result = loop.run(request())
+        self.assertEqual(result['status'], 'accepted-proposal')
+        self.assertEqual(provider.calls, 3)
+        self.assertEqual(result['probe_calls'], 2)
+
+    def test_probe_evidence_does_not_leak_between_runs(self):
+        loop, provider = self.loop([need_probe(), candidate(), need_probe(), candidate()])
+        self.assertEqual(loop.run(request())['status'], 'accepted-proposal')
+        self.assertEqual(loop.run(request())['status'], 'accepted-proposal')
+        self.assertEqual(provider.calls, 4)
+
     def test_unauthorized_request_cannot_retrieve_reproduce_or_infer(self):
         self.allowed = False
         called = []
