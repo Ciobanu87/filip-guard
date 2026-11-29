@@ -199,7 +199,7 @@
       },
       {
         "args": [
-          "café"
+          "caf\u00e9"
         ],
         "expected": "850f7dc43910ff890f8879c0ed26fe697c93a067ad93a7d50f466a7028a9bf4e"
       },
@@ -261,7 +261,7 @@
       },
       {
         "args": [
-          "١٢"
+          "\u0661\u0662"
         ],
         "error_type": "ValueError"
       },
@@ -369,9 +369,9 @@
       },
       {
         "args": [
-          "café"
+          "caf\u00e9"
         ],
-        "expected": "café"
+        "expected": "caf\u00e9"
       },
       {
         "args": [
@@ -692,11 +692,11 @@
       {
         "args": [
           {
-            "text": "café",
+            "text": "caf\u00e9",
             "path": "/shop"
           }
         ],
-        "expected": "{\"text\":\"café\",\"path\":\"/shop\"}"
+        "expected": "{\"text\":\"caf\u00e9\",\"path\":\"/shop\"}"
       }
     ],
     "PHP-ROUTE-018": [
@@ -735,6 +735,408 @@
           "2147483648"
         ],
         "error_type": "InvalidArgumentException"
+      }
+    ],
+    "PYAPP-002": [
+      {
+        "args": [
+          {
+            "mode": "staging"
+          },
+          "mode"
+        ],
+        "expected": "staging"
+      },
+      {
+        "args": [
+          {
+            "mode": "  explicit  "
+          },
+          "mode"
+        ],
+        "expected": "  explicit  "
+      },
+      {
+        "args": [
+          {
+            "mode": ""
+          },
+          "mode"
+        ],
+        "error_type": "ValueError"
+      },
+      {
+        "args": [
+          {
+            "mode": " \t"
+          },
+          "mode"
+        ],
+        "error_type": "ValueError"
+      },
+      {
+        "args": [
+          {
+            "mode": false
+          },
+          "mode"
+        ],
+        "error_type": "ValueError"
+      },
+      {
+        "args": [
+          {},
+          "missing"
+        ],
+        "error_type": "ValueError"
+      }
+    ],
+    "PYAPP-003": [
+      {
+        "args": [
+          "{\"a\":1}",
+          "a082d5df2fc6f64a6ef93bad3fa116df6ab5434c6b451521c7e00e048a834c15",
+          "synthetic-fixture"
+        ],
+        "expected": true
+      },
+      {
+        "args": [
+          "{\"a\":1}",
+          "a082d5df2fc6f64a6ef93bad3fa116df6ab5434c6b451521c7e00e048a834c15",
+          "different-fixture"
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          "{ \"a\" : 1 }",
+          "9bf7c46fc7c17aa7179a5892368376ceffd9df166e90481a48dae4d7f095e167",
+          "synthetic-fixture"
+        ],
+        "expected": true
+      },
+      {
+        "args": [
+          "{ \"a\" : 1 }",
+          "9bf7c46fc7c17aa7179a5892368376ceffd9df166e90481a48dae4d7f095e167",
+          "different-fixture"
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          "{\"name\":\"\u0218tefan\"}",
+          "993434f1eb9033795b89598fbcf2d64b7a8333d5cb49783e29c97eced7378ea7",
+          "synthetic-fixture"
+        ],
+        "expected": true
+      },
+      {
+        "args": [
+          "{\"name\":\"\u0218tefan\"}",
+          "993434f1eb9033795b89598fbcf2d64b7a8333d5cb49783e29c97eced7378ea7",
+          "different-fixture"
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          {},
+          "invalid",
+          "synthetic-fixture"
+        ],
+        "expected": false
+      }
+    ],
+    "PYAPP-004": [
+      {
+        "args": [
+          []
+        ],
+        "expected": {
+          "subtotal": 0,
+          "count": 0
+        }
+      },
+      {
+        "args": [
+          [
+            0,
+            -5,
+            5,
+            10
+          ]
+        ],
+        "expected": {
+          "subtotal": 10,
+          "count": 4
+        }
+      },
+      {
+        "args": [
+          [
+            100
+          ]
+        ],
+        "expected": {
+          "subtotal": 100,
+          "count": 1
+        }
+      }
+    ],
+    "PYAPP-005": [
+      {
+        "args": [
+          "2026-12-31",
+          "2027-01-01"
+        ],
+        "expected": true
+      },
+      {
+        "args": [
+          "2026-12-01",
+          "2026-12-01"
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          "2026-02-29",
+          "2026-03-01"
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          "2028-02-29",
+          "2028-03-01"
+        ],
+        "expected": true
+      },
+      {
+        "args": [
+          "2026-01-01",
+          "2027-01-01"
+        ],
+        "expected": true
+      },
+      {
+        "args": [
+          "2026-01-01",
+          "2027-01-02"
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          "20260101",
+          "2026-01-02"
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          null,
+          "2026-01-02"
+        ],
+        "expected": false
+      }
+    ],
+    "PYAPP-006": [
+      {
+        "args": [
+          "a:b",
+          "c"
+        ],
+        "expected": "[\"a:b\",\"c\"]"
+      },
+      {
+        "args": [
+          "a",
+          "b:c"
+        ],
+        "expected": "[\"a\",\"b:c\"]"
+      },
+      {
+        "args": [
+          "tenant-b",
+          "cart"
+        ],
+        "expected": "[\"tenant-b\",\"cart\"]"
+      },
+      {
+        "args": [
+          "",
+          "cart"
+        ],
+        "error_type": "ValueError"
+      },
+      {
+        "args": [
+          7,
+          "cart"
+        ],
+        "error_type": "ValueError"
+      },
+      {
+        "args": [
+          "a",
+          ""
+        ],
+        "error_type": "ValueError"
+      }
+    ],
+    "PYAPP-007": [
+      {
+        "args": [
+          "assets/image.png"
+        ],
+        "expected": true
+      },
+      {
+        "args": [
+          "../orders.csv"
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          "a/../b"
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          "/absolute"
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          "a\\..\\b"
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          "C:/file"
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          "a//b"
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          "a/./b"
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          "a\u0000b"
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          5
+        ],
+        "expected": false
+      }
+    ],
+    "PYAPP-008": [
+      {
+        "args": [
+          {
+            "complete": true,
+            "expected_count": 0,
+            "items": []
+          }
+        ],
+        "expected": true
+      },
+      {
+        "args": [
+          {
+            "complete": true,
+            "expected_count": 2,
+            "items": [
+              {
+                "id": "a"
+              },
+              {
+                "id": "b"
+              }
+            ]
+          }
+        ],
+        "expected": true
+      },
+      {
+        "args": [
+          {
+            "complete": true,
+            "expected_count": 2,
+            "items": [
+              {
+                "id": "a"
+              },
+              {
+                "id": "a"
+              }
+            ]
+          }
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          {
+            "complete": true,
+            "expected_count": true,
+            "items": [
+              {
+                "id": "a"
+              }
+            ]
+          }
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          {
+            "complete": true,
+            "expected_count": 2,
+            "items": [
+              {
+                "id": "a"
+              }
+            ]
+          }
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          null
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          {
+            "complete": 1,
+            "expected_count": 0,
+            "items": []
+          }
+        ],
+        "expected": false
       }
     ]
   }

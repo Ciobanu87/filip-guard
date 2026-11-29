@@ -451,6 +451,174 @@
           }
         ]
       }
+    },
+    "PYAPP-002": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "d85a904ca26a122404f0ebaf7ece18e7aa5fb10a526f09b3018bc4eb64c2b2a7",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "Missing configuration silently selects an unsafe default",
+            "evidence_ids": [
+              "source_0",
+              "contract_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.py",
+            "original_sha256": "7b27a21edf2cec13bca5d81c787acd16b2be7144c870979278ca5f0fedbf7926",
+            "replacement": "def configuration(env, key):\n    value=env.get(key)\n    if type(value) is not str or not value.strip():\n        raise ValueError(\"Explicit nonempty configuration required\")\n    return value\n"
+          }
+        ]
+      }
+    },
+    "PYAPP-003": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "803799930bc35a903e58ccbc90b1f528b96c6fb564a10f588dfa1e104d98b3e3",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "Reserialization changes the authenticated byte sequence",
+            "evidence_ids": [
+              "source_0",
+              "contract_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.py",
+            "original_sha256": "db8a4d5c065a9483c4b0975febe9475b9e9747cd4704ae5a013e931cff577277",
+            "replacement": "import hashlib,hmac\ndef authenticated(raw, signature, key):\n    if any(type(v) is not str for v in (raw,signature,key)):\n        return False\n    digest=hmac.new(key.encode(\"utf-8\"),raw.encode(\"utf-8\"),hashlib.sha256).hexdigest()\n    return hmac.compare_digest(digest,signature)\n"
+          }
+        ]
+      }
+    },
+    "PYAPP-004": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "d552ead8504242245122bde25aea0644a2c693570a8c627253119a5ea0ed59d4",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "A consumed iterator is reused for the item count",
+            "evidence_ids": [
+              "source_0",
+              "contract_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.py",
+            "original_sha256": "39bd88431e405a64e77edb990b1d63683afc6837b41335b310d068e3347ab5d6",
+            "replacement": "def summary(values):\n    retained=list(values)\n    return {\"subtotal\":sum(retained),\"count\":len(retained)}\n"
+          }
+        ]
+      }
+    },
+    "PYAPP-005": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "235052efcc26b1cdb72df3971ec0ba09ce5f69d9fb4782a27cb78893be3b97a4",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "Different dates are accepted without enforcing order or valid duration",
+            "evidence_ids": [
+              "source_0",
+              "contract_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.py",
+            "original_sha256": "18ff7d43d064ab001334f119ec4ca93ce79de6304d33c821b78ef0fb1538af0d",
+            "replacement": "import datetime,re\ndef valid_interval(start,end):\n    if any(type(v) is not str or not re.fullmatch(r\"[0-9]{4}-[0-9]{2}-[0-9]{2}\",v) for v in (start,end)):\n        return False\n    try:\n        days=(datetime.date.fromisoformat(end)-datetime.date.fromisoformat(start)).days\n    except ValueError:\n        return False\n    return 1<=days<=365\n"
+          }
+        ]
+      }
+    },
+    "PYAPP-006": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "946d3aee12976cf850837d851a9973780b8a8aaec93cb6d94b5904b995e8976c",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "The cache key omits the tenant identity",
+            "evidence_ids": [
+              "source_0",
+              "contract_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.py",
+            "original_sha256": "e2518033b0dbeff23a1d06be007d6eac95d74da549b0558f3457ceadcbcd458f",
+            "replacement": "import json\ndef cache_key(tenant, resource):\n    if any(type(v) is not str or not v for v in (tenant,resource)):\n        raise ValueError(\"Explicit tenant and resource required\")\n    return json.dumps([tenant,resource],ensure_ascii=True,separators=(\",\",\":\"))\n"
+          }
+        ]
+      }
+    },
+    "PYAPP-007": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "94fcdd5b24499af4793e7f5a1ec3a5d80d7b9593df0d9064e909e3ec5e651789",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "Only absolute paths are checked, allowing parent traversal",
+            "evidence_ids": [
+              "source_0",
+              "contract_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.py",
+            "original_sha256": "c09bcd2518a0a0cea351e7a6f468143634cf5bd3830e6a2066c19b24f3a057d8",
+            "replacement": "import re\ndef safe_member(name):\n    if type(name) is not str or not name or name.startswith(\"/\") or chr(92) in name or \":\" in name or any(ord(c)<32 or ord(c)==127 for c in name):\n        return False\n    return all(part not in (\"\", \".\", \"..\") for part in name.split(\"/\"))\n"
+          }
+        ]
+      }
+    },
+    "PYAPP-008": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "30786305f68995a6d4bb2010d0ca7237cc24cf78fc6beb26677dd4b2adae8f99",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "Nonempty partial responses are incorrectly treated as complete",
+            "evidence_ids": [
+              "source_0",
+              "contract_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.py",
+            "original_sha256": "144af591d3ca20243f35c6632a8d9133d8638b710d5db789c191cba76e7c2f24",
+            "replacement": "def complete_response(response):\n    if type(response) is not dict or response.get(\"complete\") is not True:\n        return False\n    items=response.get(\"items\");expected=response.get(\"expected_count\")\n    if type(items) is not list or type(expected) is not int or expected<0 or len(items)!=expected:\n        return False\n    ids=[]\n    for item in items:\n        if type(item) is not dict or type(item.get(\"id\")) is not str or not item[\"id\"] or item[\"id\"] in ids:\n            return False\n        ids.append(item[\"id\"])\n    return True\n"
+          }
+        ]
+      }
     }
   }
 }

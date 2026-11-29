@@ -321,6 +321,137 @@
           "error_type": "InvalidArgumentException"
         }
       ]
+    },
+    {
+      "id": "PYAPP-002",
+      "runtime": "python",
+      "source_path": "site_logic.py",
+      "source": "def configuration(env, key):\n    return env.get(key, \"unsafe-default\")\n",
+      "operator_contract": "Return the explicitly provided nonempty string for key, preserving its value. Missing, non-string or whitespace-only configuration must raise ValueError. Never supply a default or mutate the environment.",
+      "function": "configuration",
+      "public_calls": [
+        {
+          "args": [
+            {},
+            "mode"
+          ],
+          "error_type": "ValueError"
+        }
+      ]
+    },
+    {
+      "id": "PYAPP-003",
+      "runtime": "python",
+      "source_path": "site_logic.py",
+      "source": "import hashlib,hmac,json\ndef authenticated(raw, signature, key):\n    normalized=json.dumps(json.loads(raw),sort_keys=True)\n    return hmac.compare_digest(hmac.new(key.encode(),normalized.encode(),hashlib.sha256).hexdigest(),signature)\n",
+      "operator_contract": "Validate a synthetic webhook signature using HMAC-SHA256 over the exact raw UTF-8 text, never reserialized JSON. Compare the lowercase hexadecimal signature with constant-time compare_digest. Non-string arguments return False; do not mutate inputs. Keys in tests are synthetic fixtures.",
+      "function": "authenticated",
+      "public_calls": [
+        {
+          "args": [
+            "{\"a\":1}",
+            "a082d5df2fc6f64a6ef93bad3fa116df6ab5434c6b451521c7e00e048a834c15",
+            "synthetic-fixture"
+          ],
+          "expected": true
+        }
+      ]
+    },
+    {
+      "id": "PYAPP-004",
+      "runtime": "python",
+      "source_path": "site_logic.py",
+      "source": "def summary(values):\n    stream=iter(values)\n    subtotal=sum(stream)\n    return {\"subtotal\":subtotal,\"count\":len(list(stream))}\n",
+      "operator_contract": "Return subtotal and count of the supplied numeric values. The implementation must work with a one-shot iterator as well as JSON lists, and must not mutate caller lists.",
+      "function": "summary",
+      "public_calls": [
+        {
+          "args": [
+            [
+              3,
+              7
+            ]
+          ],
+          "expected": {
+            "subtotal": 10,
+            "count": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "PYAPP-005",
+      "runtime": "python",
+      "source_path": "site_logic.py",
+      "source": "def valid_interval(start,end):\n    return start != end\n",
+      "operator_contract": "Accept only real YYYY-MM-DD dates with an end strictly after start and duration at most 365 days. Invalid types, malformed/nonexistent dates, zero/negative/too-long intervals return False. Preserve inputs.",
+      "function": "valid_interval",
+      "public_calls": [
+        {
+          "args": [
+            "2026-12-02",
+            "2026-12-01"
+          ],
+          "expected": false
+        }
+      ]
+    },
+    {
+      "id": "PYAPP-006",
+      "runtime": "python",
+      "source_path": "site_logic.py",
+      "source": "def cache_key(tenant, resource):\n    return resource\n",
+      "operator_contract": "Return a tenant-scoped collision-free string for two nonempty strings tenant/resource, encoded as the compact ensure_ascii JSON array [tenant,resource]. Reject invalid or empty arguments with ValueError. Tenant scope must never be omitted.",
+      "function": "cache_key",
+      "public_calls": [
+        {
+          "args": [
+            "tenant-a",
+            "cart"
+          ],
+          "expected": "[\"tenant-a\",\"cart\"]"
+        }
+      ]
+    },
+    {
+      "id": "PYAPP-007",
+      "runtime": "python",
+      "source_path": "site_logic.py",
+      "source": "def safe_member(name):\n    return not name.startswith(\"/\")\n",
+      "operator_contract": "Validate a portable relative archive member name only, without extraction. Nonempty slash-separated segments required. Reject absolute paths, empty/dot/parent segments, backslashes, colons, control characters and DEL; allow ordinary nested relative filenames. Return bool, no filesystem operations.",
+      "function": "safe_member",
+      "public_calls": [
+        {
+          "args": [
+            "../orders.csv"
+          ],
+          "expected": false
+        }
+      ]
+    },
+    {
+      "id": "PYAPP-008",
+      "runtime": "python",
+      "source_path": "site_logic.py",
+      "source": "def complete_response(response):\n    return bool(response.get(\"items\"))\n",
+      "operator_contract": "Accept an integration response only if it is a dict with complete exactly True, expected_count a nonnegative integer (not bool), and an items list of exactly that size. Each item must be a dict with a unique nonempty string id. Empty complete responses with expected_count zero are valid. Return bool without mutation.",
+      "function": "complete_response",
+      "public_calls": [
+        {
+          "args": [
+            {
+              "complete": false,
+              "expected_count": 2,
+              "items": [
+                {
+                  "id": "a"
+                }
+              ]
+            }
+          ],
+          "expected": false
+        }
+      ]
     }
   ]
 }

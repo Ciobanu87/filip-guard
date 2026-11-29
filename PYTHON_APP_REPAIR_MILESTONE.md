@@ -1,0 +1,7 @@
+# Seven additional Python application repair scenarios
+
+PYAPP-002 through PYAPP-008 are now executable captured-candidate cases in the existing 100-scenario catalogue. The fixed functions demonstrate explicit configuration requirements, exact raw UTF-8 webhook authentication, one-pass iterator accounting, booking interval validation, tenant-scoped cache identities, portable archive member admission and rejection of partial integration responses.
+
+All seven reproduced and passed public plus separate independent checks locally, with actual common-engine approved file writes, encrypted backup readback and follow-up validation. The combined local benchmark now has 21 verified repairs and four explicitly unavailable PHP cases, out of 25 attempted cases. The nine separately validated browser cases are not duplicated in this function benchmark. With prior CI PHP evidence and new browser evidence, demonstrated catalogue coverage is 34 distinct cases once these seven additions also pass required CI.
+
+Candidates were authored from source/contracts/public checks and captured before these new holdout checks were executed. Product code has no case-specific fix table. Replaying captured responses is not fresh autonomous AI inference. Archive validation does not perform extraction; webhook keys/data are synthetic; pure-function examples do not prove complete application/platform compatibility. No production activity, paid services, real-site changes or external model/SMTP/B2 calls were used.

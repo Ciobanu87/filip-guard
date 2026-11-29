@@ -9,10 +9,10 @@ class BenchmarkContracts(unittest.TestCase):
     def setUp(self):
         self.root=Path(__file__).parent/'tests'/'maintenance_100'
     def read(self,name):return json.loads((self.root/name).read_text())
-    def test_eighteen_candidates_bind_only_supplied_source_and_public_contract(self):
+    def test_candidates_bind_only_supplied_source_and_public_contract(self):
         fixtures=self.read('fixtures.json')['fixtures']
         replies=self.read('generated_candidates.json')['responses']
-        self.assertEqual(len(fixtures),18)
+        self.assertEqual(len(fixtures),25)
         for fixture in fixtures:
             reply=replies[fixture['id']]
             result=validate_response(investigation_request(fixture),reply['response'],request_sha256=reply['request_sha256'])
