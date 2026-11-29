@@ -417,6 +417,98 @@ class RealWordPressTests(unittest.TestCase):
         with self.assertRaises(PermissionError):
             self.fixture.gateway(subscriber=True).read_authorized('https://fgwp.test','post',self.post_id,self.fixture.subscriber_id)
 
+    def common_plugin_repair(self, original, candidate, check, *, force_rollback=False):
+        """Two actual disposable WordPress sites: preflight and repair target."""
+        from common_autofix import CommonAutoFix
+        from isolated_code_adapter import IsolatedCodeAdapter
+        from verified_external_backups import VerifiedExternalBackups
+        if not hasattr(type(self), 'code_preflight'):
+            type(self).code_preflight = RealWordPress('fg-preflight.test', shared_database_port=self.fixture.db_port)
+            type(self).addClassCleanup(type(self).code_preflight.close)
+        preflight = type(self).code_preflight
+        preflight.fg_repair_post_id = preflight.post()
+        self.fixture.fg_repair_post_id = self.post_id
+        paths = []
+        for site in (preflight, self.fixture):
+            site.fg_repair_path = site.wpcli('eval', 'echo wp_parse_url(get_permalink('+str(site.fg_repair_post_id)+'),PHP_URL_PATH);')
+            root = site.wp/'wp-content/mu-plugins'
+            old_mode = root.stat().st_mode & 0o777
+            root.chmod(0o700)
+            self.addCleanup(root.chmod, old_mode)
+            path = root/'fg-generated-code.php'
+            self.addCleanup(lambda path=path: path.unlink(missing_ok=True))
+            path.write_text(original); path.chmod(0o600)
+            paths.append(path)
+        self.assertFalse(check(preflight), 'Same defect must reproduce in preflight')
+        self.assertFalse(check(self.fixture), 'Target defect must reproduce')
+        paths[0].write_text(candidate)
+        self.assertTrue(check(preflight), 'Separate real WordPress preflight must pass')
+        adapter = IsolatedCodeAdapter(paths[1].parent, origin=self.fixture.site_url,
+            resource_name=paths[1].name, resource_kind='php-source')
+        class Store:
+            def __init__(self): self.objects={}
+            def put(self,k,v): self.objects[k]=v
+            def get(self,k): return self.objects[k]
+        key = os.urandom(32)
+        root = Path(self.temp.name)
+        backups = VerifiedExternalBackups(root/'common-backups.sqlite',root/'common-receipts.sqlite',
+            adapter.origin,Store(),lambda key_id:key,key_id='ephemeral-real-wp-code')
+        def verify(before,written,phase):
+            if phase == 'rollback':
+                return written.content == original and not check(self.fixture)
+            return not force_rollback and check(self.fixture)
+        engine = CommonAutoFix(root/'common-repairs.sqlite',backups,adapter,verify,
+            authorize=lambda a,s,t:a==7 and s=='s'*43 and t==adapter.target)
+        identity={'actor':7,'session':'s'*43}
+        plan=engine.propose(adapter.target,candidate,{'same_version_preflight':True,
+            'wordpress_source':'same-pinned-disposable-fixture','synthetic_only':True},**identity)
+        with self.assertRaises(PermissionError): engine.approve(plan['plan_id'],**identity)
+        token=engine.approve(plan['plan_id'],confirmed=True,**identity)
+        outcome=engine.apply(plan['plan_id'],token,**identity)
+        self.assertEqual(outcome['status'],'rolled_back' if force_rollback else 'applied')
+        self.assertEqual(backups.get_backup(outcome['backup_id'])['content'],original)
+        self.assertEqual(paths[1].read_text(),original if force_rollback else candidate)
+        self.assertEqual(check(self.fixture),not force_rollback)
+        self.assertEqual(engine.apply(plan['plan_id'],token,**identity),outcome)
+
+    @staticmethod
+    def lab_http(site,path):
+        connection=http.client.HTTPConnection('127.0.0.1',site.http_port,timeout=10)
+        try:
+            connection.request('GET',path,headers={'Host':site.hostname,'Connection':'close'})
+            response=connection.getresponse()
+            return response.status,response.read()
+        finally:connection.close()
+
+    def fatal_plugin_case(self, *, force_rollback=False):
+        prefix="<?php add_filter('pre_wp_mail','__return_false'); "
+        original=prefix+"add_filter('the_content',function($content){return fg_removed_vendor_formatter($content);});"
+        candidate=prefix+"add_filter('the_content',function($content){return function_exists('fg_removed_vendor_formatter') ? fg_removed_vendor_formatter($content) : $content;});"
+        def check(site):
+            status,body=self.lab_http(site,site.fg_repair_path)
+            return status==200 and b'Original' in body and b'critical error' not in body.lower()
+        self.common_plugin_repair(original,candidate,check,force_rollback=force_rollback)
+
+    def test_catalogue_wp001_real_plugin_fatal_repaired_after_separate_site_preflight(self):
+        self.fatal_plugin_case()
+
+    def test_catalogue_wp001_failed_postcheck_restores_original_plugin_without_replay(self):
+        self.fatal_plugin_case(force_rollback=True)
+
+    def test_catalogue_wp014_actual_rest_permission_repaired_and_roles_verified(self):
+        prefix="<?php add_filter('pre_wp_mail','__return_false'); "
+        def source(permission):
+            return prefix+"add_action('rest_api_init',function(){register_rest_route('fg-lab/v1','/private',array('methods'=>'GET','callback'=>function(){return array('private'=>'synthetic-admin-setting');},'permission_callback'=>"+permission+"));});"
+        def check(site):
+            status,body=self.lab_http(site,'/wp-json/fg-lab/v1/private')
+            if status not in (401,403) or b'synthetic-admin-setting' in body:return False
+            for actor,expected in ((site.admin_id,'200'),(site.editor_id,'403'),(site.subscriber_id,'403')):
+                actual=site.wpcli('eval',"wp_set_current_user("+str(actor)+");echo rest_do_request('/fg-lab/v1/private')->get_status();")
+                if actual.strip()!=expected:return False
+            return True
+        self.common_plugin_repair(source("'__return_true'"),
+            source("function(){return current_user_can('manage_options');}"),check)
+
     def test_real_approved_engine_write_backup_and_verification(self):
         plan,token=self.approved();result=self.engine.apply(plan,token,**self.session)
         self.assertEqual(result['status'],'applied')
