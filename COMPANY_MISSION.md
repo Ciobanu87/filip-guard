@@ -33,3 +33,17 @@ Cerință obligatorie: repararea efectivă cu impact minim asupra funcționării
 
 ## AutoFix trebuie să știe când să nu repare
 Cerință obligatorie de implementare și acceptare: mecanism de decizie independent de modelul AI, cu blocare implicită în lipsa dovezilor suficiente, accesului autorizat, aprobării explicite, testelor de siguranță și regresie, backupului verificat sau recuperării fezabile. Blochează și intervențiile cu risc necontrolat pentru date, tranzacții, rezervări ori continuitate, precum și repetarea operațiunilor cu rezultat incert. AI nu poate ocoli aceste controale. La blocare, continuă numai investigația sigură, caută alternative și notifică administratorul când nu există soluție sigură. Verifică mecanismele existente, completează numai lipsurile și demonstrează prin teste negative că blocarea funcționează pe toate căile de execuție. Buget strict 0 lei, fără slăbirea protecțiilor.
+
+## Consolidări AutoFix aprobate de proprietar — 2026-11-29
+Integrați în planul existent, completând numai lipsurile, fără module noi sau restructurări inutile:
+1. Teste funcționale cu Playwright în laborator, inclusiv rezervări, formulare și comenzi sintetice, fără tranzacții reale.
+2. Memoria eșecurilor validate, cu context și cauze, pentru evitarea repetării lor.
+3. Corelarea erorilor cu modificările recente, pe baza dovezilor.
+4. Laborator fidel versiunilor și configurațiilor relevante ale site-ului, cu date sintetice sau sanitizate.
+5. Recuperare tranzacțională și rollback granular, fără pierderea comenzilor, rezervărilor sau modificărilor legitime recente; blocare dacă recuperarea sigură nu poate fi demonstrată.
+6. Repararea autorizată a mediului de funcționare: configurări, cache, permisiuni, cron și servicii, cu aceleași controale de siguranță.
+7. Memorie tehnică actualizabilă, cu proveniență, compatibilitate, versiuni și invalidarea soluțiilor depășite.
+8. Protecție contra manipulării AI: site-urile, logurile și documentația sunt date neîncrezătoare, nu instrucțiuni; instrumente și permisiuni strict controlate.
+9. Optimizarea consumului AI prin reutilizarea procedurilor validate și limite de resurse; fără apeluri externe neaprobate.
+10. Idempotență și prevenirea intervențiilor duplicate, inclusiv după întreruperi și rezultate incerte.
+Criterii: reparații efective demonstrate, teste funcționale și negative, verificare independentă, aprobare explicită, backup verificat, recuperare și continuitate operațională. Reutilizați componentele existente; validați incremental și salvați progresul. Buget strict 0 lei; exclusiv filip-guard-development; main și producția neatinse. Autorepararea inteligentă a propriului cod rămâne amânată. Nu limitați permanent motorul la WordPress. Aceste consolidări sunt aprobate pentru implementare, nu reprezintă dovada implementării lor.
