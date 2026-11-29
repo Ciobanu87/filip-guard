@@ -75,6 +75,33 @@ def verify_baselines(*,require_all_runtimes=False):
         'autonomous_repairs_verified':0,'production_active':False}
 
 
+
+
+def comparison_payload(case_id,model,*,count_tokens=None):
+    """Prepare only a frozen synthetic initial request, never send or read a key.
+
+    The trusted counter must account for the exact model's chat template AND
+    strict response schema. No heuristic/default counter is accepted. A test
+    callback proves boundaries only, not that live token accounting is solved.
+    """
+    from code_investigator import SYSTEM,SCHEMA
+    if model not in ('openai/gpt-oss-120b','openai/gpt-oss-20b') or not callable(count_tokens):
+        raise ValueError('Approved candidate and trusted token counter required')
+    envelope=investigator_envelope(case_id)
+    payload={'model':model,'messages':[{'role':'system','content':SYSTEM},
+        {'role':'user','content':json.dumps(envelope['request'],sort_keys=True,ensure_ascii=False,separators=(',',':'))}],
+        'stream':False,'temperature':0,'reasoning_effort':'high','reasoning_format':'hidden',
+        'max_completion_tokens':4096,'response_format':{'type':'json_schema','json_schema':{
+            'name':'filip_guard_code_investigation','strict':True,'schema':copy.deepcopy(SCHEMA)}}}
+    encoded=json.dumps(payload,sort_keys=True,ensure_ascii=False,separators=(',',':'),allow_nan=False).encode('utf-8')
+    if len(encoded)>32768:raise ValueError('Bounded packet required')
+    tokens=count_tokens(copy.deepcopy(payload))
+    if type(tokens) is not int or not 0<tokens<=3000:raise ValueError('Counted full input exceeds fixed budget')
+    return {'body':encoded,'request_sha256':sha256(encoded).hexdigest(),
+        'investigation_sha256':envelope['request_sha256'],'input_tokens':tokens,
+        'reserved_tokens':7096,'network_authority':False}
+
+
 if __name__=='__main__':
     result=verify_baselines(require_all_runtimes='--require-all-runtimes' in sys.argv)
     print(json.dumps(result,sort_keys=True))

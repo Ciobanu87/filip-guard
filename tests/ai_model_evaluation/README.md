@@ -19,3 +19,6 @@ The complete frozen 30-case corpus is now prepared in corpus.json, evaluator_onl
 No real model has run against this evaluator. No winner, autonomous unknown-defect success, quota exhaustion recovery in a real provider account or capacity for thousands of subscriptions is claimed. New API calls/model downloads still require separate explicit authorization and ceilings. Production and Oracle remain untouched.
 
 The pack reuses 26 reviewed defect lineages and four new SQLite query instances. No candidate fixes are loaded into model context. It is function-level coverage, including six custom-site (not full WordPress) cases, not a production benchmark. Exact request ceilings are 182 initially and 212 only if the owner separately approves the optional stability stage. Input token accounting and actual account confirmation remain mandatory gates.
+
+
+The existing budget.py also contains ComparisonLedger, a laboratory-only durable reservation primitive. It performs no network calls and loads no credential. Authorization, deterministic tokenization, account evidence and secure transport remain external prerequisites. It cannot be selected as a product provider or bypass the local-only investigator admission. See AI_EVALUATION_RUN_PLAN.md and ORACLE_COMPARISON_EXECUTION_PROPOSAL.md for implementation limits and the separately gated execution proposal.

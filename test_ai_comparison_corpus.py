@@ -79,4 +79,143 @@ class FrozenCorpusTests(unittest.TestCase):
             self.assertFalse(independent & exposed)
             self.assertGreaterEqual(len(independent),2)
 
+
+
+class ComparisonReservationTests(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        self.temporary=tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.path=Path(self.temporary.name)/'contest.sqlite'
+        self.budget=module('budget')
+        self.ledger=self.budget.ComparisonLedger(self.path,manifest_sha256='a'*64,initialize=True)
+
+    def reserve(self,*,case='calibration',turn=1,model=None,now=1000,**changes):
+        args={'admitted':True,'input_tokens':500,'now':now};args.update(changes)
+        from hashlib import sha256
+        digest=sha256((case+':'+str(turn)).encode()).hexdigest()
+        return self.ledger.reserve(model or self.budget.MODELS[0],case,turn,digest,**args)
+
+    def finish(self,*,case='calibration',turn=1,model=None,**changes):
+        args={'input_tokens':500,'output_tokens':100};args.update(changes)
+        return self.ledger.finish(model or self.budget.MODELS[0],case,turn,**args)
+
+    def test_uncertain_send_remains_consumed_after_restart_and_blocks_all_models(self):
+        self.reserve()
+        reopened=self.budget.ComparisonLedger(self.path,manifest_sha256='a'*64)
+        self.assertEqual(reopened.summary()['reserved_calls'],1)
+        with self.assertRaises(ValueError):reopened.reserve(self.budget.MODELS[1],'calibration',1,'c'*64,now=2000,admitted=True,input_tokens=500)
+        self.assertFalse(reopened.summary()['network_authority'])
+
+    def test_corrupt_missing_or_different_history_never_reinitializes(self):
+        with self.assertRaises(FileExistsError):self.budget.ComparisonLedger(self.path,manifest_sha256='a'*64,initialize=True)
+        with self.assertRaises(ValueError):self.budget.ComparisonLedger(self.path,manifest_sha256='c'*64)
+        with self.assertRaises(FileNotFoundError):self.budget.ComparisonLedger(self.path.parent/'missing',manifest_sha256='a'*64)
+        self.path.chmod(0o644)
+        with self.assertRaises(ValueError):self.ledger.summary()
+
+    def test_invalid_admission_count_slots_or_extra_models_never_reserve(self):
+        for changes in ({'admitted':False},{'admitted':1},{'input_tokens':True},{'input_tokens':3001},
+                        {'now':float('nan')},{'now':True},{'case':'stability-1'},
+                        {'case':'database-7'},{'model':'qwen/qwen3.8-27b'},{'turn':4}):
+            with self.assertRaises(ValueError):self.reserve(**changes)
+        self.assertEqual(self.ledger.summary()['reserved_calls'],0)
+
+    def test_duplicate_and_out_of_order_and_clock_regression_are_held(self):
+        self.reserve();self.finish()
+        for args in ({'now':2000},{'model':self.budget.MODELS[1],'now':999},
+                     {'model':self.budget.MODELS[1],'now':1060},{'case':'database-1','turn':2,'now':2000}):
+            with self.assertRaises(ValueError):self.reserve(**args)
+        self.reserve(model=self.budget.MODELS[1],now=1061)
+        self.assertEqual(self.ledger.summary()['reserved_calls'],2)
+
+    def test_bad_or_missing_telemetry_stops_without_refund_or_replay(self):
+        self.reserve()
+        with self.assertRaises(ValueError):self.finish(output_tokens=4097)
+        self.assertEqual(self.ledger.summary()['unresolved_or_failed'],1)
+        with self.assertRaises(ValueError):self.reserve(model=self.budget.MODELS[1],now=3000)
+        with self.assertRaises(ValueError):self.finish()
+
+    def test_competing_workers_share_one_pending_reservation(self):
+        from concurrent.futures import ThreadPoolExecutor
+        def claim(i):
+            try:self.reserve(model=self.budget.MODELS[i%2]);return True
+            except ValueError:return False
+        with ThreadPoolExecutor(max_workers=8) as pool:results=list(pool.map(claim,range(8)))
+        self.assertEqual(sum(results),1)
+        self.assertEqual(self.ledger.summary()['reserved_calls'],1)
+
+    def test_full_182_attempts_and_rolling_token_reservation_survive_restart(self):
+        slots=[(m,'calibration',1) for m in self.budget.MODELS]
+        slots += [(m,g+'-'+str(i),t) for m in self.budget.MODELS
+            for g in ('commerce-booking','web-code','database','wordpress-custom','configuration-security')
+            for i in range(1,7) for t in range(1,4)]
+        self.assertEqual(len(slots),182)
+        now=1000
+        for index,(model,case,turn) in enumerate(slots):
+            if index and index%22==0:
+                with self.assertRaises(ValueError):self.reserve(model=model,case=case,turn=turn,now=now)
+                now+=86400
+            self.reserve(model=model,case=case,turn=turn,now=now)
+            self.finish(model=model,case=case,turn=turn)
+            now+=61
+        ledger=self.budget.ComparisonLedger(self.path,manifest_sha256='a'*64)
+        self.assertEqual(ledger.summary()['reserved_calls'],182)
+        self.assertEqual(ledger.summary()['reserved_tokens'],1291472)
+        with self.assertRaises(ValueError):self.reserve(case='database-1',now=now+86400)
+
+    def test_no_secret_or_model_payload_in_reservation_history(self):
+        import sqlite3
+        self.reserve();self.finish()
+        with sqlite3.connect(self.path) as db:text='\n'.join(db.iterdump())
+        self.assertNotIn('gsk_',text)
+        self.assertNotIn('messages',text)
+        self.assertNotIn('replacement',text)
+
+    def test_same_model_request_cannot_be_replayed_under_another_turn(self):
+        from hashlib import sha256
+        self.reserve();self.finish()
+        digest=sha256(b'calibration:1').hexdigest()
+        with self.assertRaises(ValueError):
+            self.ledger.reserve(self.budget.MODELS[0],'database-1',1,digest,
+                now=2000,admitted=True,input_tokens=500)
+        self.assertEqual(self.ledger.summary()['reserved_calls'],1)
+
+
+
+
+class ComparisonPayloadTests(unittest.TestCase):
+    def test_same_frozen_context_and_high_reasoning_profile_for_both_candidates(self):
+        corpus=module('corpus');pack,_,_=corpus.load()
+        for case in pack['cases']:
+            requests=[corpus.comparison_payload(case['id'],model,count_tokens=lambda payload:1500)
+                for model in ('openai/gpt-oss-120b','openai/gpt-oss-20b')]
+            decoded=[json.loads(r['body']) for r in requests]
+            for d in decoded:
+                self.assertEqual(d['reasoning_effort'],'high')
+                self.assertEqual(d['max_completion_tokens'],4096)
+                self.assertTrue(d['response_format']['json_schema']['strict'])
+                self.assertNotIn('tools',d)
+                d.pop('model')
+            self.assertEqual(decoded[0],decoded[1])
+            self.assertEqual(requests[0]['investigation_sha256'],requests[1]['investigation_sha256'])
+            self.assertNotEqual(requests[0]['request_sha256'],requests[1]['request_sha256'])
+            self.assertFalse(requests[0]['network_authority'])
+
+    def test_missing_heuristic_or_bad_counts_hold_before_any_possible_send(self):
+        corpus=module('corpus')
+        for counter in (None,lambda payload:True,lambda payload:3001,lambda payload:0,lambda payload:float('nan')):
+            with self.assertRaises(ValueError):corpus.comparison_payload('database-1','openai/gpt-oss-20b',count_tokens=counter)
+        with self.assertRaises(ValueError):corpus.comparison_payload('database-1','qwen/qwen3.8-27b',count_tokens=lambda payload:1)
+
+    def test_counter_cannot_mutate_the_packet_and_has_full_schema_and_roles(self):
+        corpus=module('corpus');seen=[]
+        def counter(payload):
+            self.assertEqual([m['role'] for m in payload['messages']],['system','user'])
+            self.assertEqual(payload['response_format']['json_schema']['schema']['type'],'object')
+            seen.append(copy.deepcopy(payload));payload['model']='bad';return 1500
+        result=corpus.comparison_payload('database-1','openai/gpt-oss-120b',count_tokens=counter)
+        self.assertEqual(json.loads(result['body']),seen[0])
+
+
 if __name__=='__main__':unittest.main()
