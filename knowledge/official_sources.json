@@ -1,0 +1,238 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "id": "python-decimal-money",
+      "technology": "python",
+      "tags": [
+        "money",
+        "decimal",
+        "rounding",
+        "checkout"
+      ],
+      "title": "Exact currency arithmetic",
+      "url": "https://docs.python.org/3/library/decimal.html",
+      "summary": "Construct decimal values from validated decimal text, avoid binary floating-point currency arithmetic, select sufficient precision, and apply the business rounding rule at the intended stage. Verify empty inputs, large amounts, fractional quantities and final rounding boundaries.",
+      "source_license": "PSF-2.0 documentation; no source text copied",
+      "reviewed_on": "2026-11-28",
+      "expires_on": "2027-05-27",
+      "representation": "original-summary",
+      "source_text_copied": false,
+      "summary_sha256": "f58cb99957c1f2ba76a848c615c1407e2085d1c90988fc92febe2547674487f9"
+    },
+    {
+      "id": "node-errors",
+      "technology": "nodejs",
+      "tags": [
+        "errors",
+        "async",
+        "integration",
+        "promise"
+      ],
+      "title": "Node error propagation",
+      "url": "https://nodejs.org/api/errors.html",
+      "summary": "Distinguish synchronous exceptions, promise rejections and callback errors. Preserve useful error codes when diagnosing integration failures. A successful process exit alone does not prove an asynchronous operation completed. Test rejection paths and the intended completion condition.",
+      "source_license": "Rights not asserted; no source text copied",
+      "reviewed_on": "2026-11-28",
+      "expires_on": "2027-05-27",
+      "representation": "original-summary",
+      "source_text_copied": false,
+      "summary_sha256": "d271d0f2072279c29d45fa39b54ce00b3ddddd45dcf00b426033534877487f78"
+    },
+    {
+      "id": "javascript-booleans",
+      "technology": "javascript",
+      "tags": [
+        "boolean",
+        "config",
+        "truthiness",
+        "flag"
+      ],
+      "title": "Explicit configuration parsing",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Boolean",
+      "summary": "Nonempty text is truthy even when its spelling means false to a human. Define accepted configuration representations explicitly, preserve actual booleans, reject unsupported values and verify missing-key defaults separately.",
+      "source_license": "Rights not asserted; no source text copied",
+      "reviewed_on": "2026-11-28",
+      "expires_on": "2027-05-27",
+      "representation": "original-summary",
+      "source_text_copied": false,
+      "summary_sha256": "741e79d18f6a463bf0c59a6017641da006a406f73bba0a518701a6c2ba049533"
+    },
+    {
+      "id": "php-filter-validation",
+      "technology": "php",
+      "tags": [
+        "validation",
+        "filter",
+        "forms",
+        "boolean"
+      ],
+      "title": "PHP input validation",
+      "url": "https://www.php.net/manual/en/function.filter-var.php",
+      "summary": "Choose a validation filter explicitly rather than assuming the default validates input. Distinguish rejection from a legitimate false result using the filter contract. Check version-specific behavior before applying a correction to a deployed PHP runtime.",
+      "source_license": "Rights not asserted; no source text copied",
+      "reviewed_on": "2026-11-28",
+      "expires_on": "2027-05-27",
+      "representation": "original-summary",
+      "source_text_copied": false,
+      "summary_sha256": "d070a06d4fb3d07153ce5b82787c63dafd971b44456c4e4f800cc27ac67177fc"
+    },
+    {
+      "id": "html-form-submission",
+      "technology": "html",
+      "tags": [
+        "forms",
+        "submit",
+        "method",
+        "fields"
+      ],
+      "title": "Form submission contracts",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/form",
+      "summary": "Inspect the form action, submission method, control names and submit behavior together. Browser validation and server validation address different boundaries. Reproduce a failed form with synthetic input and verify the intended server-side effect, not merely a success message.",
+      "source_license": "Rights not asserted; no source text copied",
+      "reviewed_on": "2026-11-28",
+      "expires_on": "2027-05-27",
+      "representation": "original-summary",
+      "source_text_copied": false,
+      "summary_sha256": "b613cd067620b79f963772020f6627a556823efbf4f50c827d82b29580c788bb"
+    },
+    {
+      "id": "css-cascade-specificity",
+      "technology": "css",
+      "tags": [
+        "css",
+        "cascade",
+        "specificity",
+        "layout"
+      ],
+      "title": "CSS conflict investigation",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascade/Specificity",
+      "summary": "When a style appears ignored, inspect cascade origin, importance, layers, selector specificity and rule ordering. Avoid indiscriminately adding important declarations. Verify the relevant viewport and interaction states after changing a selector.",
+      "source_license": "Rights not asserted; no source text copied",
+      "reviewed_on": "2026-11-28",
+      "expires_on": "2027-05-27",
+      "representation": "original-summary",
+      "source_text_copied": false,
+      "summary_sha256": "095716a688f9d6d3f15f253f3889f7886d335c5af8484a5a25402a0b6786b5ee"
+    },
+    {
+      "id": "sqlite-transaction-boundary",
+      "technology": "sqlite",
+      "tags": [
+        "sql",
+        "database",
+        "transaction",
+        "rollback",
+        "concurrency"
+      ],
+      "title": "Transactional database corrections",
+      "url": "https://www.sqlite.org/transactional.html",
+      "summary": "Group related database writes in an explicit transaction and verify invariants before commit. A failed transaction should preserve its prior state. Repairing a row is different from restoring an entire database containing newer customer activity.",
+      "source_license": "Rights not asserted; no source text copied",
+      "reviewed_on": "2026-11-28",
+      "expires_on": "2027-05-27",
+      "representation": "original-summary",
+      "source_text_copied": false,
+      "summary_sha256": "06b886e3016b6bb5edbfb2884dc219fe7d8bd19bb9f7492b912a4312b6173d7e"
+    },
+    {
+      "id": "sql-injection-parameterization",
+      "technology": "security",
+      "tags": [
+        "sql",
+        "security",
+        "injection",
+        "parameterized"
+      ],
+      "title": "SQL injection prevention",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html",
+      "summary": "Keep SQL values separate from statement structure with parameter binding. Validate identifiers through an allowlist when they cannot be parameters. Test quotes, SQL-looking input and unchanged records; escaping alone is not a replacement for a suitable query interface.",
+      "source_license": "Rights not asserted; no source text copied",
+      "reviewed_on": "2026-11-28",
+      "expires_on": "2027-05-27",
+      "representation": "original-summary",
+      "source_text_copied": false,
+      "summary_sha256": "9a4d56c4fbcaa8651e1404c7e91412d24d48d32a5d7824d3d45cedf3798b8c34"
+    },
+    {
+      "id": "wordpress-hook-lifecycle",
+      "technology": "wordpress",
+      "tags": [
+        "wordpress",
+        "plugin",
+        "hooks",
+        "revision",
+        "compatibility"
+      ],
+      "title": "WordPress lifecycle effects",
+      "url": "https://developer.wordpress.org/plugins/hooks/",
+      "summary": "Actions and filters affect WordPress behavior at defined lifecycle points. A low-level content change can bypass normal processing or trigger plugin side effects. Validate the actual plugin and theme combination, revisions, cached output and post-save behavior before supporting a repair.",
+      "source_license": "Rights not asserted; no source text copied",
+      "reviewed_on": "2026-11-28",
+      "expires_on": "2027-05-27",
+      "representation": "original-summary",
+      "source_text_copied": false,
+      "summary_sha256": "af9ccf21523a8f81d0a1cfe71a107afde6c7ada4d5734f284e335420bc690b33"
+    },
+    {
+      "id": "woocommerce-api-contract",
+      "technology": "woocommerce",
+      "tags": [
+        "woocommerce",
+        "checkout",
+        "catalog",
+        "orders",
+        "api"
+      ],
+      "title": "WooCommerce API boundaries",
+      "url": "https://developer.woocommerce.com/docs/apis/rest-api/",
+      "summary": "WooCommerce exposes versioned APIs for shop data. Use the supported endpoint contract and permissions rather than assuming every store uses identical extensions. Test money representations and order lifecycle effects in a disposable store; never validate checkout by charging a real customer.",
+      "source_license": "Rights not asserted; no source text copied",
+      "reviewed_on": "2026-11-28",
+      "expires_on": "2027-05-27",
+      "representation": "original-summary",
+      "source_text_copied": false,
+      "summary_sha256": "a1fddce8178676173005d62c841e4ca1b9f9326b1b9669c7f7a067ee2c9584c9"
+    },
+    {
+      "id": "nginx-proxy-behavior",
+      "technology": "server",
+      "tags": [
+        "nginx",
+        "proxy",
+        "timeout",
+        "cache",
+        "server"
+      ],
+      "title": "Reverse proxy diagnosis",
+      "url": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html",
+      "summary": "Proxy buffering, timeout, upstream routing and cache settings can change observed responses. Compare the intended directive context with the active configuration. Test upstream and proxied behavior separately before attributing an outage to application code.",
+      "source_license": "Rights not asserted; no source text copied",
+      "reviewed_on": "2026-11-28",
+      "expires_on": "2027-05-27",
+      "representation": "original-summary",
+      "source_text_copied": false,
+      "summary_sha256": "5e5a36da0302d7a6b3e6cec53495a00db335c11f77e0b2e5bc8d64149ac4f30e"
+    },
+    {
+      "id": "http-idempotency",
+      "technology": "integration",
+      "tags": [
+        "http",
+        "retry",
+        "integration",
+        "idempotency",
+        "response"
+      ],
+      "title": "HTTP retries and uncertain outcomes",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "summary": "A lost response does not prove that a write failed. Respect the method and operation semantics, retain an operation identity where supported, and reconcile uncertain outcomes before retrying. Independently verify the intended resource effect rather than treating any successful HTTP status as sufficient.",
+      "source_license": "Rights not asserted; no source text copied",
+      "reviewed_on": "2026-11-28",
+      "expires_on": "2027-05-27",
+      "representation": "original-summary",
+      "source_text_copied": false,
+      "summary_sha256": "df2967d3bb785148c640e44e1bc4705019a39581833fff0015b8546a38aea158"
+    }
+  ]
+}

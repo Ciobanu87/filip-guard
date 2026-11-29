@@ -27,7 +27,7 @@ def run(data):
     if action not in ('inspect','activate','synthetic-failure','synthetic-recovery'):raise ValueError('Unapproved control')
     before=app_states()
     if any(s!='inactive' for s in before):raise ValueError('Application remains held for this phase')
-    expected={'operations_alerting.py','operations_observer.py','operations_healthchecks.py','operations_journal.py','operations_confirm_recovery.py','operations_healthchecks_entry.py'}
+    expected={'operations_alerting.py','operations_observer.py','operations_common_observer.py','operations_healthchecks.py','operations_journal.py','operations_confirm_recovery.py','operations_healthchecks_entry.py'}
     if set(data['hashes'])!=expected or BASE.is_symlink():raise ValueError('Reviewed installed observer required')
     for name,digest in data['hashes'].items():
         path=BASE/name;info=path.lstat()

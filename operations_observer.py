@@ -17,13 +17,30 @@ def read_db(path,query,args=()):
     finally:db.close()
 
 
-def collect(state,journal,*,now,expect_ai=False,expect_worker=False,backup_failed=None):
-    root=Path(state)
+def collect(state,journal,*,now,expect_ai=False,expect_worker=False,backup_failed=None,
+            common_journals=()):
+    root=Path(state).absolute()
     if root.is_symlink() or not root.is_dir():raise ValueError('Existing state root required')
-    files=list(__import__('itertools').islice(root.glob('sites/*/*/repairs.sqlite'),1001))
-    if len(files)>1000:raise ValueError('Bounded source inventory exceeded')
+    from operations_common_observer import repair_inventory,collect_common,MAX_INVENTORY
+    if type(common_journals) not in (tuple,list) or len(common_journals)>MAX_INVENTORY:
+        raise ValueError('Bounded explicitly trusted journals required')
+    files=repair_inventory(root)
+    explicit={Path(path).absolute() for path in common_journals}
+    files=sorted(set(files)|explicit)
+    if len(files)>MAX_INVENTORY:raise ValueError('Bounded source inventory exceeded')
+    common_count=0
     for path in files:
-        if any(p.is_symlink() for p in (path.parent,path.parent.parent,root/'sites')):raise ValueError('Unsafe evidence hierarchy')
+        if any(p.is_symlink() for p in (path,*path.absolute().parents)):raise ValueError('Unsafe evidence hierarchy')
+        try:tables={item[0] for item in read_db(path,"SELECT name FROM sqlite_master WHERE type='table'")}
+        except Exception:
+            journal.fail('observer',opaque('repair-evidence-unavailable',str(path.absolute())),now)
+            raise ValueError('Independent AutoFix observation held') from None
+        if path.absolute() in explicit or 'common_repair_plans' in tables:
+            collect_common(path,journal,now=now);common_count+=1
+            continue
+        if 'repair_plans' not in tables:
+            journal.fail('observer',opaque('repair-schema-unavailable',str(path.absolute())),now)
+            raise ValueError('Independent AutoFix observation held')
         rows=read_db(path,'SELECT plan_id,state,expires_at FROM repair_plans LIMIT 10001')
         if len(rows)>10000:raise ValueError('Bounded repair inventory exceeded')
         for plan,status,expires in rows:
@@ -55,7 +72,8 @@ def collect(state,journal,*,now,expect_ai=False,expect_worker=False,backup_faile
             prior=[x for x in journal.active() if x[0]==source]
             if prior and rows[0][0]>prior[0][2]:journal.confirm(source,opaque('fresh-worker-heartbeat',rows[0][0]),now)
     if backup_failed:journal.fail('backup',opaque('backup',backup_failed),now)
-    return {'sources_read':len(files),'active_incidents':len(journal.active())}
+    return {'sources_read':len(files),'common_sources_read':common_count,
+            'active_incidents':len(journal.active())}
 
 
 def backup_freshness(directory,journal,*,now):

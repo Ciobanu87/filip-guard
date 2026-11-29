@@ -8,7 +8,7 @@ import subprocess
 import sys
 import tempfile
 
-FILES={'operations_alerting.py','operations_observer.py','operations_healthchecks.py','operations_journal.py','operations_confirm_recovery.py','operations_healthchecks_entry.py'}
+FILES={'operations_alerting.py','operations_observer.py','operations_common_observer.py','operations_healthchecks.py','operations_journal.py','operations_confirm_recovery.py','operations_healthchecks_entry.py'}
 UNITS=('filip-guard-ui.service','filip-guard-worker.service','filip-guard-state-backup.service','filip-guard-state-backup.timer')
 BASE=Path('/opt/filip-guard-operations')
 
