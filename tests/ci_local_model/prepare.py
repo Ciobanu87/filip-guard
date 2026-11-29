@@ -12,6 +12,14 @@ import urllib.request
 from experiment import daemon,runtime_env
 
 
+STAGE = 'admission'
+
+def stage(value,**metadata):
+    global STAGE
+    STAGE=value
+    print(json.dumps({'local_ai_install_stage':value,**metadata},sort_keys=True),flush=True)
+
+
 def acquire(request,root):
     if (os.environ.get('GITHUB_ACTIONS')!='true' or os.environ.get('GITHUB_REPOSITORY')!='Ciobanu87/filip-guard'
             or os.environ.get('GITHUB_REF')!='refs/heads/filip-guard-development'
@@ -26,6 +34,7 @@ def acquire(request,root):
     runtime=request['runtime'];url=runtime['official_url']
     if url!='https://github.com/ollama/ollama/releases/download/v0.40.19/ollama-linux-amd64.tar.zst':
         raise RuntimeError('Pinned official runtime required')
+    stage('runtime-transfer')
     archive=root/'runtime.tar.zst';digest=sha256();size=0;began=time.monotonic()
     with urllib.request.urlopen(url,timeout=30) as response,archive.open('xb') as out:
         while True:
@@ -34,8 +43,10 @@ def acquire(request,root):
             size+=len(data)
             if size>runtime['bytes'] or time.monotonic()-began>180:raise RuntimeError('Runtime acquisition budget exceeded')
             digest.update(data);out.write(data)
+    stage('runtime-integrity',downloaded_bytes=size,measured_sha256=digest.hexdigest())
     if size!=runtime['bytes'] or digest.hexdigest()!=runtime['sha256']:
         raise RuntimeError('Official release checksum/size mismatch')
+    stage('cpu-archive-inventory')
     members=subprocess.check_output(['tar','--zstd','-tf',str(archive)],timeout=45).decode().splitlines()
     if len(members)>20000:raise RuntimeError('Runtime archive inventory too large')
     selected=[]
@@ -48,20 +59,24 @@ def acquire(request,root):
             if not any(part in normalized.lower() for part in ('cuda','rocm','vulkan','mlx','cublas','cudart','libnv','libggml-hip')):
                 selected.append(member)
     if not any(str(PurePosixPath(p))=='bin/ollama' for p in selected):raise RuntimeError('Runtime binary missing')
+    stage('cpu-extraction',selected_files=len(selected))
     target=root/'runtime';target.mkdir(mode=0o700)
     listing=root/'runtime-members.txt';listing.write_text('\n'.join(selected)+'\n')
     subprocess.run(['tar','--zstd','--no-same-owner','--no-recursion','-xf',str(archive),'-C',str(target),'-T',str(listing)],check=True,timeout=60)
     archive.unlink()
     models=root/'models';models.mkdir(mode=0o700)
+    stage('runtime-readiness')
     with (root/'acquisition.log').open('w') as log:
         process=daemon(target/'bin/ollama',models,log)
         try:
+            stage('official-model-pull')
             subprocess.run([str(target/'bin/ollama'),'pull','qwen3:0.6b'],env=runtime_env(models),
                 stdout=log,stderr=log,check=True,timeout=240)
         finally:
             process.terminate()
             try:process.wait(timeout=10)
             except subprocess.TimeoutExpired:process.kill();process.wait()
+    stage('model-integrity')
     manifest=models/'manifests/registry.ollama.ai/library/qwen3/0.6b'
     data=manifest.read_bytes()
     if len(data)>64000 or not sha256(data).hexdigest().startswith(request['official_model_digest_prefix']):
@@ -86,6 +101,10 @@ def acquire(request,root):
 
 if __name__=='__main__':
     try:acquire(json.loads(Path(sys.argv[1]).read_text()),Path(sys.argv[2]))
-    except Exception:
-        print(json.dumps({'local_ai_acquisition':{'status':'held','reason':'runtime-model-acquisition-or-integrity-failed'}}),flush=True)
+    except Exception as error:
+        diagnostic={'status':'held','reason':'runtime-model-acquisition-or-integrity-failed','stage':STAGE,'error_type':type(error).__name__}
+        if isinstance(error,RuntimeError):diagnostic['detail']=str(error)[:180]
+        if isinstance(error,urllib.error.HTTPError):diagnostic['http_status']=error.code
+        if isinstance(error,OSError):diagnostic['errno']=error.errno
+        print(json.dumps({'local_ai_acquisition':diagnostic}),flush=True)
         raise SystemExit(1)

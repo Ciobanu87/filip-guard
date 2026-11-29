@@ -9,5 +9,7 @@
     "official_url": "https://github.com/ollama/ollama/releases/download/v0.40.19/ollama-linux-amd64.tar.zst",
     "sha256": "8eb99f9dd91c82f4c51a2c891415bfbdf07bd43f627d82514c47dfd613d2070f",
     "bytes": 1649689331
-  }
+  },
+  "installation_continuation": 1,
+  "continuation_reason": "Initial acquisition failed before inference; same approved runtime/model, not a repeated inference experiment"
 }
