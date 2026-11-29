@@ -191,3 +191,20 @@ jobs:
           FG_EMAIL_AUTHORIZED: '0'
           FG_STATE_BACKUP_AUTHORIZED: '0'
         run: python tests/host_operations/readiness.py
+
+  functional-browser-repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build fixed synthetic browser repair laboratory
+        run: docker build -f tests/browser_maintenance/Dockerfile -t fg-browser-lab:proof .
+      - name: Execute Playwright repairs without network or writable host mounts
+        run: >-
+          docker run --rm --network none --read-only --cap-drop ALL
+          --security-opt no-new-privileges --pids-limit 256 --memory 2g --cpus 2
+          --user 65532:65532 --shm-size 256m
+          --tmpfs /tmp:rw,nosuid,nodev,size=256m,mode=1777
+          fg-browser-lab:proof
