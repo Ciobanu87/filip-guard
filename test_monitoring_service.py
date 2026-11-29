@@ -286,3 +286,88 @@ class MonitoringServiceTests(unittest.TestCase):
         self.assertIsNone(self.monitor.claim(now=100001))
         with self.monitor.db() as db:due=db.execute('SELECT next_due FROM monitor_schedules').fetchone()[0]
         self.assertEqual(due,100900)
+
+
+class MonitoringScaleIsolationTests(unittest.TestCase):
+    """Real SQLite scheduling/ACL stress; no HTTP, model or AutoFix capacity claim."""
+    @classmethod
+    def setUpClass(cls):
+        cls.temp=tempfile.TemporaryDirectory();cls.root=Path(cls.temp.name)
+        cls.auth=CustomerAuth(cls.root/'auth.sqlite')
+        cls.directory=CustomerSites(cls.auth,cls.root/'sites',None)
+        cls.clients=[]
+        for index in range(100):
+            username='scale'+str(index).zfill(3);password='Synthetic-scale-password-'+str(index)+'-1234'
+            principal=cls.auth.register(username,password)
+            token=cls.auth.login(username,password,now=100)
+            site=format(index+1,'032x');origin='https://scale'+str(index)+'.example'
+            with cls.directory.db() as db:
+                db.execute('INSERT INTO customer_sites VALUES (?, ?, ?, 7, ?, ?, 100)',
+                    (site,principal.customer_id,origin,'unavailable-key',b'not-decrypted'))
+            cls.clients.append((principal.customer_id,token,site,origin))
+
+    @classmethod
+    def tearDownClass(cls):cls.temp.cleanup()
+
+    def test_ten_to_hundred_clients_with_fifty_competing_workers_remain_isolated_and_drain(self):
+        import json,threading,time
+        import socket
+        for batch,size in enumerate((10,25,50,100)):
+            with self.subTest(active_synthetic_clients=size):
+                base=100+batch*1000;clients=self.clients[:size]
+                # Simulated active browser sessions, not a relaxation of auth policy.
+                with self.auth.db() as db:
+                    db.execute('UPDATE customer_sessions SET last_seen=?,expires_at=?',(base,base+3600))
+                path=self.root/('monitor-'+str(size)+'.sqlite')
+                scanner=FixtureScanner();monitor=MonitoringService(self.directory,path,scanner=scanner)
+                for customer,token,site,origin in clients:
+                    monitor.configure(token,site,enabled=True,interval_seconds=900,page_limit=1,max_requests=3,now=base)
+                customer,token,high_site,high_origin=clients[-1]
+                outage=make_report([dict(page=high_origin,http_status=503,title='Home',meta_description='Description',
+                    h1_count=1,images_missing_alt=0)],[],[],1)
+                high=next(f for f in outage.findings if f['priority']=='High')
+                with monitor.db() as db:
+                    db.execute('INSERT INTO monitor_findings VALUES (?,?,?,?,?,?,NULL)',
+                        (customer,high_site,'scale-priority',json.dumps(high),base,base))
+                barrier=threading.Barrier(50)
+                def claim(_):barrier.wait(timeout=15);return monitor.claim(now=base)
+                start=time.monotonic()
+                with patch('advisor_groq.cloud_exchange') as advisor,patch('advisor_groq.comparison_exchange') as broker, \
+                     patch.object(self.directory,'_credentials',side_effect=AssertionError('No secret access')), \
+                     patch.object(self.directory,'apply',side_effect=AssertionError('No AutoFix')), \
+                     patch.object(socket,'getaddrinfo',side_effect=AssertionError('No network')):
+                    with ThreadPoolExecutor(max_workers=50) as pool:jobs=list(pool.map(claim,range(50)))
+                    burst=time.monotonic()-start
+                    winners=[job for job in jobs if job is not None]
+                    self.assertEqual(len(winners),1);self.assertEqual(winners[0]['site_id'],high_site)
+                    # A reconstructed worker shares retained admission; it cannot steal the lease.
+                    monitor=MonitoringService(self.directory,path,scanner=scanner)
+                    self.assertIsNone(monitor.claim(now=base+1))
+                    seen=set();job=winners[0]
+                    while job is not None:
+                        logical=base+len(seen)*2
+                        self.assertNotIn(job['site_id'],seen);seen.add(job['site_id'])
+                        self.assertEqual(monitor.reserve_request(job,now=logical),0)
+                        monitor.publish(job,report(job['origin'],missing=False),now=logical+1)
+                        job=monitor.claim(now=logical+2)
+                    self.assertEqual(len(seen),size)
+                    final=base+size*2+1
+                    for index,(customer,token,site,origin) in enumerate(clients):
+                        history=monitor.history(token,site,now=final)
+                        self.assertEqual(len(history),1);self.assertEqual(history[0]['state'],'complete')
+                        foreign=clients[(index+1)%size][1]
+                        with self.assertRaises(PermissionError):monitor.history(foreign,site,now=final)
+                    with monitor.db() as db:
+                        states=db.execute('SELECT state,count(*) FROM monitor_runs GROUP BY state').fetchall()
+                        self.assertEqual([(r[0],r[1]) for r in states],[('complete',size)])
+                        self.assertEqual(db.execute('SELECT count(DISTINCT customer_id) FROM monitor_runs').fetchone()[0],size)
+                    advisor.assert_not_called();broker.assert_not_called();self.assertEqual(scanner.calls,[])
+                result={'synthetic_clients':size,'concurrent_scheduler_claimants':50,
+                    'successful_concurrent_leases':1,'deferred_after_burst':size-1,
+                    'completed_distinct_scheduled_runs':size,'foreign_history_requests_denied':size,
+                    'priority_selected':True,'restart_preserved_lease':True,
+                    'burst_wall_seconds':round(burst,4),'total_scheduler_wall_seconds':round(time.monotonic()-start,4),
+                    'measurement_scope':'local single-host SQLite scheduling and ACLs; fixture HTTP reports',
+                    'oracle_capacity_validated':False,'simultaneous_autofix_validated':False,
+                    'real_network_requests':0,'model_calls':0}
+                print(json.dumps({'monitoring_scale_fixture':result},sort_keys=True),flush=True)

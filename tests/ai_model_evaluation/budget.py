@@ -112,6 +112,9 @@ class ComparisonLedger:
                     or type(started) not in (int,float) or not math.isfinite(started) or started<0
                     or state not in ('reserved','received','complete','failed')):
                 raise ValueError('Reservation history invalid')
+            if state=='failed' and (inp is not None or out is not None):
+                if type(inp) is not int or not 0<inp<=131072 or type(out) is not int or not 0<out<=131072:
+                    raise ValueError('Observed failure usage invalid')
             if state in ('complete','received') and (type(inp) is not int or not 0<inp<=INPUT_TOKEN_CAP
                     or type(out) is not int or not 0<out<=OUTPUT_TOKEN_CAP):
                 raise ValueError('Usage history invalid')
@@ -162,6 +165,17 @@ class ComparisonLedger:
                 ('complete' if good else 'failed',input_tokens if good else None,
                  output_tokens if good else None,model,case,turn))
         if not good:raise ValueError('Unknown or invalid usage; stop without retry')
+
+    def fail(self,model,case,turn,*,input_tokens=None,output_tokens=None):
+        """Keep bounded observed usage without releasing a failed/uncertain hold."""
+        known=(type(input_tokens) is int and 0<input_tokens<=131072
+               and type(output_tokens) is int and 0<output_tokens<=131072)
+        with self._connection() as db:
+            db.execute('BEGIN IMMEDIATE');self._validate(db)
+            changed=db.execute("""UPDATE calls SET state='failed',input_tokens=?,output_tokens=?
+                WHERE model=? AND case_id=? AND turn=? AND state='reserved'""",
+                (input_tokens if known else None,output_tokens if known else None,model,case,turn)).rowcount
+            if changed!=1:raise ValueError('Only a retained pending attempt may fail')
 
     def summary(self):
         with self._connection() as db:rows=self._validate(db)
@@ -365,7 +379,7 @@ class ComparisonBroker:
                 calibrated={r[0] for r in db.execute("SELECT model FROM calls WHERE case_id='calibration' AND state='complete'")}
             if calibrated!=set(MODELS):raise ValueError('Both calibration receipts required before corpus exposure')
         self.ledger.reserve(model,case,turn,packet['request_sha256'],now=now,admitted=True,input_tokens=counted)
-        key=None;usage_known=False;message=None
+        key=None;usage_known=False;message=None;observed_usage=None
         try:
             self._admit(model,self.clock(),remaining_calls)
             with self.ledger._connection() as db:
@@ -379,6 +393,10 @@ class ComparisonBroker:
             if self.clock()-first>=CASE_DEADLINE_SECONDS:raise ValueError('Case deadline consumed')
             if type(result) is not dict or result.get('model')!=model:raise ValueError('Provider identity rejected')
             usage=result.get('usage');choices=result.get('choices')
+            if (type(usage) is dict and all(type(usage.get(f)) is int for f in ('prompt_tokens','completion_tokens','total_tokens'))
+                    and 0<usage['prompt_tokens']<=131072 and 0<usage['completion_tokens']<=131072
+                    and usage['total_tokens']==usage['prompt_tokens']+usage['completion_tokens']):
+                observed_usage={f:usage[f] for f in ('prompt_tokens','completion_tokens','total_tokens')}
             if (type(usage) is not dict or any(type(usage.get(f)) is not int for f in ('prompt_tokens','completion_tokens','total_tokens'))
                     or not 0<usage['prompt_tokens']<=INPUT_TOKEN_CAP or usage['prompt_tokens']!=counted
                     or not 0<usage['completion_tokens']<=OUTPUT_TOKEN_CAP
@@ -426,11 +444,18 @@ class ComparisonBroker:
                     return {'status':'received-awaiting-client-ack','response_sha256':digest,
                         'candidate':None,'writes_authorized':False,**safe}
                 except Exception:pass  # Journal uncertainty still holds globally below.
-            try:self.ledger.finish(model,case,turn)
+            try:self.ledger.fail(model,case,turn,
+                input_tokens=observed_usage['prompt_tokens'] if observed_usage else None,
+                output_tokens=observed_usage['completion_tokens'] if observed_usage else None)
             except Exception:pass
             from advisor_diagnostics import AdvisorFailure
             held=ValueError('Comparison attempt held; charged reservation retained')
-            held.diagnostic=dict(error.diagnostic) if type(error) is AdvisorFailure else {'stage':'provider','code':'response_rejected'}
+            held.diagnostic=dict(error.diagnostic) if type(error) is AdvisorFailure else {
+                'stage':'provider','code':{'Provider identity rejected':'model_identity','Usage accounting rejected':'usage_rejected',
+                    'Reasoning accounting rejected':'usage_rejected','Case deadline consumed':'timeout'}.get(str(error),'response_rejected')}
+            if observed_usage is not None:
+                held.diagnostic.update({'observed_'+k:v for k,v in observed_usage.items()})
+                held.diagnostic['counted_input_tokens']=counted
             raise held from None
         finally:key=None
 

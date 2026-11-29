@@ -1,0 +1,11 @@
+# Offline coordination scale fixture — not an Oracle capacity certificate
+
+Read the owner update at 4d1f48bdb4523b36a64e82a39469668d6d87c7be. It requires 100 active clients before launch, separate 50-site AutoFix concurrency tests, portable secure coordination, and no unsupported capacity claims. That mission update is preserved unchanged.
+
+This stage tests the existing MonitoringService, not a new module or changed scheduling policy. The new fixture creates 100 separate synthetic CustomerAuth principals with real local register/login and independent site ownership. Four isolated scheduling databases exercise 10, 25, 50 and 100 enabled sites. Each receives fifty barrier-synchronized scheduler claimants. The configured software active-job limit remains one; no Oracle hardware limit is inferred from it.
+
+Assertions: exactly one lease admitted at a time, later jobs stay queued, the unresolved High site is chosen first, a reconstructed service cannot steal the retained lease, every site's due run drains once, all customer histories remain isolated, and every cross-customer history access is refused. Synthetic report publication consumes the normal per-job request reservation. No credential decryption, AutoFix operation, advisor/comparison inference or actual HTTP/DNS request occurs. Reports are fixtures, not real site scans. The new local test passed all four sizes; the code-stage CI supplies independent source confirmation and sanitized numeric results.
+
+The test does not establish Oracle CPU/RAM/network capacity, real scanning latency, 50 concurrent AutoFix executions, cross-server failover, WireGuard or any production SLA. SQLite stays local to one authority; no SQLite file is shared between servers. Actual Oracle measurements and real cross-provider communication remain subject to separate authorization. Adding workers/servers or changing the concurrency limit is not authorized by a successful fixture.
+
+No catalogue repair credit is added. Main/production and Oracle configuration remain untouched; zero model calls, zero paid services, no new package acquisition. Results belong in a sanitized reports/ JSON checkpoint once CI completes, never as a claim that 100 real client sites have already been serviced.

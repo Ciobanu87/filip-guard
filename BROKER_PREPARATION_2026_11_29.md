@@ -44,3 +44,14 @@ Remaining end-to-end work after these prerequisites: verified real tokenizer/ful
 - https://github.com/openai/tiktoken/blob/0.14.0/tiktoken_ext/openai_public.py — official o200k configuration/table commitment, checked against the reviewed release.
 
 All public reports omit credentials, private account/project identifiers and customer data. All Oracle jobs remain disabled.
+
+
+## Validated source stage and failure-usage correction
+
+Source 3d3de599a0ab3001cc1f0836ddef49359435f3a6 / CI 46311760439: all seven jobs succeeded. General tests 1204; isolated execution suite 34. Oracle workflow 46311760423 was skipped. No inference or Oracle access occurred. Local new bridge tests exercise the existing fixture once through the new broker path, not another fresh repair.
+
+A subsequent correction retains bounded observed prompt/completion/total usage on held failures, including input-count drift or provider output over the request cap. The record remains failed, never complete, and cannot unlock a retry; diagnostics contain only numeric observations and allowlisted codes. This avoids losing evidence needed to diagnose a protocol/counting failure and avoids requiring a repeated real call just to recover those numbers. New tests verify retained counts and unchanged holds; subsequent source CI remains the authority for that correction.
+
+The exact three-artifact acquisition proposal is deployment/TOKENIZER_PREPARATION_PROPOSAL.json, enabled=false and unapproved. It pins the CPython 3.11 Linux wheels for tiktoken 0.14.0 and regex 2026.11.25 plus the OpenAI rank table to official SHA256 metadata. Reuse existing requests, no upgrades or extra dependency downloads; no binaries/data uploaded to reports. Maximum aggregate artifact bound 16 MiB, not a measured download size. No acquisition workflow is enabled. Actual full-provider rendering remains unverified even after this potential acquisition.
+
+Current reviewed nine-module source-bundle SHA256: d9e344a0c0dd67d9049308f93ad0e1f6a12ead3bf5f2a823664c65de54ad797f (source only; no credentials or evaluator).

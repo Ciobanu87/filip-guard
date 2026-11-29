@@ -511,6 +511,32 @@ print(json.dumps({'pending':ledger.summary()['unresolved_or_failed'],'blocked':b
         self.exchange.assert_called_once();self.broker.acknowledge(received)
 
 
+    def test_usage_mismatch_retains_safe_observed_counts_without_unlock_or_replay(self):
+        import sqlite3
+        result=self.response();result['usage']['prompt_tokens']=501;result['usage']['total_tokens']=601
+        self.exchange.side_effect=None;self.exchange.return_value=result
+        with self.assertRaises(ValueError) as caught:self.execute()
+        self.assertEqual(caught.exception.diagnostic['code'],'usage_rejected')
+        self.assertEqual(caught.exception.diagnostic['observed_prompt_tokens'],501)
+        self.assertEqual(caught.exception.diagnostic['observed_total_tokens'],601)
+        self.assertEqual(caught.exception.diagnostic['counted_input_tokens'],500)
+        with sqlite3.connect(self.ledger.path) as db:
+            row=db.execute('SELECT state,input_tokens,output_tokens FROM calls WHERE case_id=?',(self.case,)).fetchone()
+        self.assertEqual(row,('failed',501,100))
+        with self.assertRaises(ValueError):self.execute()
+        self.exchange.assert_called_once()
+
+
+    def test_provider_output_over_cap_is_retained_as_failed_not_accepted(self):
+        result=self.response();result['usage']['completion_tokens']=4097;result['usage']['total_tokens']=4597
+        self.exchange.side_effect=None;self.exchange.return_value=result
+        with self.assertRaises(ValueError) as caught:self.execute()
+        self.assertEqual(caught.exception.diagnostic['observed_completion_tokens'],4097)
+        self.assertEqual(caught.exception.diagnostic['code'],'usage_rejected')
+        self.assertEqual(self.ledger.summary()['unresolved_or_failed'],1)
+        self.exchange.assert_called_once()
+
+
 class OfflineTokenizerAcquisitionGuards(unittest.TestCase):
     def test_missing_table_never_triggers_network_or_package_acquisition(self):
         import tempfile
@@ -531,6 +557,10 @@ class OfflineTokenizerAcquisitionGuards(unittest.TestCase):
             with self.assertRaises(OSError):budget.offline_harmony_encoder(link)
             with self.assertRaises((ValueError,OSError)):budget.offline_harmony_encoder(Path(root))
             version.assert_not_called()
+
+
+
+
 
 
 

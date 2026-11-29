@@ -1,0 +1,32 @@
+{
+  "status": "proposed-not-approved",
+  "enabled": false,
+  "scope": "tokenization-only-disposable-free-ci",
+  "python": "CPython 3.11",
+  "platform": "Linux x86_64 standard free public-repository CI",
+  "maximum_artifacts": 3,
+  "maximum_total_artifact_bytes": 16777216,
+  "inference_calls": 0,
+  "oracle_access": false,
+  "paid_services": false,
+  "model_weights": false,
+  "reuse_existing_requests_without_upgrade": true,
+  "publish_binaries_or_rank_table": false,
+  "artifacts": [
+    {
+      "filename": "tiktoken-0.14.0-cp311-cp311-manylinux_2_28_x86_64.whl",
+      "source": "https://pypi.org/project/tiktoken/0.14.0/",
+      "sha256": "f5e7665f6624e052e5e7f6a36919ab69279decdc976d7b16b4fa15e1897d0513"
+    },
+    {
+      "filename": "regex-2026.11.25-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "source": "https://pypi.org/project/regex/",
+      "sha256": "5ce17b6509a07141ef598e8ccbd321a48ab3705644bc4d1dfb94202d75104cd9"
+    },
+    {
+      "filename": "o200k_base.tiktoken",
+      "source": "https://openaipublic.blob.core.windows.net/encodings/o200k_base.tiktoken",
+      "sha256": "446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d"
+    }
+  ]
+}
