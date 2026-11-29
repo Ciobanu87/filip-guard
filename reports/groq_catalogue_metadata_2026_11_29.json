@@ -1,0 +1,25 @@
+{
+  "catalogue_visible": {
+    "openai/gpt-oss-120b": true,
+    "openai/gpt-oss-20b": true
+  },
+  "effective_permissions_verified": false,
+  "free_plan_verified": false,
+  "http_status": 200,
+  "inference_calls": 0,
+  "key_exported": false,
+  "metadata_requests": 1,
+  "quota_scope": "metadata-endpoint-only-not-model-admission",
+  "rate_limit_metadata": {},
+  "status": "groq-catalogue-read-only-observed",
+  "tokens_per_day_remaining_verified": false,
+  "evidence": {
+    "commit": "18bdcb7555c66dd8c5b01a891539dde80c67d0da",
+    "workflow_run": 46307788429,
+    "job_id": 141487028659
+  },
+  "owner_approval_consumed": true,
+  "contest_inference_attempts_consumed": 0,
+  "contest_ceiling": 182,
+  "real_contest_requires_separate_owner_approval": true
+}

@@ -52,3 +52,14 @@ Remote command is a sudo noninteractive Python -I -B -c invocation containing on
 The seven new metadata tests passed locally, using a dummy key and mocked DNS/TLS/HTTP/SSH only. They check approval before SSH, file owner/mode/symlink/hardlink checks, fixed GET destination and TLS hostname, no inference/permission claims, redirect/error/oversize rejection without retry, mixed private DNS denial, duplicate/malformed quota rejection and the disabled workflow. Full existing key-entry module: 12 tests passed. No actual Oracle path or network connection was accessed by these tests.
 
 This limited operation does not consume a model-inference slot and cannot complete Console billing/permission/TPD verification. It is the next concrete access request, not a request to authorize the unfinished inference broker or loosen the existing 182-call conditions.
+
+
+## Approved catalogue metadata observation — 2026-11-29
+
+The owner separately approved exactly one Oracle GET /models, no inference, installation, configuration write, key export or cost. Source 18bdcb7555c66dd8c5b01a891539dde80c67d0da / workflow 46307788429 / job 141487028659 executed the committed operation once and succeeded. Source commitment was checked before loading existing SSH credentials; the legacy broad presence job remained skipped. Standard ubuntu-latest runner in the verified public repository is free under official GitHub Actions billing documentation; no artifact/cache upload or paid runner was added.
+
+Observed HTTP 200 and catalogue visibility true for both openai/gpt-oss-120b and openai/gpt-oss-20b. Exactly one metadata GET, zero inference calls, no key exported. Rate-limit metadata was empty. This establishes catalogue visibility with the installed key, not effective completion permission, Free billing state, key-project policy or remaining RPD/TPM/TPD. No Qwen selection or permission was changed or tested by inference.
+
+Sanitized evidence: reports/groq_catalogue_metadata_2026_11_29.json. The single-operation approval is consumed and the punctual job is explicitly disabled again before further publication. Do not rerun it, enable broad source-push SSH, perform a calibration or use Oracle again under this approval. The owner's latest instruction requires separate approval before the real contest. Maximum initial contest ceiling stays 182, consumed 0; extra thirty stability calls are unapproved.
+
+Remaining preparation gaps: authenticated saved organization/key-project inference permissions and account/remaining-quota reconciliation; trusted complete-input token accounting without unapproved downloads; fully implemented and offline-verified inference broker/investigator/evaluator integration. No winner, fresh autonomous repair or completed overall mission is claimed. Main and production unchanged; Oracle services/configuration unchanged. No additional approved stages were invented.

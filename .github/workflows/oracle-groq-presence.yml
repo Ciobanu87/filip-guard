@@ -33,8 +33,9 @@ jobs:
         run: python operations_oracle_groq_presence.py
 
   approved-catalogue-once:
-    # Exact owner-approved transition only; reruns and later source pushes cannot execute.
+    # One owner-approved GET completed successfully; authorization is consumed.
     if: >-
+      false &&
       github.repository == 'Ciobanu87/filip-guard' &&
       github.event.repository.private == false &&
       github.ref == 'refs/heads/filip-guard-development' &&
