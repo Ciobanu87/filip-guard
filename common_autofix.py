@@ -148,12 +148,20 @@ class CommonAutoFix:
 
     def _admit(self, original, candidate, evidence, phase):
         from repair_safety_admission import laboratory_only, enforce
-        laboratory_only(original)
-        if self.safety_assessor is not None:
-            # The assessor is a trusted application dependency, never model data.
-            assessment = self.safety_assessor(original, candidate,
-                                              json.loads(canonical(evidence)), phase)
-            enforce(original, candidate, assessment)
+        try:
+            laboratory_only(original)
+            if self.safety_assessor is not None:
+                # The assessor is a trusted application dependency, never model data.
+                assessment = self.safety_assessor(original, candidate,
+                                                  json.loads(canonical(evidence)), phase)
+                enforce(original, candidate, assessment)
+        except Exception:
+            from operations_events import record
+            # No source, model text, evidence, URL or customer identity in events.
+            reference = sha256((original.revision + ':' + phase + ':' +
+                                sha256(candidate.encode()).hexdigest()).encode()).hexdigest()
+            record('autofix', 'failed', reference)
+            raise
 
     def propose(self, target, proposed_content, evidence, *, actor, session, now=None):
         timestamp = instant(now)

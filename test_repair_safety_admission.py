@@ -30,6 +30,16 @@ class AdmissionTests(CommonAutoFixTests):
             with self.assertRaises(PermissionError):enforce(original,'new source',replace(safe,**{key:False}))
         for change in ({'impact':'unknown'},{'impact':'requires-downtime'},{'original_revision':'stale'},{'candidate_sha256':'0'*64}):
             with self.assertRaises(PermissionError):enforce(original,'new source',replace(safe,**change))
+    def test_admission_failure_emits_only_opaque_monitor_event(self):
+        from unittest.mock import patch
+        self.rejected_phase='propose'
+        with patch('operations_events.record') as record:
+            with self.assertRaises(PermissionError):self.proposed()
+        args=record.call_args.args
+        self.assertEqual(args[:2],('autofix','failed'))
+        self.assertEqual(len(args[2]),64)
+        self.assertNotIn('source',args[2])
+
     def test_real_target_cannot_be_enabled_by_model_or_assessor(self):
         from repair_safety_admission import laboratory_only
         for host in ('https://shop.example.com','https://test.example.com'):
