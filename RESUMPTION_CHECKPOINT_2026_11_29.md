@@ -21,3 +21,11 @@ The 30-case comparative evaluation is specified but not yet implemented/executed
 ## Next validated stage: PYAPP-001
 
 Added one of the remaining catalogue scenarios to the existing function laboratory. A request exception leaves its owned read-only SQLite transaction open; a reviewed code patch closes it without deleting or changing existing reservations. Actual namespace execution reproduced the defect, independently verified four boundaries, applied via explicit disposable approval and encrypted verified backup, then passed follow-up. A second isolated execution forced verification failure and restored the exact original source. Targeted benchmark contract suite: five tests passed. Catalogue coverage is now 48/100, 52 unexecuted, with unchanged zero autonomous model repairs. Local proof is retained separately from CI.
+
+## Comparative evaluator and further WordPress cases prepared
+
+The offline approved comparison evaluator now has 17 passing synthetic tests, complete 30-case denominator enforcement, frozen case commitments, fixed weighting/rubrics, explicit absolute gates, safety rejection, median/p95 and quota upper-bound arithmetic. No model result was produced. See tests/ai_model_evaluation/README.md for remaining corpus, provider and telemetry work. MODEL_SELECTION_REVIEW_2026_11_29.md records the current source-based recommendation, prior failure diagnosis and account-specific unknowns.
+
+CI 46263320382 for 10339eb passed all seven jobs: 1116 general tests, 31 isolated-code execution tests and 36 function repairs including PYAPP-001. Its forced rollback remains separately evidenced by the retained local report. The acquisition workflow at 4669631 was skipped, not executed.
+
+WP-012 blanket REST blocking and WP-016 repeated MySQL reads are now prepared using the existing two-installation WordPress lab, with success and forced-recovery checks. They are not counted until real WordPress CI confirms them. No new WordPress/plugin dependency download was introduced. Existing CI regressions run because shared investigation/benchmark and WordPress execution paths changed.

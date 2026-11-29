@@ -509,6 +509,52 @@ class RealWordPressTests(unittest.TestCase):
         self.common_plugin_repair(source("'__return_true'"),
             source("function(){return current_user_can('manage_options');}"),check)
 
+    def blocked_rest_case(self, *, force_rollback=False):
+        # A local plugin rule wrongly blocks public REST routes. Removing that
+        # blanket override must preserve WordPress/private-route permissions.
+        prefix="<?php add_filter('pre_wp_mail','__return_false'); "
+        prefix+="add_action('rest_api_init',function(){register_rest_route('fg-lab/v1','/restricted',array('methods'=>'GET','callback'=>function(){return array('private'=>'synthetic');},'permission_callback'=>function(){return current_user_can('manage_options');}));});"
+        original=prefix+"add_filter('rest_authentication_errors',function($result){return new WP_Error('fg_blanket_rule','blocked',array('status'=>403));},99);"
+        candidate=prefix+"add_filter('rest_authentication_errors',function($result){return $result;},99);"
+        def check(site):
+            status,body=self.lab_http(site,'/wp-json/wp/v2/posts/'+str(site.fg_repair_post_id))
+            if status!=200:return False
+            post=json.loads(body)
+            if post.get('id')!=site.fg_repair_post_id or 'Original' not in post.get('content',{}).get('rendered',''):return False
+            status,body=self.lab_http(site,'/wp-json/fg-lab/v1/restricted')
+            return status in (401,403) and b'"private":"synthetic"' not in body
+        self.common_plugin_repair(original,candidate,check,force_rollback=force_rollback)
+
+    def test_catalogue_wp012_blanket_rest_rule_repaired_without_opening_private_route(self):
+        self.blocked_rest_case()
+
+    def test_catalogue_wp012_failed_postcheck_restores_original_rule(self):
+        self.blocked_rest_case(force_rollback=True)
+
+    def repeated_query_case(self, *, force_rollback=False):
+        prefix="<?php add_filter('pre_wp_mail','__return_false'); "
+        before="add_action('rest_api_init',function(){register_rest_route('fg-lab/v1','/summary',array('methods'=>'GET','permission_callback'=>'__return_true','callback'=>function($request){global $wpdb;$n=max(1,min(5,(int)$request->get_param('repeats')));$start=$wpdb->num_queries;$counts=array();"
+        after="return array('counts'=>$counts,'queries'=>$wpdb->num_queries-$start);}));});"
+        query="$wpdb->get_var(\"SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_status='publish' AND post_type='post'\")"
+        original=prefix+before+"for($i=0;$i<$n;$i++){$counts[]=(int)"+query+";}"+after
+        candidate=prefix+before+"$count=(int)"+query+";for($i=0;$i<$n;$i++){$counts[]=$count;}"+after
+        def check(site):
+            expected=int(site.wpcli('eval',"global $wpdb;echo (int)$wpdb->get_var(\"SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_status='publish' AND post_type='post'\");"))
+            for repeat in (1,3,5):
+                status,body=self.lab_http(site,'/wp-json/fg-lab/v1/summary?repeats='+str(repeat))
+                if status!=200:return False
+                result=json.loads(body)
+                if result.get('counts')!=[expected]*repeat or result.get('queries')!=1:return False
+            status,body=self.lab_http(site,site.fg_repair_path)
+            return status==200 and b'Original' in body
+        self.common_plugin_repair(original,candidate,check,force_rollback=force_rollback)
+
+    def test_catalogue_wp016_repeated_mysql_reads_repaired_with_same_response(self):
+        self.repeated_query_case()
+
+    def test_catalogue_wp016_failed_postcheck_restores_original_query_behavior(self):
+        self.repeated_query_case(force_rollback=True)
+
     def test_real_approved_engine_write_backup_and_verification(self):
         plan,token=self.approved();result=self.engine.apply(plan,token,**self.session)
         self.assertEqual(result['status'],'applied')

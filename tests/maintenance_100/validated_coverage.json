@@ -99,15 +99,17 @@
     },
     {
       "code_parent_commit": "46696315320c3e4b0080b9e2856148d81a6fa267",
-      "workflow_run": null,
-      "verification_environment": "local Linux namespace and seccomp sandbox",
+      "workflow_run": 46263320382,
+      "verification_environment": "local Linux namespace/forced rollback and independent CI namespace repair",
       "verified_case_ids": [
         "PYAPP-001"
       ],
       "verified_repairs": 1,
       "report": "reports/transaction_request_repair_2026_11_29.json",
       "forced_recovery": "PYAPP-001",
-      "scope": "request-owned read-only SQLite transaction; no write-transaction recovery claim"
+      "scope": "request-owned read-only SQLite transaction; no write-transaction recovery claim",
+      "commit": "10339ebec1706b8563846ea2e01d78d780ff8b7b",
+      "job_id": 141347643572
     }
   ],
   "limitations": [
