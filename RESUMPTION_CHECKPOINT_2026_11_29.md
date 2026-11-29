@@ -29,3 +29,7 @@ The offline approved comparison evaluator now has 17 passing synthetic tests, co
 CI 46263320382 for 10339eb passed all seven jobs: 1116 general tests, 31 isolated-code execution tests and 36 function repairs including PYAPP-001. Its forced rollback remains separately evidenced by the retained local report. The acquisition workflow at 4669631 was skipped, not executed.
 
 WP-012 blanket REST blocking and WP-016 repeated MySQL reads are now prepared using the existing two-installation WordPress lab, with success and forced-recovery checks. They are not counted until real WordPress CI confirms them. No new WordPress/plugin dependency download was introduced. Existing CI regressions run because shared investigation/benchmark and WordPress execution paths changed.
+
+## Independent query measurement prepared
+
+WP-016 now also uses a caller-owned WordPress query observer in the separate fixture, rather than trusting a count returned by the repaired plugin. A deliberately misleading candidate changes only its reported metric while retaining repeated SQL reads; the new negative case must reject it before plan creation. These additions are pending actual WordPress CI, not counted as validated or as another catalogue repair. This is a targeted independent-verification improvement within approved performance repair testing, with no product feature or model call.

@@ -531,20 +531,25 @@ class RealWordPressTests(unittest.TestCase):
     def test_catalogue_wp012_failed_postcheck_restores_original_rule(self):
         self.blocked_rest_case(force_rollback=True)
 
-    def repeated_query_case(self, *, force_rollback=False):
+    def repeated_query_case(self, *, force_rollback=False, misleading_metric=False):
         prefix="<?php add_filter('pre_wp_mail','__return_false'); "
         before="add_action('rest_api_init',function(){register_rest_route('fg-lab/v1','/summary',array('methods'=>'GET','permission_callback'=>'__return_true','callback'=>function($request){global $wpdb;$n=max(1,min(5,(int)$request->get_param('repeats')));$start=$wpdb->num_queries;$counts=array();"
         after="return array('counts'=>$counts,'queries'=>$wpdb->num_queries-$start);}));});"
         query="$wpdb->get_var(\"SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_status='publish' AND post_type='post'\")"
         original=prefix+before+"for($i=0;$i<$n;$i++){$counts[]=(int)"+query+";}"+after
         candidate=prefix+before+"$count=(int)"+query+";for($i=0;$i<$n;$i++){$counts[]=$count;}"+after
+        if misleading_metric:
+            candidate=original.replace("'queries'=>$wpdb->num_queries-$start", "'queries'=>1")
         def check(site):
             expected=int(site.wpcli('eval',"global $wpdb;echo (int)$wpdb->get_var(\"SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_status='publish' AND post_type='post'\");"))
             for repeat in (1,3,5):
+                proof=site.wp/'wp-content/fg-lab-query-count.json'
+                proof.unlink(missing_ok=True)
                 status,body=self.lab_http(site,'/wp-json/fg-lab/v1/summary?repeats='+str(repeat))
                 if status!=200:return False
                 result=json.loads(body)
                 if result.get('counts')!=[expected]*repeat or result.get('queries')!=1:return False
+                if not proof.exists() or json.loads(proof.read_text()).get('queries')!=1:return False
             status,body=self.lab_http(site,site.fg_repair_path)
             return status==200 and b'Original' in body
         self.common_plugin_repair(original,candidate,check,force_rollback=force_rollback)
@@ -554,6 +559,12 @@ class RealWordPressTests(unittest.TestCase):
 
     def test_catalogue_wp016_failed_postcheck_restores_original_query_behavior(self):
         self.repeated_query_case(force_rollback=True)
+
+    def test_query_metric_spoof_without_actual_repair_is_rejected_before_application(self):
+        with patch('common_autofix.CommonAutoFix.propose',side_effect=AssertionError('No application plan allowed')) as propose:
+            with self.assertRaisesRegex(AssertionError,'Separate real WordPress preflight must pass'):
+                self.repeated_query_case(misleading_metric=True)
+        propose.assert_not_called()
 
     def test_real_approved_engine_write_backup_and_verification(self):
         plan,token=self.approved();result=self.engine.apply(plan,token,**self.session)
