@@ -45,4 +45,87 @@ class GroqOwnerEntryTests(unittest.TestCase):
             self.assertEqual(list(root.iterdir()), [env])
 
 
-if __name__=='__main__': unittest.main()
+
+
+class GroqCatalogueMetadataTests(unittest.TestCase):
+    def setUp(self):
+        import operations_oracle_groq_presence as operation
+        self.operation=operation
+        self.remote={'__name__':'offline_metadata_test'}
+        exec(compile(operation.REMOTE_CATALOGUE,'<reviewed-metadata-source>','exec'),self.remote)
+        self.key='gsk_'+'a'*30  # Synthetic only.
+
+    def test_explicit_oracle_metadata_approval_required_before_ssh(self):
+        env={'GITHUB_REF':'refs/heads/filip-guard-development','GITHUB_REPOSITORY':'Ciobanu87/filip-guard'}
+        with patch.dict(os.environ,env,clear=True),patch('sys.argv',['op','--comparison-catalogue']),patch.object(self.operation,'run_pinned_command') as ssh:
+            with self.assertRaises(ValueError):self.operation.main()
+            ssh.assert_not_called()
+
+    def test_private_regular_single_link_file_required_without_mutation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);key=root/'key';key.write_text(self.key);key.chmod(0o400)
+            self.assertEqual(self.remote['read_private_key'](key,os.getuid()),self.key)
+            self.assertEqual(key.stat().st_mode & 0o777,0o400)
+            with self.assertRaises(ValueError):self.remote['read_private_key'](key,os.getuid()+1)
+            key.chmod(0o644)
+            with self.assertRaises(ValueError):self.remote['read_private_key'](key,os.getuid())
+            key.chmod(0o400);alias=root/'alias';alias.symlink_to(key)
+            with self.assertRaises(OSError):self.remote['read_private_key'](alias,os.getuid())
+            alias.unlink();os.link(key,alias)
+            with self.assertRaises(ValueError):self.remote['read_private_key'](key,os.getuid())
+
+    def fetch(self,*,status=200,body=None,addresses=None,headers=None):
+        import json
+        from unittest.mock import Mock
+        socket_module=self.remote['socket'];ssl_module=self.remote['ssl'];http=self.remote['http'].client
+        raw=Mock();tls=Mock();context=Mock();context.wrap_socket.return_value=tls
+        response=Mock();response.status=status
+        response.getheader.return_value='application/json'
+        response.read.return_value=(json.dumps({'data':[{'id':'openai/gpt-oss-120b'}]}).encode() if body is None else body)
+        response.getheaders.return_value=headers or [('x-ratelimit-remaining-requests','999'),('x-ratelimit-remaining-tokens','7900')]
+        addresses=addresses or [(2,1,6,'',('8.8.8.8',443))]
+        with patch.object(socket_module,'getaddrinfo',return_value=addresses),patch.object(socket_module,'create_connection',return_value=raw) as connect,patch.object(ssl_module,'create_default_context',return_value=context),patch.object(http,'HTTPResponse',return_value=response):
+            try:result=self.remote['fetch_catalogue'](self.key)
+            finally:self.connect=connect;self.tls=tls;self.context=context
+        return result
+
+    def test_get_only_fixed_verified_destination_no_inference_or_permission_claim(self):
+        import json
+        result=self.fetch()
+        sent=self.tls.sendall.call_args.args[0]
+        self.assertTrue(sent.startswith(b'GET /openai/v1/models HTTP/1.1\r\n'))
+        self.assertNotIn(b'/chat/completions',sent)
+        self.context.wrap_socket.assert_called_once()
+        self.assertEqual(self.context.wrap_socket.call_args.kwargs['server_hostname'],'api.groq.com')
+        self.tls.close.assert_called_once()
+        self.assertFalse(result['effective_permissions_verified']);self.assertFalse(result['free_plan_verified'])
+        self.assertFalse(result['tokens_per_day_remaining_verified']);self.assertEqual(result['inference_calls'],0)
+        self.assertNotIn(self.key,json.dumps(result))
+        self.assertEqual(result['rate_limit_metadata']['tokens_per_minute_remaining'],7900)
+
+    def test_errors_redirects_and_oversize_do_not_retry_or_return_raw_body(self):
+        for status in (302,401,403,429,500):
+            with self.assertRaises(ValueError) as caught:self.fetch(status=status,body=self.key.encode())
+            self.assertNotIn(self.key,str(caught.exception));self.connect.assert_called_once();self.tls.close.assert_called_once()
+        with self.assertRaises(ValueError):self.fetch(body=b'x'*65537)
+
+    def test_private_dns_rejected_before_socket_even_with_one_public_address(self):
+        addresses=[(2,1,6,'',('8.8.8.8',443)),(2,1,6,'',('127.0.0.1',443))]
+        with self.assertRaises(ValueError):self.fetch(addresses=addresses)
+        self.connect.assert_not_called()
+
+    def test_duplicate_and_malformed_quota_headers_are_not_trusted(self):
+        result=self.fetch(headers=[('x-ratelimit-remaining-tokens','100'),
+            ('X-Ratelimit-Remaining-Tokens','200'),('x-ratelimit-remaining-requests','private text')])
+        self.assertEqual(result['rate_limit_metadata'],{})
+
+
+
+
+    def test_existing_ssh_workflow_is_explicitly_suspended_before_source_publish(self):
+        text=(Path(__file__).parent/'.github/workflows/oracle-groq-presence.yml').read_text()
+        self.assertIn('if: false && github.repository',text)
+        self.assertNotIn('FG_OCI_GROQ_METADATA_AUTHORIZED:',text)
+
+
+if __name__=='__main__':unittest.main()

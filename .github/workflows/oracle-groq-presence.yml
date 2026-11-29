@@ -10,7 +10,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   pinned-ssh:
-    if: github.repository == 'Ciobanu87/filip-guard' && github.ref == 'refs/heads/filip-guard-development'
+    # Oracle access is suspended pending the owner's separate approval.
+    if: false && github.repository == 'Ciobanu87/filip-guard' && github.ref == 'refs/heads/filip-guard-development'
     environment: filip-guard-oracle
     runs-on: ubuntu-latest
     timeout-minutes: 2
