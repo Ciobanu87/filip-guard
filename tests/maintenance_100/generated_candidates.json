@@ -811,6 +811,54 @@
           }
         ]
       }
+    },
+    "DB-002": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "d6aaeda25facf08c4033f70019261dd5d13c3de822c4e5cf5bfcd8b2e8c678a3",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "Joining multiple payments multiplies each order-item amount",
+            "evidence_ids": [
+              "source_0",
+              "contract_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.py",
+            "original_sha256": "0d199435411651830e2cef808c63ece9b9aba08fc0ccbbeb84c7d8c6e0464a16",
+            "replacement": "def order_total(db, order_id):\n    return db.execute(\"SELECT COALESCE(SUM(i.amount),0) FROM items i WHERE i.order_id=? AND EXISTS(SELECT 1 FROM payments p WHERE p.order_id=i.order_id AND p.status='paid')\",(order_id,)).fetchone()[0]\n"
+          }
+        ]
+      }
+    },
+    "DB-006": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "a7b63125d6fd987a37a9abdd9630bb08fa31dc73d6220a48b5243472dae2e8c5",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "Comparing full timestamps against an end-day string omits orders on the last reporting day",
+            "evidence_ids": [
+              "source_0",
+              "contract_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.py",
+            "original_sha256": "045431d4dbdfae4c75adf0c44d8e6c1b7dc9e387851c824c6c5eb75f2cc1ef70",
+            "replacement": "import datetime\ndef report_total(db, start_day, end_day):\n    after=(datetime.date.fromisoformat(end_day)+datetime.timedelta(days=1)).isoformat()+\" 00:00:00\"\n    return db.execute(\"SELECT COALESCE(SUM(total),0) FROM orders WHERE created_at>=? AND created_at<?\",(start_day+\" 00:00:00\",after)).fetchone()[0]\n"
+          }
+        ]
+      }
     }
   }
 }

@@ -1452,6 +1452,95 @@
         ],
         "error_type": "RangeError"
       }
+    ],
+    "DB-002": [
+      {
+        "args": [
+          {
+            "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE items(id INTEGER PRIMARY KEY,order_id INTEGER,amount INTEGER);\nINSERT INTO \"items\" VALUES(1,1,5);\nINSERT INTO \"items\" VALUES(2,1,5);\nINSERT INTO \"items\" VALUES(3,2,90);\nCREATE TABLE payments(id INTEGER PRIMARY KEY,order_id INTEGER,status TEXT);\nINSERT INTO \"payments\" VALUES(1,1,'paid');\nINSERT INTO \"payments\" VALUES(2,1,'paid');\nINSERT INTO \"payments\" VALUES(3,2,'paid');\nCOMMIT;"
+          },
+          1
+        ],
+        "expected": 10
+      },
+      {
+        "args": [
+          {
+            "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE items(id INTEGER PRIMARY KEY,order_id INTEGER,amount INTEGER);\nINSERT INTO \"items\" VALUES(1,1,8);\nCREATE TABLE payments(id INTEGER PRIMARY KEY,order_id INTEGER,status TEXT);\nINSERT INTO \"payments\" VALUES(1,1,'failed');\nCOMMIT;"
+          },
+          1
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          {
+            "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE items(id INTEGER PRIMARY KEY,order_id INTEGER,amount INTEGER);\nINSERT INTO \"items\" VALUES(1,1,8);\nCREATE TABLE payments(id INTEGER PRIMARY KEY,order_id INTEGER,status TEXT);\nCOMMIT;"
+          },
+          1
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          {
+            "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE items(id INTEGER PRIMARY KEY,order_id INTEGER,amount INTEGER);\nINSERT INTO \"items\" VALUES(1,1,8);\nCREATE TABLE payments(id INTEGER PRIMARY KEY,order_id INTEGER,status TEXT);\nINSERT INTO \"payments\" VALUES(1,1,'paid');\nINSERT INTO \"payments\" VALUES(2,1,'failed');\nCOMMIT;"
+          },
+          1
+        ],
+        "expected": 8
+      },
+      {
+        "args": [
+          {
+            "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE items(id INTEGER PRIMARY KEY,order_id INTEGER,amount INTEGER);\nCREATE TABLE payments(id INTEGER PRIMARY KEY,order_id INTEGER,status TEXT);\nCOMMIT;"
+          },
+          999
+        ],
+        "expected": 0
+      }
+    ],
+    "DB-006": [
+      {
+        "args": [
+          {
+            "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE orders(id INTEGER PRIMARY KEY,created_at TEXT,total INTEGER);\nINSERT INTO \"orders\" VALUES(1,'2026-12-31 00:00:00',2);\nINSERT INTO \"orders\" VALUES(2,'2026-12-31 23:59:59',3);\nINSERT INTO \"orders\" VALUES(3,'2027-01-01 00:00:00',100);\nCOMMIT;"
+          },
+          "2026-12-31",
+          "2026-12-31"
+        ],
+        "expected": 5
+      },
+      {
+        "args": [
+          {
+            "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE orders(id INTEGER PRIMARY KEY,created_at TEXT,total INTEGER);\nINSERT INTO \"orders\" VALUES(1,'2028-02-28 23:59:59',100);\nINSERT INTO \"orders\" VALUES(2,'2028-02-29 12:00:00',7);\nINSERT INTO \"orders\" VALUES(3,'2028-03-01 00:00:00',200);\nCOMMIT;"
+          },
+          "2028-02-29",
+          "2028-02-29"
+        ],
+        "expected": 7
+      },
+      {
+        "args": [
+          {
+            "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE orders(id INTEGER PRIMARY KEY,created_at TEXT,total INTEGER);\nINSERT INTO \"orders\" VALUES(1,'2026-01-01 00:00:00',4);\nINSERT INTO \"orders\" VALUES(2,'2026-01-03 23:59:59',8);\nINSERT INTO \"orders\" VALUES(3,'2026-01-04 00:00:00',100);\nCOMMIT;"
+          },
+          "2026-01-01",
+          "2026-01-03"
+        ],
+        "expected": 12
+      },
+      {
+        "args": [
+          {
+            "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE orders(id INTEGER PRIMARY KEY,created_at TEXT,total INTEGER);\nCOMMIT;"
+          },
+          "2026-12-01",
+          "2026-12-02"
+        ],
+        "expected": 0
+      }
     ]
   }
 }

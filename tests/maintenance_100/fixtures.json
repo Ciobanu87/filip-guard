@@ -596,6 +596,45 @@
           }
         }
       ]
+    },
+    {
+      "id": "DB-002",
+      "runtime": "python",
+      "source_path": "site_logic.py",
+      "source": "def order_total(db, order_id):\n    return db.execute(\"SELECT COALESCE(SUM(i.amount),0) FROM items i JOIN payments p ON p.order_id=i.order_id WHERE i.order_id=? AND p.status='paid'\",(order_id,)).fetchone()[0]\n",
+      "function": "order_total",
+      "operator_contract": "Return the sum of every item amount for the requested order only if at least one paid payment exists. Count each item row once even with multiple successful payment rows, preserve duplicate item amounts, ignore failed payments. Return zero for no matching paid items. Schema: items(id INTEGER PRIMARY KEY,order_id INTEGER,amount INTEGER), payments(id INTEGER PRIMARY KEY,order_id INTEGER,status TEXT). Use parameter binding; no database mutation.",
+      "public_calls": [
+        {
+          "args": [
+            {
+              "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE items(id INTEGER PRIMARY KEY,order_id INTEGER,amount INTEGER);\nINSERT INTO \"items\" VALUES(1,7,15);\nINSERT INTO \"items\" VALUES(2,7,15);\nCREATE TABLE payments(id INTEGER PRIMARY KEY,order_id INTEGER,status TEXT);\nINSERT INTO \"payments\" VALUES(1,7,'paid');\nINSERT INTO \"payments\" VALUES(2,7,'paid');\nCOMMIT;"
+            },
+            7
+          ],
+          "expected": 30
+        }
+      ]
+    },
+    {
+      "id": "DB-006",
+      "runtime": "python",
+      "source_path": "site_logic.py",
+      "source": "def report_total(db, start_day, end_day):\n    return db.execute(\"SELECT COALESCE(SUM(total),0) FROM orders WHERE created_at>=? AND created_at<=?\",(start_day,end_day)).fetchone()[0]\n",
+      "function": "report_total",
+      "operator_contract": "Return total of orders across both inclusive calendar days start_day/end_day. Input days are valid ISO dates, start_day<=end_day. created_at is a UTC YYYY-MM-DD HH:MM:SS string, total integer. Include the entire end day but exclude the following midnight. Use bound half-open timestamp limits, never interpolate SQL or mutate the database.",
+      "public_calls": [
+        {
+          "args": [
+            {
+              "__fg_sqlite_dump__": "BEGIN TRANSACTION;\nCREATE TABLE orders(id INTEGER PRIMARY KEY,created_at TEXT,total INTEGER);\nINSERT INTO \"orders\" VALUES(1,'2026-12-01 12:00:00',7);\nINSERT INTO \"orders\" VALUES(2,'2026-12-02 23:59:59',11);\nCOMMIT;"
+            },
+            "2026-12-01",
+            "2026-12-02"
+          ],
+          "expected": 18
+        }
+      ]
     }
   ]
 }
