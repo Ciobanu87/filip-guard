@@ -417,7 +417,7 @@ class RealWordPressTests(unittest.TestCase):
         with self.assertRaises(PermissionError):
             self.fixture.gateway(subscriber=True).read_authorized('https://fgwp.test','post',self.post_id,self.fixture.subscriber_id)
 
-    def common_plugin_repair(self, original, candidate, check, *, force_rollback=False):
+    def common_plugin_repair(self, original, candidate, check, *, force_rollback=False, theme_source=False, prepare_site=None):
         """Two actual disposable WordPress sites: preflight and repair target."""
         from common_autofix import CommonAutoFix
         from isolated_code_adapter import IsolatedCodeAdapter
@@ -431,11 +431,26 @@ class RealWordPressTests(unittest.TestCase):
         paths = []
         for site in (preflight, self.fixture):
             site.fg_repair_path = site.wpcli('eval', 'echo wp_parse_url(get_permalink('+str(site.fg_repair_post_id)+'),PHP_URL_PATH);')
-            root = site.wp/'wp-content/mu-plugins'
+            if prepare_site is not None:prepare_site(site)
+            if theme_source:
+                previous=site.wpcli('option','get','stylesheet')
+                parent=site.wp/'wp-content/themes/fg-parent-lab'
+                child=site.wp/'wp-content/themes/fg-child-lab'
+                parent.mkdir();child.mkdir()
+                self.addCleanup(shutil.rmtree,parent,ignore_errors=True)
+                self.addCleanup(shutil.rmtree,child,ignore_errors=True)
+                self.addCleanup(site.wpcli,'theme','activate',previous)
+                (parent/'style.css').write_text('/* Theme Name: FG disposable parent */')
+                (parent/'index.php').write_text('<?php ?><!doctype html><html><body><?php while(have_posts()):the_post(); ?><article><?php the_content(); ?></article><?php endwhile; ?></body></html>')
+                (child/'style.css').write_text('/*\nTheme Name: FG disposable child\nTemplate: fg-parent-lab\n*/')
+                site.wpcli('theme','activate','fg-child-lab')
+                root=child
+            else:
+                root = site.wp/'wp-content/mu-plugins'
             old_mode = root.stat().st_mode & 0o777
             root.chmod(0o700)
             self.addCleanup(root.chmod, old_mode)
-            path = root/'fg-generated-code.php'
+            path = root/('functions.php' if theme_source else 'fg-generated-code.php')
             self.addCleanup(lambda path=path: path.unlink(missing_ok=True))
             path.write_text(original); path.chmod(0o600)
             paths.append(path)
@@ -494,6 +509,24 @@ class RealWordPressTests(unittest.TestCase):
 
     def test_catalogue_wp001_failed_postcheck_restores_original_plugin_without_replay(self):
         self.fatal_plugin_case(force_rollback=True)
+
+    def removed_child_theme_hook_case(self, *, force_rollback=False):
+        # Explicitly optional retired helper: unrelated theme/post behavior must survive.
+        original="<?php add_filter('pre_wp_mail','__return_false'); add_action('after_setup_theme',function(){fg_retired_optional_theme_setup();});"
+        candidate="<?php add_filter('pre_wp_mail','__return_false'); add_action('after_setup_theme',function(){if(function_exists('fg_retired_optional_theme_setup')){fg_retired_optional_theme_setup();}});"
+        def check(site):
+            status,body=self.lab_http(site,site.fg_repair_path)
+            if status!=200 or b'Original' not in body or b'critical error' in body.lower():return False
+            if site.wpcli('option','get','stylesheet')!='fg-child-lab':return False
+            status,body=self.lab_http(site,'/wp-json/wp/v2/posts/'+str(site.fg_repair_post_id))
+            return status==200 and json.loads(body).get('id')==site.fg_repair_post_id
+        self.common_plugin_repair(original,candidate,check,force_rollback=force_rollback,theme_source=True)
+
+    def test_catalogue_wp002_child_theme_removed_optional_hook_repaired_without_replacing_theme(self):
+        self.removed_child_theme_hook_case()
+
+    def test_catalogue_wp002_child_theme_failed_postcheck_restores_exact_source(self):
+        self.removed_child_theme_hook_case(force_rollback=True)
 
     def test_catalogue_wp014_actual_rest_permission_repaired_and_roles_verified(self):
         prefix="<?php add_filter('pre_wp_mail','__return_false'); "
@@ -565,6 +598,37 @@ class RealWordPressTests(unittest.TestCase):
             with self.assertRaisesRegex(AssertionError,'Separate real WordPress preflight must pass'):
                 self.repeated_query_case(misleading_metric=True)
         propose.assert_not_called()
+
+    def unsupported_image_metadata_case(self, *, force_rollback=False):
+        import base64
+        image=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lWQAAAAASUVORK5CYII=')
+        def prepare(site):
+            sample=site.wp/'wp-content/fg-lab-image.png'
+            sample.write_bytes(image);self.addCleanup(sample.unlink,missing_ok=True)
+        prefix="<?php declare(strict_types=1); add_filter('pre_wp_mail','__return_false'); require_once ABSPATH.'wp-admin/includes/image.php'; "
+        before="add_action('rest_api_init',function(){register_rest_route('fg-lab/v1','/image',array('methods'=>'GET','permission_callback'=>'__return_true','callback'=>function($request){$paths=array('valid'=>WP_CONTENT_DIR.'/fg-lab-image.png','unsupported'=>ABSPATH.'readme.html','missing'=>WP_CONTENT_DIR.'/fg-lab-absent-image.png');$kind=$request->get_param('kind');if(!is_string($kind)||!isset($paths[$kind])){return new WP_Error('bad_kind','Invalid fixture kind',array('status'=>400));}$file=$paths[$kind];"
+        after="return array('supported'=>true,'title'=>strtoupper($metadata['title']));}));});"
+        original=prefix+before+"$metadata=wp_read_image_metadata($file);"+after
+        guard="if(!is_file($file)||!wp_getimagesize($file)){return new WP_Error('unsupported_media','Unsupported image input',array('status'=>415));}$metadata=wp_read_image_metadata($file);if(!is_array($metadata)||!isset($metadata['title'])||!is_string($metadata['title'])){return new WP_Error('unsupported_metadata','Unsupported metadata',array('status'=>415));}"
+        candidate=prefix+before+guard+after
+        def check(site):
+            for kind in ('unsupported','missing'):
+                status,body=self.lab_http(site,'/wp-json/fg-lab/v1/image?kind='+kind)
+                if status!=415 or json.loads(body).get('code')!='unsupported_media':return False
+            status,body=self.lab_http(site,'/wp-json/fg-lab/v1/image?kind=valid')
+            if status!=200 or json.loads(body)!={'supported':True,'title':''}:return False
+            status,body=self.lab_http(site,'/wp-json/fg-lab/v1/image?kind=unknown')
+            if status!=400:return False
+            if (site.wp/'wp-content/fg-lab-image.png').read_bytes()!=image:return False
+            status,body=self.lab_http(site,site.fg_repair_path)
+            return status==200 and b'Original' in body
+        self.common_plugin_repair(original,candidate,check,force_rollback=force_rollback,prepare_site=prepare)
+
+    def test_catalogue_wp013_unsupported_image_metadata_repaired_preserving_valid_image(self):
+        self.unsupported_image_metadata_case()
+
+    def test_catalogue_wp013_failed_postcheck_restores_original_source(self):
+        self.unsupported_image_metadata_case(force_rollback=True)
 
     def test_real_approved_engine_write_backup_and_verification(self):
         plan,token=self.approved();result=self.engine.apply(plan,token,**self.session)

@@ -1,0 +1,13 @@
+# Comparison preparation and continued repairs — 2026-11-29
+
+Read the complete current COMPANY_MISSION.md, AI_MODEL_EVALUATION.md and ARCHITECTURE_PRINCIPLES.md before this session. Owner mission and constraints remain unchanged.
+
+Saved stage 74da329: a frozen 30-case pack (six cases/category), no candidate solutions in investigator context, separate diagnostics/hidden checks/expected causes, reproducible commitments, offline baseline runner and exact request ceilings. Local integrity/scoring suites: 24 tests passed. Local namespace reproduction: 26/26 available cases; four PHP cases unavailable locally and pending the existing CI PHP runtime. The pack does not add catalogue repair credit and has no model results. Its 26 reused defect lineages plus four new SQLite query defects are disclosed, not described as entirely new bug classes. All six WordPress/custom-site cases are custom-site function fixtures, not full WordPress installations.
+
+Read-only Groq console access reached the sign-in screen, not an authenticated account. Public official docs confirm GPT-OSS 120B/20B availability and published Free reference quotas, but account tier, model permissions, remaining allowance/reset and privacy controls remain unconfirmed. No API key read, credential entered, model call or download performed. No new billing or service activated.
+
+See AI_EVALUATION_RUN_PLAN.md for 182 initial request maximum and the separately approved optional 30-call stability extension (212 total maximum), exact token reservations and conservative shared-quota schedule. Actual consumption is unknown until authorized measurement. Provider admission/schema/reasoning integration and deterministic input-token accounting still need to be verified before execution; these are not bypassed by corpus completion.
+
+Continued approved catalogue work: WP-002 now targets an actual disposable child-theme functions.php that calls an explicitly optional retired helper; the reviewed correction keeps the same child theme active and verifies normal post/REST behavior. WP-013 exercises unsupported/missing image metadata with a valid synthetic PNG regression check and an allowlisted route input. Both reuse the existing two-installation WordPress lab, encrypted verified backup, explicit disposable approval, conditional write, independent checks, idempotency and forced source rollback. They are prepared tests, not validated repairs until actual CI passes. No WordPress or plugin dependency download added.
+
+Main, production and Oracle untouched. No real-client sites, real payments, AI/Groq/SMTP/B2 calls or model/tokenizer downloads. Existing public standard CI laboratories only. Catalogue remains 50/100 pending the new evidence.
