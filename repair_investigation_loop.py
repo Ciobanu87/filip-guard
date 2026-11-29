@@ -146,6 +146,9 @@ class InvestigationLoop:
         if self.local_mode and not callable(lab_profile):
             raise InvestigationHeld('Measured matching lab profile required before local inference')
         if self.local_mode:
+            from code_investigator import LocalInvestigationAdmission
+            if type(call_admission) is not LocalInvestigationAdmission or call_admission.provider is not provider:
+                raise InvestigationHeld('Existing shared-ledger local admission required')
             # Exact opt-in local adapter and trusted persistent admission only.
             self.investigator = CodeInvestigator(provider,
                 local_inference_authorized=True, call_admission=call_admission)

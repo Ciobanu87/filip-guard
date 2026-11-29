@@ -55,6 +55,12 @@ class LocalLoopTests(unittest.TestCase):
         self.assertFalse(admit('1'*64));self.allowed=False
         with patch.object(self.provider,'generate') as model:self.loop(admit).run(request())
         model.assert_not_called()
+    def test_truthy_callback_cannot_bypass_shared_ledger_admission(self):
+        with self.assertRaises(InvestigationHeld):self.loop(lambda digest:True)
+        other=OllamaProvider('qwen3:0.6b')
+        admitted=self.admission();admitted.provider=other
+        with self.assertRaises(InvestigationHeld):self.loop(admitted)
+
     def test_missing_ledger_and_fake_real_provider_are_rejected(self):
         with self.assertRaises(ValueError):LocalInvestigationAdmission(self.path.parent/'missing.sqlite',provider=self.provider,scope=lambda:self.scope,authorize=lambda:True)
         with self.assertRaises(InvestigationHeld):InvestigationLoop(object(),local_inference_authorized=True,
