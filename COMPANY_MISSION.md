@@ -27,3 +27,6 @@ FILIP trebuie să găsească problema, să investigheze cauza și să o repare e
 
 ## Standardul proprietarului
 «Vreau să-mi faci un AutoFix de 1 milion de dolari». Obiectiv de excelență tehnică și valoare comercială, nu evaluare financiară garantată. AutoFix trebuie să exceleze în reparații efective, inteligență, cunoaștere, experiență acumulată, acoperire multiplatformă, securitate și fiabilitate. Buget strict 0 lei, toate protecțiile păstrate.
+
+## Continuitatea operațională a site-urilor clienților
+Cerință obligatorie: repararea efectivă cu impact minim asupra funcționării normale. Testare izolată înainte de aplicare, verificări de regresie ale funcțiilor critice, protejarea rezervărilor, comenzilor, plăților și datelor existente, aplicare condiționată după aprobare, recuperare fără suprascrierea tranzacțiilor noi și monitorizare ulterioară. Orice întrerupere necesară cere aprobare explicită prealabilă. Dacă siguranța intervenției nu poate fi demonstrată, nu se aplică. Nu se promite risc zero. Buget strict 0 lei și toate protecțiile existente rămân obligatorii.
