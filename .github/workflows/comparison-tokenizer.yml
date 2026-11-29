@@ -10,7 +10,8 @@ permissions:
 
 jobs:
   tokenizer-only:
-    if: github.event_name == 'push' && github.repository == 'Ciobanu87/filip-guard' && github.run_attempt == 1
+    # Completed once: 46314710062 / 141508851386. Never acquire on later pushes.
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

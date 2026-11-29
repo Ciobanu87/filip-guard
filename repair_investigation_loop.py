@@ -138,14 +138,25 @@ class InvestigationLoop:
                  independent_acceptance, authorize, knowledge=None, memory=None,
                  max_model_calls=4, max_probe_calls=3, max_seconds=60,
                  clock=time.monotonic, local_inference_authorized=False,
-                 call_admission=None, lab_profile=None):
+                 call_admission=None, lab_profile=None, reviewed_exchange=None):
         if lab_profile is not None and not callable(lab_profile):
             raise InvestigationHeld('Trusted lab profile callback required')
         self.lab_profile = lab_profile
+        # A trusted controller may supply already reviewed response data from
+        # the separately admitted comparison broker. This never selects a model
+        # provider, obtains a credential or grants network/write authority.
+        self.reviewed_exchange = reviewed_exchange
+        self.exchange_mode = reviewed_exchange is not None
         self.local_mode = local_inference_authorized is True
         if self.local_mode and not callable(lab_profile):
             raise InvestigationHeld('Measured matching lab profile required before local inference')
-        if self.local_mode:
+        if self.exchange_mode:
+            if (provider is not None or not callable(reviewed_exchange)
+                    or local_inference_authorized is not False or call_admission is not None
+                    or max_model_calls>3 or max_probe_calls>2):
+                raise InvestigationHeld('Separately admitted read-only comparison exchange required')
+            self.investigator = None
+        elif self.local_mode:
             from code_investigator import LocalInvestigationAdmission
             if type(call_admission) is not LocalInvestigationAdmission or call_admission.provider is not provider:
                 raise InvestigationHeld('Existing shared-ledger local admission required')
@@ -169,7 +180,7 @@ class InvestigationLoop:
             _identifier(key)
         if (type(max_model_calls) is not int or not 1 <= max_model_calls <= 8
                 or type(max_probe_calls) is not int or not 0 <= max_probe_calls <= 8
-                or type(max_seconds) is not int or not 1 <= max_seconds <= 120):
+                or type(max_seconds) is not int or not 1 <= max_seconds <= (240 if self.exchange_mode else 120)):
             raise ValueError('Bounded simulation budgets required')
         self.provider = provider
         self.reproduce, self.probes = reproduce, dict(probes)
@@ -187,7 +198,8 @@ class InvestigationLoop:
                   'references': [],
                   'changes_applied': False, 'writes_authorized': False,
                   'requires_explicit_approval': True, 'root_cause_verified': False,
-                  'inference_mode': 'authorized-local-model' if self.local_mode else 'local-simulation',
+                  'inference_mode': ('reviewed-comparison-exchange' if self.exchange_mode else
+                                     'authorized-local-model' if self.local_mode else 'local-simulation'),
                   'fresh_inference_performed': False,
                   'autonomous_repair_demonstrated': False,
                   'external_provider_calls': 0}
@@ -261,7 +273,18 @@ class InvestigationLoop:
                     request.observations + tuple(dynamic[-room:]), dict(request.probes))
                 current_envelope = review_request(current)
                 report['model_calls'] += 1  # Reserve before an uncertain call.
-                proposal = callback(investigator.investigate, current)
+                if self.exchange_mode:
+                    # Revalidate the response independently at this boundary;
+                    # callback self-assessments never certify cause or safety.
+                    from code_investigator import validate_response
+                    exchange = callback(self.reviewed_exchange, current)
+                    if (type(exchange) is not dict or set(exchange)!={'request_sha256','response'}
+                            or exchange['request_sha256']!=current_envelope['request_sha256']):
+                        raise InvestigationHeld('Reviewed exchange binding rejected')
+                    proposal = validate_response(current,exchange['response'],
+                        request_sha256=current_envelope['request_sha256'])
+                else:
+                    proposal = callback(investigator.investigate, current)
                 if self.local_mode:
                     report['fresh_inference_performed'] = True
                 step = {'attempt': number + 1,
@@ -301,7 +324,8 @@ class InvestigationLoop:
                     return finish('held', 'independent-acceptance-failed')
                 checkpoint()
                 return finish('accepted-proposal', 'isolated-checks-passed',
-                    proposal=proposal, independent_acceptance=step['independent_acceptance'])
+                    proposal=proposal, reviewed_request=current_envelope['request'],
+                    independent_acceptance=step['independent_acceptance'])
             return finish('exhausted', 'model-call-budget')
         except PermissionError:
             return finish('held', 'authorization-unavailable')

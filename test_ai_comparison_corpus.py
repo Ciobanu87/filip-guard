@@ -537,6 +537,72 @@ print(json.dumps({'pending':ledger.summary()['unresolved_or_failed'],'blocked':b
         self.exchange.assert_called_once()
 
 
+    def test_existing_loop_uses_probe_then_reviewed_broker_candidate_and_retains_before_ack(self):
+        import os
+        from code_investigator import InvestigationRequest,SourceFile,Evidence
+        from repair_investigation_loop import InvestigationLoop,Evaluation
+        raw=self.envelopes[self.case]['request']
+        request=InvestigationRequest(self.case,tuple(SourceFile(s['path'],s['content']) for s in raw['sources']),
+            tuple(Evidence(e['evidence_id'],e['kind'],e['text']) for e in raw['observations']),raw['available_probes'])
+        source=raw['sources'][0]
+        def response(*args):
+            if self.exchange.call_count==1:
+                self.candidate={'status':'needs_probe','hypotheses':[{'summary':'A boundary needs investigation.',
+                    'evidence_ids':['source_0']}],'requested_probes':['inspect-boundary'],'patches':[]}
+            else:
+                self.candidate={'status':'proposed_patch','hypotheses':[{'summary':'Synthetic bridge contract only.',
+                    'evidence_ids':['probe_1']}],'requested_probes':[],
+                    'patches':[{'path':source['path'],'original_sha256':source['original_sha256'],
+                        'replacement':source['content']+'\n# synthetic bridge contract\n'}]}
+            return self.response()
+        self.exchange.side_effect=response
+        paths=[]
+        def retain(report):
+            # Test controller really commits a detached receipt before ACK.
+            self.assertEqual(self.ledger.summary()['unresolved_or_failed'],1)
+            path=Path(self.temp.name)/('receipt-'+str(report['turn'])+'.json')
+            with path.open('x') as handle:
+                json.dump(report,handle);handle.flush();os.fsync(handle.fileno())
+            path.chmod(0o600);paths.append(path)
+            return json.loads(path.read_text())['response_sha256']
+        bridge=self.budget.ComparisonLoopExchange(self.broker,model=self.model,case=self.case,retain_receipt=retain)
+        def probe(req):
+            self.now+=61
+            return Evaluation(False,1,('boundary-result',))
+        loop=InvestigationLoop(None,reviewed_exchange=bridge,reproduce=lambda req:Evaluation(False,1,('public-result',)),
+            probes={key:probe for key in request.probes},evaluate_candidate=lambda *args:Evaluation(True,2),
+            independent_acceptance=lambda *args:Evaluation(True,3),authorize=lambda req:True,
+            max_model_calls=3,max_probe_calls=2,max_seconds=240,clock=lambda:self.now)
+        result=loop.run(request)
+        self.assertEqual(result['status'],'accepted-proposal')
+        self.assertEqual(result['model_calls'],2);self.assertEqual(result['probe_calls'],1)
+        self.assertEqual(result['inference_mode'],'reviewed-comparison-exchange')
+        self.assertFalse(result['fresh_inference_performed']);self.assertFalse(result['changes_applied'])
+        self.assertFalse(result['root_cause_verified'])
+        self.assertEqual(len(paths),2);self.assertEqual(self.ledger.summary()['unresolved_or_failed'],0)
+        self.assertNotIn('independent_acceptance',json.dumps(json.loads(self.exchange.call_args.args[0])['messages']))
+
+    def test_receipt_persistence_failure_holds_ack_and_prevents_another_send(self):
+        from code_investigator import InvestigationHeld
+        public,_,_=self.corpus.load()
+        fixture=next(e['fixture'] for e in public['cases'] if e['id']==self.case)
+        request=self.corpus.request_for_fixture(fixture)
+        bridge=self.budget.ComparisonLoopExchange(self.broker,model=self.model,case=self.case,retain_receipt=lambda report:None)
+        with self.assertRaises(InvestigationHeld):bridge(request)
+        self.assertEqual(self.ledger.summary()['unresolved_or_failed'],1)
+        self.now+=61
+        with self.assertRaises(ValueError):bridge(request)
+        self.exchange.assert_called_once()
+
+    def test_wrong_bridge_case_is_rejected_before_key_or_send(self):
+        from code_investigator import InvestigationHeld
+        public,_,_=self.corpus.load()
+        request=self.corpus.request_for_fixture(public['cases'][0]['fixture'])
+        bridge=self.budget.ComparisonLoopExchange(self.broker,model=self.model,case=self.case,retain_receipt=lambda r:r['response_sha256'])
+        with self.assertRaises(InvestigationHeld):bridge(request)
+        self.key.assert_not_called();self.exchange.assert_not_called()
+
+
 class OfflineTokenizerAcquisitionGuards(unittest.TestCase):
     def test_missing_table_never_triggers_network_or_package_acquisition(self):
         import tempfile

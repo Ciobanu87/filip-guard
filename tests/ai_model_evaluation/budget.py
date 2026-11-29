@@ -464,11 +464,20 @@ class ComparisonBroker:
 
 
     def calibration_packet(self,model):
+        from code_investigator import InvestigationRequest,SourceFile,Evidence
+        raw=self.initial['calibration']['request']
+        request=InvestigationRequest(raw['target_id'],tuple(SourceFile(s['path'],s['content']) for s in raw['sources']),
+            tuple(Evidence(e['evidence_id'],e['kind'],e['text']) for e in raw['observations']),raw['available_probes'])
+        return self.reviewed_packet(request,model)
+
+    def reviewed_packet(self,request,model):
+        """Build an identical profile for a bounded iterative reviewed request."""
         from code_investigator import SYSTEM,SCHEMA
+        from code_investigator import review_request
         from hashlib import sha256
         import copy,json
         if model not in MODELS:raise ValueError('Approved candidate required')
-        envelope=self.initial['calibration']
+        envelope=review_request(request)
         payload={'model':model,'messages':[{'role':'system','content':SYSTEM},
             {'role':'user','content':json.dumps(envelope['request'],sort_keys=True,ensure_ascii=False,separators=(',',':'))}],
             'stream':False,'temperature':0,'reasoning_effort':'high','reasoning_format':'hidden',
@@ -479,6 +488,42 @@ class ComparisonBroker:
         return {'body':body,'request_sha256':sha256(body).hexdigest(),
             'investigation_sha256':envelope['request_sha256'],'input_tokens':counted,
             'reserved_tokens':RESERVED_TOKENS_PER_CALL,'network_authority':False}
+
+
+class ComparisonLoopExchange:
+    """Bridge the existing loop to the broker, retaining each receipt before ACK.
+
+    Trusted receipt persistence returns the exact response commitment. Lost or
+    uncertain retention leaves the authority journal received/held, preventing
+    re-inference. This object never grants approval to apply a patch.
+    """
+    def __init__(self,broker,*,model,case,retain_receipt):
+        if (type(broker) is not ComparisonBroker or model not in MODELS
+                or case not in broker.initial or case=='calibration' or not callable(retain_receipt)):
+            raise ValueError('Bound frozen broker case and receipt persistence required')
+        self.broker,self.model,self.case,self.retain=broker,model,case,retain_receipt
+        self.turn=0
+        self.receipts=[]
+
+    def __call__(self,request):
+        import copy
+        from code_investigator import InvestigationHeld
+        if request.target_id!=self.case or self.turn>=CALLS_PER_CASE:
+            raise InvestigationHeld('Comparison case or turn binding rejected')
+        packet=self.broker.reviewed_packet(request,self.model)
+        self.turn+=1  # An uncertain dispatch never reuses this turn.
+        report=self.broker.execute(packet,model=self.model,case=self.case,turn=self.turn)
+        # The caller must commit a detached full receipt before ACK. Neither
+        # model text nor a callback's in-memory boolean can acknowledge it.
+        if self.retain(copy.deepcopy(report))!=report['response_sha256']:
+            raise InvestigationHeld('Comparison receipt not durably retained')
+        self.broker.acknowledge(report)
+        self.receipts.append(copy.deepcopy(report))
+        if report.get('candidate') is None:
+            raise InvestigationHeld('Comparison response contract rejected')
+        candidate=report['candidate']
+        return {'request_sha256':packet['investigation_sha256'],
+            'response':{k:copy.deepcopy(candidate[k]) for k in ('status','hypotheses','requested_probes','patches')}}
 
 
 O200K_RANKS_SHA256='446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d'
