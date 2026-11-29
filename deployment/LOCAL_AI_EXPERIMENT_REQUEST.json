@@ -10,6 +10,6 @@
     "sha256": "8eb99f9dd91c82f4c51a2c891415bfbdf07bd43f627d82514c47dfd613d2070f",
     "bytes": 1649689331
   },
-  "installation_continuation": 2,
-  "continuation_reason": "Verified official archive; runtime startup requires preserving existing HOME. Model download and inference have not begun."
+  "installation_continuation": 3,
+  "continuation_reason": "Support officially documented multi-variant manifests while requiring the same reviewed GGUF child digest and verifying every blob; no inference was started"
 }

@@ -20,6 +20,47 @@ def stage(value,**metadata):
     print(json.dumps({'local_ai_install_stage':value,**metadata},sort_keys=True),flush=True)
 
 
+def verify_model_store(models, expected_prefix):
+    """Verify a plain or multi-variant official manifest without weakening pins."""
+    if not re.fullmatch('[0-9a-f]{12,64}',expected_prefix):
+        raise RuntimeError('Reviewed model digest identity required')
+    manifest=models/'manifests/registry.ollama.ai/library/qwen3/0.6b'
+    data=manifest.read_bytes()
+    if len(data)>64000:raise RuntimeError('Model manifest too large')
+    parent_digest=sha256(data).hexdigest();document=json.loads(data)
+    selected_digest=parent_digest
+    if 'manifests' in document:
+        variants=document['manifests']
+        if type(variants) is not list or not 1<=len(variants)<=16:
+            raise RuntimeError('Model variant inventory rejected')
+        matched=[v for v in variants if type(v) is dict and type(v.get('digest')) is str
+            and re.fullmatch('sha256:[0-9a-f]{64}',v['digest'])
+            and v['digest'][7:].startswith(expected_prefix)]
+        if len(matched)!=1:raise RuntimeError('Reviewed official model variant unavailable')
+        selected_digest=matched[0]['digest'][7:]
+        data=(models/'blobs'/('sha256-'+selected_digest)).read_bytes()
+        if len(data)>64000 or sha256(data).hexdigest()!=selected_digest:
+            raise RuntimeError('Selected model manifest integrity rejected')
+        document=json.loads(data)
+        if 'manifests' in document:raise RuntimeError('Nested model variants rejected')
+    elif not parent_digest.startswith(expected_prefix):
+        raise RuntimeError('Official model manifest mismatch')
+    layers=[document['config']]+document['layers']
+    if not 1<=len(layers)<=20:raise RuntimeError('Bounded model layers required')
+    total=0
+    for layer in layers:
+        value=layer['digest']
+        if not re.fullmatch('sha256:[0-9a-f]{64}',value):raise RuntimeError('Model digest rejected')
+        blob=models/'blobs'/value.replace(':','-');measured=sha256();count=0
+        with blob.open('rb') as stream:
+            for chunk in iter(lambda:stream.read(1024**2),b''):measured.update(chunk);count+=len(chunk)
+        if measured.hexdigest()!=value[7:] or count!=layer['size']:
+            raise RuntimeError('Model layer integrity rejected')
+        total+=count
+    return {'model_manifest_sha256':parent_digest,'selected_model_manifest_sha256':selected_digest,
+        'verified_layers':len(layers),'model_blob_bytes':total}
+
+
 def acquire(request,root):
     if (os.environ.get('GITHUB_ACTIONS')!='true' or os.environ.get('GITHUB_REPOSITORY')!='Ciobanu87/filip-guard'
             or os.environ.get('GITHUB_REF')!='refs/heads/filip-guard-development'
@@ -77,24 +118,9 @@ def acquire(request,root):
             try:process.wait(timeout=10)
             except subprocess.TimeoutExpired:process.kill();process.wait()
     stage('model-integrity')
-    manifest=models/'manifests/registry.ollama.ai/library/qwen3/0.6b'
-    data=manifest.read_bytes()
-    if len(data)>64000 or not sha256(data).hexdigest().startswith(request['official_model_digest_prefix']):
-        raise RuntimeError('Official model manifest mismatch')
-    document=json.loads(data);layers=[document['config']]+document['layers']
-    if not 1<=len(layers)<=20:raise RuntimeError('Bounded model layers required')
-    total=0
-    for layer in layers:
-        value=layer['digest']
-        if not re.fullmatch('sha256:[0-9a-f]{64}',value):raise RuntimeError('Model digest rejected')
-        blob=models/'blobs'/value.replace(':','-');measured=sha256();count=0
-        with blob.open('rb') as stream:
-            for chunk in iter(lambda:stream.read(1024**2),b''):measured.update(chunk);count+=len(chunk)
-        if measured.hexdigest()!=value[7:] or count!=layer['size']:raise RuntimeError('Model layer integrity rejected')
-        total+=count
+    measured_model=verify_model_store(models,request['official_model_digest_prefix'])
     report={'runtime_version':runtime['version'],'runtime_archive_sha256':runtime['sha256'],
-        'official_runtime_url':url,'model':'qwen3:0.6b','model_manifest_sha256':sha256(data).hexdigest(),
-        'verified_layers':len(layers),'model_blob_bytes':total,'paid_runner':False,'repository_public':True,
+        'official_runtime_url':url,'model':'qwen3:0.6b',**measured_model,'paid_runner':False,'repository_public':True,
         'model_artifacts_uploaded':False,'external_inference_endpoints':False}
     (root/'setup-report.json').write_text(json.dumps(report,sort_keys=True))
     print(json.dumps({'local_ai_acquisition':report},sort_keys=True),flush=True)

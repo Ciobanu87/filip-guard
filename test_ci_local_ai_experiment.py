@@ -33,6 +33,29 @@ class CIModelExperimentTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory,patch.dict('os.environ',{},clear=True),patch('urllib.request.urlopen') as network:
             with self.assertRaises(RuntimeError):prepare.acquire({},Path(directory))
         network.assert_not_called()
+    def test_plain_and_variant_manifests_verify_every_blob_and_reject_tampering(self):
+        from hashlib import sha256
+        sys.path.insert(0,str(DIRECTORY))
+        try:prepare=module('ci_manifest_verifier','prepare.py')
+        finally:sys.path.pop(0)
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);(root/'blobs').mkdir()
+            def blob(data):
+                digest=sha256(data).hexdigest();(root/'blobs'/('sha256-'+digest)).write_bytes(data)
+                return {'digest':'sha256:'+digest,'size':len(data)}
+            layer=blob(b'synthetic-weight-fixture');config=blob(b'{}')
+            content=json.dumps({'config':config,'layers':[layer]},separators=(',',':')).encode()
+            child=blob(content);expected=child['digest'][7:19]
+            path=root/'manifests/registry.ollama.ai/library/qwen3/0.6b';path.parent.mkdir(parents=True)
+            path.write_bytes(content)
+            self.assertEqual(prepare.verify_model_store(root,expected)['verified_layers'],2)
+            path.write_text(json.dumps({'manifests':[{'digest':child['digest'],'runner':'llama','format':'gguf'}]}))
+            measured=prepare.verify_model_store(root,expected)
+            self.assertEqual(measured['selected_model_manifest_sha256'],child['digest'][7:])
+            (root/'blobs'/layer['digest'].replace(':','-')).write_bytes(b'tampered')
+            with self.assertRaises(RuntimeError):prepare.verify_model_store(root,expected)
+            with self.assertRaises(RuntimeError):prepare.verify_model_store(root,'0'*12)
+
     def test_runtime_preserves_existing_home_without_inheriting_credentials(self):
         sys.path.insert(0,str(DIRECTORY))
         try:runtime=module('ci_runtime_environment','experiment.py')
