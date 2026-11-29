@@ -27,7 +27,7 @@ def measured_profile(settings_sha256):
 
 
 def run_case(fixture,independent_calls,ledger,*,local_inference_authorized=False,
-             approve_disposable_repair=False,model='qwen3:0.6b'):
+             approve_disposable_repair=False,model='qwen3:0.6b',force_postcheck_failure=False):
     if local_inference_authorized is not True:
         return {'status':'held','reason':'local-inference-not-authorized','fresh_inference_performed':False,
                 'changes_applied':False,'external_model_calls':0,'production_active':False}
@@ -89,7 +89,8 @@ def run_case(fixture,independent_calls,ledger,*,local_inference_authorized=False
             Store(),lambda key_id:key,key_id='ephemeral-local-model-fixture')
         def verify(before,written,phase):
             if phase=='rollback':return written.content==fixture['source']
-            return (evaluation(written.content,fixture['public_calls']).passed
+            return (not force_postcheck_failure
+                    and evaluation(written.content,fixture['public_calls']).passed
                     and evaluation(written.content,independent_calls).passed)
         engine=CommonAutoFix(root/'repairs.sqlite',backups,adapter,verify,
             authorize=lambda a,s,t:a==7 and s=='s'*43 and t==adapter.target)
@@ -104,6 +105,10 @@ def run_case(fixture,independent_calls,ledger,*,local_inference_authorized=False
         backup_verified=backup['content']==fixture['source']
         followup=outcome['status']=='applied' and evaluation(path.read_text(),independent_calls).passed
         public.update(status=outcome['status'],changes_applied=outcome['changes_applied'],
+            source_sha256=sha256(fixture['source'].encode()).hexdigest(),
+            candidate_sha256=sha256(replacement.encode()).hexdigest(),
+            recovery_validated=bool(outcome['status']=='rolled_back' and path.read_text()==fixture['source']),
+            forced_postcheck_failure=force_postcheck_failure,
             encrypted_backup_verified=backup_verified,independent_followup_passed=followup,
             autonomous_repair_demonstrated=bool(followup and backup_verified and public['fresh_inference_performed']))
     return public

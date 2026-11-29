@@ -1,3 +1,5 @@
+> Update 2026-11-29: the owner has now approved the one-time official runtime/model download exclusively in free CI. The active experiment is documented in REAL_LOCAL_AI_EXPERIMENT.md. Earlier approval-prerequisite text below is retained as historical preparation.
+
 # Real local AI validation path — prepared, not yet inferred
 
 The existing Ollama adapter can use a locally installed qwen3:0.6b or qwen3:1.7b on CPU. It sends inference only to the fixed loopback service, never to Groq or another cloud model. The validator does not install, pull or download anything. No real AI inference was performed in this stage.

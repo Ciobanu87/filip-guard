@@ -1,0 +1,91 @@
+"""One approved official runtime/model acquisition, CI only. No inference."""
+from hashlib import sha256
+import json
+import os
+from pathlib import Path,PurePosixPath
+import re
+import shutil
+import subprocess
+import sys
+import time
+import urllib.request
+from experiment import daemon,runtime_env
+
+
+def acquire(request,root):
+    if (os.environ.get('GITHUB_ACTIONS')!='true' or os.environ.get('GITHUB_REPOSITORY')!='Ciobanu87/filip-guard'
+            or os.environ.get('GITHUB_REF')!='refs/heads/filip-guard-development'
+            or os.environ.get('GITHUB_RUN_ATTEMPT')!='1' or os.environ.get('FG_PUBLIC_REPOSITORY')!='true'
+            or request['experiment_id']!='owner-approved-local-ai-2026-11-29'
+            or request['approved_model']!='qwen3:0.6b' or request['budget_lei']!=0):
+        raise RuntimeError('One-shot public development CI admission required')
+    if (root/'setup-report.json').exists() or (root/'models').exists():
+        raise RuntimeError('Do not repeat a download in the same experiment')
+    root.mkdir(mode=0o700,parents=True,exist_ok=True)
+    if shutil.disk_usage(root).free<6*1024**3:raise RuntimeError('Insufficient ephemeral disk budget')
+    runtime=request['runtime'];url=runtime['official_url']
+    if url!='https://github.com/ollama/ollama/releases/download/v0.40.19/ollama-linux-amd64.tar.zst':
+        raise RuntimeError('Pinned official runtime required')
+    archive=root/'runtime.tar.zst';digest=sha256();size=0;began=time.monotonic()
+    with urllib.request.urlopen(url,timeout=30) as response,archive.open('xb') as out:
+        while True:
+            data=response.read(1024**2)
+            if not data:break
+            size+=len(data)
+            if size>runtime['bytes'] or time.monotonic()-began>180:raise RuntimeError('Runtime acquisition budget exceeded')
+            digest.update(data);out.write(data)
+    if size!=runtime['bytes'] or digest.hexdigest()!=runtime['sha256']:
+        raise RuntimeError('Official release checksum/size mismatch')
+    members=subprocess.check_output(['tar','--zstd','-tf',str(archive)],timeout=45).decode().splitlines()
+    if len(members)>20000:raise RuntimeError('Runtime archive inventory too large')
+    selected=[]
+    for member in members:
+        path=PurePosixPath(member)
+        if path.is_absolute() or '..' in path.parts:raise RuntimeError('Unsafe official archive path')
+        normalized=str(path)
+        if member.endswith('/'):continue
+        if normalized=='bin/ollama' or normalized.startswith('lib/ollama/'):
+            if not any(part in normalized.lower() for part in ('cuda','rocm','vulkan','mlx','cublas','cudart','libnv','libggml-hip')):
+                selected.append(member)
+    if not any(str(PurePosixPath(p))=='bin/ollama' for p in selected):raise RuntimeError('Runtime binary missing')
+    target=root/'runtime';target.mkdir(mode=0o700)
+    listing=root/'runtime-members.txt';listing.write_text('\n'.join(selected)+'\n')
+    subprocess.run(['tar','--zstd','--no-same-owner','--no-recursion','-xf',str(archive),'-C',str(target),'-T',str(listing)],check=True,timeout=60)
+    archive.unlink()
+    models=root/'models';models.mkdir(mode=0o700)
+    with (root/'acquisition.log').open('w') as log:
+        process=daemon(target/'bin/ollama',models,log)
+        try:
+            subprocess.run([str(target/'bin/ollama'),'pull','qwen3:0.6b'],env=runtime_env(models),
+                stdout=log,stderr=log,check=True,timeout=240)
+        finally:
+            process.terminate()
+            try:process.wait(timeout=10)
+            except subprocess.TimeoutExpired:process.kill();process.wait()
+    manifest=models/'manifests/registry.ollama.ai/library/qwen3/0.6b'
+    data=manifest.read_bytes()
+    if len(data)>64000 or not sha256(data).hexdigest().startswith(request['official_model_digest_prefix']):
+        raise RuntimeError('Official model manifest mismatch')
+    document=json.loads(data);layers=[document['config']]+document['layers']
+    if not 1<=len(layers)<=20:raise RuntimeError('Bounded model layers required')
+    total=0
+    for layer in layers:
+        value=layer['digest']
+        if not re.fullmatch('sha256:[0-9a-f]{64}',value):raise RuntimeError('Model digest rejected')
+        blob=models/'blobs'/value.replace(':','-');measured=sha256();count=0
+        with blob.open('rb') as stream:
+            for chunk in iter(lambda:stream.read(1024**2),b''):measured.update(chunk);count+=len(chunk)
+        if measured.hexdigest()!=value[7:] or count!=layer['size']:raise RuntimeError('Model layer integrity rejected')
+        total+=count
+    report={'runtime_version':runtime['version'],'runtime_archive_sha256':runtime['sha256'],
+        'official_runtime_url':url,'model':'qwen3:0.6b','model_manifest_sha256':sha256(data).hexdigest(),
+        'verified_layers':len(layers),'model_blob_bytes':total,'paid_runner':False,'repository_public':True,
+        'model_artifacts_uploaded':False,'external_inference_endpoints':False}
+    (root/'setup-report.json').write_text(json.dumps(report,sort_keys=True))
+    print(json.dumps({'local_ai_acquisition':report},sort_keys=True),flush=True)
+
+if __name__=='__main__':
+    try:acquire(json.loads(Path(sys.argv[1]).read_text()),Path(sys.argv[2]))
+    except Exception:
+        print(json.dumps({'local_ai_acquisition':{'status':'held','reason':'runtime-model-acquisition-or-integrity-failed'}}),flush=True)
+        raise SystemExit(1)

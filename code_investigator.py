@@ -296,7 +296,20 @@ class CodeInvestigator:
                 raise InvestigationHeld('Inference reservation not admitted')
         messages = [{'role': 'system', 'content': SYSTEM},
                     {'role': 'user', 'content': serialized}]
-        payload = self.provider.generate(messages, SCHEMA, timeout=20, max_output_tokens=1600)
+        schema = SCHEMA
+        if self.mode != 'fixture-contract-only':
+            # Constrain exact identifiers in the decoding grammar, never repair content.
+            schema = json.loads(json.dumps(SCHEMA))
+            properties = schema['properties']
+            patch_fields = properties['patches']['items']['properties']
+            patch_fields['path']['enum'] = sorted(files)
+            patch_fields['original_sha256']['enum'] = sorted(item['original_sha256'] for item in files.values())
+            properties['hypotheses']['items']['properties']['evidence_ids']['items']['enum'] = sorted(evidence)
+            if probes:
+                properties['requested_probes']['items']['enum'] = sorted(probes)
+            else:
+                properties['requested_probes']['maxItems'] = 0
+        payload = self.provider.generate(messages, schema, timeout=20, max_output_tokens=1600)
         if self.mode != 'fixture-contract-only':
             completed = getattr(self.admit, 'complete', None)
             if callable(completed):completed(request_hash)

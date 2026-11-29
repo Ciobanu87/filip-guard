@@ -1,0 +1,49 @@
+name: Approved one-shot local AI experiment
+on:
+  push:
+    branches: [filip-guard-development]
+    paths: [deployment/LOCAL_AI_EXPERIMENT_REQUEST.json]
+permissions:
+  contents: read
+concurrency:
+  group: filip-guard-owner-approved-local-ai-once
+  cancel-in-progress: false
+jobs:
+  local-model-experiment:
+    if: >-
+      github.repository == 'Ciobanu87/filip-guard' &&
+      github.event.repository.private == false &&
+      github.ref == 'refs/heads/filip-guard-development' &&
+      github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install existing test dependencies and namespace tools
+        run: |
+          python -m pip install -r requirements.txt
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends bubblewrap libseccomp2 zstd iproute2
+      - name: Check bounded private-network sandbox before the approved download
+        run: |
+          FG_AI_PYTHON="$(command -v python)"
+          FG_AI_LAB="$RUNNER_TEMP/fg-local-ai-once"
+          mkdir -m 700 "$FG_AI_LAB"
+          sudo -n systemd-run --scope --quiet -p MemoryMax=8G -p MemorySwapMax=0 -p CPUQuota=400% timeout 45s unshare --net --fork "$FG_AI_PYTHON" tests/ci_local_model/network_launcher.py "$FG_AI_PYTHON" tests/ci_local_model/experiment.py "$FG_AI_LAB" --preflight
+      - name: Acquire and verify approved official runtime and model exactly once
+        env:
+          FG_PUBLIC_REPOSITORY: ${{ github.event.repository.private == false }}
+        run: python tests/ci_local_model/prepare.py deployment/LOCAL_AI_EXPERIMENT_REQUEST.json "$RUNNER_TEMP/fg-local-ai-once"
+      - name: Generate fresh incidents and infer only inside a network-isolated CPU lab
+        run: |
+          FG_AI_PYTHON="$(command -v python)"
+          FG_AI_LAB="$RUNNER_TEMP/fg-local-ai-once"
+          sudo -n systemd-run --scope --quiet -p MemoryMax=8G -p MemorySwapMax=0 -p CPUQuota=400% timeout 720s unshare --net --fork "$FG_AI_PYTHON" tests/ci_local_model/network_launcher.py "$FG_AI_PYTHON" tests/ci_local_model/experiment.py "$FG_AI_LAB"
+      - name: Delete ephemeral model and synthetic state without publishing weights
+        if: always()
+        run: sudo -n rm -rf -- "$RUNNER_TEMP/fg-local-ai-once"

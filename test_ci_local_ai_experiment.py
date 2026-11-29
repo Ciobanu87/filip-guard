@@ -1,0 +1,46 @@
+"""Admission/generator/grammar tests; never download a runtime or infer."""
+import importlib.util
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+from advisor_provider import OllamaProvider
+from code_investigator import CodeInvestigator
+from test_repair_investigation_loop import request,candidate
+
+DIRECTORY=Path(__file__).parent/'tests/ci_local_model'
+def module(name,filename):
+    spec=importlib.util.spec_from_file_location(name,DIRECTORY/filename)
+    result=importlib.util.module_from_spec(spec);spec.loader.exec_module(result);return result
+
+class CIModelExperimentTests(unittest.TestCase):
+    def test_runtime_cases_are_seeded_distinct_and_contain_no_candidate_source(self):
+        cases=module('fresh_synthetic_cases','cases.py')
+        first=cases.generate(1234);second=cases.generate(5678)
+        self.assertEqual(first,cases.generate(1234));self.assertNotEqual(first,second)
+        self.assertEqual(len({f['source'] for f,h in first}),3)
+        for fixture,hidden in first:
+            self.assertFalse({'replacement','patch','candidate','solution'} & set(fixture))
+            self.assertNotIn('independent_calls',fixture)
+            self.assertGreater(len(hidden),len(fixture['public_calls']))
+            compile(fixture['source'],'synthetic','exec')
+    def test_pinned_acquisition_refuses_execution_outside_authorized_ci(self):
+        sys.path.insert(0,str(DIRECTORY))
+        try:prepare=module('ci_local_model_prepare','prepare.py')
+        finally:sys.path.pop(0)
+        with tempfile.TemporaryDirectory() as directory,patch.dict('os.environ',{},clear=True),patch('urllib.request.urlopen') as network:
+            with self.assertRaises(RuntimeError):prepare.acquire({},Path(directory))
+        network.assert_not_called()
+    def test_real_decode_schema_binds_only_identifiers_not_replacement(self):
+        provider=OllamaProvider('qwen3:0.6b')
+        with patch.object(provider,'generate',return_value=candidate()) as generate:
+            CodeInvestigator(provider,local_inference_authorized=True,call_admission=lambda digest:True).investigate(request())
+        schema=generate.call_args.args[1]
+        fields=schema['properties']['patches']['items']['properties']
+        self.assertEqual(fields['path']['enum'],['logic.py'])
+        self.assertEqual(fields['original_sha256']['enum'],[request().sources[0].sha256])
+        self.assertNotIn('enum',fields['replacement'])
+
+if __name__=='__main__':unittest.main()

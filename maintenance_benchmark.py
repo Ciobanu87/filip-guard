@@ -37,6 +37,10 @@ def evaluate_calls(fixture,source,calls,*,sandbox=None):
         if result.get('sandbox_status')!='completed':failed.append('check-'+str(index));continue
         if 'error_type' in call:valid=result.get('error_type')==call['error_type']
         else:valid='returned' in result and canonical(result['returned'])==canonical(call['expected'])
+        if fixture['runtime']=='python' and 'returned' in result:
+            # Parent-owned original arguments remain the independent mutation oracle.
+            valid = valid and canonical(result.get('args_after'))==canonical(call['args'])
+            valid = valid and canonical(result.get('kwargs_after'))==canonical(call.get('kwargs',{}))
         if not valid:failed.append('check-'+str(index))
     return {'passed':not failed,'available':True,'tests':len(calls),'failed_checks':failed,
             'reason':'checks-passed' if not failed else 'behavior-mismatch'}

@@ -1,0 +1,13 @@
+{
+  "experiment_id": "owner-approved-local-ai-2026-11-29",
+  "approved_model": "qwen3:0.6b",
+  "budget_lei": 0,
+  "approved_scope": "one official acquisition, public standard CI, synthetic-only local inference",
+  "official_model_digest_prefix": "7df6b6e09427",
+  "runtime": {
+    "version": "v0.40.19",
+    "official_url": "https://github.com/ollama/ollama/releases/download/v0.40.19/ollama-linux-amd64.tar.zst",
+    "sha256": "8eb99f9dd91c82f4c51a2c891415bfbdf07bd43f627d82514c47dfd613d2070f",
+    "bytes": 1649689331
+  }
+}
