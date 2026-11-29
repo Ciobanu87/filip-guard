@@ -80,7 +80,7 @@ def backup_resource_id(target):
 
 
 class CommonAutoFix:
-    def __init__(self, database_path, backups, adapter, verifier, *, authorize=None):
+    def __init__(self, database_path, backups, adapter, verifier, *, authorize=None, safety_assessor=None):
         if (not isinstance(backups, VerifiedExternalBackups)
                 or not callable(authorize) or not callable(verifier)
                 or type(getattr(adapter, 'name', None)) is not str
@@ -88,6 +88,9 @@ class CommonAutoFix:
                 or not callable(getattr(adapter, 'read', None))
                 or not callable(getattr(adapter, 'compare_and_swap', None))):
             raise ValueError('Trusted scoped adapter, authorizer and verifier required')
+        if safety_assessor is not None and not callable(safety_assessor):
+            raise ValueError('Trusted safety assessor required')
+        self.safety_assessor = safety_assessor
         self.path = private_database(database_path)
         self.backups, self.adapter = backups, adapter
         self.verifier, self.authorize = verifier, authorize
@@ -143,6 +146,15 @@ class CommonAutoFix:
                            'proposed_content': payload['proposed_content']})
         return before, after
 
+    def _admit(self, original, candidate, evidence, phase):
+        from repair_safety_admission import laboratory_only, enforce
+        laboratory_only(original)
+        if self.safety_assessor is not None:
+            # The assessor is a trusted application dependency, never model data.
+            assessment = self.safety_assessor(original, candidate,
+                                              json.loads(canonical(evidence)), phase)
+            enforce(original, candidate, assessment)
+
     def propose(self, target, proposed_content, evidence, *, actor, session, now=None):
         timestamp = instant(now)
         if type(target) is not dict or set(target) != {'origin', 'kind', 'resource'}:
@@ -156,6 +168,7 @@ class CommonAutoFix:
             raise ValueError('No change')
         if type(evidence) is not dict or not evidence or len(canonical(evidence).encode()) > 32768:
             raise ValueError('Bounded reviewed diagnostic evidence required')
+        self._admit(original, proposed_content, evidence, 'propose')
         self._authorize(actor, session, target)
         payload = {'adapter': self.adapter.name, 'target': dict(target),
                    'original': asdict(original), 'proposed_content': proposed_content,
@@ -174,6 +187,7 @@ class CommonAutoFix:
         if confirmed is not True or row['state'] != 'proposed':
             raise PermissionError('Explicit approval of exact fresh plan required')
         original = Snapshot(**payload['original'])
+        self._admit(original, payload['proposed_content'], payload['evidence'], 'approve')
         unchanged(original, self.adapter.read(payload['target']))
         self._authorize(actor, session, payload['target'])
         before, after = self._binding(payload)
@@ -223,6 +237,7 @@ class CommonAutoFix:
         if row['state'] != 'approved':
             raise PermissionError('Repair is not approved')
         original = Snapshot(**payload['original'])
+        self._admit(original, payload['proposed_content'], payload['evidence'], 'apply')
         unchanged(original, self.adapter.read(payload['target']))
         before, after = self._binding(payload)
         identifier = backup_resource_id(payload['target'])
@@ -258,6 +273,7 @@ class CommonAutoFix:
             from operations_events import record
             record('backup', 'failed', plan_id)
             return self._finish(plan_id, 'backup_unverified', backup_id, changes_applied=False)
+        self._admit(original, payload['proposed_content'], payload['evidence'], 'prewrite')
         self._authorize(actor, session, payload['target'])
         unchanged(original, self.adapter.read(payload['target']))
         self.approvals.consume_for_offline_review(approval, **args, now=instant(now), session_id=session)
