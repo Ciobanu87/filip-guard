@@ -1,0 +1,22 @@
+{
+  "code_commit": "fa0b851e9674997fb53c78e4f0dc490e32f93d61",
+  "workflow_run": 46278549913,
+  "all_seven_jobs": "success",
+  "general_tests": 1155,
+  "targeted_monitoring_integration_tests": 44,
+  "targeted_evaluation_contract_tests": 25,
+  "owner_conditional_call_ceiling": 182,
+  "calls_used_under_this_approval": 0,
+  "optional_stability_calls_approved": false,
+  "configured_organization_limits_confirmed_from_owner_screenshot": true,
+  "free_plan_confirmed": false,
+  "model_permissions_confirmed": false,
+  "available_quotas_confirmed": false,
+  "real_inference_started": false,
+  "priority_scope": "read-only monitoring schedules sharing one database",
+  "full_ai_repair_dispatcher_validated": false,
+  "catalogue_repairs_verified": 53,
+  "catalogue_not_executed": 47,
+  "production_active": false,
+  "oracle_operations_performed": 0
+}

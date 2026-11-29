@@ -40,3 +40,7 @@ Targeted monitoring/UI/guard integration: 44 tests passed locally. The added cas
 This implements scarcity-aware scheduling for read-only monitoring, not a complete global AI investigation/repair dispatcher. There is no demonstrated cross-marketplace checkout/payment impact ranking, resource preemption of writes, multi-host capacity control or simultaneous repair guarantee. Never attach credentialed repair or real inference to the deliberately read-only monitoring worker to hide that gap. The existing Advisor ledger and independently guarded repair engine are the appropriate components to reuse for later admitted investigation/execution integration; this review does not activate that integration.
 
 No catalogue repair credit is added for scheduling tests; coverage remains 53 verified repairs and 47 unexecuted cases. No new dependency, paid service, model/tokenizer download, external AI/SMTP/B2 call or Oracle operation. CI regression validation is justified because a shared monitoring admission/scheduling path changed; subsequent documentation-only checkpoint can skip CI.
+
+## Confirmed CI checkpoint
+
+Code commit fa0b851e9674997fb53c78e4f0dc490e32f93d61, workflow 46278549913: all seven jobs succeeded; 1155 general tests passed. The thirty-case corpus remains unchanged and the established isolated execution/WordPress/browser/infrastructure checks also passed. No model calls, optional stability calls or downloads were performed. This scheduling validation does not add catalogue repair credit. Documentation-only evidence update skips unchanged CI.
