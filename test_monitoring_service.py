@@ -85,6 +85,102 @@ class MonitoringServiceTests(unittest.TestCase):
         with ThreadPoolExecutor(max_workers=8) as pool:jobs=list(pool.map(lambda _:self.monitor.claim(now=100),range(8)))
         self.assertEqual(sum(job is not None for job in jobs),1)
 
+    def seed_priority(self,site,customer,*,resolved=False):
+        import json
+        with self.monitor.db() as db:
+            db.execute('INSERT INTO monitor_findings VALUES (?,?,?,?,?,?,?)',
+                (customer,site,'priority-fixture',json.dumps({'priority':'High'}),100,100,101 if resolved else None))
+
+    def test_known_high_incident_is_checked_before_older_normal_due_work(self):
+        self.enable();self.enable(self.b,self.site_b)
+        with self.monitor.db() as db:db.execute('UPDATE monitor_schedules SET next_due=110 WHERE site_id=?',(self.site_b,))
+        self.seed_priority(self.site_b,self.bob.customer_id)
+        self.assertEqual(self.monitor.claim(now=120)['site_id'],self.site_b)
+
+    def test_scan_failure_outranks_high_finding(self):
+        self.enable();self.enable(self.b,self.site_b)
+        self.seed_priority(self.site_a,self.alice.customer_id)
+        with self.monitor.db() as db:db.execute('UPDATE monitor_schedules SET last_error=1 WHERE site_id=?',(self.site_b,))
+        self.assertEqual(self.monitor.claim(now=100)['site_id'],self.site_b)
+
+    def test_scarce_capacity_defers_without_deleting_or_preempting_another_job(self):
+        self.enable();self.enable(self.b,self.site_b)
+        first=self.monitor.claim(now=100)
+        self.assertIsNone(self.monitor.claim(now=101))
+        with self.monitor.db() as db:
+            waiting=db.execute('SELECT next_due,lease_token,run_id FROM monitor_schedules WHERE site_id=?',(self.site_b,)).fetchone()
+        self.assertEqual(tuple(waiting),(100,None,None))
+        self.monitor.cancel(first,now=101)
+        self.assertEqual(self.monitor.claim(now=102)['site_id'],self.site_b)
+
+    def test_age_limit_prevents_permanent_starvation_by_new_high_incidents(self):
+        self.enable();self.enable(self.b,self.site_b)
+        with self.monitor.db() as db:db.execute('UPDATE monitor_schedules SET next_due=3600 WHERE site_id=?',(self.site_b,))
+        self.seed_priority(self.site_b,self.bob.customer_id)
+        self.assertEqual(self.monitor.claim(now=3701)['site_id'],self.site_a)
+
+    def test_priority_does_not_bypass_due_time_or_site_ownership(self):
+        self.enable();self.enable(self.b,self.site_b)
+        self.seed_priority(self.site_b,self.bob.customer_id)
+        with self.monitor.db() as db:db.execute('UPDATE monitor_schedules SET next_due=1000 WHERE site_id=?',(self.site_b,))
+        self.assertEqual(self.monitor.claim(now=100)['site_id'],self.site_a)
+
+    def test_priority_is_scoped_to_tenant_and_unresolved_findings(self):
+        self.enable();self.enable(self.b,self.site_b)
+        self.seed_priority(self.site_a,self.bob.customer_id)  # Wrong owner's row must grant nothing.
+        self.seed_priority(self.site_b,self.bob.customer_id)
+        self.assertEqual(self.monitor.claim(now=100)['site_id'],self.site_b)
+
+    def test_resolved_high_finding_does_not_promote_a_site(self):
+        self.enable();self.enable(self.b,self.site_b)
+        self.seed_priority(self.site_b,self.bob.customer_id,resolved=True)
+        self.assertEqual(self.monitor.claim(now=100)['site_id'],self.site_a)
+
+    def test_concurrent_workers_cannot_exceed_shared_capacity_across_different_sites(self):
+        self.enable();self.enable(self.b,self.site_b)
+        with ThreadPoolExecutor(max_workers=8) as pool:jobs=list(pool.map(lambda _:self.monitor.claim(now=100),range(8)))
+        self.assertEqual(sum(job is not None for job in jobs),1)
+
+    def test_high_priority_is_ranked_before_candidate_window_is_limited(self):
+        self.enable();self.enable(self.b,self.site_b)
+        self.seed_priority(self.site_b,self.bob.customer_id)
+        for n in range(101):
+            site=format(n,'032x');origin='https://site'+str(n)+'.example'
+            with self.directory.db() as db:
+                db.execute('INSERT INTO customer_sites VALUES (?, ?, ?, 7, ?, ?, 100)',
+                    (site,self.alice.customer_id,origin,'unavailable-key',b'not-decrypted'))
+            with self.monitor.db() as db:
+                db.execute('INSERT INTO monitor_schedules(site_id,customer_id,origin,enabled,interval_seconds,page_limit,max_requests,next_due,revision) VALUES (?,?,?,1,900,1,3,100,1)',
+                    (site,self.alice.customer_id,origin))
+        self.assertEqual(self.monitor.claim(now=100)['site_id'],self.site_b)
+
+    def test_observed_outage_drives_priority_without_model_or_repair_access(self):
+        self.enable();self.enable(self.b,self.site_b)
+        first=self.monitor.claim(now=100);self.monitor.publish(first,report(self.origin_a),now=100)
+        second=self.monitor.claim(now=100)
+        outage=make_report([dict(page=self.origin_b,http_status=503,title='Home',meta_description='Description',
+            h1_count=1,images_missing_alt=0)],[],[],1)
+        self.assertTrue(any(f['priority']=='High' for f in outage.findings))
+        self.monitor.publish(second,outage,now=100)
+        with patch('advisor_groq.cloud_exchange',side_effect=AssertionError('No AI')), \
+             patch.object(self.directory,'apply',side_effect=AssertionError('No repair')):
+            self.assertEqual(self.monitor.claim(now=1000)['site_id'],self.site_b)
+
+    def test_capacity_lease_survives_a_second_service_instance(self):
+        self.enable();self.enable(self.b,self.site_b)
+        old=self.monitor.claim(now=100)
+        restarted=MonitoringService(self.directory,self.path,scanner=self.scanner)
+        self.assertIsNone(restarted.claim(now=101))
+        self.monitor.cancel(old,now=102)
+        self.assertEqual(restarted.claim(now=103)['site_id'],self.site_b)
+
+    def test_malformed_priority_payload_does_not_break_the_entire_queue(self):
+        self.enable();self.enable(self.b,self.site_b)
+        with self.monitor.db() as db:
+            db.execute('INSERT INTO monitor_findings VALUES (?,?,?,?,?,?,NULL)',
+                (self.bob.customer_id,self.site_b,'damaged-json','{broken',100,100))
+        self.assertEqual(self.monitor.claim(now=100)['site_id'],self.site_a)
+
     def test_crash_recovery_reuses_run_and_rejects_old_worker_result(self):
         self.enable();old=self.monitor.claim(now=100)
         restarted=MonitoringService(self.directory,self.path,scanner=self.scanner)

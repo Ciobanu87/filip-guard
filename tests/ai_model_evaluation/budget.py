@@ -3,6 +3,8 @@ import math
 
 MODELS=('openai/gpt-oss-120b','openai/gpt-oss-20b')
 CASES=30
+OWNER_CONDITIONAL_CALL_CEILING=182
+OPTIONAL_STABILITY_APPROVED=False
 CALLS_PER_CASE=3
 CALIBRATION_PER_MODEL=1
 STABILITY_CASES_PER_MODEL=5
@@ -34,5 +36,10 @@ def plan(*,include_stability=False):
         'request_gap_seconds':MINIMUM_REQUEST_GAP_SECONDS,
         'daily_call_ceiling_at_reference_quota_with_reserve':daily_calls,
         'quota_days_at_full_reservation_shared_pool':math.ceil(maximum_per_model*len(MODELS)/daily_calls),
+        'owner_conditional_call_ceiling':OWNER_CONDITIONAL_CALL_CEILING,
+        'optional_stability_approved':OPTIONAL_STABILITY_APPROVED,
+        'configured_account_limits_confirmed_from_owner_screenshot':True,
+        'free_plan_confirmed':False,'model_permissions_confirmed':False,
+        'remaining_quotas_confirmed':False,
         'account_quotas_confirmed':False,'real_inference_authorized':False,
         'paid_fallback_allowed':False,'budget_lei':0}

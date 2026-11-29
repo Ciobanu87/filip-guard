@@ -25,6 +25,8 @@ def _json(value):return json.dumps(value,separators=(',',':'),ensure_ascii=True,
 class MonitoringService:
     MIN_INTERVAL=900
     MAX_ATTEMPTS=3
+    MAX_ACTIVE_JOBS=1  # Shared DB admission, not merely a per-worker batch limit.
+    STARVATION_SECONDS=3600
     def __init__(self,directory,database_path,*,scanner=None,lease_seconds=90,notification_window=3600,module_runner=None):
         if type(lease_seconds) is not int or not 90<=lease_seconds<=300:raise ValueError('Invalid monitoring lease')
         if type(notification_window) is not int or not 900<=notification_window<=86400:raise ValueError('Invalid notification window')
@@ -215,9 +217,22 @@ class MonitoringService:
         timestamp=instant(now)
         with self.db() as db:
             db.execute('BEGIN IMMEDIATE')
-            rows=db.execute('''SELECT * FROM monitor_schedules WHERE enabled=1 AND next_due<=?
-                AND (lease_token IS NULL OR lease_until<=?) ORDER BY next_due,site_id LIMIT 100''',
-                (timestamp,timestamp)).fetchall()
+            # Reserve capacity atomically across workers. An active fenced job is
+            # never preempted, including when its outcome has not yet published.
+            active=db.execute('''SELECT count(*) FROM monitor_schedules
+                WHERE enabled=1 AND lease_token IS NOT NULL AND lease_until>?''',(timestamp,)).fetchone()[0]
+            if active>=self.MAX_ACTIVE_JOBS:return None
+            rows=db.execute('''SELECT s.* FROM monitor_schedules s WHERE s.enabled=1 AND s.next_due<=?
+                AND (s.lease_token IS NULL OR s.lease_until<=?)
+                ORDER BY CASE
+                  WHEN s.next_due<=? THEN 0
+                  WHEN s.last_error=1 THEN 1
+                  WHEN EXISTS (SELECT 1 FROM monitor_findings f
+                    WHERE f.customer_id=s.customer_id AND f.site_id=s.site_id AND f.resolved_at IS NULL
+                    AND CASE WHEN json_valid(f.payload) THEN json_extract(f.payload,'$.priority')='High' ELSE 0 END)
+                    THEN 2 ELSE 3 END,
+                s.next_due,s.site_id LIMIT 100''',
+                (timestamp,timestamp,timestamp-self.STARVATION_SECONDS)).fetchall()
             for row in rows:
                 job=dict(row)
                 if not self._binding(row['customer_id'],row['site_id'],row['origin']):

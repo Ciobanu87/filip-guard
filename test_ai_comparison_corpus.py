@@ -60,6 +60,16 @@ class FrozenCorpusTests(unittest.TestCase):
         self.assertFalse(base['real_inference_authorized']);self.assertFalse(base['paid_fallback_allowed'])
         self.assertFalse(base['account_quotas_confirmed'])
         with self.assertRaises(ValueError):budget.plan(include_stability=1)
+    def test_owner_approval_stays_conditional_and_never_authorizes_optional_calls(self):
+        budget=module('budget')
+        for optional in (False,True):
+            result=budget.plan(include_stability=optional)
+            self.assertEqual(result['owner_conditional_call_ceiling'],182)
+            self.assertFalse(result['optional_stability_approved'])
+            self.assertTrue(result['configured_account_limits_confirmed_from_owner_screenshot'])
+            for gate in ('free_plan_confirmed','model_permissions_confirmed','remaining_quotas_confirmed','real_inference_authorized'):
+                self.assertFalse(result[gate])
+
     def test_diagnostic_and_acceptance_inputs_are_disjoint(self):
         public,hidden,_=module('corpus').load()
         for entry in public['cases']:
