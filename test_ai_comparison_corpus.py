@@ -577,4 +577,30 @@ class OfflineTokenizerAcquisitionGuards(unittest.TestCase):
 
 
 
+class ApprovedTokenizerAcquisitionGuards(unittest.TestCase):
+    def test_acquisition_refuses_local_runtime_before_network_or_writes(self):
+        import os,socket,tempfile
+        with tempfile.TemporaryDirectory() as parent:
+            target=Path(parent)/'never-created'
+            with patch.dict(os.environ,{},clear=True),patch.object(socket,'socket',side_effect=AssertionError('network')):
+                with self.assertRaisesRegex(ValueError,'free CI required'):
+                    module('budget').acquire_approved_tokenizer(target)
+            self.assertFalse(target.exists())
+
+    def test_acquisition_refuses_other_branch_repository_and_absent_owner_scope(self):
+        import os,platform,sys,tempfile
+        env={'GITHUB_ACTIONS':'true','GITHUB_REPOSITORY':'Ciobanu87/filip-guard',
+            'GITHUB_REF':'refs/heads/filip-guard-development',
+            'FG_TOKENIZER_ACQUISITION_APPROVED':'three-pinned-artifacts-ci-only'}
+        for key,value in [('GITHUB_REF','refs/heads/main'),('GITHUB_REPOSITORY','other/repo'),
+                          ('FG_TOKENIZER_ACQUISITION_APPROVED','')]:
+            with self.subTest(key=key),tempfile.TemporaryDirectory() as parent:
+                target=Path(parent)/'never-created'
+                with patch.dict(os.environ,{**env,key:value},clear=True),patch.object(sys,'version_info',(3,11)),\
+                        patch.object(platform,'system',return_value='Linux'),patch.object(platform,'machine',return_value='x86_64'):
+                    with self.assertRaisesRegex(ValueError,'free CI required'):
+                        module('budget').acquire_approved_tokenizer(target)
+                self.assertFalse(target.exists())
+
+
 if __name__=='__main__':unittest.main()

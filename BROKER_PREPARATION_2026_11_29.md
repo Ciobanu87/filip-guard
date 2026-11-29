@@ -55,3 +55,12 @@ A subsequent correction retains bounded observed prompt/completion/total usage o
 The exact three-artifact acquisition proposal is deployment/TOKENIZER_PREPARATION_PROPOSAL.json, enabled=false and unapproved. It pins the CPython 3.11 Linux wheels for tiktoken 0.14.0 and regex 2026.11.25 plus the OpenAI rank table to official SHA256 metadata. Reuse existing requests, no upgrades or extra dependency downloads; no binaries/data uploaded to reports. Maximum aggregate artifact bound 16 MiB, not a measured download size. No acquisition workflow is enabled. Actual full-provider rendering remains unverified even after this potential acquisition.
 
 Current reviewed nine-module source-bundle SHA256: d9e344a0c0dd67d9049308f93ad0e1f6a12ead3bf5f2a823664c65de54ad797f (source only; no credentials or evaluator).
+
+
+## Subsequent owner authorization and execution gates
+
+Owner approved the three pinned tokenization artifacts exclusively in free CI, and conditionally authorized the real comparison plus strictly necessary Oracle/key use only AFTER current Free plan, effective inference permissions, quota availability and all controls are confirmed. This supersedes the earlier separate-approval blocker, not those prerequisite gates. All validations/errors/retries share the same lifetime 182-attempt ceiling; optional thirty remain excluded. No models may be downloaded and no winner deployed.
+
+The dedicated standard-ubuntu tokenizer job confirms public repository eligibility, obtains two pinned official PyPI wheels and the pinned OpenAI table, verifies every SHA-256 before installation, uses --no-deps/--no-index in a disposable target, and positively compares the custom encoder with the official pinned package constructor while denying sockets. Exact complete Groq prompt rendering is a separate unresolved question; an encoder test cannot establish it. The workflow will be disarmed after its result is preserved. No new product module or public deployment is introduced.
+
+Cloud Console remains on an unauthenticated screen. A real current account session is needed to establish the conditional execution requirements. No Oracle connection or inference may be used to bypass those requirements.

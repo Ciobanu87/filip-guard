@@ -1,4 +1,4 @@
-"""Conditional comparison limits and offline reservations; no network authority."""
+"""Comparison limits/reservations; tokenizer acquisition has a separate CI gate."""
 import math
 
 MODELS=('openai/gpt-oss-120b','openai/gpt-oss-20b')
@@ -525,3 +525,123 @@ def offline_harmony_encoder(rank_file):
         '<|reserved_200010|>':200010,'<|reserved_200011|>':200011,'<|call|>':200012}
     specials.update({f'<|reserved_{i}|>':i for i in range(200013,201088)})
     return tiktoken.Encoding(name='o200k_harmony',pat_str=pattern,mergeable_ranks=ranks,special_tokens=specials)
+
+
+def validate_installed_tokenizer(rank_file):
+    """Positive offline comparison with the pinned official package constructor.
+
+    Its rank loader is replaced with the already checked local table. Network
+    sockets are denied for the entire validation; no cache/helper downloads.
+    This proves encoding, NOT Groq's undocumented full prompt serialization.
+    """
+    import base64,hashlib,socket
+    from unittest.mock import patch
+    from pathlib import Path
+    with patch.object(socket,'socket',side_effect=AssertionError('Offline tokenizer validation')):
+        encoder=offline_harmony_encoder(rank_file)
+        import tiktoken
+        from tiktoken_ext import openai_public
+        data=Path(rank_file).read_bytes()
+        ranks={base64.b64decode(line.split()[0],validate=True):int(line.split()[1]) for line in data.splitlines()}
+        def local_ranks(url,expected_hash=None):
+            if (url!='https://openaipublic.blob.core.windows.net/encodings/o200k_base.tiktoken'
+                    or expected_hash!=O200K_RANKS_SHA256):
+                raise ValueError('Unexpected reference tokenizer acquisition')
+            return ranks
+        with patch.object(openai_public,'load_tiktoken_bpe',side_effect=local_ranks):
+            reference=tiktoken.Encoding(**openai_public.o200k_harmony())
+        samples=['hello world','Rezervări și comenzi: 123.45 EUR',
+            'def normalize(value):\n    return value.strip()\n',
+            '{"type":"object","additionalProperties":false}',
+            '🛡️ 中文 العربية é e\u0301\r\n',
+            '<|start|>system<|message|>Synthetic only.<|end|><|start|>assistant<|channel|>analysis<|message|>']
+        if encoder.encode('hello world')!=[24912,2375]:
+            raise ValueError('Known tokenizer vector differs')
+        for sample in samples:
+            actual=encoder.encode(sample,allowed_special='all')
+            if actual!=reference.encode(sample,allowed_special='all') or encoder.decode(actual)!=sample:
+                raise ValueError('Official tokenizer compatibility rejected')
+        if encoder._special_tokens!=reference._special_tokens:
+            raise ValueError('Official special-token vocabulary differs')
+    return {'status':'tokenizer-encoding-validated-offline','release':TOKENIZER_RELEASE,
+        'rank_sha256':hashlib.sha256(data).hexdigest(),'reference_vectors':len(samples),
+        'network_requests_during_encoding':0,'inference_calls':0,'oracle_access':False,
+        'full_groq_prompt_renderer_verified':False}
+
+
+def acquire_approved_tokenizer(destination):
+    """Exactly three owner-approved artifacts, only on standard disposable CI.
+
+    No dependency resolution, redirects, retries, model weights or persistent
+    install. The private temporary destination is never reused or uploaded.
+    """
+    import hashlib,json,os,platform,subprocess,sys
+    from pathlib import Path
+    if (os.environ.get('GITHUB_ACTIONS')!='true'
+            or os.environ.get('GITHUB_REPOSITORY')!='Ciobanu87/filip-guard'
+            or os.environ.get('GITHUB_REF')!='refs/heads/filip-guard-development'
+            or os.environ.get('FG_TOKENIZER_ACQUISITION_APPROVED')!='three-pinned-artifacts-ci-only'
+            or sys.version_info[:2]!=(3,11) or platform.system()!='Linux'
+            or platform.machine()!='x86_64'):
+        raise ValueError('Owner-approved CPython 3.11 Linux free CI required')
+    root=Path(__file__).resolve().parents[2]
+    proposal=json.loads((root/'deployment/TOKENIZER_PREPARATION_PROPOSAL.json').read_text())
+    expected={
+        'tiktoken-0.14.0-cp311-cp311-manylinux_2_28_x86_64.whl':
+            'f5e7665f6624e052e5e7f6a36919ab69279decdc976d7b16b4fa15e1897d0513',
+        'regex-2026.11.25-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl':
+            '5ce17b6509a07141ef598e8ccbd321a48ab3705644bc4d1dfb94202d75104cd9',
+        'o200k_base.tiktoken':O200K_RANKS_SHA256}
+    if ({x['filename']:x['sha256'] for x in proposal['artifacts']}!=expected
+            or len(proposal['artifacts'])!=3 or proposal['maximum_total_artifact_bytes']!=16777216):
+        raise ValueError('Approved acquisition commitment changed')
+    target=Path(destination)
+    target.mkdir(mode=0o700,exist_ok=False)
+    import requests
+    session=requests.Session();session.trust_env=False
+    def fetch(url,limit):
+        from urllib.parse import urlsplit
+        if urlsplit(url).scheme!='https' or urlsplit(url).hostname not in {
+                'pypi.org','files.pythonhosted.org','openaipublic.blob.core.windows.net'}:
+            raise ValueError('Official artifact origin required')
+        with session.get(url,timeout=(10,30),allow_redirects=False,stream=True) as response:
+            if response.status_code!=200:raise ValueError('Official artifact retrieval held')
+            chunks=[];size=0
+            for chunk in response.iter_content(65536):
+                size+=len(chunk)
+                if size>limit:raise ValueError('Artifact byte budget exceeded')
+                chunks.append(chunk)
+            return b''.join(chunks)
+    urls={}
+    for package,version in (('tiktoken',TOKENIZER_RELEASE),('regex','2026.11.25')):
+        metadata=json.loads(fetch('https://pypi.org/pypi/'+package+'/'+version+'/json',4*1024*1024))
+        filename=next(n for n in expected if n.startswith(package+'-'))
+        matches=[x for x in metadata['urls'] if x['filename']==filename]
+        if len(matches)!=1 or matches[0]['digests']['sha256']!=expected[filename]:
+            raise ValueError('Official wheel metadata differs from owner commitment')
+        urls[filename]=matches[0]['url']
+    urls['o200k_base.tiktoken']='https://openaipublic.blob.core.windows.net/encodings/o200k_base.tiktoken'
+    total=0;measurements=[]
+    try:
+        for name,digest in expected.items():
+            data=fetch(urls[name],16777216-total);total+=len(data)
+            if hashlib.sha256(data).hexdigest()!=digest:raise ValueError('Artifact integrity rejected')
+            (target/name).write_bytes(data)
+            measurements.append({'filename':name,'bytes':len(data),'sha256':digest})
+    finally:
+        session.close()
+    wheels=[str(target/name) for name in expected if name.endswith('.whl')]
+    subprocess.run([sys.executable,'-m','pip','install','--no-index','--no-deps','--no-cache-dir',
+        '--disable-pip-version-check','--target',str(target/'runtime'),*wheels],check=True,timeout=60)
+    sys.path.insert(0,str(target/'runtime'))
+    result=validate_installed_tokenizer(target/'o200k_base.tiktoken')
+    return {**result,'artifacts':measurements,'artifact_bytes_total':total,
+        'temporary_install_only':True,'model_weights_downloaded':False}
+
+
+if __name__=='__main__':
+    import argparse,json
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--validate-approved-tokenizer',required=True)
+    args=parser.parse_args()
+    print(json.dumps(acquire_approved_tokenizer(args.validate_approved_tokenizer),sort_keys=True))
