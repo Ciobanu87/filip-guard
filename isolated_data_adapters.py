@@ -118,3 +118,78 @@ class IsolatedSQLiteSettingsAdapter:
             db.executemany('UPDATE site_settings SET value=? WHERE name=?',[(canonical(v),k) for k,v in data.items()])
             db.execute('UPDATE lab_revision SET version=version+1 WHERE id=1')
             return self._snapshot(db)
+
+
+class IsolatedPermissionAdapter:
+    """Permission-only repair of a marked private disposable fixture file.
+
+    Resource backups contain mode/content digest, never file bytes. File content
+    is never rewritten. Cooperating writers serialize; arbitrary external rename
+    races are detected as unknown/conflict, not claimed as atomic host repair.
+    """
+    name='isolated-file-permission-v1'
+    def __init__(self,root,*,origin='https://permissions-lab.filip-guard.test'):
+        self.root=Path(root).absolute();self.origin='https://'+_origin(origin)
+        if not self.origin.endswith('.test') or any(p.is_symlink() for p in (self.root,*self.root.parents)):
+            raise PermissionError('Disposable private permission lab required')
+        info=self.root.stat()
+        if not stat.S_ISDIR(info.st_mode) or info.st_uid!=os.geteuid() or info.st_mode&0o077:
+            raise PermissionError('Private owned laboratory required')
+        marker=self.root/'FG-DISPOSABLE-PERMISSIONS-LAB'
+        if marker.is_symlink() or marker.read_text()!='synthetic-file-only-v1':
+            raise PermissionError('Explicit synthetic permission marker required')
+        self.path=self.root/'fixture.env';self.receipts={}
+
+    @property
+    def target(self):return {'origin':self.origin,'kind':'file-permissions','resource':'fixture.env'}
+
+    @contextmanager
+    def opened(self):
+        if self.root.is_symlink() or self.root.stat().st_mode&0o077:
+            raise PermissionError('Private lab root changed')
+        descriptor=os.open(self.path,os.O_RDONLY|os.O_NOFOLLOW)
+        try:
+            info=os.fstat(descriptor)
+            if not stat.S_ISREG(info.st_mode) or info.st_uid!=os.geteuid() or info.st_nlink!=1 or info.st_size>1000000:
+                raise PermissionError('Owned bounded fixture file required')
+            yield descriptor
+        finally:os.close(descriptor)
+
+    def snapshot(self,descriptor):
+        info=os.fstat(descriptor);current=self.path.lstat()
+        if stat.S_ISLNK(current.st_mode) or (current.st_dev,current.st_ino)!=(info.st_dev,info.st_ino):
+            raise PermissionError('Fixture path changed during permission inspection')
+        os.lseek(descriptor,0,os.SEEK_SET);content=os.read(descriptor,1000001)
+        after=os.fstat(descriptor)
+        if len(content)>1000000 or (info.st_mtime_ns,info.st_ctime_ns,info.st_size)!=(after.st_mtime_ns,after.st_ctime_ns,after.st_size):
+            raise PermissionError('Fixture content changed during permission inspection')
+        payload=canonical({'mode':stat.S_IMODE(info.st_mode),'content_sha256':sha256(content).hexdigest()})
+        revision=sha256(canonical([info.st_dev,info.st_ino,info.st_mtime_ns,info.st_ctime_ns,payload]).encode()).hexdigest()
+        return Snapshot(self.origin,'file-permissions','fixture.env',payload,revision)
+
+    def read(self,target):
+        if target!=self.target:raise PermissionError('Permission target not admitted')
+        with self.opened() as descriptor:return self.snapshot(descriptor)
+
+    def compare_and_swap(self,expected,content,*,operation_id):
+        import fcntl
+        data=strict_json(content)
+        if (type(data) is not dict or set(data)!={'mode','content_sha256'} or type(data['mode']) is not int
+                or data['mode'] not in (0o400,0o440,0o600,0o640,0o644) or type(operation_id) is not str):
+            raise PermissionError('Bounded non-executable permission change required')
+        if expected.target!=self.target:raise PermissionError('Wrong permission target')
+        with self.opened() as descriptor:
+            fcntl.flock(descriptor,fcntl.LOCK_EX)
+            before=self.snapshot(descriptor);unchanged(expected,before)
+            old=strict_json(before.content)
+            if data['content_sha256']!=old['content_sha256']:
+                raise PermissionError('Permission repair cannot change content')
+            tightening=(data['mode']|old['mode'])==old['mode']
+            rollback=(operation_id.endswith(':rollback') and self.receipts.get(operation_id[:-9])==
+                (expected.revision,data['mode'],data['content_sha256']))
+            if not tightening and not rollback:raise PermissionError('Permission widening lacks an exact in-process rollback receipt')
+            os.fchmod(descriptor,data['mode']);observed=self.snapshot(descriptor)
+            if observed.content!=canonical(data):raise PermissionError('Permission receipt mismatch')
+            if not operation_id.endswith(':rollback'):
+                self.receipts[operation_id]=(observed.revision,old['mode'],data['content_sha256'])
+            return observed

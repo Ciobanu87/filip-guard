@@ -31,6 +31,10 @@ def run_case(fixture,independent_calls,ledger,*,local_inference_authorized=False
     if local_inference_authorized is not True:
         return {'status':'held','reason':'local-inference-not-authorized','fresh_inference_performed':False,
                 'changes_applied':False,'external_model_calls':0,'production_active':False}
+    encoded_fixture=canonical(fixture);encoded_checks=canonical(independent_calls)
+    if len(encoded_fixture.encode())>64000 or len(encoded_checks.encode())>64000:
+        raise InvestigationHeld('Bounded detached synthetic evaluation required')
+    fixture=strict_json(encoded_fixture);independent_calls=strict_json(encoded_checks)
     if (type(fixture) is not dict or fixture.get('runtime')!='python'
             or fixture.get('source_path')!='site_logic.py'
             or type(independent_calls) is not list or not 1<=len(independent_calls)<=30):
