@@ -63,6 +63,17 @@ try {
         with self.assertRaises(ValueError):
             PolyglotSandbox().call('javascript','module.exports.huge=()=>"x".repeat(70000)','huge')
 
+    def test_async_return_and_rejection_are_executed_not_reported_as_sync_success(self):
+        sandbox=PolyglotSandbox()
+        result=sandbox.call('javascript','module.exports.run=async()=>{await Promise.resolve();return 7}','run')
+        self.assertEqual(result,{'sandbox_status':'completed','returned':7})
+        result=sandbox.call('javascript','module.exports.run=async()=>{await Promise.resolve();throw new TypeError("synthetic")}','run')
+        self.assertEqual(result,{'sandbox_status':'completed','error_type':'TypeError'})
+
+    def test_unsettled_promise_is_killed_by_existing_parent_deadline(self):
+        result=PolyglotSandbox(seconds=1).call('javascript','module.exports.run=()=>new Promise(()=>{})','run')
+        self.assertEqual(result,{'sandbox_status':'timeout'})
+
     def test_missing_runtime_and_namespace_never_fall_back(self):
         sandbox=PolyglotSandbox(runtimes={'javascript':'/definitely-absent-runtime'})
         self.assertFalse(sandbox.runtime_availability()['javascript'])

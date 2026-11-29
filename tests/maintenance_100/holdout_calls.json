@@ -1138,6 +1138,320 @@
         ],
         "expected": false
       }
+    ],
+    "NODE-001": [
+      {
+        "args": [
+          false
+        ],
+        "expected": "ok"
+      },
+      {
+        "args": [
+          true
+        ],
+        "expected": "handled"
+      }
+    ],
+    "NODE-002": [
+      {
+        "args": [
+          false,
+          "192.0.2.1",
+          "https",
+          [
+            "192.0.2.1"
+          ]
+        ],
+        "expected": "https"
+      },
+      {
+        "args": [
+          true,
+          "198.51.100.8",
+          "http",
+          []
+        ],
+        "expected": "https"
+      },
+      {
+        "args": [
+          false,
+          "192.0.2.1",
+          "https,http",
+          [
+            "192.0.2.1"
+          ]
+        ],
+        "expected": "http"
+      },
+      {
+        "args": [
+          true,
+          "192.0.2.1",
+          "javascript",
+          [
+            "192.0.2.1"
+          ]
+        ],
+        "expected": "https"
+      }
+    ],
+    "NODE-003": [
+      {
+        "args": [
+          false
+        ],
+        "expected": [
+          "commit",
+          "release"
+        ]
+      },
+      {
+        "args": [
+          true
+        ],
+        "expected": [
+          "commit",
+          "rollback",
+          "release"
+        ]
+      }
+    ],
+    "NODE-004": [
+      {
+        "args": [
+          5,
+          150
+        ],
+        "expected": "completed"
+      },
+      {
+        "args": [
+          150,
+          5
+        ],
+        "expected": "timeout"
+      },
+      {
+        "args": [
+          -1,
+          5
+        ],
+        "error_type": "RangeError"
+      },
+      {
+        "args": [
+          10,
+          0
+        ],
+        "error_type": "RangeError"
+      },
+      {
+        "args": [
+          10,
+          true
+        ],
+        "error_type": "RangeError"
+      }
+    ],
+    "NODE-005": [
+      {
+        "args": [
+          "photo.png"
+        ],
+        "expected": "/uploads/photo.png"
+      },
+      {
+        "args": [
+          "rezervare \u0218tefan.pdf"
+        ],
+        "expected": "/uploads/rezervare \u0218tefan.pdf"
+      },
+      {
+        "args": [
+          ".."
+        ],
+        "error_type": "RangeError"
+      },
+      {
+        "args": [
+          "a/b"
+        ],
+        "error_type": "RangeError"
+      },
+      {
+        "args": [
+          "a\\b"
+        ],
+        "error_type": "RangeError"
+      },
+      {
+        "args": [
+          "C:file"
+        ],
+        "error_type": "RangeError"
+      },
+      {
+        "args": [
+          "a\u0000b"
+        ],
+        "error_type": "RangeError"
+      },
+      {
+        "args": [
+          null
+        ],
+        "error_type": "RangeError"
+      }
+    ],
+    "NODE-006": [
+      {
+        "args": [
+          "2026-12-01T23:30:00-12:00"
+        ],
+        "expected": "2026-12-01"
+      },
+      {
+        "args": [
+          "2028-02-29T12:00:00+00:00"
+        ],
+        "expected": "2028-02-29"
+      },
+      {
+        "args": [
+          "2026-02-29T12:00:00+00:00"
+        ],
+        "error_type": "RangeError"
+      },
+      {
+        "args": [
+          "2026-12-01T25:00:00+00:00"
+        ],
+        "error_type": "RangeError"
+      },
+      {
+        "args": [
+          "2026-12-01T12:00:00+14:30"
+        ],
+        "error_type": "RangeError"
+      },
+      {
+        "args": [
+          null
+        ],
+        "error_type": "RangeError"
+      }
+    ],
+    "NODE-007": [
+      {
+        "args": [
+          "{\"a\":1}",
+          7
+        ],
+        "expected": {
+          "a": 1
+        }
+      },
+      {
+        "args": [
+          "\"\u00e9\"",
+          3
+        ],
+        "error_type": "RangeError"
+      },
+      {
+        "args": [
+          "\"\u00e9\"",
+          4
+        ],
+        "expected": "\u00e9"
+      },
+      {
+        "args": [
+          "broken",
+          50
+        ],
+        "error_type": "SyntaxError"
+      },
+      {
+        "args": [
+          "{}",
+          false
+        ],
+        "error_type": "RangeError"
+      },
+      {
+        "args": [
+          "{}",
+          1048577
+        ],
+        "error_type": "RangeError"
+      }
+    ],
+    "NODE-008": [
+      {
+        "args": [
+          [
+            "applied",
+            "applied"
+          ]
+        ],
+        "expected": {
+          "attempts": 1,
+          "state": "applied"
+        }
+      },
+      {
+        "args": [
+          [
+            "not_applied",
+            "applied"
+          ]
+        ],
+        "expected": {
+          "attempts": 2,
+          "state": "applied"
+        }
+      },
+      {
+        "args": [
+          [
+            "not_applied",
+            "unknown",
+            "applied"
+          ]
+        ],
+        "expected": {
+          "attempts": 2,
+          "state": "unknown"
+        }
+      },
+      {
+        "args": [
+          [
+            "not_applied"
+          ]
+        ],
+        "expected": {
+          "attempts": 1,
+          "state": "not_applied"
+        }
+      },
+      {
+        "args": [
+          []
+        ],
+        "error_type": "RangeError"
+      },
+      {
+        "args": [
+          [
+            "invented"
+          ]
+        ],
+        "error_type": "RangeError"
+      }
     ]
   }
 }

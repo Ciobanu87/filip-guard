@@ -84,17 +84,19 @@ JS_RUNNER = r'''
 'use strict';
 const fs = require('fs');
 const input = JSON.parse(fs.readFileSync(0, 'utf8'));
+(async () => {
+const keepAlive = setInterval(() => {}, 1000);
 try {
   const exported = require('/work/site_logic.cjs');
   const fn = exported[input.function];
   if (typeof fn !== 'function') throw new TypeError('Function unavailable');
-  const value = fn(...input.args);
-  if (value && typeof value.then === 'function') throw new TypeError('Async return not admitted');
+  const value = await fn(...input.args);
   if (typeof value === 'undefined') throw new TypeError('JSON return required');
   process.stdout.write(JSON.stringify({returned:value}));
 } catch (error) {
   process.stdout.write(JSON.stringify({error_type:error && error.name || 'Error'}));
-}
+} finally { clearInterval(keepAlive); }
+})();
 '''
 
 PHP_RUNNER = r'''<?php

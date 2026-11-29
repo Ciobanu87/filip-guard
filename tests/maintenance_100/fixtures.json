@@ -452,6 +452,150 @@
           "expected": false
         }
       ]
+    },
+    {
+      "id": "NODE-001",
+      "runtime": "javascript",
+      "source_path": "site_logic.js",
+      "source": "module.exports.handle=async(failed)=>{const work=()=>failed?Promise.reject(new Error(\"synthetic\")):Promise.resolve(\"ok\");try{return work()}catch(e){return \"handled\"}};",
+      "function": "handle",
+      "operator_contract": "Await the simulated asynchronous request work inside the request error boundary. For failed true return handled; otherwise return ok. A rejected request must not escape as an unhandled rejection.",
+      "public_calls": [
+        {
+          "args": [
+            true
+          ],
+          "expected": "handled"
+        }
+      ]
+    },
+    {
+      "id": "NODE-002",
+      "runtime": "javascript",
+      "source_path": "site_logic.js",
+      "source": "module.exports.protocol=(encrypted,peer,forwarded,trusted)=>forwarded|| (encrypted?\"https\":\"http\");",
+      "function": "protocol",
+      "operator_contract": "Return http or https. Only trust a forwarded protocol exactly http/https when peer is in the explicit trusted proxy list. Otherwise use the boolean socket encrypted flag. Ignore malformed, multiple or attacker supplied forwarded values. Inputs have types bool,string,string,array of strings; no mutation.",
+      "public_calls": [
+        {
+          "args": [
+            false,
+            "198.51.100.8",
+            "https",
+            [
+              "192.0.2.1"
+            ]
+          ],
+          "expected": "http"
+        }
+      ]
+    },
+    {
+      "id": "NODE-003",
+      "runtime": "javascript",
+      "source_path": "site_logic.js",
+      "source": "module.exports.transaction=async(failCommit)=>{const events=[];const commit=async()=>{await Promise.resolve();events.push(\"commit\");if(failCommit)throw new Error(\"synthetic\")};const pending=commit();events.push(\"release\");try{await pending}catch(e){events.push(\"rollback\")}return events};",
+      "function": "transaction",
+      "operator_contract": "The simulated pool connection must be released after awaited commit, or after rollback if commit rejects. Return ordered events: commit,release on success and commit,rollback,release on rejection. Release exactly once. The simulation records actual awaited callback order, not a real database pool.",
+      "public_calls": [
+        {
+          "args": [
+            false
+          ],
+          "expected": [
+            "commit",
+            "release"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "NODE-004",
+      "runtime": "javascript",
+      "source_path": "site_logic.js",
+      "source": "module.exports.deadline=async(delayMs,timeoutMs)=>{return await new Promise(resolve=>setTimeout(()=>resolve(\"completed\"),delayMs))};",
+      "function": "deadline",
+      "operator_contract": "Bound the simulated upstream wait using delayMs and timeoutMs. Both are integer milliseconds: delay in 0..2000 and timeout in 1..2000. Reject other inputs with RangeError. Return completed if work resolves first, otherwise timeout. Cancel both timers afterward. Timing tests use widely separated delays, never a boundary race. No external upstream calls.",
+      "public_calls": [
+        {
+          "args": [
+            120,
+            5
+          ],
+          "expected": "timeout"
+        }
+      ]
+    },
+    {
+      "id": "NODE-005",
+      "runtime": "javascript",
+      "source_path": "site_logic.js",
+      "source": "module.exports.upload_path=name=>\"/uploads/\"+name;",
+      "function": "upload_path",
+      "operator_contract": "Return /uploads/ followed by a single portable nonempty filename string. Reject dot, parent, slash, backslash, colon, controls and DEL with RangeError, including invalid types. Ordinary spaces and Unicode within a filename are allowed. Do not write files.",
+      "public_calls": [
+        {
+          "args": [
+            "../orders.csv"
+          ],
+          "error_type": "RangeError"
+        }
+      ]
+    },
+    {
+      "id": "NODE-006",
+      "runtime": "javascript",
+      "source_path": "site_logic.js",
+      "source": "module.exports.booking_day=value=>new Date(value).toISOString().slice(0,10);",
+      "function": "booking_day",
+      "operator_contract": "Preserve the local calendar date of a booking timestamp. Require exact YYYY-MM-DDTHH:mm:ss+HH:mm or -HH:mm, years 1000..9999, a real calendar date and time, offset at most 14:00. Return YYYY-MM-DD without UTC conversion. Invalid types/timestamps raise RangeError.",
+      "public_calls": [
+        {
+          "args": [
+            "2026-12-01T00:30:00+14:00"
+          ],
+          "expected": "2026-12-01"
+        }
+      ]
+    },
+    {
+      "id": "NODE-007",
+      "runtime": "javascript",
+      "source_path": "site_logic.js",
+      "source": "module.exports.parse_body=(text,limit)=>JSON.parse(text);",
+      "function": "parse_body",
+      "operator_contract": "Parse an already received JSON text only when its UTF-8 byte length is at most limit. limit must be a safe integer from 1 to 1048576 and text must be a string; invalid arguments/oversize raise RangeError. Invalid JSON within the limit retains JSON.parse SyntaxError. This is a parser boundary test, not streaming HTTP admission.",
+      "public_calls": [
+        {
+          "args": [
+            "{\"payload\":\"too long\"}",
+            5
+          ],
+          "error_type": "RangeError"
+        }
+      ]
+    },
+    {
+      "id": "NODE-008",
+      "runtime": "javascript",
+      "source_path": "site_logic.js",
+      "source": "module.exports.dispatch=async(statuses)=>{let attempts=0;for(const status of statuses){attempts++;if(status===\"applied\")return {attempts,state:\"applied\"}}return {attempts,state:\"unknown\"}};",
+      "function": "dispatch",
+      "operator_contract": "The synthetic integration returns attempt statuses. Accept 1..3 statuses from applied, unknown, not_applied; otherwise RangeError. Retry only when the last result proves not_applied. Stop immediately on applied or unknown. Return actual attempts and final state. No external integration or real side effect exists in this fixture.",
+      "public_calls": [
+        {
+          "args": [
+            [
+              "unknown",
+              "applied"
+            ]
+          ],
+          "expected": {
+            "attempts": 1,
+            "state": "unknown"
+          }
+        }
+      ]
     }
   ]
 }
