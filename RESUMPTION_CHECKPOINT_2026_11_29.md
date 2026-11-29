@@ -39,3 +39,24 @@ WP-016 now also uses a caller-owned WordPress query observer in the separate fix
 The Python namespace runner now checks the actual SQLite connection state outside candidate code and rejects any read-only request that leaves an open transaction, even if its return value falsely claims closure. A negative namespace test demonstrates that a misleading result is rejected while actual rollback passes. Three targeted sandbox tests passed locally; PYAPP-001 application and forced source rollback passed again because its independent acceptance oracle changed. A test setup initially supplied an unserializable raw connection to the JSON-only benchmark wrapper; it was corrected to the existing dump marker and rerun successfully. No product contract was broadened. This adds no catalogue scenario or AI success.
 
 WordPress CI 46263796448 at 735e4a6 passed 32 actual integration tests, including WP-012 and WP-016 application and forced rollback. The later independent query observer and metric-spoof rejection still require their own CI confirmation before final checkpoint coverage is updated.
+
+## Final verified checkpoint for this resumed session
+
+Code head 1c129b92a1be183f09855543d64ca4dcd01f3294, CI 46264175975: all seven jobs succeeded. General suite 1133 tests; isolated execution suite 32 tests; real WordPress/MySQL suite 33 tests. The isolated benchmark also applied and independently checked all 36 function fixtures. Targeted local tests were limited to changed paths; CI regressions were justified by changes to the shared investigation loop, namespace acceptance oracle and WordPress lab. The following documentation-only checkpoint uses [skip ci] to avoid another unchanged laboratory run.
+
+Catalogue evidence now contains 50 distinct verified repair IDs, 50 unexecuted. New repairs in this session: PYAPP-001, WP-012, WP-016. No additional repair credit for rollback repetitions, negative tests, scorer tests or instrumentation. All three are maintainer-authored/reviewed candidates, not fresh autonomous model repairs. The previous actual inference result remains 0/3 repairs and no candidates evaluated.
+
+Saved implementation commits:
+- 46696315320c3e4b0080b9e2856148d81a6fa267: stop repeated identical probe evidence; retire consumed acquisition approval.
+- 10339ebec1706b8563846ea2e01d78d780ff8b7b: PYAPP-001 transaction repair and source rollback.
+- 735e4a6884ebf32099b8acff65060e5ed1959c62: offline comparative scorer, sourced model review and two WordPress repair cases.
+- dc6c00232fe38a6a9962899db5ae90be993060f6: independent query observer and metric-spoof rejection.
+- 1c129b92a1be183f09855543d64ca4dcd01f3294: runner-owned SQLite transaction-state check and negative proof.
+
+### Remaining work and actual gates
+
+The mission and ten consolidations are not fully complete. Remaining: 50 catalogue cases (including WooCommerce and platform-specific environments not yet validated), the complete executable frozen 30-case AI comparison corpus, independently assessed causal/adaptation rubrics, admitted provider-neutral real investigation transport/telemetry, broad write-transaction recovery, live cron/service repair and complete platform cloning. No new dependency/model acquisition or client-system access is inferred from this checkpoint.
+
+The immediate real-inference gate is unchanged: no approval to repeat Qwen3:0.6b or download a new model; no approved new Groq calls. The actual account's free quotas, model availability and privacy controls remain unconfirmed. Research and an offline scorer do not solve those gates. Do not request blanket approval or silently use stored keys. Before any future request, finish the concrete bounded evaluation pack and show its fixed call/token ceiling and synthetic-only data handling. GPT-OSS 120B/20B are prioritized candidates under the owner's current protocol, not selected winners; local Qwen alternatives need their own authorization.
+
+No services were activated, billing enabled, real-client sites touched, production/main/Oracle changed, or model downloads/external AI calls performed. Existing free standard CI laboratories and synthetic data only. Cost-generating services remain disabled. Capacity for thousands of subscriptions and production readiness have not been demonstrated.

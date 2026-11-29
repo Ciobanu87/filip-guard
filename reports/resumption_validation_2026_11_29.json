@@ -1,0 +1,26 @@
+{
+  "code_commit": "1c129b92a1be183f09855543d64ca4dcd01f3294",
+  "workflow_run": 46264175975,
+  "all_seven_jobs": "success",
+  "general_tests": 1133,
+  "isolated_execution_tests": 32,
+  "real_wordpress_tests": 33,
+  "new_verified_case_ids": [
+    "PYAPP-001",
+    "WP-012",
+    "WP-016"
+  ],
+  "catalogue_verified_repairs": 50,
+  "catalogue_not_executed": 50,
+  "fresh_autonomous_repairs_added": 0,
+  "new_model_downloads": 0,
+  "external_ai_calls": 0,
+  "production_active": false,
+  "candidate_origin": "maintainer-authored-and-reviewed",
+  "limitations": [
+    "Full 30-case executable AI comparison corpus not complete",
+    "Actual Groq account quotas not confirmed",
+    "No real-model winner selected",
+    "Remaining ten-consolidation gaps are not declared complete"
+  ]
+}

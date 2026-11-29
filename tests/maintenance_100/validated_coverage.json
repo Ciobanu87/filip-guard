@@ -2,8 +2,8 @@
   "schema": 1,
   "measured_on": "2026-11-29",
   "catalogue_scenarios": 100,
-  "repair_verified": 48,
-  "not_executed": 52,
+  "repair_verified": 50,
+  "not_executed": 50,
   "fresh_autonomous_inference_verified": true,
   "external_model_calls": 0,
   "production_active": false,
@@ -110,6 +110,23 @@
       "scope": "request-owned read-only SQLite transaction; no write-transaction recovery claim",
       "commit": "10339ebec1706b8563846ea2e01d78d780ff8b7b",
       "job_id": 141347643572
+    },
+    {
+      "commit": "1c129b92a1be183f09855543d64ca4dcd01f3294",
+      "workflow_run": 46264175975,
+      "job_id": 141350302860,
+      "verified_case_ids": [
+        "WP-012",
+        "WP-016"
+      ],
+      "verified_repairs": 2,
+      "forced_recovery": [
+        "WP-012",
+        "WP-016"
+      ],
+      "preflight": "separate-same-pinned-core-wordpress-fixture",
+      "independent_performance_oracle": "caller-owned MySQL query observer rejects metric-only spoof before plan creation",
+      "scope": "synthetic local REST rule and repeated count query in actual WordPress/MySQL, not arbitrary platform recovery"
     }
   ],
   "limitations": [
@@ -117,7 +134,7 @@
     "Synthetic Node transaction/upstream fixtures do not prove real pool/provider integration.",
     "Permission repair is additional evidence, not another catalogue scenario.",
     "Resource backups do not establish complete customer-database recovery.",
-    "52 catalogue scenarios remain unexecuted."
+    "50 catalogue scenarios remain unexecuted."
   ],
   "real_local_inference_completed": true,
   "autonomous_repairs_verified": 0,
