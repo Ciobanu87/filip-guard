@@ -58,8 +58,11 @@ evidence IDs. Ask only for probe IDs explicitly listed by the caller. Never inve
 commands, tools or file paths. A patch is an exact whole-file replacement bound to
 the supplied original_sha256. Do not edit tests or claim approval, successful
 execution, verified root cause or production readiness. Return exactly the schema.
-Use needs_probe when evidence is insufficient, proposed_patch when a concrete
-candidate is supported, or abstain. Independent tests, approval, backup and
+When supplied source, contract and reproduction suffice, propose a minimal candidate
+and preserve function names/signatures. A proposed_patch has hypotheses and patches,
+with requested_probes empty. Ask for a probe only when it can add missing evidence;
+needs_probe has no patches. Abstain when a safe candidate is unsupported, with both
+patches and requested_probes empty. Independent tests, approval, backup and
 conditional execution happen outside you; your assertions cannot authorize them.'''
 
 SCHEMA = {
@@ -195,6 +198,52 @@ def _validate(payload, files, evidence, probes):
     return json.loads(json.dumps(payload, ensure_ascii=False))
 
 
+CONTRACT_FAILURE_CODES = {
+    'Model response shape rejected':'response_shape',
+    'Unknown investigation disposition':'unknown_disposition',
+    'Hypothesis budget exceeded':'hypothesis_budget',
+    'Hypothesis shape rejected':'hypothesis_shape',
+    'Hypothesis evidence binding rejected':'evidence_binding',
+    'Untrusted probe rejected':'probe_binding',
+    'Patch budget exceeded':'patch_budget',
+    'Patch shape rejected':'patch_shape',
+    'Patch target outside exact snapshot':'target_binding',
+    'Patch original hash mismatch':'source_binding',
+    'Patch has no change':'no_change',
+    'Contradictory investigation disposition':'contradictory_disposition',
+    'Credential-like data is not admitted':'credential_like_response',
+    'Bounded UTF-8 data required':'response_text_bounds',
+}
+
+
+def local_response_schema(files,evidence,probes):
+    """Encode existing disposition rules, not a candidate or repair recipe."""
+    schema=json.loads(json.dumps(SCHEMA));properties=schema['properties']
+    fields=properties['patches']['items']['properties']
+    fields['path']['enum']=sorted(files)
+    fields['original_sha256']['enum']=sorted(item['original_sha256'] for item in files.values())
+    properties['patches']['maxItems']=min(3,len(files))
+    identifiers=properties['hypotheses']['items']['properties']['evidence_ids']
+    identifiers['items']['enum']=sorted(evidence);identifiers['uniqueItems']=True
+    properties['requested_probes']['uniqueItems']=True
+    if probes:properties['requested_probes']['items']['enum']=sorted(probes)
+    branches=[]
+    for status in ('proposed_patch','needs_probe','abstain'):
+        if status=='needs_probe' and not probes:continue
+        branch=json.loads(json.dumps(schema));values=branch['properties']
+        values['status']['enum']=[status]
+        if status=='proposed_patch':
+            values['patches']['minItems']=1;values['hypotheses']['minItems']=1
+            values['requested_probes']['maxItems']=0
+        else:
+            values['patches']['maxItems']=0
+            if status=='needs_probe':
+                values['requested_probes']['minItems']=1
+            else:values['requested_probes']['maxItems']=0
+        branches.append(branch)
+    return {'oneOf':branches}
+
+
 def review_request(request):
     """Exportable data for an owner-reviewed AI exchange, without model access.
 
@@ -296,24 +345,17 @@ class CodeInvestigator:
                 raise InvestigationHeld('Inference reservation not admitted')
         messages = [{'role': 'system', 'content': SYSTEM},
                     {'role': 'user', 'content': serialized}]
-        schema = SCHEMA
-        if self.mode != 'fixture-contract-only':
-            # Constrain exact identifiers in the decoding grammar, never repair content.
-            schema = json.loads(json.dumps(SCHEMA))
-            properties = schema['properties']
-            patch_fields = properties['patches']['items']['properties']
-            patch_fields['path']['enum'] = sorted(files)
-            patch_fields['original_sha256']['enum'] = sorted(item['original_sha256'] for item in files.values())
-            properties['hypotheses']['items']['properties']['evidence_ids']['items']['enum'] = sorted(evidence)
-            if probes:
-                properties['requested_probes']['items']['enum'] = sorted(probes)
-            else:
-                properties['requested_probes']['maxItems'] = 0
+        schema = SCHEMA if self.mode == 'fixture-contract-only' else local_response_schema(files,evidence,probes)
         payload = self.provider.generate(messages, schema, timeout=20, max_output_tokens=1600)
         if self.mode != 'fixture-contract-only':
             completed = getattr(self.admit, 'complete', None)
             if callable(completed):completed(request_hash)
-        result = _validate(payload, files, evidence, probes)
+        try:
+            result = _validate(payload, files, evidence, probes)
+        except InvestigationHeld as error:
+            error.safe_code=CONTRACT_FAILURE_CODES.get(str(error),'contract_invalid')
+            error.local_inference_completed=self.mode!='fixture-contract-only'
+            raise
         return {**result, 'request_sha256': request_hash, 'inference_mode': self.mode,
                 'root_cause_verified': False, 'writes_authorized': False,
                 'requires_explicit_approval': True, 'independent_validation_required': True,

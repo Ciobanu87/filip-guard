@@ -88,7 +88,10 @@ class CIModelExperimentTests(unittest.TestCase):
         with patch.object(provider,'generate',return_value=candidate()) as generate:
             CodeInvestigator(provider,local_inference_authorized=True,call_admission=lambda digest:True).investigate(request())
         schema=generate.call_args.args[1]
-        fields=schema['properties']['patches']['items']['properties']
+        patch_branch=next(b for b in schema['oneOf'] if b['properties']['status']['enum']==['proposed_patch'])
+        self.assertEqual(patch_branch['properties']['requested_probes']['maxItems'],0)
+        self.assertEqual(patch_branch['properties']['patches']['minItems'],1)
+        fields=patch_branch['properties']['patches']['items']['properties']
         self.assertEqual(fields['path']['enum'],['logic.py'])
         self.assertEqual(fields['original_sha256']['enum'],[request().sources[0].sha256])
         self.assertNotIn('enum',fields['replacement'])

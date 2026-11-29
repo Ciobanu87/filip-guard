@@ -303,8 +303,13 @@ class InvestigationLoop:
             return finish('held', 'authorization-unavailable')
         except TimeoutError:
             return finish('exhausted', 'time-budget')
-        except InvestigationHeld:
-            return finish('held', 'input-or-response-contract-invalid')
+        except InvestigationHeld as error:
+            from code_investigator import CONTRACT_FAILURE_CODES
+            if report['model_calls'] and getattr(error,'local_inference_completed',False) is True:
+                report['fresh_inference_performed']=True
+            code=getattr(error,'safe_code',None)
+            extra={'contract_failure_code':code} if code in set(CONTRACT_FAILURE_CODES.values())|{'contract_invalid'} else {}
+            return finish('held', 'input-or-response-contract-invalid',**extra)
         except Exception:
             # Never return raw provider/test/retrieval errors, secrets or traces.
             return finish('held', 'callback-failed-or-invalid')

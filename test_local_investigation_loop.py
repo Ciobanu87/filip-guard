@@ -55,6 +55,14 @@ class LocalLoopTests(unittest.TestCase):
         self.assertFalse(admit('1'*64));self.allowed=False
         with patch.object(self.provider,'generate') as model:self.loop(admit).run(request())
         model.assert_not_called()
+    def test_completed_but_rejected_model_response_is_not_misreported_as_no_inference(self):
+        response=candidate();response['requested_probes']=['reproduce']
+        with patch.object(self.provider,'generate',return_value=response):
+            result=self.loop(self.admission()).run(request())
+        self.assertEqual(result['status'],'held');self.assertFalse(result['changes_applied'])
+        self.assertTrue(result['fresh_inference_performed'])
+        self.assertEqual(result['contract_failure_code'],'contradictory_disposition')
+
     def test_truthy_callback_cannot_bypass_shared_ledger_admission(self):
         with self.assertRaises(InvestigationHeld):self.loop(lambda digest:True)
         other=OllamaProvider('qwen3:0.6b')

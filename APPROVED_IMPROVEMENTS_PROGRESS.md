@@ -4,9 +4,9 @@ The latest COMPANY_MISSION.md at owner commit 7f4fba2 was read before developmen
 
 ## Demonstrated repair coverage
 
-44 distinct catalogue scenarios now have repair evidence: 33 function cases (15 Python, 14 JavaScript, four PHP), nine browser cases and two actual WordPress plugin/REST cases. There are 56 still unexecuted scenarios. The machine-readable `tests/maintenance_100/validated_coverage.json` links exact CI runs/jobs and disjoint case IDs. Earlier 18/25/34 counts are included, not additional repairs.
+47 distinct catalogue scenarios now have repair evidence: 35 function cases, nine browser cases, two actual WordPress cases and one controlled synthetic worker configuration case (OPS-005). There are 53 unexecuted scenarios. Case IDs and exact CI evidence are recorded in `tests/maintenance_100/validated_coverage.json`. Earlier counts are included, not additional repairs.
 
-All eight Node cases passed required CI run 46242063329. WP-001/WP-014 and the forced plugin rollback passed real WordPress/MySQL run 46242203935, including separate same-pinned-core preflight: 28 actual WordPress tests passed. Synthetic function/browser cases remain different from full platform compatibility. Permission-only repair is additional evidence, not a new catalogue count.
+The separate actual Qwen3:0.6b experiment produced zero validated autonomous repairs from three fresh instances; it does not increase catalogue coverage. Its negative result is retained in `REAL_AI_RESULT_2026_11_29.md` and the sanitized JSON report.
 
 ## Ten-consolidation status
 
@@ -17,7 +17,7 @@ All eight Node cases passed required CI run 46242063329. WP-001/WP-014 and the f
 | 3. Recent-change correlation | Bounded admitted source comparison exposes changed paths/hashes and observed-path overlap. No automatic causal claim or live Git/log collector. |
 | 4. Faithful lab | Exact measured runtime/component/configuration digest contract; mismatch/drift blocks local investigation. Actual WordPress code repairs additionally pass a separate same-core/same-runtime installation. Automatic complete customer-platform cloning is not implemented. |
 | 5. Granular recovery | Resource CAS/rollback and SQLite settings recovery preserve synthetic new orders/reservations/payments. Broad schema/data migrations and full commerce transaction recovery remain unproven. |
-| 6. Runtime environment repair | Approved JSON/SQLite settings repairs, cache TTL fixture and actual permission-only repair with content-preserving rollback. Service, cron and arbitrary host repair remain unimplemented. |
+| 6. Runtime environment repair | Approved JSON/SQLite settings repairs, cache TTL fixture and actual permission-only repair with content-preserving rollback. Controlled synthetic worker replacement is now tested with readiness before the old process stops and new transactions preserved. Live service/cron and arbitrary host repair remain unimplemented. |
 | 7. Compatible technical memory | Reviewed provenance, compatibility/version tags, expiry and revocation also apply to failure memory. Recalled text grants no repair authority. |
 | 8. AI manipulation protection | Existing strict response/path/hash/probe contracts and isolated execution retained; retrieved knowledge, memory and change evidence remain untrusted data. No claim of universal injection resistance. |
 | 9. AI resource limits/reuse | Local loop uses retained shared ledger budget and bounded iterations/context, with knowledge/memory retrieval. No replacement budget or unapproved external provider. No autonomous reuse success rate claimed. |
@@ -25,7 +25,7 @@ All eight Node cases passed required CI run 46242063329. WP-001/WP-014 and the f
 
 ## Autonomous investigation limit
 
-The local-model path now connects reproduction, allowlisted probes, candidate generation/revision, isolated testing and independent acceptance. It requires exact local provider admission, an existing ledger and a stable matched lab profile. Tests use mocked model responses and prove orchestration only. An opt-in end-to-end evaluator now connects that path to actual common-engine repair and follow-up checks. It has actual namespace/application tests with explicitly mocked model generation. This executor has neither Ollama nor an installed model. No external model was called or downloaded. Fresh autonomous diagnosis/repair of a previously unknown incident remains unvalidated; no autonomous success percentage is reported.
+The local-model path was actually exercised with the official verified runtime/model in a loopback-only CI network namespace. Five retained reservations across three fresh synthetic instances yielded two contract-rejected cases and one abstention, with no candidate evaluated or applied. No autonomous repair was demonstrated. Further protocol/schema/diagnostic improvements have local tests only and must not be claimed as a new successful model evaluation. See `REAL_AI_RESULT_2026_11_29.md`.
 
 ## Saved stages
 
@@ -45,3 +45,11 @@ Main and production were not modified. No paid service, external model/SMTP/B2 c
 - 0668989: real synthetic file-permission repair, conflict-preserving rollback and detached local-evaluation inputs.
 
 The concrete proposed real-AI experiment is in `LOCAL_AI_ZERO_BUDGET_VALIDATION.md`. It uses a standard public-repository CI runner and local CPU inference, with no external model API. Official runtime/model retrieval needs a narrowly scoped owner decision under the existing no-unapproved-external-calls restriction. No download or real inference has yet occurred.
+
+## Latest saved work
+
+- a42fe55: approved fresh-instance local model experiment and independent mutation checks.
+- 3f01171 / 9226bf5 / 5097e34 / d66d3f4: installation diagnostics, required runtime environment and verified authoritative model-manifest compatibility. Setup failures preceded inference; verified acquisition eventually succeeded.
+- d8bc1cb: two actual SQLite query repair cases and controlled worker configuration recovery.
+
+The completed AI experiment's model and runtime were deleted from its ephemeral CI machine. No automatic acquisition/inference is enabled for later code commits. All remaining catalogue scenarios and the unfinished live-host/cron/complete-cloning parts of the ten consolidations remain open.

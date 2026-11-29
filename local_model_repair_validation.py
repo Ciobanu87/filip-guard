@@ -72,6 +72,8 @@ def run_case(fixture,independent_calls,ledger,*,local_inference_authorized=False
     investigation=loop.run(request)
     public={key:investigation[key] for key in ('status','reason','model_calls','probe_calls',
         'candidate_evaluations','fresh_inference_performed','root_cause_verified')}
+    if 'contract_failure_code' in investigation:
+        public['contract_failure_code']=investigation['contract_failure_code']
     public.update(changes_applied=False,external_model_calls=0,production_active=False,
         inference_mode='authorized-local-model',autonomous_repair_demonstrated=False)
     if investigation['status']!='accepted-proposal':return public

@@ -2,16 +2,16 @@
   "schema": 1,
   "measured_on": "2026-11-29",
   "catalogue_scenarios": 100,
-  "repair_verified": 44,
-  "not_executed": 56,
-  "fresh_autonomous_inference_verified": false,
+  "repair_verified": 47,
+  "not_executed": 53,
+  "fresh_autonomous_inference_verified": true,
   "external_model_calls": 0,
   "production_active": false,
   "evidence": [
     {
-      "commit": "2de24aa2b2e6ce1ed0b022c0660cf695f75d9c11",
-      "workflow_run": 46242063329,
-      "job_id": 141280878806,
+      "commit": "d8bc1cbc56e22e4d2065d24e05109c70c5578b9a",
+      "workflow_run": 46246988072,
+      "job_id": 141296246284,
       "verified_case_ids": [
         "PY-FORM-001",
         "PY-HOTEL-002",
@@ -45,9 +45,11 @@
         "NODE-005",
         "NODE-006",
         "NODE-007",
-        "NODE-008"
+        "NODE-008",
+        "DB-002",
+        "DB-006"
       ],
-      "verified_repairs": 33,
+      "verified_repairs": 35,
       "forced_language_rollbacks": [
         "python",
         "javascript",
@@ -83,6 +85,17 @@
       "verified_repairs": 2,
       "forced_recovery": "WP-001",
       "preflight": "separate-same-pinned-core-wordpress-fixture"
+    },
+    {
+      "commit": "d8bc1cbc56e22e4d2065d24e05109c70c5578b9a",
+      "workflow_run": 46246988072,
+      "job_id": 141296246369,
+      "verified_case_ids": [
+        "OPS-005"
+      ],
+      "verified_repairs": 1,
+      "scope": "fixed synthetic worker configuration and bounded buffer profile; no general live-host sizing guarantee",
+      "forced_recovery": "same worker config while active process remains running"
     }
   ],
   "limitations": [
@@ -90,6 +103,18 @@
     "Synthetic Node transaction/upstream fixtures do not prove real pool/provider integration.",
     "Permission repair is additional evidence, not another catalogue scenario.",
     "Resource backups do not establish complete customer-database recovery.",
-    "56 catalogue scenarios remain unexecuted."
-  ]
+    "53 catalogue scenarios remain unexecuted."
+  ],
+  "real_local_inference_completed": true,
+  "autonomous_repairs_verified": 0,
+  "separate_ai_experiment": {
+    "workflow_run": 46247456643,
+    "cases": 3,
+    "repairs_verified": 0,
+    "contract_rejected": 2,
+    "abstained": 1,
+    "counts_toward_catalogue": false,
+    "candidates_evaluated": 0
+  },
+  "fresh_autonomous_repair_verified": false
 }
