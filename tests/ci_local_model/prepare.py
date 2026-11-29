@@ -24,9 +24,16 @@ def verify_model_store(models, expected_prefix):
     """Verify a plain or multi-variant official manifest without weakening pins."""
     if not re.fullmatch('[0-9a-f]{12,64}',expected_prefix):
         raise RuntimeError('Reviewed model digest identity required')
-    manifest=models/'manifests/registry.ollama.ai/library/qwen3/0.6b'
+    modern=models/'manifests-v2/ollama.com/library/qwen3/0.6b'
+    manifest=modern if modern.exists() or modern.is_symlink() else models/'manifests/registry.ollama.ai/library/qwen3/0.6b'
+    if manifest.is_symlink():
+        resolved=manifest.resolve(strict=True)
+        if not resolved.is_relative_to((models/'blobs').resolve()) or not re.fullmatch('sha256-[0-9a-f]{64}',resolved.name):
+            raise RuntimeError('Manifest reference must remain in the verified blob store')
     data=manifest.read_bytes()
     if len(data)>64000:raise RuntimeError('Model manifest too large')
+    if manifest.is_symlink() and sha256(data).hexdigest()!=manifest.resolve().name[7:]:
+        raise RuntimeError('Content-addressed manifest reference mismatch')
     parent_digest=sha256(data).hexdigest();document=json.loads(data)
     selected_digest=parent_digest
     if 'manifests' in document:
@@ -75,6 +82,16 @@ def acquire(request,root):
     runtime=request['runtime'];url=runtime['official_url']
     if url!='https://github.com/ollama/ollama/releases/download/v0.40.19/ollama-linux-amd64.tar.zst':
         raise RuntimeError('Pinned official runtime required')
+    stage('official-manifest-metadata')
+    metadata_request=urllib.request.Request('https://registry.ollama.ai/v2/library/qwen3/manifests/0.6b',
+        headers={'Accept':'application/vnd.docker.distribution.manifest.v2+json'})
+    with urllib.request.urlopen(metadata_request,timeout=20) as response:
+        official_data=response.read(64001)
+    if len(official_data)>64000:raise RuntimeError('Official model metadata too large')
+    official_digest=sha256(official_data).hexdigest()
+    if not official_digest.startswith(request['official_model_digest_prefix']):
+        raise RuntimeError('Official registry identity changed; review before downloading')
+    stage('official-model-identity-confirmed',manifest_sha256=official_digest)
     stage('runtime-transfer')
     archive=root/'runtime.tar.zst';digest=sha256();size=0;began=time.monotonic()
     with urllib.request.urlopen(url,timeout=30) as response,archive.open('xb') as out:

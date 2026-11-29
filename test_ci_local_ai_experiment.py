@@ -56,6 +56,22 @@ class CIModelExperimentTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):prepare.verify_model_store(root,expected)
             with self.assertRaises(RuntimeError):prepare.verify_model_store(root,'0'*12)
 
+    def test_v2_content_addressed_manifest_takes_precedence_over_legacy_anchor(self):
+        from hashlib import sha256
+        sys.path.insert(0,str(DIRECTORY))
+        try:prepare=module('ci_v2_verifier','prepare.py')
+        finally:sys.path.pop(0)
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);(root/'blobs').mkdir()
+            data=b'{}';digest=sha256(data).hexdigest();(root/'blobs'/('sha256-'+digest)).write_bytes(data)
+            body=json.dumps({'config':{'digest':'sha256:'+digest,'size':2},'layers':[]},separators=(',',':')).encode()
+            identity=sha256(body).hexdigest();blob=root/'blobs'/('sha256-'+identity);blob.write_bytes(body)
+            legacy=root/'manifests/registry.ollama.ai/library/qwen3/0.6b';legacy.parent.mkdir(parents=True);legacy.write_bytes(body+b'\n')
+            modern=root/'manifests-v2/ollama.com/library/qwen3/0.6b';modern.parent.mkdir(parents=True);modern.symlink_to(blob)
+            self.assertEqual(prepare.verify_model_store(root,identity[:12])['model_manifest_sha256'],identity)
+            modern.unlink();modern.symlink_to(legacy)
+            with self.assertRaises(RuntimeError):prepare.verify_model_store(root,identity[:12])
+
     def test_runtime_preserves_existing_home_without_inheriting_credentials(self):
         sys.path.insert(0,str(DIRECTORY))
         try:runtime=module('ci_runtime_environment','experiment.py')
