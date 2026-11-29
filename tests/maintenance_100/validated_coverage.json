@@ -2,16 +2,16 @@
   "schema": 1,
   "measured_on": "2026-11-29",
   "catalogue_scenarios": 100,
-  "repair_verified": 34,
-  "not_executed": 66,
+  "repair_verified": 44,
+  "not_executed": 56,
   "fresh_autonomous_inference_verified": false,
   "external_model_calls": 0,
   "production_active": false,
   "evidence": [
     {
-      "commit": "b8ec07842a659ebcee6302b019fac05126105958",
-      "workflow_run": 46240278696,
-      "job_id": 141275293643,
+      "commit": "2de24aa2b2e6ce1ed0b022c0660cf695f75d9c11",
+      "workflow_run": 46242063329,
+      "job_id": 141280878806,
       "verified_case_ids": [
         "PY-FORM-001",
         "PY-HOTEL-002",
@@ -37,9 +37,17 @@
         "PYAPP-005",
         "PYAPP-006",
         "PYAPP-007",
-        "PYAPP-008"
+        "PYAPP-008",
+        "NODE-001",
+        "NODE-002",
+        "NODE-003",
+        "NODE-004",
+        "NODE-005",
+        "NODE-006",
+        "NODE-007",
+        "NODE-008"
       ],
-      "verified_repairs": 25,
+      "verified_repairs": 33,
       "forced_language_rollbacks": [
         "python",
         "javascript",
@@ -63,12 +71,25 @@
       ],
       "verified_repairs": 9,
       "forced_recovery": "WEB-002"
+    },
+    {
+      "commit": "44a28d529731a283ffe2fe44eb9ebcc345bd0969",
+      "workflow_run": 46242203935,
+      "job_id": 141281307597,
+      "verified_case_ids": [
+        "WP-001",
+        "WP-014"
+      ],
+      "verified_repairs": 2,
+      "forced_recovery": "WP-001",
+      "preflight": "separate-same-pinned-core-wordpress-fixture"
     }
   ],
   "limitations": [
-    "Captured authored candidates are replayed, not freshly inferred by an autonomous model.",
-    "Function/browser fixtures do not prove full real-platform or commerce compatibility.",
-    "Encrypted external-store fixtures do not demonstrate a new real B2 upload.",
-    "Only resource-scoped recovery was exercised; no complete customer database restoration."
+    "Captured authored candidates are not fresh autonomous runtime inference.",
+    "Synthetic Node transaction/upstream fixtures do not prove real pool/provider integration.",
+    "Permission repair is additional evidence, not another catalogue scenario.",
+    "Resource backups do not establish complete customer-database recovery.",
+    "56 catalogue scenarios remain unexecuted."
   ]
 }

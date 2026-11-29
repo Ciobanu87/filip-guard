@@ -23,3 +23,21 @@ python tests/local_model_execution/run.py --fixture reviewed-synthetic.json --in
 ```
 
 Without local-inference approval the evaluator returns held without contacting the model. Missing ledger/profile/sandbox also holds. Unknown inference remains spent and cannot be blindly repeated. Main, production, real sites, Groq, SMTP and B2 remain untouched.
+
+## Concrete proposed zero-cost execution after download approval
+
+Use only a standard Linux GitHub-hosted runner on this public repository, exclusively the development branch. GitHub documents public standard-runner compute as free; larger/paid runners are excluded. Do not upload/cache model weights or container images as persistent artifacts. Oracle and production remain untouched.
+
+Candidate model: the already supported local qwen3:0.6b. Its official library page currently lists a 523 MB Q4_K_M package and Apache-2.0 license. This is a download size, not a measured RAM requirement or quality guarantee. The runtime release/version/checksum and full model digest must be verified and recorded during the specifically approved installation; never execute a mutable remote installation script blindly.
+
+Only the setup phase may contact approved official runtime/model distribution endpoints. After download, run daemon and evaluator in one private network namespace with loopback only, cloud disabled (OLLAMA_NO_CLOUD=1), no credentials and no external inference. Bind the daemon to 127.0.0.1:11434. Bound the lab to one model, one request at a time, 4 CPU threads, at most 8 GB RAM, 12 minutes and eight retained daily inference reservations. No larger runner, subscription, API key, SMTP or B2 is allowed. A small model may fail; record all failed/held cases rather than relaxing checks.
+
+Required owner decision: authorize one-time retrieval of the official runtime and local model weights for this synthetic CI experiment. That authorization has not yet been supplied specifically; no such download or model execution was performed.
+
+Primary references checked 2026-11-29:
+- https://docs.github.com/en/actions/reference/runners/github-hosted-runners
+- https://docs.github.com/en/billing/concepts/product-billing/github-actions
+- https://ollama.com/library/qwen3:0.6b
+- https://docs.ollama.com/faq
+
+The proposed CI experiment is one-shot, not scheduled or automatically repeated. Its synthetic-only ledger may be initialized once during approved fixture setup, then must be retained through process restarts/attempts; the evaluator itself never initializes or resets it. Production usage history must not be imported into public CI, deleted or reset. Report synthetic reservation counts before teardown. Any later independent experiment needs its own admitted scope and must not be represented as continuation of lost history.
