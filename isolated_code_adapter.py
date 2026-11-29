@@ -78,6 +78,8 @@ try:
  source=open('/work/site_logic.py',encoding='utf-8').read()
  exec(compile(source,'/work/site_logic.py','exec'),namespace)
  result=namespace[request['function']](*args,**request['kwargs'])
+ if any(db.in_transaction for db,before in databases):
+  raise RuntimeError('Request left an open database transaction')
  if any('\n'.join(db.iterdump())!=before for db,before in databases):
   raise RuntimeError('Database modified by read-only code')
  # Echo post-call inputs so trusted verification can detect mutation even though

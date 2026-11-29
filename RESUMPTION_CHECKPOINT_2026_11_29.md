@@ -33,3 +33,9 @@ WP-012 blanket REST blocking and WP-016 repeated MySQL reads are now prepared us
 ## Independent query measurement prepared
 
 WP-016 now also uses a caller-owned WordPress query observer in the separate fixture, rather than trusting a count returned by the repaired plugin. A deliberately misleading candidate changes only its reported metric while retaining repeated SQL reads; the new negative case must reject it before plan creation. These additions are pending actual WordPress CI, not counted as validated or as another catalogue repair. This is a targeted independent-verification improvement within approved performance repair testing, with no product feature or model call.
+
+## Validated stage: independent transaction-state oracle
+
+The Python namespace runner now checks the actual SQLite connection state outside candidate code and rejects any read-only request that leaves an open transaction, even if its return value falsely claims closure. A negative namespace test demonstrates that a misleading result is rejected while actual rollback passes. Three targeted sandbox tests passed locally; PYAPP-001 application and forced source rollback passed again because its independent acceptance oracle changed. A test setup initially supplied an unserializable raw connection to the JSON-only benchmark wrapper; it was corrected to the existing dump marker and rerun successfully. No product contract was broadened. This adds no catalogue scenario or AI success.
+
+WordPress CI 46263796448 at 735e4a6 passed 32 actual integration tests, including WP-012 and WP-016 application and forced rollback. The later independent query observer and metric-spoof rejection still require their own CI confirmation before final checkpoint coverage is updated.
