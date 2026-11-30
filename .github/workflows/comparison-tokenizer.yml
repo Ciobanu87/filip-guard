@@ -10,10 +10,9 @@ permissions:
 
 jobs:
   tokenizer-only:
-    # New component measurement needs the same approved ephemeral tokenizer.
-    # Source push is one-shot; no inference/Oracle secrets or model downloads.
+    # Component measurement completed at 46369106423; keep acquisition disarmed.
     if: >-
-      github.repository == 'Ciobanu87/filip-guard' &&
+      false && github.repository == 'Ciobanu87/filip-guard' &&
       github.ref == 'refs/heads/filip-guard-development' &&
       github.event.repository.private == false &&
       github.run_attempt == 1 &&

@@ -1,0 +1,67 @@
+{
+  "date": "2026-11-30",
+  "source_commit": "2d38b07ef359f1d5baf1decf36924882726b7804",
+  "source_bundle_sha256": "8b4f37c7a10a17d72c2c62f65109e4b143b10142f677af1f66a2db9787f7652a",
+  "validated_stages": [
+    {
+      "commit": "d1dfdc077c008d1adde85e75d01d0be957c1f952",
+      "workflow_run": 46367761808,
+      "all_seven_jobs": "success",
+      "general_tests": 1223,
+      "isolated_code_repair_tests": 34
+    },
+    {
+      "commit": "48b49c2ce5620f3ccef892e99a7e37f9304b6950",
+      "workflow_run": 46368800713,
+      "all_seven_jobs": "success",
+      "general_tests": 1235,
+      "isolated_code_repair_tests": 34
+    },
+    {
+      "commit": "2d38b07ef359f1d5baf1decf36924882726b7804",
+      "workflow_run": 46369106453,
+      "all_seven_jobs": "success",
+      "general_tests": 1235
+    }
+  ],
+  "offline_affected_suites_tests": 126,
+  "token_measurement_workflow": 46369106423,
+  "token_measurement_job": 141681577793,
+  "configured_account_limits_per_model": {
+    "rpm": 30,
+    "rpd": 1000,
+    "tpm": 8000,
+    "tpd": 200000
+  },
+  "quota_configuration_source": "Owner screenshots and explicit owner confirmation; not current remaining usage.",
+  "keyless_controller_implemented": true,
+  "separate_durable_client_and_authority_journals_tested": true,
+  "fixed_path_memory_only_dispatcher_implemented": true,
+  "descriptor_privilege_drop_tested_offline": true,
+  "lost_reply_and_ack_recovery_without_reinference_tested": true,
+  "full_api_json_contract_checked": true,
+  "public_input_components_measured_with_real_approved_encoder": true,
+  "full_provider_token_serialization_verified": false,
+  "saved_effective_account_permissions_verified": false,
+  "remaining_account_quotas_verified": false,
+  "live_contest_ready": false,
+  "inference_calls_this_stage": 0,
+  "contest_inference_calls_consumed": 0,
+  "maximum_total_attempts": 182,
+  "oracle_access_this_stage": false,
+  "real_key_read_this_stage": false,
+  "new_product_modules": 0,
+  "paid_services_activated": false,
+  "budget_lei": 0,
+  "main_modified": false,
+  "production_modified": false,
+  "new_autonomous_repairs_demonstrated": 0,
+  "catalogue_verified_maintainer_repairs": 53,
+  "catalogue_remaining": 47,
+  "blocked_conditions": [
+    "Saved effective organization/project model permissions and current quota reconciliation.",
+    "Provider full-input serializer commitment or an approved admissible calibration path; API/encoder tests do not establish it."
+  ],
+  "acquisition_workflow_disarmed_after_measurement": true,
+  "oracle_workflows_remain_disabled": true
+}

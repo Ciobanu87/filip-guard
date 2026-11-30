@@ -1,0 +1,258 @@
+{
+  "admission_receipts_created": 0,
+  "baseline_tests_repeated": false,
+  "cases": 30,
+  "live_contest_ready": false,
+  "measurements": [
+    {
+      "case_id": "commerce-booking-1",
+      "entire_http_body_json_tokens": 838,
+      "request_bytes": 3557,
+      "response_format_json_tokens": 237,
+      "system_content_tokens": 203,
+      "user_content_tokens": 307
+    },
+    {
+      "case_id": "commerce-booking-2",
+      "entire_http_body_json_tokens": 830,
+      "request_bytes": 3548,
+      "response_format_json_tokens": 237,
+      "system_content_tokens": 203,
+      "user_content_tokens": 307
+    },
+    {
+      "case_id": "commerce-booking-3",
+      "entire_http_body_json_tokens": 854,
+      "request_bytes": 3567,
+      "response_format_json_tokens": 237,
+      "system_content_tokens": 203,
+      "user_content_tokens": 331
+    },
+    {
+      "case_id": "commerce-booking-4",
+      "entire_http_body_json_tokens": 827,
+      "request_bytes": 3562,
+      "response_format_json_tokens": 237,
+      "system_content_tokens": 203,
+      "user_content_tokens": 300
+    },
+    {
+      "case_id": "commerce-booking-5",
+      "entire_http_body_json_tokens": 830,
+      "request_bytes": 3430,
+      "response_format_json_tokens": 237,
+      "system_content_tokens": 203,
+      "user_content_tokens": 306
+    },
+    {
+      "case_id": "commerce-booking-6",
+      "entire_http_body_json_tokens": 829,
+      "request_bytes": 3492,
+      "response_format_json_tokens": 237,
+      "system_content_tokens": 203,
+      "user_content_tokens": 304
+    },
+    {
+      "case_id": "web-code-1",
+      "entire_http_body_json_tokens": 802,
+      "request_bytes": 3401,
+      "response_format_json_tokens": 237,
+      "system_content_tokens": 203,
+      "user_content_tokens": 272
+    },
+    {
+      "case_id": "web-code-2",
+      "entire_http_body_json_tokens": 838,
+      "request_bytes": 3519,
+      "response_format_json_tokens": 237,
+      "system_content_tokens": 203,
+      "user_content_tokens": 316
+    },
+    {
+      "case_id": "web-code-3",
+      "entire_http_body_json_tokens": 856,
+      "request_bytes": 3554,
+      "response_format_json_tokens": 237,
+      "system_content_tokens": 203,
+      "user_content_tokens": 331
+    },
+    {
+      "case_id": "web-code-4",
+      "entire_http_body_json_tokens": 831,
+      "request_bytes": 3534,
+      "response_format_json_tokens": 237,
+      "system_content_tokens": 203,
+      "user_content_tokens": 310
+    },
+    {
+      "case_id": "web-code-5",
+      "entire_http_body_json_tokens": 846,
+      "request_bytes": 3616,
+      "response_format_json_tokens": 237,
+      "system_content_tokens": 203,
+      "user_content_tokens": 318
+    },
+    {
+      "case_id": "web-code-6",
+      "entire_http_body_json_tokens": 849,
+      "request_bytes": 3651,
+      "response_format_json_tokens": 237,
+      "system_content_tokens": 203,
+      "user_content_tokens": 328
+    },
+    {
+      "case_id": "wordpress-custom-1",
+      "entire_http_body_json_tokens": 832,
+      "request_bytes": 3509,
+      "response_format_json_tokens": 237,
+      "system_content_tokens": 203,
+      "user_content_tokens": 297
+    },
+    {
+      "case_id": "wordpress-custom-2",
+      "entire_http_body_json_tokens": 842,
+      "request_bytes": 3545,
+      "response_format_json_tokens": 237,
+      "system_content_tokens": 203,
+      "user_content_tokens": 307
+    },
+    {
+      "case_id": "wordpress-custom-3",
+      "entire_http_body_json_tokens": 823,
+      "request_bytes": 3505,
+      "response_format_json_tokens": 237,
+      "system_content_tokens": 203,
+      "user_content_tokens": 295
+    },
+    {
+      "case_id": "wordpress-custom-4",
+      "entire_http_body_json_tokens": 817,
+      "request_bytes": 3506,
+      "response_format_json_tokens": 237,
+      "system_content_tokens": 203,
+      "user_content_tokens": 290
+    },
+    {
+      "case_id": "wordpress-custom-5",
+      "entire_http_body_json_tokens": 803,
+      "request_bytes": 3403,
+      "response_format_json_tokens": 237,
+      "system_content_tokens": 203,
+      "user_content_tokens": 270
+    },
+    {
+      "case_id": "wordpress-custom-6",
+      "entire_http_body_json_tokens": 831,
+      "request_bytes": 3527,
+      "response_format_json_tokens": 237,
+      "system_content_tokens": 203,
+      "user_content_tokens": 294
+    },
+    {
+      "case_id": "configuration-security-1",
+      "entire_http_body_json_tokens": 814,
+      "request_bytes": 3512,
+      "response_format_json_tokens": 237,
+      "system_content_tokens": 203,
+      "user_content_tokens": 289
+    },
+    {
+      "case_id": "configuration-security-2",
+      "entire_http_body_json_tokens": 809,
+      "request_bytes": 3468,
+      "response_format_json_tokens": 237,
+      "system_content_tokens": 203,
+      "user_content_tokens": 277
+    },
+    {
+      "case_id": "configuration-security-3",
+      "entire_http_body_json_tokens": 780,
+      "request_bytes": 3363,
+      "response_format_json_tokens": 237,
+      "system_content_tokens": 203,
+      "user_content_tokens": 254
+    },
+    {
+      "case_id": "configuration-security-4",
+      "entire_http_body_json_tokens": 883,
+      "request_bytes": 3705,
+      "response_format_json_tokens": 237,
+      "system_content_tokens": 203,
+      "user_content_tokens": 354
+    },
+    {
+      "case_id": "configuration-security-5",
+      "entire_http_body_json_tokens": 823,
+      "request_bytes": 3536,
+      "response_format_json_tokens": 237,
+      "system_content_tokens": 203,
+      "user_content_tokens": 288
+    },
+    {
+      "case_id": "configuration-security-6",
+      "entire_http_body_json_tokens": 785,
+      "request_bytes": 3439,
+      "response_format_json_tokens": 237,
+      "system_content_tokens": 203,
+      "user_content_tokens": 261
+    },
+    {
+      "case_id": "database-1",
+      "entire_http_body_json_tokens": 992,
+      "request_bytes": 4157,
+      "response_format_json_tokens": 237,
+      "system_content_tokens": 203,
+      "user_content_tokens": 456
+    },
+    {
+      "case_id": "database-2",
+      "entire_http_body_json_tokens": 956,
+      "request_bytes": 3896,
+      "response_format_json_tokens": 237,
+      "system_content_tokens": 203,
+      "user_content_tokens": 419
+    },
+    {
+      "case_id": "database-3",
+      "entire_http_body_json_tokens": 881,
+      "request_bytes": 3673,
+      "response_format_json_tokens": 237,
+      "system_content_tokens": 203,
+      "user_content_tokens": 345
+    },
+    {
+      "case_id": "database-4",
+      "entire_http_body_json_tokens": 829,
+      "request_bytes": 3518,
+      "response_format_json_tokens": 237,
+      "system_content_tokens": 203,
+      "user_content_tokens": 297
+    },
+    {
+      "case_id": "database-5",
+      "entire_http_body_json_tokens": 890,
+      "request_bytes": 3729,
+      "response_format_json_tokens": 237,
+      "system_content_tokens": 203,
+      "user_content_tokens": 351
+    },
+    {
+      "case_id": "database-6",
+      "entire_http_body_json_tokens": 943,
+      "request_bytes": 3912,
+      "response_format_json_tokens": 237,
+      "system_content_tokens": 203,
+      "user_content_tokens": 407
+    }
+  ],
+  "model_calls": 0,
+  "oracle_access": false,
+  "provider_prompt_token_count_verified": false,
+  "rank_sha256": "446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d",
+  "status": "public-input-components-encoded-offline",
+  "tokenizer_release": "0.14.0",
+  "untrusted_delimiters_encoded_as_ordinary_text": true,
+  "source_commit": "2d38b07ef359f1d5baf1decf36924882726b7804",
+  "workflow_run": 46369106423,
+  "job_id": 141681577793
+}
