@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
-  "source_commit": "3922002fe1191de7daee5d5dd9e82fd54983de4c",
-  "source_bundle_sha256": "8442d6650af68e1653d2ded3b39a444ca3ec2affec29f4700926a3ef2b974e4f",
+  "source_commit": "7c23ca5d43153a1068c46a216228d6019a53d943",
+  "source_bundle_sha256": "a10272aa43efc8bee43c69b9fa79585da86309f1fa1de598ff5f335955d7c78b",
   "validated_stages": [
     {
       "commit": "d1dfdc077c008d1adde85e75d01d0be957c1f952",
@@ -29,9 +29,16 @@
       "all_seven_jobs": "success",
       "general_tests": 1241,
       "isolated_code_repair_tests": 34
+    },
+    {
+      "commit": "7c23ca5d43153a1068c46a216228d6019a53d943",
+      "workflow_run": 46387121721,
+      "all_seven_jobs": "success",
+      "general_tests": 1252,
+      "isolated_code_repair_tests": 34
     }
   ],
-  "offline_affected_suites_tests": 132,
+  "offline_affected_suites_tests": 143,
   "token_measurement_workflow": 46369106423,
   "token_measurement_job": 141681577793,
   "configured_account_limits_per_model": {
@@ -66,8 +73,8 @@
   "catalogue_verified_maintainer_repairs": 53,
   "catalogue_remaining": 47,
   "blocked_conditions": [
-    "Saved effective organization/project model permissions and current quota reconciliation.",
-    "Provider full-input serializer commitment or an approved admissible calibration path; API/encoder tests do not establish it."
+    "Saved effective organization and existing-key project permissions for both GPT-OSS models.",
+    "Current available account quota/usage/reset reconciliation, including other traffic and reporting delay."
   ],
   "acquisition_workflow_disarmed_after_measurement": true,
   "oracle_workflows_remain_disabled": true,
@@ -82,6 +89,21 @@
   },
   "authority_ack_exact_complete_summary_and_types_verified": true,
   "project_quota_inheritance_confirmed_from_owner_screenshot": true,
-  "token_accounting_design_issue": "Exact pre-call prompt count is a local implementation gate, not a documented Groq API prerequisite. Requiring that before the calibration intended to validate it creates a bootstrap dependency. A local encoder/API-body measurement does not validate provider internal serialization.",
-  "safe_resolution_to_prepare": "Separate preflight reservation from authoritative response usage, with a narrowly specified calibration phase after account/remaining-quota gates. Review and offline-validate the changed accounting contract before any real call; do not silently mark the old exact renderer verified."
+  "token_accounting_design_issue": "Resolved for the explicit owner-approved reservation mode: reserve a cap before send and reconcile authoritative response usage; never claim a preflight actual count.",
+  "token_accounting_correction": {
+    "status": "implemented-and-offline-validated",
+    "method": "conservative-reservation-provider-usage-v1",
+    "policy_sha256": "868d605c2e2f8963711424362e4bb076a00c73a048b6e6512d12af0ef1a17ee0",
+    "reserved_input_tokens": 3000,
+    "reserved_output_tokens": 4096,
+    "input_tokens_before_send": null,
+    "actual_usage_source": "validated provider response",
+    "release_unused_token_reservation_only_after_ack": true,
+    "refund_attempts": false,
+    "unknown_or_overflow_usage_holds": true,
+    "shared_rolling_internal_ceiling": 160000,
+    "full_provider_renderer_required_for_this_mode": false
+  },
+  "actual_provider_calibration_performed": false,
+  "persistent_contest_job_started": false
 }
