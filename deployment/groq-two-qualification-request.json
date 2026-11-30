@@ -1,0 +1,15 @@
+{
+  "authorization": "owner-explicit-two-qualification-calls-20261130",
+  "max_calls": 2,
+  "total_ceiling": 182,
+  "automatic_retries": 0,
+  "free_plan_owner_evidence": true,
+  "bundle_sha256": "94a7ecfe06293a7506d1bda52a3e81dab40ecbd5e2941b3762559079fc7d8ab5",
+  "manifest_sha256": "faebe528e7cb76f47299eea39492c40dbc5e30f6c19606017a7e8bd4bd6633ec",
+  "source_sha256": {
+    "operations_groq_qualification.py": "75e3247b04bd9cb3d3ac9176319982ff472698cbd6b20a84330f6bfce7ec49b1",
+    "operations_oracle_groq_presence.py": "8f6b3cf45489f6fb5faea2ce361352b95909c15bbd25bbdd2cbe9284265f0ff3",
+    "operations_oracle_ssh_probe.py": "c8e52cfa711d7502f5fb0512cc06a3b6b9767a5c4176ceadb1bc12d7e8a8aefa",
+    ".github/workflows/groq-two-qualification.yml": "8f76f0772bde0d64ac05dac42804afbb7218ba42e3770a80bbbae601106d60cb"
+  }
+}

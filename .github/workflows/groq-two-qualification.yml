@@ -1,0 +1,41 @@
+name: Owner approved two GPT-OSS qualification calls
+on:
+  push:
+    branches: [filip-guard-development]
+    paths: [deployment/groq-two-qualification-request.json]
+permissions:
+  contents: read
+concurrency:
+  group: filip-guard-oracle-ssh-readonly
+  cancel-in-progress: false
+jobs:
+  qualify-once:
+    if: >-
+      github.repository == 'Ciobanu87/filip-guard' &&
+      github.event.repository.private == false &&
+      github.ref == 'refs/heads/filip-guard-development' &&
+      github.run_attempt == 1 &&
+      github.event.before == '940b2aa6d6e308ee245c7a998953eb6df7ae2e4a' &&
+      github.event.head_commit.message == 'ops: owner-approved two GPT-OSS qualification calls 20261130'
+    environment: filip-guard-oracle
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Existing free CI dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Offline affected contract and negative tests before credentials
+        run: python -m unittest test_ai_comparison_corpus test_oracle_groq_key_entry test_operations_oracle_ssh_probe -q
+      - name: Exactly two authorized qualification slots with existing Oracle key
+        env:
+          FG_OCI_COMPARISON_AUTHORIZED: '1'
+          FG_COMPARISON_TWO_QUALIFICATION_AUTHORIZED: '1'
+          FG_OCI_HOST: ${{ secrets.FG_OCI_HOST }}
+          FG_OCI_HOST_ED25519_SHA256: ${{ secrets.FG_OCI_HOST_ED25519_SHA256 }}
+          FG_OCI_SSH_PRIVATE_KEY: ${{ secrets.FG_OCI_SSH_PRIVATE_KEY }}
+        run: python operations_groq_qualification.py

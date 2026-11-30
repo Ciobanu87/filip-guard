@@ -1101,6 +1101,57 @@ print(json.dumps({'pending':ledger.summary()['unresolved_or_failed'],'blocked':b
         self.exchange.assert_called_once()
 
 
+
+class TwoCallQualificationTests(unittest.TestCase):
+    make_broker=ComparisonBrokerTests.make_broker
+    response=ComparisonBrokerTests.response
+    packet=ComparisonBrokerTests.packet
+    def setUp(self):
+        ComparisonBrokerTests.setUp(self)
+        self.proof.update(qualification_only_approved=True,
+            approval_scope='gpt-oss-two-qualification-calls-within-182',
+            model_permissions_confirmed=False,remaining_quotas_confirmed=False)
+
+    def test_qualification_never_admits_corpus_or_unspecified_case(self):
+        for case in (None,'database-1','calibration-other'):
+            with self.assertRaises(ValueError):self.broker._admit(self.model,self.now,case=case)
+        self.key.assert_not_called()
+
+    def test_qualification_accepts_only_explicit_slot_without_claiming_remaining_quota(self):
+        for name in ('requests_remaining','tokens_remaining_minute','tokens_remaining_day'):
+            self.proof.pop(name,None)
+        self.broker._admit(self.model,self.now,case='calibration')
+        with self.assertRaises(ValueError):self.broker._admit(self.model,self.now,2,case='calibration')
+        self.assertFalse(self.proof['remaining_quotas_confirmed'])
+
+    def test_qualification_still_requires_owner_free_security_expiry_and_accounting(self):
+        for field in ('qualification_only_approved','free_plan_confirmed','oracle_inference_approved',
+                      'synthetic_only','tokenizer_verified','oracle_context_verified'):
+            before=self.proof[field];self.proof[field]=False
+            with self.assertRaises(ValueError):self.broker._admit(self.model,self.now,case='calibration')
+            self.proof[field]=before
+        self.proof['expires_at']=self.now-1
+        with self.assertRaises(ValueError):self.broker._admit(self.model,self.now,case='calibration')
+        self.key.assert_not_called();self.exchange.assert_not_called()
+
+    def test_qualification_reserves_once_and_cannot_replay_or_expand(self):
+        from hashlib import sha256
+        ledger=self.budget.ComparisonLedger(Path(self.temp.name)/'qualification.sqlite',
+            manifest_sha256=self.ledger.manifest,initialize=True)
+        broker=self.budget.ComparisonBroker(ledger,manifest=self.manifest,initial_envelopes=self.envelopes,
+            counter=self.counter,key_provider=self.key,exchange=self.exchange,
+            authorize=lambda model:copy.deepcopy(self.proof),clock=lambda:self.now)
+        packet=broker.calibration_packet(self.model)
+        report=broker.execute(packet,model=self.model,case='calibration',turn=1)
+        broker.acknowledge(report)
+        with self.assertRaises(ValueError):broker.execute(packet,model=self.model,case='calibration',turn=1)
+        with self.assertRaises(ValueError):broker.execute(self.packet(),model=self.model,case=self.case,turn=1)
+        self.assertEqual(ledger.summary()['reserved_calls'],1)
+        self.exchange.assert_called_once()
+
+    # Inherited normal-contest tests are exercised by ComparisonBrokerTests;
+    # their full-contest proofs intentionally do not describe this exception.
+
 class OfflineTokenizerAcquisitionGuards(unittest.TestCase):
     def test_missing_table_never_triggers_network_or_package_acquisition(self):
         import tempfile

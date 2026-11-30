@@ -449,12 +449,28 @@ class ComparisonBroker:
         self.initial['calibration']=review_request(calibration)
         self.key_provider,self.exchange,self.authorize,self.clock=key_provider,exchange,authorize,clock
 
-    def _admit(self,model,now,remaining_calls=1):
+    def _admit(self,model,now,remaining_calls=1,*,case=None):
         proof=self.authorize(model)
         if type(self.counter) is ConservativeInputReservation and (type(proof) is not dict
                 or proof.get('reservation_accounting_approved') is not True
                 or proof.get('accounting_policy_sha256')!=RESERVATION_POLICY_SHA256):
             raise ValueError('Separate approved reservation accounting proof required')
+        qualification=(type(proof) is dict and proof.get('qualification_only_approved') is True)
+        if qualification:
+            # Owner-authorized exception is exactly the two existing read-only
+            # calibration slots. It never asserts unavailable external quota.
+            gates=('free_plan_confirmed','oracle_inference_approved','synthetic_only',
+                   'tokenizer_verified','oracle_context_verified')
+            if (case!='calibration' or remaining_calls!=1 or model not in MODELS
+                    or proof.get('approval_scope')!='gpt-oss-two-qualification-calls-within-182'
+                    or proof.get('model')!=model or proof.get('manifest_sha256')!=self.ledger.manifest
+                    or any(proof.get(g) is not True for g in gates)
+                    or proof.get('model_permissions_confirmed') is not False
+                    or proof.get('remaining_quotas_confirmed') is not False
+                    or type(proof.get('expires_at')) not in (int,float)
+                    or not math.isfinite(proof['expires_at']) or not now<=proof['expires_at']<=now+300):
+                raise ValueError('Separate two-slot qualification approval required')
+            return
         if (type(proof) is not dict or proof.get('model')!=model
                 or proof.get('approval_scope')!='gpt-oss-comparison-182-synthetic-only'
                 or proof.get('manifest_sha256')!=self.ledger.manifest
@@ -521,7 +537,7 @@ class ComparisonBroker:
         if type(packet) is not dict:raise ValueError('Committed packet required')
         packet=dict(packet)  # Body/digests/counts are immutable scalars; detach the caller container.
         remaining_calls=1 if case=='calibration' else CALLS_PER_CASE-turn+1
-        now=self.clock();self._admit(model,now,remaining_calls)
+        now=self.clock();self._admit(model,now,remaining_calls,case=case)
         request,counted=self._packet(packet,model,case)
         if case!='calibration':
             with self.ledger._connection() as db:
@@ -531,7 +547,7 @@ class ComparisonBroker:
         self.ledger.reserve(model,case,turn,packet['request_sha256'],now=now,admitted=True,input_tokens=counted)
         key=None;usage_known=False;message=None;observed_usage=None
         try:
-            self._admit(model,self.clock(),remaining_calls)
+            self._admit(model,self.clock(),remaining_calls,case=case)
             with self.ledger._connection() as db:
                 first=db.execute('SELECT min(started) FROM calls WHERE model=? AND case_id=?',(model,case)).fetchone()[0]
             call_timeout=min(CALL_DEADLINE_SECONDS,CASE_DEADLINE_SECONDS-(self.clock()-first))
@@ -541,7 +557,7 @@ class ComparisonBroker:
             result=self.exchange(packet['body'],key,call_timeout)
             metrics=_execution_metrics(started,result)
             key=None
-            self._admit(model,self.clock(),remaining_calls)
+            self._admit(model,self.clock(),remaining_calls,case=case)
             if self.clock()-first>=CASE_DEADLINE_SECONDS:raise ValueError('Case deadline consumed')
             if type(result) is not dict or result.get('model')!=model:raise ValueError('Provider identity rejected')
             usage=result.get('usage');choices=result.get('choices')
@@ -671,7 +687,7 @@ class ComparisonController:
         due=latest+MINIMUM_REQUEST_GAP_SECONDS
         for _ in range(MINIMUM_REQUEST_GAP_SECONDS+2):
             now=self.clock()
-            self.inspector._admit(model,now,remaining)
+            self.inspector._admit(model,now,remaining,case=case)
             if began is not None and now-began>=CASE_DEADLINE_SECONDS:raise ValueError('Case deadline consumed while pacing')
             if now>=due:return
             if self.pause is None:raise ValueError('Controller pacing wait not configured; no dispatch')
@@ -785,19 +801,19 @@ class ComparisonController:
         import base64,copy,json
         packet=copy.deepcopy(packet)
         remaining=1 if case=='calibration' else CALLS_PER_CASE-turn+1
-        self.inspector._admit(model,self.clock(),remaining)
+        self.inspector._admit(model,self.clock(),remaining,case=case)
         request,counted=self.inspector._packet(packet,model,case)
         self._pace(model,case,remaining)
         wire=self._base('execute')
         self.ledger.reserve(model,case,turn,packet['request_sha256'],now=self.clock(),admitted=True,input_tokens=counted)
         # Any exception after local reservation retains a global hold. Never
         # catch-and-resend; a failed SSH return is not proof of no inference.
-        self.inspector._admit(model,self.clock(),remaining)
+        self.inspector._admit(model,self.clock(),remaining,case=case)
         payload=json.loads(packet['body'])
         transmitted={**packet,'body':base64.b64encode(packet['body']).decode('ascii')}
         report=self.remote({**wire,'packet':transmitted,'token_receipt':self.counter.receipt(payload),
             'model':model,'case_id':case,'turn':turn})
-        self.inspector._admit(model,self.clock(),remaining)
+        self.inspector._admit(model,self.clock(),remaining,case=case)
         return self._retain_and_ack(report,packet,request,model,case,turn)
 
     def recover(self,packet,*,model,case,turn):

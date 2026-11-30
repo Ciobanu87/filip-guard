@@ -67,7 +67,8 @@ def run_pinned_command(remote_command,env=None,runner=None,*,operation="read-onl
             raise ValueError('Bounded source archive required')
     elif operation == 'comparison-lab':
         if (env.get('FG_OCI_COMPARISON_AUTHORIZED')!='1'
-                or env.get('FG_COMPARISON_ACCOUNT_VERIFIED')!='1'
+                or (env.get('FG_COMPARISON_ACCOUNT_VERIFIED')!='1' and
+                    env.get('FG_COMPARISON_TWO_QUALIFICATION_AUTHORIZED')!='1')
                 or env.get('GITHUB_REPOSITORY')!='Ciobanu87/filip-guard'
                 or env.get('GITHUB_REF')!='refs/heads/filip-guard-development'
                 or type(input_data) is not bytes or not 1<=len(input_data)<=3*1024*1024
