@@ -48,5 +48,4 @@ jobs:
           FG_OCI_SSH_PRIVATE_KEY: ${{ secrets.FG_OCI_SSH_PRIVATE_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          comparison_python="$(command -v python)"
-          sudo -n -E "$comparison_python" operations_controlled_comparison.py
+          python operations_controlled_comparison.py --privileged-controller

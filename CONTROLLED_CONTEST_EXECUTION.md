@@ -86,3 +86,17 @@ from function-test passes. Real request/repair/rollback evidence is retained so
 the unchanged complete 30-case rubric can be applied after the run.
 
 No live corpus call is claimed by this document or by the offline mock tests.
+
+## First launch held before inference
+
+Run 46442264487 stopped at the controller entry gate: the hosted runner ignored
+`sudo -E`, so the required approved environment did not reach the interpreter.
+There was no laboratory-ready/SSH/authority/inference phase; the four previously
+confirmed calls remain the only real attempts. The continuation task is paused.
+The corrected launcher transfers only the named controller variables over stdin
+to a fixed privileged Python bootstrap, never through command arguments or a
+generic environment-preservation request. It discards unrelated environment
+variables. Offline tests execute that exact bootstrap with synthetic credentials;
+the isolated CI integration also tests the actual `sudo -n` boundary, with zero
+AI calls. Fix commits do not use the activation prefix and cannot start a model.
+Execution remains stopped under the owner's explicit stop-on-any-incident rule.

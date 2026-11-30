@@ -6,12 +6,13 @@ import unittest
 
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT))
-from test_controlled_comparison import ControlledComparisonTests
+from test_controlled_comparison import ControlledComparisonTests,verify_controller_environment_bridge
 from operations_controlled_comparison import run_case,sandbox_preflight
 
 
 class Integration(ControlledComparisonTests):
     def test_actual_isolation_receipt_ack_common_apply_and_forced_rollback(self):
+        verify_controller_environment_bridge(use_sudo=True)
         sandbox=sandbox_preflight()
         public,hidden,_=self.corpus.load()
         fixture=next(e['fixture'] for e in public['cases'] if e['id']==self.case)

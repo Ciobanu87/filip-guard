@@ -151,3 +151,44 @@ class CheckpointFrameTests(unittest.TestCase):
         frame=json.loads(saved['text']);frame['control']['attempts_consumed']=4
         saved['text']=json.dumps(frame)
         with self.assertRaises(ValueError):Memory('dummy').read()
+
+
+def verify_controller_environment_bridge(*,use_sudo=False):
+    """Execute the exact privilege bootstrap with synthetic secrets, never AI."""
+    import os,subprocess,tempfile
+    from operations_controlled_comparison import privileged_controller_launch,CONTROLLER_ENV
+    environment={name:'test-only-placeholder' for name in CONTROLLER_ENV}
+    environment.update(PATH=os.environ['PATH'],GITHUB_REPOSITORY='Ciobanu87/filip-guard',
+        GITHUB_REF='refs/heads/filip-guard-development',GITHUB_RUN_ATTEMPT='1',
+        FG_OCI_COMPARISON_AUTHORIZED='1',FG_COMPARISON_CONTROLLED_BATCHES_AUTHORIZED='1',
+        GITHUB_TOKEN='test-only-secret-not-an-argument',UNRELATED_SECRET='must-not-cross')
+    with tempfile.TemporaryDirectory() as directory:
+        target=Path(directory)/'harmless.py'
+        target.write_text('import json,os\nassert os.environ["GITHUB_TOKEN"]=="test-only-secret-not-an-argument"\n'
+            'assert os.environ["GITHUB_REF"]=="refs/heads/filip-guard-development"\n'
+            'assert "UNRELATED_SECRET" not in os.environ\n'
+            'print(json.dumps({"status":"controlled-environment-bridge-passed","uid":os.geteuid(),"real_ai_calls":0}))\n')
+        def harmless(command,**kwargs):
+            if '-E' in command or environment['GITHUB_TOKEN'] in str(command):raise AssertionError('Unsafe environment propagation')
+            command=list(command);command[-1]=str(target)
+            if not use_sudo:command=command[2:]
+            result=subprocess.run(command,capture_output=True,**kwargs)
+            if result.returncode:raise AssertionError('Harmless privilege bootstrap failed')
+            observed=json.loads(result.stdout)
+            if use_sudo and observed['uid']!=0:raise AssertionError('Privilege bootstrap did not reach isolated runner root')
+            print(json.dumps(observed),flush=True)
+            return result
+        if privileged_controller_launch(environment=environment,runner=harmless)!=0:
+            raise AssertionError('Controller bootstrap failed')
+
+
+class ControllerEnvironmentTests(unittest.TestCase):
+    def test_exact_bootstrap_preserves_only_selected_environment_without_secret_arguments(self):
+        verify_controller_environment_bridge()
+
+    def test_missing_or_unapproved_environment_stops_before_privilege_transition(self):
+        from operations_controlled_comparison import privileged_controller_launch
+        from unittest.mock import Mock
+        runner=Mock()
+        with self.assertRaises(ValueError):privileged_controller_launch(environment={},runner=runner)
+        runner.assert_not_called()

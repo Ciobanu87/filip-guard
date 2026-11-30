@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import secrets
 import ssl
+import subprocess
 import sys
 import tempfile
 import time
@@ -21,6 +22,35 @@ REPO='Ciobanu87/filip-guard'
 BRANCH='filip-guard-development'
 PROGRESS='reports/ai-comparison-live-progress.json'
 MARKER='deployment/controlled-contest-request.json'
+
+CONTROLLER_ENV=('PATH','LD_LIBRARY_PATH','GITHUB_REPOSITORY','GITHUB_REF','GITHUB_RUN_ID','GITHUB_RUN_ATTEMPT',
+    'FG_OCI_COMPARISON_AUTHORIZED','FG_COMPARISON_CONTROLLED_BATCHES_AUTHORIZED',
+    'FG_OCI_HOST','FG_OCI_HOST_ED25519_SHA256','FG_OCI_SSH_PRIVATE_KEY','GITHUB_TOKEN')
+PRIVILEGED_BOOTSTRAP='''import json,os,sys
+environment=json.load(sys.stdin)
+allowed='''+repr(CONTROLLER_ENV)+'''
+if type(environment) is not dict or set(environment)-set(allowed) or any(type(v) is not str for v in environment.values()):
+    raise SystemExit("Controller environment rejected")
+os.execve(sys.executable,[sys.executable,sys.argv[1]],environment)
+'''
+
+
+def privileged_controller_launch(*,environment=None,runner=None):
+    """Explicit whitelist via stdin; no sudo -E or secrets in command arguments."""
+    source=os.environ if environment is None else environment
+    selected={name:source[name] for name in CONTROLLER_ENV if name in source}
+    required=set(CONTROLLER_ENV)-{'LD_LIBRARY_PATH'}
+    if required-set(selected) or any(not selected[k] for k in required):
+        raise ValueError('Complete controller environment required before privilege transition')
+    if (selected['GITHUB_REPOSITORY']!=REPO or selected['GITHUB_REF']!='refs/heads/'+BRANCH
+            or selected['GITHUB_RUN_ATTEMPT']!='1'
+            or selected['FG_OCI_COMPARISON_AUTHORIZED']!='1'
+            or selected['FG_COMPARISON_CONTROLLED_BATCHES_AUTHORIZED']!='1'):
+        raise ValueError('Approved development controller environment required')
+    execute=subprocess.run if runner is None else runner
+    result=execute(['sudo','-n',sys.executable,'-c',PRIVILEGED_BOOTSTRAP,str(ROOT/'operations_controlled_comparison.py')],
+        input=json.dumps(selected),text=True)
+    return result.returncode
 
 
 def digest(value):
@@ -297,7 +327,11 @@ def run():
 
 
 if __name__=='__main__':
-    try:run()
+    try:
+        if sys.argv[1:]==['--privileged-controller']:
+            raise SystemExit(privileged_controller_launch())
+        if sys.argv[1:]:raise ValueError('Unknown controller invocation')
+        run()
     except Exception:
         print('{"status":"controlled-contest-not-started","automatic_retries":0}',flush=True)
         raise SystemExit(1)
