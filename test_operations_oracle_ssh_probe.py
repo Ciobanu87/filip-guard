@@ -18,6 +18,36 @@ class OracleSSHPreflightTests(unittest.TestCase):
         self.scan='8.8.8.8 ssh-ed25519 '+self.public+'\n'
     def test_matching_host_key_is_pinned_without_trusting_scan_hostname(self):
         self.assertEqual(pinned_known_host('8.8.8.8',self.fp,self.scan),'8.8.8.8 ssh-ed25519 '+self.public+'\n')
+
+    def test_comparison_scope_requires_account_owner_branch_and_bounded_payload_before_ssh(self):
+        from operations_oracle_ssh_probe import run_pinned_command
+        from unittest.mock import Mock
+        env={**self.env,'FG_OCI_COMPARISON_AUTHORIZED':'1','FG_COMPARISON_ACCOUNT_VERIFIED':'1',
+            'GITHUB_REF':'refs/heads/filip-guard-development','GITHUB_REPOSITORY':'Ciobanu87/filip-guard'}
+        runner=Mock()
+        for field,value in [('FG_OCI_COMPARISON_AUTHORIZED','0'),('FG_COMPARISON_ACCOUNT_VERIFIED','0'),
+                            ('GITHUB_REF','refs/heads/main'),('GITHUB_REPOSITORY','other/repo')]:
+            with self.subTest(field=field),self.assertRaises(ValueError):
+                run_pinned_command('reviewed-command',{**env,field:value},runner,operation='comparison-lab',input_data=b'{}',timeout=100)
+        for payload in (None,b'',b'x'*(3*1024*1024+1)):
+            with self.assertRaises(ValueError):run_pinned_command('reviewed-command',env,runner,
+                operation='comparison-lab',input_data=payload,timeout=100)
+        runner.assert_not_called()
+
+    def test_comparison_uses_pinned_single_attempt_transport_and_does_not_truncate_reviewed_reply(self):
+        from operations_oracle_ssh_probe import run_pinned_command
+        env={**self.env,'FG_OCI_COMPARISON_AUTHORIZED':'1','FG_COMPARISON_ACCOUNT_VERIFIED':'1',
+            'GITHUB_REF':'refs/heads/filip-guard-development','GITHUB_REPOSITORY':'Ciobanu87/filip-guard'}
+        calls=[]
+        def runner(args,**kwargs):
+            calls.append(args)
+            if args[0]=='ssh-keyscan':return SimpleNamespace(returncode=0,stdout=self.scan)
+            self.assertEqual(kwargs['input'],b'{"synthetic":true}');self.assertEqual(kwargs['timeout'],100)
+            self.assertIn('ConnectionAttempts=1',args);self.assertIn('StrictHostKeyChecking=yes',args)
+            return SimpleNamespace(returncode=0,stdout=b'x'*8192)
+        result=run_pinned_command('reviewed-command',env,runner,operation='comparison-lab',
+            input_data=b'{"synthetic":true}',timeout=100)
+        self.assertEqual(len(result),8192);self.assertEqual(len(calls),2)
     def test_mismatch_blocks_before_authentication(self):
         calls=[]
         def runner(args,**kwargs):

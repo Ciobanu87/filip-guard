@@ -76,6 +76,9 @@ class ComparisonLedger:
                     turn INTEGER NOT NULL,digest TEXT NOT NULL,started REAL NOT NULL,
                     state TEXT NOT NULL,input_tokens INTEGER,output_tokens INTEGER,
                     response_digest TEXT, PRIMARY KEY(model,case_id,turn), UNIQUE(model,digest))''')
+                db.execute('''CREATE TABLE response_store (model TEXT NOT NULL,case_id TEXT NOT NULL,
+                    turn INTEGER NOT NULL,body TEXT NOT NULL,body_digest TEXT NOT NULL,
+                    PRIMARY KEY(model,case_id,turn))''')
         with self._connection() as db:
             self._validate(db)
 
@@ -104,6 +107,7 @@ class ComparisonLedger:
         if db.execute('SELECT manifest FROM binding').fetchall()!=[(self.manifest,)]:
             raise ValueError('Different or missing corpus history')
         db.execute('SELECT response_digest FROM calls LIMIT 0')  # Legacy schema must hold before any send.
+        db.execute('SELECT body,body_digest FROM response_store LIMIT 0')
         rows=db.execute('SELECT model,case_id,turn,digest,started,state,input_tokens,output_tokens FROM calls').fetchall()
         if len(rows)>OWNER_CONDITIONAL_CALL_CEILING:raise ValueError('Budget history invalid')
         import re
@@ -208,6 +212,47 @@ class ComparisonLedger:
             changed=db.execute("""UPDATE calls SET state='complete' WHERE model=? AND case_id=? AND turn=?
                 AND state='received' AND response_digest=?""",(model,case,turn,response_digest)).rowcount
             if changed!=1:raise ValueError('Response acknowledgment binding rejected')
+
+    def retain_response(self,report):
+        """Persist the broker's sanitized receipt before it leaves the authority.
+
+        A dropped SSH reply can be recovered without repeating inference. This
+        cannot store an unreserved receipt or overwrite a different response.
+        """
+        import hashlib,json
+        if (type(report) is not dict or report.get('status')!='received-awaiting-client-ack'
+                or report.get('writes_authorized') is not False):
+            raise ValueError('Bound read-only broker receipt required')
+        model,case,turn=report.get('model'),report.get('case_id'),report.get('turn')
+        if model not in MODELS or not self._slot(case,turn):raise ValueError('Receipt slot rejected')
+        body=json.dumps(report,sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False)
+        if len(body.encode())>65536:raise ValueError('Receipt size rejected')
+        digest=hashlib.sha256(body.encode()).hexdigest()
+        with self._connection() as db:
+            db.execute('BEGIN IMMEDIATE');self._validate(db)
+            row=db.execute('SELECT state,response_digest FROM calls WHERE model=? AND case_id=? AND turn=?',
+                (model,case,turn)).fetchone()
+            if not row or row[0] not in ('received','complete') or row[1]!=report.get('response_sha256'):
+                raise ValueError('Receipt not bound to retained authority history')
+            old=db.execute('SELECT body,body_digest FROM response_store WHERE model=? AND case_id=? AND turn=?',
+                (model,case,turn)).fetchone()
+            if old is not None and old!=(body,digest):raise ValueError('Different receipt already retained')
+            if old is None:db.execute('INSERT INTO response_store VALUES (?,?,?,?,?)',(model,case,turn,body,digest))
+        return report['response_sha256']
+
+    def recover_response(self,model,case,turn):
+        import hashlib,json
+        if model not in MODELS or not self._slot(case,turn):raise ValueError('Receipt slot rejected')
+        with self._connection() as db:
+            self._validate(db)
+            row=db.execute('SELECT body,body_digest,response_digest FROM response_store JOIN calls USING(model,case_id,turn) '
+                'WHERE model=? AND case_id=? AND turn=?',(model,case,turn)).fetchone()
+        if row is None:raise ValueError('No retained response; never re-infer an uncertain send')
+        body,digest,binding=row
+        if hashlib.sha256(body.encode()).hexdigest()!=digest:raise ValueError('Receipt integrity rejected')
+        report=json.loads(body)
+        if report.get('response_sha256')!=binding:raise ValueError('Receipt binding rejected')
+        return report
 
 
 class InputTokenCounter:

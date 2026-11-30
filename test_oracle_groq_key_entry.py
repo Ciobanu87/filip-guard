@@ -164,4 +164,92 @@ print(json.dumps({'broker_available':hasattr(runtime,'ComparisonBroker'),'networ
         with self.assertRaises(ValueError):operation.load_comparison_bundle(changed,expected_sha256=digest,trusted_source_approved=True)
 
 
+class ComparisonDispatchPreparationTests(unittest.TestCase):
+    def prepare(self,action='status',admission=None):
+        import operations_oracle_groq_presence as op
+        bundle,digest=op.comparison_source_bundle(Path(__file__).parent)
+        data={'action':action}
+        return op.prepare_comparison_dispatch(bundle,data,expected_bundle_sha256=digest,
+            expected_manifest_sha256='a'*64,expected_envelopes_sha256='b'*64,
+            expected_renderer_sha256='c'*64,admission=admission or {})
+
+    def test_preparation_only_compiles_source_with_fixed_paths_and_no_io(self):
+        import json,shlex,socket
+        import operations_oracle_groq_presence as op
+        with patch.object(socket,'create_connection') as network,patch.object(op,'run_pinned_command') as ssh:
+            command,payload=self.prepare()
+        network.assert_not_called();ssh.assert_not_called()
+        parts=shlex.split(command)
+        self.assertEqual(parts[:7],['sudo','-n','--','/usr/bin/python3','-I','-B','-c'])
+        self.assertIn("/etc/filip-guard/secrets/groq-api-key",parts[-1])
+        self.assertIn("/srv/filip-guard/state/ai-comparison-20261129.sqlite",parts[-1])
+        self.assertEqual(set(json.loads(payload)),{'bundle','request','admission'})
+        compile(parts[-1],'<reviewed-dispatch>','exec')
+        import re
+        self.assertFalse(bool(re.search(r'gsk_[A-Za-z0-9_-]{20,}',payload.decode())))
+
+    def test_changed_bundle_and_unpinned_profile_refused_before_ssh(self):
+        import operations_oracle_groq_presence as op
+        bundle,digest=op.comparison_source_bundle(Path(__file__).parent)
+        with self.assertRaises(ValueError):op.prepare_comparison_dispatch(bundle,{},expected_bundle_sha256='f'*64,
+            expected_manifest_sha256='a'*64,expected_envelopes_sha256='b'*64,
+            expected_renderer_sha256='c'*64,admission={})
+        with self.assertRaises(ValueError):op.prepare_comparison_dispatch(bundle,{},expected_bundle_sha256=digest,
+            expected_manifest_sha256='a'*64,expected_envelopes_sha256='b'*64,
+            expected_renderer_sha256=None,admission={})
+
+    def launch(self,action,proof):
+        import io,json,shlex,stat
+        from types import SimpleNamespace
+        command,payload=self.prepare(action,proof)
+        namespace={};source=shlex.split(command)[-1].rsplit('\ntry:main()',1)[0]
+        exec(compile(source,'<offline-launcher>','exec'),namespace)
+        events=[];result={}
+        def operation(*args,**kwargs):
+            self.assertEqual(events,['groups','gid','uid'])
+            if action=='execute':result['credential']=kwargs['key_provider']()
+            return {'status':'offline-launcher-contract','key_exported':False}
+        key='gsk_'+'a'*30
+        with patch('sys.stdin',SimpleNamespace(buffer=io.BytesIO(payload))),patch('sys.stdout',io.StringIO()),\
+             patch('os.geteuid',return_value=0),patch('pwd.getpwnam',return_value=SimpleNamespace(pw_uid=1234,pw_gid=1234)),\
+             patch('signal.alarm'),patch('resource.setrlimit'),patch('os.umask'),\
+             patch('os.setgroups',side_effect=lambda value:events.append('groups')),\
+             patch('os.setgid',side_effect=lambda value:events.append('gid')),\
+             patch('os.setuid',side_effect=lambda value:events.append('uid')),\
+             patch('os.lstat',return_value=SimpleNamespace(st_mode=stat.S_IFDIR|0o755,st_uid=0)),\
+             patch('os.open',return_value=42) as opening,patch('os.close') as closing,\
+             patch('os.fstat',return_value=SimpleNamespace(st_mode=stat.S_IFREG|0o400,st_uid=1234,st_nlink=1,st_size=len(key))),\
+             patch('os.read',side_effect=lambda *args:(self.assertEqual(events,['groups','gid','uid']) or key.encode())) as reading:
+            namespace['load_comparison_bundle']=lambda *a,**k:object()
+            namespace['process_comparison_request']=operation
+            namespace['main']()
+            result.update(opened=opening.call_count,read=reading.call_count,closed=closing.call_count)
+        return result
+
+    def test_status_launcher_drops_privileges_without_opening_or_reading_key(self):
+        result=self.launch('status',{})
+        self.assertEqual((result['opened'],result['read'],result['closed']),(0,0,0))
+
+    def test_execute_launcher_reads_descriptor_only_after_privilege_drop_and_closes_it(self):
+        from importlib.util import spec_from_file_location,module_from_spec
+        spec=spec_from_file_location('offline_dispatch_budget',Path(__file__).parent/'tests/ai_model_evaluation/budget.py')
+        runtime=module_from_spec(spec);spec.loader.exec_module(runtime)
+        proof={k:True for k in runtime.ComparisonBroker.REQUIRED_GATES}
+        proof.update(approval_scope='gpt-oss-comparison-182-synthetic-only',manifest_sha256='a'*64)
+        result=self.launch('execute',proof)
+        self.assertEqual((result['opened'],result['read'],result['closed']),(1,1,1))
+        self.assertEqual(result['credential'],'gsk_'+'a'*30)
+
+    def test_unadmitted_execute_never_reaches_credential_or_network(self):
+        import io,shlex
+        from types import SimpleNamespace
+        command,payload=self.prepare('execute',{})
+        namespace={};exec(compile(shlex.split(command)[-1].rsplit('\ntry:main()',1)[0],'<offline-launcher>','exec'),namespace)
+        with patch('sys.stdin',SimpleNamespace(buffer=io.BytesIO(payload))),patch('os.geteuid',return_value=0),\
+             patch('pwd.getpwnam',return_value=SimpleNamespace(pw_uid=1234,pw_gid=1234)),\
+             patch('signal.alarm'),patch('resource.setrlimit'),patch('os.umask'),patch('os.open') as opening:
+            with self.assertRaisesRegex(ValueError,'admission held'):namespace['main']()
+            opening.assert_not_called()
+
+
 if __name__=='__main__':unittest.main()

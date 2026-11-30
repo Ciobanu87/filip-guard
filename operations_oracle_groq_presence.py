@@ -231,3 +231,159 @@ def load_comparison_bundle(bundle,*,expected_sha256,trusted_source_approved=Fals
         exec(compile(record['source'],module.__file__,'exec'),module.__dict__)
         loaded[record['name']]=module
     return loaded['fg_comparison_budget']
+
+
+COMPARISON_JOURNAL='/srv/filip-guard/state/ai-comparison-20261129.sqlite'
+
+
+def process_comparison_request(runtime,data,*,expected_manifest_sha256,expected_envelopes_sha256,
+        expected_renderer_sha256,journal_path,key_provider,exchange,authorize,clock):
+    """Trusted one-operation authority handler; testable with network denied.
+
+    No shell/model commands or arbitrary paths. Initialization is exclusive;
+    resume never creates or migrates missing history. Recovery/ACK do not infer.
+    """
+    import copy
+    from hashlib import sha256
+    from advisor_provider import strict_json
+    if type(data) is not dict or data.get('protocol')!='filip-guard-comparison-dispatch-v1':
+        raise ValueError('Comparison dispatch contract rejected')
+    common={'protocol','action','expected_reserved_calls','manifest','initial_envelopes'}
+    action=data.get('action')
+    extras={'initialize':set(),'status':set(),'execute':{'packet','model','case_id','turn','token_receipt'},
+        'recover':{'model','case_id','turn'},'ack':{'model','case_id','turn','response_sha256'}}
+    if (action not in extras or set(data)!=common|extras[action]
+            or type(data['expected_reserved_calls']) is not int or not 0<=data['expected_reserved_calls']<=182):
+        raise ValueError('Exact authority operation and history anchor required')
+    def digest(value):return sha256(json.dumps(value,sort_keys=True,ensure_ascii=False,separators=(',',':'),allow_nan=False).encode()).hexdigest()
+    if digest(data['manifest'])!=expected_manifest_sha256 or digest(data['initial_envelopes'])!=expected_envelopes_sha256:
+        raise ValueError('Frozen manifest or original context rejected')
+    if action=='initialize' and data['expected_reserved_calls']!=0:raise ValueError('Exclusive fresh history required')
+    ledger=runtime.ComparisonLedger(journal_path,manifest_sha256=expected_manifest_sha256,initialize=action=='initialize')
+    if ledger.summary()['reserved_calls']!=data['expected_reserved_calls']:
+        raise ValueError('Authority history differs from controller anchor; stop')
+    if action in ('initialize','status'):
+        return {'status':'comparison-authority-'+('initialized' if action=='initialize' else 'observed'),
+            'ledger':ledger.summary(),'inference_calls_this_operation':0,'key_exported':False}
+    model,case,turn=data['model'],data['case_id'],data['turn']
+    if model not in runtime.MODELS or not ledger._slot(case,turn):raise ValueError('Approved comparison slot required')
+    if action in ('recover','ack'):
+        report=ledger.recover_response(model,case,turn)
+        if action=='ack':
+            if data['response_sha256']!=report['response_sha256']:raise ValueError('Bound retained response ACK required')
+            ledger.acknowledge(model,case,turn,data['response_sha256'])
+            return {'status':'comparison-response-acknowledged','ledger':ledger.summary(),
+                'inference_calls_this_operation':0,'key_exported':False}
+        return report
+    import base64
+    packet=copy.deepcopy(data['packet'])
+    if type(packet) is not dict or type(packet.get('body')) is not str or len(packet['body'])>44000:
+        raise ValueError('Bound base64 packet required')
+    packet['body']=base64.b64decode(packet['body'],validate=True)
+    payload=strict_json(packet['body'].decode('utf-8'))
+    counter=runtime.AttestedInputTokenCounter(data['token_receipt'],
+        expected_tokenizer_sha256=runtime.O200K_RANKS_SHA256,
+        expected_renderer_sha256=expected_renderer_sha256,trusted_channel=True)
+    counter(payload)  # Bind the exact message/schema packet before key access.
+    broker=runtime.ComparisonBroker(ledger,manifest=data['manifest'],initial_envelopes=data['initial_envelopes'],
+        counter=counter,key_provider=key_provider,exchange=exchange,authorize=authorize,clock=clock)
+    report=broker.execute(packet,model=model,case=case,turn=turn)
+    ledger.retain_response(report)  # Commit before stdout/SSH can lose the reply.
+    return report
+
+
+def prepare_comparison_dispatch(bundle,data,*,expected_bundle_sha256,expected_manifest_sha256,
+        expected_envelopes_sha256,expected_renderer_sha256,admission):
+    """Prepare memory-only launcher/stdin; never contact Oracle or read a key.
+
+    Hashes/admission are operator inputs, never model-controlled. No caller can
+    select another credential/journal path or supply a transport implementation.
+    Full-provider renderer provenance must be established by the real controller
+    before any live dispatcher is admitted. Offline mocks are not that evidence.
+    """
+    import inspect,re
+    from hashlib import sha256
+    for value in (expected_bundle_sha256,expected_manifest_sha256,expected_envelopes_sha256,expected_renderer_sha256):
+        if type(value) is not str or not re.fullmatch('[a-f0-9]{64}',value):raise ValueError('Pinned source/profile commitments required')
+    encoded=json.dumps(bundle,sort_keys=True,separators=(',',':')).encode()
+    if sha256(encoded).hexdigest()!=expected_bundle_sha256:raise ValueError('Runtime source commitment rejected')
+    profile={'bundle':expected_bundle_sha256,'manifest':expected_manifest_sha256,
+        'envelopes':expected_envelopes_sha256,'renderer':expected_renderer_sha256}
+    payload=json.dumps({'bundle':bundle,'request':data,'admission':admission},sort_keys=True,
+        separators=(',',':'),allow_nan=False).encode()
+    if len(payload)>3*1024*1024:raise ValueError('Bounded authority input required')
+    # Source is trusted and pinned before its non-root in-memory load. The root
+    # launcher opens only a validated descriptor, never reads the secret. Actual
+    # read occurs via key_provider AFTER broker admission and committed reserve.
+    source='import json,os,pwd,re,resource,signal,stat,sys,time\n'
+    source+='COMPARISON_MODULES='+repr(COMPARISON_MODULES)+'\n'
+    source+='COMPARISON_JOURNAL='+repr(COMPARISON_JOURNAL)+'\nPROFILE='+repr(profile)+'\n'
+    source+=inspect.getsource(load_comparison_bundle)+'\n'+inspect.getsource(process_comparison_request)+'\n'
+    source+=r'''
+def main():
+    from hashlib import sha256
+    signal.alarm(85);resource.setrlimit(resource.RLIMIT_CORE,(0,0));os.umask(0o077)
+    if os.geteuid()!=0:raise ValueError('Private fixed launcher required')
+    raw=sys.stdin.buffer.read(3*1024*1024+1)
+    if len(raw)>3*1024*1024:raise ValueError('Input too large')
+    def unique(pairs):
+        result={}
+        for k,v in pairs:
+            if k in result:raise ValueError('Duplicate input rejected')
+            result[k]=v
+        return result
+    body=json.loads(raw,object_pairs_hook=unique)
+    if type(body) is not dict or set(body)!={'bundle','request','admission'}:raise ValueError('Input contract rejected')
+    actual=sha256(json.dumps(body['bundle'],sort_keys=True,separators=(',',':')).encode()).hexdigest()
+    if actual!=PROFILE['bundle']:raise ValueError('Source rejected')
+    user=pwd.getpwnam('filipguard')
+    if user.pw_uid<=0 or user.pw_gid<=0:raise ValueError('Non-root identity required')
+    fd=None
+    try:
+        if body['request'].get('action')=='execute':
+            proof=body['admission']
+            gates=('free_plan_confirmed','model_permissions_confirmed','remaining_quotas_confirmed',
+                'oracle_inference_approved','synthetic_only','tokenizer_verified','oracle_context_verified')
+            if (type(proof) is not dict or any(proof.get(g) is not True for g in gates)
+                    or proof.get('approval_scope')!='gpt-oss-comparison-182-synthetic-only'
+                    or proof.get('manifest_sha256')!=PROFILE['manifest']):
+                raise ValueError('Live admission held before credential descriptor')
+            for path in ('/etc/filip-guard','/etc/filip-guard/secrets'):
+                info=os.lstat(path)
+                if not stat.S_ISDIR(info.st_mode) or info.st_uid!=0 or info.st_mode & 0o022:
+                    raise ValueError('Unsafe credential parent')
+            fd=os.open('/etc/filip-guard/secrets/groq-api-key',os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
+            info=os.fstat(fd)
+            if (not stat.S_ISREG(info.st_mode) or info.st_uid!=user.pw_uid or info.st_mode & 0o077
+                    or info.st_nlink!=1 or not 20<=info.st_size<=256):raise ValueError('Unsafe credential descriptor')
+        os.setgroups([]);os.setgid(user.pw_gid);os.setuid(user.pw_uid)
+        runtime=load_comparison_bundle(body['bundle'],expected_sha256=PROFILE['bundle'],trusted_source_approved=True)
+        def key_provider():
+            if fd is None:raise ValueError('No credential authority')
+            key=os.read(fd,257).decode('ascii')
+            if not re.fullmatch(r'gsk_[A-Za-z0-9_-]{20,200}',key):raise ValueError('Invalid installed key')
+            return key
+        import advisor_groq
+        result=process_comparison_request(runtime,body['request'],expected_manifest_sha256=PROFILE['manifest'],
+            expected_envelopes_sha256=PROFILE['envelopes'],expected_renderer_sha256=PROFILE['renderer'],
+            journal_path=COMPARISON_JOURNAL,key_provider=key_provider,exchange=advisor_groq.comparison_exchange,
+            authorize=lambda model:body['admission'],clock=time.time)
+        print(json.dumps(result,sort_keys=True,separators=(',',':')))
+    finally:
+        if fd is not None:os.close(fd)
+try:main()
+except Exception:
+    print('{"status":"comparison-held","automatic_retry_allowed":false,"key_exported":false}')
+    raise SystemExit(1)
+'''
+    compile(source,'<reviewed-comparison-launcher>','exec')
+    return 'sudo -n -- /usr/bin/python3 -I -B -c '+shlex.quote(source),payload
+
+
+def dispatch_comparison(command,payload,*,env=None,runner=None):
+    """No retry; the new SSH scope requires explicit owner/account gates."""
+    result=run_pinned_command(command,env=env,runner=runner,operation='comparison-lab',input_data=payload,timeout=100)
+    from advisor_provider import strict_json
+    report=strict_json(result)
+    if type(report) is not dict or report.get('key_exported') is True:raise ValueError('Safe authority response required')
+    return report

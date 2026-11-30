@@ -603,6 +603,77 @@ print(json.dumps({'pending':ledger.summary()['unresolved_or_failed'],'blocked':b
         self.key.assert_not_called();self.exchange.assert_not_called()
 
 
+    def authority_request(self,action='status',**extra):
+        return {'protocol':'filip-guard-comparison-dispatch-v1','action':action,
+            'expected_reserved_calls':2,'manifest':copy.deepcopy(self.manifest),
+            'initial_envelopes':copy.deepcopy(self.envelopes),**extra}
+
+    def authority(self,data):
+        import operations_oracle_groq_presence as op
+        from hashlib import sha256
+        digest=sha256(json.dumps(self.envelopes,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
+        return op.process_comparison_request(self.budget,data,expected_manifest_sha256=self.ledger.manifest,
+            expected_envelopes_sha256=digest,expected_renderer_sha256='b'*64,journal_path=self.ledger.path,
+            key_provider=self.key,exchange=self.exchange,authorize=lambda model:self.proof,clock=lambda:self.now)
+
+    def authority_packet(self):
+        import base64
+        self.counter.tokenizer_sha256=self.budget.O200K_RANKS_SHA256
+        packet=self.packet();receipt=self.counter.receipt(json.loads(packet['body']))
+        packet['body']=base64.b64encode(packet['body']).decode('ascii')
+        return self.authority_request('execute',packet=packet,token_receipt=receipt,
+            model=self.model,case_id=self.case,turn=1)
+
+    def test_authority_lost_delivery_recovers_durable_reply_without_key_or_reinference(self):
+        from unittest.mock import Mock
+        original=self.key
+        def reserved_key():
+            self.assertEqual(self.ledger.summary()['reserved_calls'],3)
+            self.assertEqual(self.ledger.summary()['unresolved_or_failed'],1)
+            return original()
+        self.key=Mock(side_effect=reserved_key)
+        report=self.authority(self.authority_packet())  # Pretend SSH loses this reply.
+        self.assertEqual(self.ledger.summary()['unresolved_or_failed'],1)
+        self.key.reset_mock();self.exchange.reset_mock()
+        recovered=self.authority(self.authority_request('recover',expected_reserved_calls=3,
+            model=self.model,case_id=self.case,turn=1))
+        self.assertEqual(recovered,report)
+        ack=self.authority_request('ack',expected_reserved_calls=3,model=self.model,case_id=self.case,turn=1,
+            response_sha256=recovered['response_sha256'])
+        self.authority(ack);self.authority(ack)
+        self.key.assert_not_called();self.exchange.assert_not_called()
+        self.assertEqual(self.ledger.summary()['reserved_calls'],3)
+        self.assertEqual(self.ledger.summary()['unresolved_or_failed'],0)
+
+    def test_authority_changed_context_anchor_or_extra_operation_blocks_before_send(self):
+        cases=[self.authority_request(expected_reserved_calls=0),self.authority_request('shell'),
+            self.authority_request(path='/different/journal')]
+        altered=self.authority_packet();altered['initial_envelopes'][self.case]['request']['observations'][0]['text']='changed'
+        cases.append(altered)
+        for data in cases:
+            with self.subTest(action=data['action']),self.assertRaises(ValueError):self.authority(data)
+        self.key.assert_not_called();self.exchange.assert_not_called()
+
+    def test_missing_resume_history_does_not_recreate_and_initialize_is_exclusive(self):
+        self.ledger.path.unlink()
+        with self.assertRaises(FileNotFoundError):self.authority(self.authority_request())
+        self.assertFalse(self.ledger.path.exists())
+        result=self.authority(self.authority_request('initialize',expected_reserved_calls=0))
+        self.assertEqual(result['ledger']['reserved_calls'],0)
+        with self.assertRaises(FileExistsError):self.authority(self.authority_request('initialize',expected_reserved_calls=0))
+        self.key.assert_not_called();self.exchange.assert_not_called()
+
+    def test_authority_receipt_tampering_wrong_ack_and_unknown_receipt_hold(self):
+        report=self.authority(self.authority_packet())
+        with self.assertRaises(ValueError):self.authority(self.authority_request('ack',expected_reserved_calls=3,
+            model=self.model,case_id=self.case,turn=1,response_sha256='f'*64))
+        with self.assertRaises(ValueError):self.ledger.recover_response(self.model,self.case,2)
+        with self.ledger._connection() as db:db.execute("UPDATE response_store SET body=body||' '")
+        with self.assertRaises(ValueError):self.ledger.recover_response(self.model,self.case,1)
+        self.assertEqual(self.ledger.summary()['unresolved_or_failed'],1)
+        self.exchange.assert_called_once()
+
+
 class OfflineTokenizerAcquisitionGuards(unittest.TestCase):
     def test_missing_table_never_triggers_network_or_package_acquisition(self):
         import tempfile

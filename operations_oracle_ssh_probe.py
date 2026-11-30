@@ -65,6 +65,14 @@ def run_pinned_command(remote_command,env=None,runner=None,*,operation="read-onl
             raise ValueError('Explicit host setup authorization required')
         if input_data is not None and (type(input_data) is not bytes or len(input_data) > 16 * 1024 * 1024):
             raise ValueError('Bounded source archive required')
+    elif operation == 'comparison-lab':
+        if (env.get('FG_OCI_COMPARISON_AUTHORIZED')!='1'
+                or env.get('FG_COMPARISON_ACCOUNT_VERIFIED')!='1'
+                or env.get('GITHUB_REPOSITORY')!='Ciobanu87/filip-guard'
+                or env.get('GITHUB_REF')!='refs/heads/filip-guard-development'
+                or type(input_data) is not bytes or not 1<=len(input_data)<=3*1024*1024
+                or type(timeout) is not int or not 40<=timeout<=120):
+            raise ValueError('Separately admitted bounded comparison SSH required')
     else:
         raise ValueError('Unreviewed SSH operation')
     host=env['FG_OCI_HOST'];expected=env['FG_OCI_HOST_ED25519_SHA256'];private=env['FG_OCI_SSH_PRIVATE_KEY']
@@ -101,7 +109,7 @@ def run_pinned_command(remote_command,env=None,runner=None,*,operation="read-onl
                 except Exception: pass
                 raise HostSetupError(phase)
             raise ConnectionError('Pinned SSH authentication or read-only check failed')
-        if len(result.stdout)>4096:raise ValueError('Unexpected remote response')
+        if len(result.stdout)>(65536 if operation=='comparison-lab' else 4096):raise ValueError('Unexpected remote response')
         return result.stdout.decode('utf-8') if isinstance(result.stdout, bytes) else result.stdout
 
 

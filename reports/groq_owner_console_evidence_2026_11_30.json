@@ -28,13 +28,15 @@
       "requests_per_minute": 30,
       "requests_per_day": 1000,
       "tokens_per_minute": 8000,
-      "tokens_per_day_visible_in_latest_screenshots": false
+      "tokens_per_day_visible_in_latest_screenshots": false,
+      "tokens_per_day_owner_confirmed": 200000
     },
     "openai/gpt-oss-20b": {
       "requests_per_minute": 30,
       "requests_per_day": 1000,
       "tokens_per_minute": 8000,
-      "tokens_per_day_visible_in_latest_screenshots": false
+      "tokens_per_day_visible_in_latest_screenshots": false,
+      "tokens_per_day_owner_confirmed": 200000
     }
   },
   "current_project_rate_limit_override_ui": "No project limits set",
@@ -61,8 +63,8 @@
   "production_modified": false,
   "next_nonsecret_account_evidence": [
     "Saved organization and existing-key project model restrictions, freshly reopened without changing mode/checkboxes.",
-    "Full quota rows including TPD.",
     "Exact all-projects recent/day usage or export and applicable reset, accounting for delayed usage."
   ],
-  "no_repeated_tests_or_metadata_requests": true
+  "no_repeated_tests_or_metadata_requests": true,
+  "configured_daily_limits_source": "Explicit owner confirmation 2026-11-30; no remaining-balance claim"
 }
