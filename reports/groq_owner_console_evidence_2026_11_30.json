@@ -1,0 +1,68 @@
+{
+  "date": "2026-11-30",
+  "evidence_type": "owner-supplied-phone-console-screenshots",
+  "evidence_hashes": {
+    "billing_free": {
+      "sha256": "284286af9038a586b4526c67b441f8484461ea7d3635d45f2da1443cf66864a7"
+    },
+    "organization_limits": {
+      "sha256": "5e2355da7364c5473a0f4a27339d191f1c63a8130df206f3aa1024a9b732f66e"
+    },
+    "allow_mode_preview": {
+      "sha256": "efcbca0e2127adee5c2e6d6269d7d8ccbb97219227c19933c5d6011f6359dae1"
+    },
+    "block_mode_preview": {
+      "sha256": "d81392be242a3efeba3caed0f2707259a4bc151d029974491c0f0bf150969b30"
+    },
+    "usage_cost": {
+      "sha256": "5b7816a730274c4532d6d8f8ed7be26130d3665c1aaeff5a89b8158b229efb01"
+    },
+    "usage_activity": {
+      "sha256": "a6f36da64bd6ce00eda6327d9b4fb0ac04284d64a80a718ab5278a0267b694c9"
+    }
+  },
+  "free_current_plan_observed": true,
+  "cost_is_projected_not_billed_until_upgrade": true,
+  "configured_limits_visible": {
+    "openai/gpt-oss-120b": {
+      "requests_per_minute": 30,
+      "requests_per_day": 1000,
+      "tokens_per_minute": 8000,
+      "tokens_per_day_visible_in_latest_screenshots": false
+    },
+    "openai/gpt-oss-20b": {
+      "requests_per_minute": 30,
+      "requests_per_day": 1000,
+      "tokens_per_minute": 8000,
+      "tokens_per_day_visible_in_latest_screenshots": false
+    }
+  },
+  "current_project_rate_limit_override_ui": "No project limits set",
+  "organization_permission_evidence": "Two modal previews show opposite allow/block modes, both with no selected models. Persisted mode is not established by these previews.",
+  "project_model_permissions_established": false,
+  "usage_evidence": "All-projects monthly Activity displays Qwen requests/token graphs, no GPT-OSS series visible. Daily exact totals/reset/available allowance are not provided; page warns of up to 15-minute delay.",
+  "confirmed_remaining_daily_tokens": null,
+  "confirmed_remaining_daily_requests": null,
+  "contest_attempts_consumed": 0,
+  "maximum_total_attempts": 182,
+  "additional_thirty_approved": false,
+  "new_oracle_access": false,
+  "new_key_read": false,
+  "new_inference": false,
+  "settings_changed": false,
+  "keys_created": false,
+  "encoding_validated": true,
+  "full_groq_prompt_formatter_verified": false,
+  "hosted_ssh_dispatch_ready": false,
+  "live_contest_ready": false,
+  "winner": null,
+  "budget_lei": 0,
+  "main_modified": false,
+  "production_modified": false,
+  "next_nonsecret_account_evidence": [
+    "Saved organization and existing-key project model restrictions, freshly reopened without changing mode/checkboxes.",
+    "Full quota rows including TPD.",
+    "Exact all-projects recent/day usage or export and applicable reset, accounting for delayed usage."
+  ],
+  "no_repeated_tests_or_metadata_requests": true
+}
