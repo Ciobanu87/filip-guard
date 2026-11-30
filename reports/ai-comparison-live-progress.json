@@ -1,0 +1,17 @@
+{"control":{"status":"starting","attempts_consumed":4,"eligible_after":null,"last_started_sequence":0,"github_run_id":"46444076975","controlled_policy_sha256":"ef3cb0595ced9638cc30464322de190abc2063204331b52c9d66740d67d16421","evaluated_model_cases":0},"data":{
+  "attempts_consumed": 4,
+  "budget_lei": 0,
+  "cases": [],
+  "controlled_policy_sha256": "ef3cb0595ced9638cc30464322de190abc2063204331b52c9d66740d67d16421",
+  "evaluation_calls_per_model": 89,
+  "external_daily_balance_verified": false,
+  "github_run_id": "46444076975",
+  "last_started_sequence": 0,
+  "manifest_sha256": "faebe528e7cb76f47299eea39492c40dbc5e30f6c19606017a7e8bd4bd6633ec",
+  "maximum_attempts": 182,
+  "protocol": "filip-guard-controlled-comparison-v1",
+  "qualitative_review_pending": true,
+  "receipts": [],
+  "status": "starting",
+  "winner": null
+}}
