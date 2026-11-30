@@ -80,5 +80,8 @@
     "provider_fingerprint": "optional bounded hexadecimal fp_ value; secret-like values omitted",
     "known_protocol_failure_metrics_retained": true
   },
-  "authority_ack_exact_complete_summary_and_types_verified": true
+  "authority_ack_exact_complete_summary_and_types_verified": true,
+  "project_quota_inheritance_confirmed_from_owner_screenshot": true,
+  "token_accounting_design_issue": "Exact pre-call prompt count is a local implementation gate, not a documented Groq API prerequisite. Requiring that before the calibration intended to validate it creates a bootstrap dependency. A local encoder/API-body measurement does not validate provider internal serialization.",
+  "safe_resolution_to_prepare": "Separate preflight reservation from authoritative response usage, with a narrowly specified calibration phase after account/remaining-quota gates. Review and offline-validate the changed accounting contract before any real call; do not silently mark the old exact renderer verified."
 }

@@ -66,5 +66,29 @@
     "Exact all-projects recent/day usage or export and applicable reset, accounting for delayed usage."
   ],
   "no_repeated_tests_or_metadata_requests": true,
-  "configured_daily_limits_source": "Explicit owner confirmation 2026-11-30; no remaining-balance claim"
+  "configured_daily_limits_source": "Explicit owner confirmation 2026-11-30; no remaining-balance claim",
+  "additional_owner_evidence": {
+    "project_permission_modal": {
+      "sha256": "bf374093378dead31715aea83ceb828f30a0c97bcf57e9180b2c25c8192233db"
+    },
+    "project_rate_limit_inheritance": {
+      "sha256": "6ce5dfd25cdcf6ee754888043ce42432f4b92a5c689597b68a3dd08ccd3de32c"
+    },
+    "visible_project_list": {
+      "sha256": "5a1eeb3fa391c1b68493111767b508cf39d43e1829c69560e83da2b51378b5ff"
+    }
+  },
+  "project_quota_inheritance_confirmed": true,
+  "project_quota_override_absence_confirmed": true,
+  "project_permission_modal_observation": "Only allow selected; all displayed model checkboxes empty. This does not establish whether the default/unconfigured empty state is an active deny rule or an unrestricted state; do not infer the effective policy.",
+  "visible_project_list_observation": "One default project visible. No credential material inspected or published.",
+  "remaining_account_evidence_needed": [
+    "Effective saved model access for both GPT-OSS candidates at organization and existing-key project, including the meaning of the empty permission configuration.",
+    "Exact recent/day aggregate request/token usage and applicable reset, including other organization traffic and the displayed usage reporting delay."
+  ],
+  "not_needed_again": [
+    "Free Billing screenshot",
+    "Configured 30 RPM/1000 RPD/8000 TPM/200000 TPD limits",
+    "Project absence of custom rate-limit overrides"
+  ]
 }
