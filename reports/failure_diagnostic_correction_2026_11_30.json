@@ -12,5 +12,10 @@
   "production_changed": false,
   "main_changed": false,
   "paid_services_enabled": false,
-  "diagnostic_tests_passed": 8
+  "diagnostic_tests_passed": 8,
+  "validated_source_commit": "4da73f0ecb2d1fb44a016ef38b2bdafea3167857",
+  "ci_run": 46410258057,
+  "ci_jobs_succeeded": 7,
+  "general_tests_passed": 1264,
+  "isolated_execution_tests_passed": 34
 }
