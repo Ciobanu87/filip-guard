@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - filip-guard-development
+    paths-ignore:
+      - deployment/controlled-contest-request.json
+      - reports/ai-comparison-live-progress.json
   pull_request:
     branches:
       - main
@@ -76,6 +79,7 @@ jobs:
           sudo -n env PATH="$PATH" FG_POLYGLOT_REQUIRE_PHP=1 "$FG_CODE_PYTHON" tests/code_repair_execution/run.py
           sudo -n env PATH="$PATH" "$FG_CODE_PYTHON" tests/maintenance_100/run.py --require-all-runtimes
           sudo -n env PATH="$PATH" "$FG_CODE_PYTHON" tests/ai_model_evaluation/corpus.py --require-all-runtimes
+          sudo -n env PATH="$PATH" "$FG_CODE_PYTHON" tests/controlled_comparison_execution/run.py
 
   real-wordpress:
     runs-on: ubuntu-latest

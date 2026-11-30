@@ -68,7 +68,8 @@ def run_pinned_command(remote_command,env=None,runner=None,*,operation="read-onl
     elif operation == 'comparison-lab':
         if (env.get('FG_OCI_COMPARISON_AUTHORIZED')!='1'
                 or (env.get('FG_COMPARISON_ACCOUNT_VERIFIED')!='1' and
-                    env.get('FG_COMPARISON_TWO_QUALIFICATION_AUTHORIZED')!='1')
+                    env.get('FG_COMPARISON_TWO_QUALIFICATION_AUTHORIZED')!='1' and
+                    env.get('FG_COMPARISON_CONTROLLED_BATCHES_AUTHORIZED')!='1')
                 or env.get('GITHUB_REPOSITORY')!='Ciobanu87/filip-guard'
                 or env.get('GITHUB_REF')!='refs/heads/filip-guard-development'
                 or type(input_data) is not bytes or not 1<=len(input_data)<=3*1024*1024
@@ -110,7 +111,8 @@ def run_pinned_command(remote_command,env=None,runner=None,*,operation="read-onl
                 except Exception: pass
                 raise HostSetupError(phase)
             raise ConnectionError('Pinned SSH authentication or read-only check failed')
-        if len(result.stdout)>(65536 if operation=='comparison-lab' else 4096):raise ValueError('Unexpected remote response')
+        limit=262144 if operation=='comparison-lab' and env.get('FG_COMPARISON_CONTROLLED_BATCHES_AUTHORIZED')=='1' else 65536 if operation=='comparison-lab' else 4096
+        if len(result.stdout)>limit:raise ValueError('Unexpected remote response')
         return result.stdout.decode('utf-8') if isinstance(result.stdout, bytes) else result.stdout
 
 

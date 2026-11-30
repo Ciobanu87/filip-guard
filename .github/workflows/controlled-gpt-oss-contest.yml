@@ -1,0 +1,52 @@
+name: Owner approved controlled GPT-OSS contest
+on:
+  push:
+    branches: [filip-guard-development]
+    paths: [deployment/controlled-contest-request.json]
+permissions:
+  contents: write
+concurrency:
+  group: filip-guard-oracle-ssh-readonly
+  cancel-in-progress: false
+jobs:
+  controlled-contest:
+    if: >-
+      github.repository == 'Ciobanu87/filip-guard' &&
+      github.event.repository.private == false &&
+      github.actor == 'Ciobanu87' && github.run_attempt == 1 &&
+      startsWith(github.event.head_commit.message, 'ops: run approved controlled GPT-OSS batches')
+    environment: filip-guard-oracle
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - name: Install existing laboratory dependencies on the free CI runner only
+        run: |
+          python -m pip install -r requirements.txt
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends bubblewrap libseccomp2
+      - name: Offline tests of the new batch controller without credentials
+        run: python -m unittest test_controlled_comparison -q
+      - name: Execute admitted synthetic pairs with existing pinned Oracle SSH
+        env:
+          FG_OCI_COMPARISON_AUTHORIZED: '1'
+          FG_COMPARISON_CONTROLLED_BATCHES_AUTHORIZED: '1'
+          FG_OCI_HOST: ${{ secrets.FG_OCI_HOST }}
+          FG_OCI_HOST_ED25519_SHA256: ${{ secrets.FG_OCI_HOST_ED25519_SHA256 }}
+          FG_OCI_SSH_PRIVATE_KEY: ${{ secrets.FG_OCI_SSH_PRIVATE_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          comparison_python="$(command -v python)"
+          sudo -n -E "$comparison_python" operations_controlled_comparison.py

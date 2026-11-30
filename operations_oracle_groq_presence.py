@@ -181,6 +181,7 @@ COMPARISON_MODULES=(
     ('code_investigator','code_investigator.py'),
     ('advisor_groq','advisor_groq.py'),
     ('fg_comparison_budget','tests/ai_model_evaluation/budget.py'),
+    ('fg_controlled_batches','comparison_controlled_batches.py'),
 )
 
 
@@ -252,6 +253,8 @@ def process_comparison_request(runtime,data,*,expected_manifest_sha256,expected_
     common={'protocol','action','expected_reserved_calls','manifest','initial_envelopes'}
     action=data.get('action')
     extras={'initialize':set(),'status':set(),'offline-preflight':set(),'authorize-requalification':set(),
+        'controlled-authorize':set(),'controlled-snapshot':set(),'controlled-claim':{'nonce'},
+        'controlled-finish-model':{'case_id','nonce','model','result'},'controlled-halt':{'nonce'},
         'authorize-final-qualification':set(),'execute':{'packet','model','case_id','turn','token_receipt'},
         'recover':{'model','case_id','turn'},'diagnostic':{'model','case_id','turn'},'ack':{'model','case_id','turn','response_sha256'}}
     if (action not in extras or set(data)!=common|extras[action]
@@ -272,6 +275,26 @@ def process_comparison_request(runtime,data,*,expected_manifest_sha256,expected_
     ledger=runtime.ComparisonLedger(journal_path,manifest_sha256=expected_manifest_sha256,initialize=action=='initialize')
     if ledger.summary()['reserved_calls']!=data['expected_reserved_calls']:
         raise ValueError('Authority history differs from controller anchor; stop')
+    if action.startswith('controlled-'):
+        import fg_controlled_batches as controlled
+        proof=authorize(None)
+        gates=('controlled_batches_approved','unknown_daily_balance_approved','free_plan_confirmed','synthetic_only','oracle_inference_approved')
+        if (type(proof) is not dict or proof.get('approval_scope')!=controlled.SCOPE
+                or proof.get('controlled_policy_sha256')!=controlled.POLICY_SHA256
+                or any(proof.get(k) is not True for k in gates)
+                or type(proof.get('expires_at')) not in (int,float)
+                or not clock()<=proof['expires_at']<=clock()+300):raise ValueError('Explicit controlled batch authorization required')
+        if action=='controlled-authorize':controlled.authorize(ledger,owner_approved=True)
+        if action in ('controlled-authorize','controlled-snapshot'):
+            return {'status':'controlled-authority-snapshot','snapshot':controlled.snapshot(ledger),
+                'inference_calls_this_operation':0,'key_exported':False}
+        if action=='controlled-claim':return {**controlled.claim(ledger,data['nonce'],now=clock()),'key_exported':False}
+        if action=='controlled-finish-model':
+            controlled.finish_model(ledger,data['case_id'],data['nonce'],data['model'],data['result'])
+            return {'status':'controlled-model-recorded','ledger':ledger.summary(),'key_exported':False}
+        if action=='controlled-halt':
+            controlled.halt(ledger,data['nonce'])
+            return {'status':'controlled-incident-held','key_exported':False}
     if action in ('authorize-requalification','authorize-final-qualification'):
         proof=authorize(runtime.MODELS[0])
         scope=runtime.FINAL_APPROVAL_SCOPE if action=='authorize-final-qualification' else runtime.RECOVERY_APPROVAL_SCOPE
@@ -407,9 +430,15 @@ def main():
                 and proof.get('remaining_quotas_confirmed') is False
                 and all(proof.get(g) is True for g in ('free_plan_confirmed','oracle_inference_approved',
                     'synthetic_only','tokenizer_verified','oracle_context_verified')))
+            controlled=(type(proof) is dict and proof.get('approval_scope')=='gpt-oss-controlled-batches-182-unknown-daily-balance'
+                and proof.get('controlled_batches_approved') is True and proof.get('unknown_daily_balance_approved') is True
+                and proof.get('remaining_quotas_confirmed') is False
+                and body['request'].get('case_id') not in ('calibration','calibration-requalification','calibration-final-qualification')
+                and all(proof.get(g) is True for g in ('free_plan_confirmed','oracle_inference_approved','synthetic_only',
+                    'tokenizer_verified','oracle_context_verified')))
             normal=(type(proof) is dict and all(proof.get(g) is True for g in gates)
                 and proof.get('approval_scope')=='gpt-oss-comparison-182-synthetic-only')
-            if (not (qualification or requalification or final_qualification or normal) or proof.get('manifest_sha256')!=PROFILE['manifest']):
+            if (not (qualification or requalification or final_qualification or controlled or normal) or proof.get('manifest_sha256')!=PROFILE['manifest']):
                 raise ValueError('Live admission held before credential descriptor')
             for path in ('/etc/filip-guard','/etc/filip-guard/secrets'):
                 info=os.lstat(path)

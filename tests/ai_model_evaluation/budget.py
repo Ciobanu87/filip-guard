@@ -819,6 +819,10 @@ class ComparisonBroker:
                 or proof.get('reservation_accounting_approved') is not True
                 or proof.get('accounting_policy_sha256')!=RESERVATION_POLICY_SHA256):
             raise ValueError('Separate approved reservation accounting proof required')
+        if type(proof) is dict and proof.get('approval_scope')=='gpt-oss-controlled-batches-182-unknown-daily-balance':
+            from fg_controlled_batches import validate_admission
+            validate_admission(self.ledger,proof,model,case,now,remaining_calls)
+            return
         qualification=(type(proof) is dict and proof.get('qualification_only_approved') is True)
         if qualification:
             # Owner-authorized exception is exactly the two existing read-only
@@ -1045,7 +1049,7 @@ class ComparisonController:
     pinned SSH. Local intent is reserved BEFORE dispatch; uncertain delivery can
     only recover/ACK the retained reply, never issue another completion.
     """
-    def __init__(self,ledger,*,manifest,initial_envelopes,counter,remote,authorize,clock,pause=None):
+    def __init__(self,ledger,*,manifest,initial_envelopes,counter,remote,authorize,clock,pause=None,persist_receipt=None):
         import copy
         if type(counter) not in (InputTokenCounter,ConservativeInputReservation) or not callable(remote) or (pause is not None and not callable(pause)):
             raise ValueError('Trusted CI counter and fixed authority dispatcher required')
@@ -1056,6 +1060,8 @@ class ComparisonController:
             counter=counter,key_provider=forbidden,exchange=forbidden,authorize=authorize,clock=clock)
         self.clock=clock
         self.pause=pause
+        if persist_receipt is not None and not callable(persist_receipt):raise ValueError('Trusted independent receipt persistence required')
+        self.persist_receipt=persist_receipt
 
     def _pace(self,model,case,remaining):
         with self.ledger._connection() as db:
@@ -1144,6 +1150,7 @@ class ComparisonController:
         return copy.deepcopy(report)
 
     def _retain_and_ack(self,report,packet,request,model,case,turn):
+        import copy
         checked=self._validated_receipt(report,packet,request,model,case,turn)
         with self.ledger._connection() as db:
             row=db.execute('SELECT state,digest FROM calls WHERE model=? AND case_id=? AND turn=?',
@@ -1159,6 +1166,8 @@ class ComparisonController:
             # Recovery cannot silently replace the controller's earlier receipt.
             if self.ledger.recover_response(model,case,turn)!=checked:raise ValueError('Controller receipt mismatch')
         else:raise ValueError('Controller uncertainty remains held')
+        if self.persist_receipt is not None and self.persist_receipt(copy.deepcopy(checked),self.ledger)!=checked['response_sha256']:
+            raise ValueError('Independent checkpoint not persisted; do not acknowledge or resend')
         acknowledgment=self.remote({**self._base('ack'),'model':model,'case_id':case,'turn':turn,
             'response_sha256':checked['response_sha256']})
         expected_summary={**self.ledger.summary(),'unresolved_or_failed':self.ledger.terminal_failures()}
