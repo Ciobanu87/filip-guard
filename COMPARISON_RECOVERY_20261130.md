@@ -90,3 +90,61 @@ under `-I`. It checks the default TLS context, pinned public destination, SNI,
 handshake and socket close. No repository module may be supplied accidentally
 by the test runner's working directory. Existing source-only load tests alone
 did not exercise this lazy import and therefore missed the defect.
+
+## Latest explicit approval: one new 120B slot after both charged failures
+
+The owner explicitly approved one further 120B qualification after complete
+offline package validation, followed by the unused first 20B qualification.
+This supersedes only the statement above that a third 120B call is unapproved.
+It does not authorize another retry or removal of either historical attempt.
+
+The new `calibration-final-qualification` slot has its own exact owner scope.
+An additive authorization binds both original failed request digests, the exact
+retained second diagnostic (`invalid_http` at `connect`), the manifest and the
+unchanged equal 89-call policy. Both Oracle failed rows and their unknown usage
+remain unchanged. The existing Cloud Shell controller reconciles its earlier
+reserved row to the retained authority failure and first appends its complete
+old local row/hash to a reconciliation audit. It preserves original local
+timestamps and request identity. No controller file may be recreated for this
+stage. Any further uncertain/failed attempt still blocks all new sends.
+
+Final allocation: 2 charged historical failures + 1 new 120B qualification +
+1 first 20B qualification + 89 + 89 evaluation calls = 182 total. The same
+30 scenarios, two-turn final case, order, scoring and token/time caps remain
+frozen. There is no spare retry or optional stability authorization.
+
+### Exact-runtime offline gate before execution
+
+The same one-command Cloud Shell handoff first runs `offline-preflight` over
+the original-key-pinned SSH connection. On the actual Oracle host it executes
+the exact frozen `/usr/bin/python3 -I -B` launcher, drops to the real filipguard
+identity and loads all ten source modules from the pinned in-memory bundle.
+It does not open the Groq descriptor or the real comparison journal for this
+operation. Real socket creation is forbidden; DNS/TCP/TLS primitives use mocks,
+while the actual request formatting, public IP check, shared deadline, SNI,
+handshake invocation, HTTP framing, strict JSON/schema, usage reconciliation,
+ledger and response/ACK code operate on disposable private synthetic SQLite
+journals and a dummy credential. Test patches are checked to be restored.
+Only after success does real recovery authorization proceed. Each fresh actual
+qualification interpreter also repeats this keyless gate before real history
+access, reservation and key-content read. This is a new exact-interpreter
+dependency check, not repetition of completed billing, monitoring or pilot work.
+
+The result reports actual Python version, architecture and OpenSSL version.
+The controller requires Linux/aarch64, zero real sockets/AI/key reads, no real
+journal access and restored transport primitives. Offline mocks do not certify
+real network reachability, peer certificates, Groq availability or account quota.
+Those facts are not invented. A failed gate halts before a real Oracle reservation
+or credential-content read. The separate persistent controller remains conservative
+on any uncertain SSH dispatch and never automatically releases an intent.
+
+Local validation also executes the unchanged frozen launcher in an empty
+`-I -B` child and checks Python 3.9 syntax for every source module. Only local
+account lookup/privilege transitions are instrumented in that child; exact
+Oracle OS/ARM/user execution remains a required keyless gate in the owner handoff,
+not a falsely claimed local reproduction of Oracle hardware.
+
+After both valid qualification receipts, current external quota evidence is
+still required before corpus exposure. The owner's conditional contest approval
+persists. No new model call, Oracle preflight or successful qualification is
+claimed merely from this implementation or CI validation.

@@ -74,14 +74,15 @@ def ssh_exchange(command,body,*,runner=subprocess.run):
     return result
 
 
-def qualification_proof(runtime,manifest_hash,model,case,*,now):
+def qualification_proof(runtime,manifest_hash,model,case,*,now,final_stage=False):
     return {'model':model,'manifest_sha256':manifest_hash,'expires_at':now+120,
-        'approval_scope':runtime.RECOVERY_APPROVAL_SCOPE if case==runtime.REQUALIFICATION_CASE else 'gpt-oss-two-qualification-calls-within-182',
+        'approval_scope':runtime.FINAL_APPROVAL_SCOPE if case==runtime.FINAL_QUALIFICATION_CASE else runtime.RECOVERY_APPROVAL_SCOPE if case==runtime.REQUALIFICATION_CASE else 'gpt-oss-two-qualification-calls-within-182',
         'qualification_only_approved':True,'free_plan_confirmed':True,
         'model_permissions_confirmed':False,'remaining_quotas_confirmed':False,
         'oracle_inference_approved':True,'synthetic_only':True,'tokenizer_verified':True,
         'oracle_context_verified':True,'reservation_accounting_approved':True,
-        'accounting_policy_sha256':runtime.RESERVATION_POLICY_SHA256}
+        'accounting_policy_sha256':runtime.RESERVATION_POLICY_SHA256,
+        'exact_environment_preflight_required':final_stage}
 
 
 def run_qualifications(payload,state,*,exchange=ssh_exchange,clock=time.time,pause=time.sleep):
@@ -90,12 +91,16 @@ def run_qualifications(payload,state,*,exchange=ssh_exchange,clock=time.time,pau
     if manifest_hash!=payload['manifest_sha256'] or digest(envelopes)!=payload['envelopes_sha256']:
         raise ValueError('Frozen original corpus required')
     state=Path(state);journal=state/'controller.sqlite'
+    stage=payload.get('qualification_stage')
+    final_stage=stage==runtime.FINAL_RECOVERY_POLICY
+    if stage is not None and not final_stage:raise ValueError('Unknown qualification stage')
+    if final_stage and not journal.exists():raise ValueError('Existing controller history is indispensable; never recreate it')
     counter=runtime.ConservativeInputReservation(owner_approved=True)
-    active_case=runtime.REQUALIFICATION_CASE
-    proof=lambda model:qualification_proof(runtime,manifest_hash,model,active_case,now=clock())
+    active_case=runtime.FINAL_QUALIFICATION_CASE if final_stage else runtime.REQUALIFICATION_CASE
+    proof=lambda model:qualification_proof(runtime,manifest_hash,model,active_case,now=clock(),final_stage=final_stage)
     def remote(data):
         admission=qualification_proof(runtime,manifest_hash,data.get('model',runtime.MODELS[0]),
-            data.get('case_id',active_case),now=clock())
+            data.get('case_id',active_case),now=clock(),final_stage=final_stage)
         body=json.dumps({'bundle':payload['bundle'],'request':data,'admission':admission},
             sort_keys=True,separators=(',',':'),allow_nan=False).encode()
         return exchange(payload['remote_command'],body)
@@ -104,10 +109,23 @@ def run_qualifications(payload,state,*,exchange=ssh_exchange,clock=time.time,pau
         expected=ledger.summary()['reserved_calls']
     else:
         ledger=None;expected=1
-    data={'protocol':'filip-guard-comparison-dispatch-v1','action':'authorize-requalification',
+    data={'protocol':'filip-guard-comparison-dispatch-v1','action':'authorize-final-qualification' if final_stage else 'authorize-requalification',
           'expected_reserved_calls':expected,'manifest':manifest,'initial_envelopes':envelopes}
+    if final_stage:
+        checked=remote({**data,'action':'offline-preflight'})
+        if (checked.get('status')!='comparison-offline-preflight-passed'
+                or any(type(checked.get(k)) is not int or checked[k]!=0 for k in ('real_network_calls','real_ai_calls','real_key_reads','inference_calls_this_operation'))
+                or checked.get('authority_journal_accessed') is not False
+                or checked.get('transport_patches_restored') is not True
+                or checked.get('architecture')!='aarch64' or checked.get('os')!='Linux'
+                or checked.get('mock_qualified_models')!=list(runtime.MODELS)):
+            raise ValueError('Exact Oracle environment offline preflight did not pass')
+        print(json.dumps({'status':'oracle-offline-preflight-passed','real_ai_calls':0,'real_key_reads':0,
+            'architecture':checked['architecture'],'python_version':checked['python_version'],
+            'openssl_version':checked['openssl_version']}),flush=True)
     observed=remote(data)
-    if observed.get('status')!='requalification-policy-bound' or observed.get('inference_calls_this_operation')!=0:
+    expected_status='final-qualification-policy-bound' if final_stage else 'requalification-policy-bound'
+    if observed.get('status')!=expected_status or observed.get('inference_calls_this_operation')!=0:
         raise ValueError('Explicit authority bootstrap rejected')
     if ledger is None:
         # Import is transactionally checked and never overwrites an existing file.
@@ -115,13 +133,15 @@ def run_qualifications(payload,state,*,exchange=ssh_exchange,clock=time.time,pau
             raise ValueError('Lost controller history; private recovery required')
         ledger=runtime.ComparisonLedger(journal,manifest_sha256=manifest_hash,initialize=True)
         ledger.import_reconciled_authority(observed['snapshot'])
-    if ledger.terminal_failures()!=1:
+    if final_stage:ledger.import_final_authorization(observed['snapshot'])
+    if ledger.terminal_failures()!=(2 if final_stage else 1):
         raise ValueError('Original failure reconciliation missing')
     controller=runtime.ComparisonController(ledger,manifest=manifest,initial_envelopes=envelopes,
         counter=counter,remote=remote,authorize=proof,clock=clock,pause=pause)
-    for model,case in ((runtime.MODELS[0],runtime.REQUALIFICATION_CASE),(runtime.MODELS[1],'calibration')):
+    for model,case in ((runtime.MODELS[0],runtime.FINAL_QUALIFICATION_CASE if final_stage else runtime.REQUALIFICATION_CASE),(runtime.MODELS[1],'calibration')):
         active_case=case
-        packet=controller.inspector.calibration_packet(model,requalification=case==runtime.REQUALIFICATION_CASE)
+        packet=controller.inspector.calibration_packet(model,requalification=case==runtime.REQUALIFICATION_CASE,
+            final_qualification=case==runtime.FINAL_QUALIFICATION_CASE)
         with ledger._connection() as db:
             row=db.execute('SELECT state,digest FROM calls WHERE model=? AND case_id=? AND turn=1',(model,case)).fetchone()
         try:

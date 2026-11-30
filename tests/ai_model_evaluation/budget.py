@@ -16,6 +16,10 @@ CALL_DEADLINE_SECONDS=60
 MINIMUM_REQUEST_GAP_SECONDS=61
 REQUALIFICATION_CASE='calibration-requalification'
 RECOVERY_APPROVAL_SCOPE='gpt-oss-one-120b-requalification-within-182'
+FINAL_QUALIFICATION_CASE='calibration-final-qualification'
+FINAL_APPROVAL_SCOPE='gpt-oss-final-single-120b-qualification-within-182'
+FINAL_RECOVERY_POLICY='owner-20261130-two-failures-one-final-120b-89-each-v1'
+QUALIFICATION_CASES=('calibration',REQUALIFICATION_CASE,FINAL_QUALIFICATION_CASE)
 EVALUATION_CALLS_PER_MODEL=89
 TWO_TURN_CASE='configuration-security-6'
 RECOVERY_POLICY='owner-20261130-one-120b-requalification-89-each-v1'
@@ -167,7 +171,7 @@ class ComparisonLedger:
     @staticmethod
     def _slot(case,turn):
         groups=('commerce-booking','web-code','database','wordpress-custom','configuration-security')
-        return type(turn) is int and ((case in ('calibration',REQUALIFICATION_CASE) and turn==1) or
+        return type(turn) is int and ((case in QUALIFICATION_CASES and turn==1) or
             (case in {group+'-'+str(i) for group in groups for i in range(1,7)} and 1<=turn<=CALLS_PER_CASE))
 
     def reserve(self,model,case,turn,digest,*,now,admitted=False,input_tokens=None):
@@ -181,16 +185,18 @@ class ComparisonLedger:
             db.execute('BEGIN IMMEDIATE')
             rows=self._validate(db)
             recovery=self._requalification_policy(db,rows)
-            terminal=self._reconciled_failures(db,rows) if recovery else []
+            terminal=self._terminal_failure_rows(db,rows) if recovery else []
             if any(r[5]!='complete' and r not in terminal for r in rows):
                 raise ValueError('Uncertain or failed attempt requires reconciliation')
             if case==REQUALIFICATION_CASE and (not recovery or model!=MODELS[0]):
                 raise ValueError('Exactly one separately approved 120B requalification required')
+            if case==FINAL_QUALIFICATION_CASE and (not self._final_policy(db,rows) or model!=MODELS[0]):
+                raise ValueError('Exactly one final separately approved 120B qualification required')
             if recovery:
                 if case=='calibration' and model==MODELS[0]:
                     raise ValueError('Original 120B slot permanently consumed')
-                evaluation=[r for r in rows if r[0]==model and r[1] not in ('calibration',REQUALIFICATION_CASE)]
-                if case not in ('calibration',REQUALIFICATION_CASE):
+                evaluation=[r for r in rows if r[0]==model and r[1] not in QUALIFICATION_CASES]
+                if case not in QUALIFICATION_CASES:
                     if len(evaluation)>=EVALUATION_CALLS_PER_MODEL or (case==TWO_TURN_CASE and turn>2):
                         raise ValueError('Frozen equal 89-call evaluation ceiling')
             if len(rows)>=OWNER_CONDITIONAL_CALL_CEILING:raise ValueError('Owner ceiling consumed')
@@ -203,7 +209,7 @@ class ComparisonLedger:
             if rows and now-max(r[4] for r in rows)<MINIMUM_REQUEST_GAP_SECONDS:
                 raise ValueError('Global pacing or clock regression hold')
             recent=[r for r in rows if r[4]>now-86400-CALL_DEADLINE_SECONDS]
-            headroom=(2 if recovery and case==TWO_TURN_CASE else CALLS_PER_CASE) if case not in ('calibration',REQUALIFICATION_CASE) and turn==1 else 1
+            headroom=(2 if recovery and case==TWO_TURN_CASE else CALLS_PER_CASE) if case not in QUALIFICATION_CASES and turn==1 else 1
             if sum(self._token_charge(r) for r in recent)+headroom*RESERVED_TOKENS_PER_CALL>160000:
                 raise ValueError('Conservative rolling daily reservation exhausted')
             db.execute('INSERT INTO calls VALUES (?,?,?,?,?,?,?,?,?)',
@@ -356,7 +362,61 @@ class ComparisonLedger:
     def terminal_failures(self):
         with self._connection() as db:
             rows=self._validate(db)
-            return len(self._reconciled_failures(db,rows)) if self._requalification_policy(db,rows) else 0
+            return len(self._terminal_failure_rows(db,rows)) if self._requalification_policy(db,rows) else 0
+
+    def _second_failure(self,db,rows):
+        import json
+        from hashlib import sha256
+        second=[r for r in rows if r[:3]==(MODELS[0],REQUALIFICATION_CASE,1)]
+        if len(second)!=1 or second[0][5:]!=('failed',None,None):
+            raise ValueError('Second 120B attempt must remain failed with unknown usage')
+        receipt=db.execute('SELECT response_digest FROM calls WHERE model=? AND case_id=? AND turn=1',
+            (MODELS[0],REQUALIFICATION_CASE)).fetchone()
+        stored=db.execute('SELECT request_digest,body,body_digest FROM failure_diagnostics '
+            'WHERE model=? AND case_id=? AND turn=1',(MODELS[0],REQUALIFICATION_CASE)).fetchone()
+        if (receipt!=(None,) or stored is None or stored[0]!=second[0][3]
+                or sha256(stored[1].encode()).hexdigest()!=stored[2]
+                or json.loads(stored[1])!={'code':'invalid_http','stage':'connect'}):
+            raise ValueError('Exact retained connect diagnostic required; never invent a failure')
+        return second[0],stored
+
+    @staticmethod
+    def _failure_binding(rows):
+        # Each ledger retains its own dispatch timestamp. Request identity,
+        # state and unknown usage must match across the two persistent journals.
+        return ComparisonLedger._history_digest([r[:4]+r[5:] for r in rows])
+
+    def _final_policy(self,db,rows):
+        if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='final_qualification_authorization'").fetchone():
+            return False
+        if not self._requalification_policy(db,rows):raise ValueError('Earlier owner authorization required')
+        original=self._reconciled_failures(db,rows)
+        second,diagnostic=self._second_failure(db,rows)
+        expected=(FINAL_RECOVERY_POLICY,self._failure_binding(original+[second]),diagnostic[2],self.manifest,89,TWO_TURN_CASE)
+        if db.execute('SELECT * FROM final_qualification_authorization').fetchall()!=[expected]:
+            raise ValueError('Final single-qualification authorization binding rejected')
+        return True
+
+    def _terminal_failure_rows(self,db,rows):
+        original=self._reconciled_failures(db,rows)
+        if self._final_policy(db,rows):return original+[self._second_failure(db,rows)[0]]
+        return original
+
+    def authorize_final_qualification(self,*,owner_approved=False):
+        if owner_approved is not True:raise ValueError('New explicit single-120B approval required')
+        with self._connection() as db:
+            db.execute('BEGIN IMMEDIATE');rows=self._validate(db)
+            if self._final_policy(db,rows):return
+            if not self._requalification_policy(db,rows):raise ValueError('Earlier recovery binding required')
+            original=self._reconciled_failures(db,rows)
+            second,diagnostic=self._second_failure(db,rows)
+            if len(rows)!=2 or set(rows)!=set(original+[second]):
+                raise ValueError('Only the two explicitly accepted failed attempts may be reconciled')
+            db.execute('CREATE TABLE final_qualification_authorization '
+                '(policy TEXT PRIMARY KEY, failures_sha256 TEXT NOT NULL, diagnostic_sha256 TEXT NOT NULL, '
+                'manifest TEXT NOT NULL, evaluation_calls INTEGER NOT NULL, two_turn_case TEXT NOT NULL)')
+            db.execute('INSERT INTO final_qualification_authorization VALUES (?,?,?,?,?,?)',
+                (FINAL_RECOVERY_POLICY,self._failure_binding(original+[second]),diagnostic[2],self.manifest,89,TWO_TURN_CASE))
 
     def case_call_limit(self,case):
         with self._connection() as db:
@@ -368,11 +428,63 @@ class ComparisonLedger:
         with self._connection() as db:
             rows=self._validate(db)
             if not self._requalification_policy(db,rows):raise ValueError('Explicit recovery policy required')
-            if any(r[1] not in ('calibration',REQUALIFICATION_CASE) for r in rows):
+            if any(r[1] not in QUALIFICATION_CASES for r in rows):
                 raise ValueError('Qualification snapshot cannot bootstrap corpus execution')
-            return {'manifest':self.manifest,'calls':db.execute('SELECT * FROM calls ORDER BY started,model').fetchall(),
+            result={'manifest':self.manifest,'calls':db.execute('SELECT * FROM calls ORDER BY started,model').fetchall(),
                 'audit':db.execute('SELECT * FROM failure_reconciliation_audit').fetchall(),
                 'authorization':db.execute('SELECT * FROM requalification_authorization').fetchall()}
+            if self._final_policy(db,rows):
+                result['final_authorization']=db.execute('SELECT * FROM final_qualification_authorization').fetchall()
+                result['second_diagnostic']=list(self._second_failure(db,rows)[1])
+            return result
+
+    def import_final_authorization(self,snapshot):
+        """Reconcile the existing local reservation to retained authority failure.
+
+        Original timestamps/digests stay local. The old local state is retained
+        in an additive audit before its truthful reserved->failed transition.
+        No authority row is changed and no controller history is recreated.
+        """
+        import json
+        if (type(snapshot) is not dict or set(snapshot)!={'manifest','calls','audit','authorization','final_authorization','second_diagnostic'}
+                or snapshot['manifest']!=self.manifest):raise ValueError('Bound final authority snapshot required')
+        remote=[r for r in snapshot['calls'] if tuple(r[:3])==(MODELS[0],REQUALIFICATION_CASE,1)]
+        if len(remote)!=1 or tuple(remote[0][5:])!=('failed',None,None,None):
+            raise ValueError('No known authority failure to reconcile')
+        with self._connection() as db:
+            db.execute('BEGIN IMMEDIATE');rows=self._validate(db)
+            if db.execute('SELECT * FROM failure_reconciliation_audit').fetchall()!=[tuple(r) for r in snapshot['audit']]:
+                raise ValueError('Original controller history differs')
+            if db.execute('SELECT * FROM requalification_authorization').fetchall()!=[tuple(r) for r in snapshot['authorization']]:
+                raise ValueError('Earlier authorization differs')
+            local=db.execute('SELECT * FROM calls WHERE model=? AND case_id=? AND turn=1',
+                (MODELS[0],REQUALIFICATION_CASE)).fetchone()
+            if (local is None or local[:4]!=tuple(remote[0][:4]) or local[5] not in ('reserved','failed')
+                    or local[6:]!=(None,None,None)):
+                raise ValueError('Missing or conflicting retained local intent')
+            if local[5]=='reserved':
+                db.execute('CREATE TABLE IF NOT EXISTS controller_failure_reconciliation '
+                    '(request_digest TEXT PRIMARY KEY, before_state TEXT NOT NULL, before_sha256 TEXT NOT NULL)')
+                before=json.dumps(local,separators=(',',':'),allow_nan=False)
+                from hashlib import sha256
+                db.execute('INSERT INTO controller_failure_reconciliation VALUES (?,?,?)',
+                    (local[3],before,sha256(before.encode()).hexdigest()))
+                db.execute("UPDATE calls SET state='failed' WHERE model=? AND case_id=? AND turn=1 AND state='reserved'",
+                    (MODELS[0],REQUALIFICATION_CASE))
+            stored=db.execute('SELECT request_digest,body,body_digest FROM failure_diagnostics '
+                'WHERE model=? AND case_id=? AND turn=1',(MODELS[0],REQUALIFICATION_CASE)).fetchone()
+            expected=tuple(snapshot['second_diagnostic'])
+            if stored is None:
+                db.execute('INSERT INTO failure_diagnostics VALUES (?,?,?,?,?,?)',
+                    (MODELS[0],REQUALIFICATION_CASE,1)+expected)
+            elif stored!=expected:raise ValueError('Conflicting controller diagnostic')
+            db.execute('CREATE TABLE IF NOT EXISTS final_qualification_authorization '
+                '(policy TEXT PRIMARY KEY, failures_sha256 TEXT NOT NULL, diagnostic_sha256 TEXT NOT NULL, '
+                'manifest TEXT NOT NULL, evaluation_calls INTEGER NOT NULL, two_turn_case TEXT NOT NULL)')
+            existing=db.execute('SELECT * FROM final_qualification_authorization').fetchall()
+            if not existing:db.executemany('INSERT INTO final_qualification_authorization VALUES (?,?,?,?,?,?)',snapshot['final_authorization'])
+            elif existing!=[tuple(r) for r in snapshot['final_authorization']]:raise ValueError('Conflicting final authorization')
+            if not self._final_policy(db,self._validate(db)):raise ValueError('Final authorization invalid')
 
     def import_reconciled_authority(self,snapshot):
         """Only seed an empty new controller from the single historical failure."""
@@ -459,6 +571,85 @@ class ComparisonLedger:
         report=json.loads(body)
         if report.get('response_sha256')!=binding:raise ValueError('Receipt binding rejected')
         return report
+
+
+def offline_runtime_preflight(manifest,initial_envelopes):
+    """Exercise the complete qualified transport in this exact interpreter.
+
+    Only disposable synthetic journals and a dummy credential exist here.
+    All real sockets are denied; DNS, TCP and TLS primitives are mocked, while
+    the reviewed HTTP/schema/usage/ledger path remains the actual bundled code.
+    Patches are unwound before any real authority admission or key access.
+    """
+    import json,os,platform,socket,ssl,sys,tempfile,time
+    from pathlib import Path
+    from unittest.mock import Mock,patch
+    from hashlib import sha256
+    import advisor_groq
+    manifest_hash=sha256(json.dumps(manifest,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
+    original_socket,original_connect,original_context=socket.socket,socket.create_connection,ssl.create_default_context
+    now=[time.time()];active=[FINAL_QUALIFICATION_CASE]
+    def proof(model):
+        return {'model':model,'manifest_sha256':manifest_hash,'expires_at':now[0]+120,
+            'approval_scope':FINAL_APPROVAL_SCOPE if active[0]==FINAL_QUALIFICATION_CASE else 'gpt-oss-two-qualification-calls-within-182',
+            'qualification_only_approved':True,'free_plan_confirmed':True,'exact_environment_preflight_required':True,
+            'model_permissions_confirmed':False,'remaining_quotas_confirmed':False,
+            'oracle_inference_approved':True,'synthetic_only':True,'tokenizer_verified':True,
+            'oracle_context_verified':True,'reservation_accounting_approved':True,
+            'accounting_policy_sha256':RESERVATION_POLICY_SHA256}
+    def deny(*args,**kwargs):raise AssertionError('Real sockets forbidden in offline preflight')
+    with tempfile.TemporaryDirectory(prefix='fg-offline-qualification-') as directory:
+        os.chmod(directory,0o700)
+        ledger=ComparisonLedger(Path(directory)/'synthetic-only.sqlite',manifest_sha256=manifest_hash,initialize=True)
+        ledger.reserve(MODELS[0],'calibration',1,'a'*64,now=now[0]-200,admitted=True,input_tokens=3000)
+        try:ledger.finish(MODELS[0],'calibration',1)
+        except ValueError:pass
+        audit={'attempts_consumed':1,'attempts_refunded':0,'reserved_tokens_retained':7096,
+            'provider_usage_known':False,'historical_cause_known':False,'inference_hold_preserved':True,
+            'qualification_success':False,'owner_approved':True}
+        with ledger._connection() as db:
+            rows=db.execute('SELECT * FROM calls').fetchall()
+            db.execute('CREATE TABLE failure_reconciliation_audit (history_sha256 TEXT PRIMARY KEY,evidence TEXT NOT NULL)')
+            db.execute('INSERT INTO failure_reconciliation_audit VALUES (?,?)',
+                (ledger._history_digest(rows),json.dumps(audit,sort_keys=True)))
+        ledger.authorize_requalification(owner_approved=True)
+        ledger.reserve(MODELS[0],REQUALIFICATION_CASE,1,'b'*64,now=now[0]-100,admitted=True,input_tokens=3000)
+        ledger.fail(MODELS[0],REQUALIFICATION_CASE,1,diagnostic={'code':'invalid_http','stage':'connect'})
+        ledger.authorize_final_qualification(owner_approved=True)
+        broker=ComparisonBroker(ledger,manifest=manifest,initial_envelopes=initial_envelopes,
+            counter=ConservativeInputReservation(owner_approved=True),
+            key_provider=lambda:'gsk_'+'x'*30,exchange=advisor_groq.comparison_exchange,
+            authorize=proof,clock=lambda:now[0])
+        with patch.object(socket,'socket',side_effect=deny) as real_sockets:
+            for model,case in ((MODELS[0],FINAL_QUALIFICATION_CASE),(MODELS[1],'calibration')):
+                active[0]=case
+                tls=Mock();raw=Mock();context=Mock();context.wrap_socket.return_value=tls
+                body=json.dumps({'model':model,'usage':{'prompt_tokens':500,'completion_tokens':100,'total_tokens':600,
+                    'completion_tokens_details':{'reasoning_tokens':80}},'choices':[{'finish_reason':'stop',
+                    'message':{'role':'assistant','content':json.dumps({'status':'abstain','hypotheses':[],
+                        'requested_probes':[],'patches':[]})}}]}).encode()
+                tls.recv.return_value=(b'HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: '
+                    +str(len(body)).encode()+b'\r\n\r\n'+body)
+                addresses=[(socket.AF_INET,socket.SOCK_STREAM,6,'',('8.8.8.8',443))]
+                with patch.object(socket,'getaddrinfo',return_value=addresses),patch.object(socket,'create_connection',return_value=raw) as tcp,patch.object(ssl,'create_default_context',return_value=context) as defaults:
+                    report=broker.execute(broker.calibration_packet(model,final_qualification=case==FINAL_QUALIFICATION_CASE),
+                        model=model,case=case,turn=1)
+                    ledger.retain_response(report);broker.acknowledge(report)
+                    defaults.assert_called_once_with()
+                    if tcp.call_args.args[0]!=('8.8.8.8',443) or context.wrap_socket.call_args.kwargs['server_hostname']!='api.groq.com':
+                        raise ValueError('Offline pinned TLS path failed')
+                    tls.do_handshake.assert_called_once_with();tls.sendall.assert_called_once();tls.close.assert_called_once_with()
+                now[0]+=61
+            if real_sockets.call_count!=0:raise ValueError('Offline boundary violated')
+        if ledger.summary()['reserved_calls']!=4 or ledger.terminal_failures()!=2:
+            raise ValueError('Offline qualification history failed')
+    if socket.socket is not original_socket or socket.create_connection is not original_connect or ssl.create_default_context is not original_context:
+        raise ValueError('Offline test patches leaked into real execution')
+    return {'status':'comparison-offline-preflight-passed','real_network_calls':0,'real_ai_calls':0,
+        'real_key_reads':0,'authority_journal_accessed':False,'real_tls_validated':False,
+        'transport_patches_restored':True,'mock_qualified_models':list(MODELS),
+        'python_version':list(sys.version_info[:3]),'architecture':platform.machine(),
+        'os':platform.system(),'openssl_version':ssl.OPENSSL_VERSION}
 
 
 class InputTokenCounter:
@@ -613,10 +804,17 @@ class ComparisonBroker:
         self.initial['calibration']=review_request(calibration)
         retry=InvestigationRequest(REQUALIFICATION_CASE,calibration.sources,calibration.observations,calibration.probes)
         self.initial[REQUALIFICATION_CASE]=review_request(retry)
+        final=InvestigationRequest(FINAL_QUALIFICATION_CASE,calibration.sources,calibration.observations,calibration.probes)
+        self.initial[FINAL_QUALIFICATION_CASE]=review_request(final)
         self.key_provider,self.exchange,self.authorize,self.clock=key_provider,exchange,authorize,clock
 
     def _admit(self,model,now,remaining_calls=1,*,case=None):
         proof=self.authorize(model)
+        if case==FINAL_QUALIFICATION_CASE and (type(proof) is not dict
+                or proof.get('approval_scope')!=FINAL_APPROVAL_SCOPE
+                or proof.get('qualification_only_approved') is not True
+                or proof.get('exact_environment_preflight_required') is not True):
+            raise ValueError('Final single qualification requires its exact owner scope and preflight')
         if type(self.counter) is ConservativeInputReservation and (type(proof) is not dict
                 or proof.get('reservation_accounting_approved') is not True
                 or proof.get('accounting_policy_sha256')!=RESERVATION_POLICY_SHA256):
@@ -629,8 +827,11 @@ class ComparisonBroker:
                    'tokenizer_verified','oracle_context_verified')
             retry=(case==REQUALIFICATION_CASE and model==MODELS[0]
                    and proof.get('approval_scope')==RECOVERY_APPROVAL_SCOPE)
+            final=(case==FINAL_QUALIFICATION_CASE and model==MODELS[0]
+                   and proof.get('approval_scope')==FINAL_APPROVAL_SCOPE
+                   and proof.get('exact_environment_preflight_required') is True)
             original=(case=='calibration' and proof.get('approval_scope')=='gpt-oss-two-qualification-calls-within-182')
-            if (not (retry or original) or remaining_calls!=1 or model not in MODELS
+            if (not (retry or original or final) or remaining_calls!=1 or model not in MODELS
                     or proof.get('model')!=model or proof.get('manifest_sha256')!=self.ledger.manifest
                     or any(proof.get(g) is not True for g in gates)
                     or proof.get('model_permissions_confirmed') is not False
@@ -704,15 +905,15 @@ class ComparisonBroker:
         from code_investigator import validate_response
         if type(packet) is not dict:raise ValueError('Committed packet required')
         packet=dict(packet)  # Body/digests/counts are immutable scalars; detach the caller container.
-        remaining_calls=1 if case in ('calibration',REQUALIFICATION_CASE) else self.ledger.case_call_limit(case)-turn+1
+        remaining_calls=1 if case in QUALIFICATION_CASES else self.ledger.case_call_limit(case)-turn+1
         self.ledger.diagnostic_storage_ready()  # Hold legacy journals before any new reserve/key read.
         now=self.clock();self._admit(model,now,remaining_calls,case=case)
         request,counted=self._packet(packet,model,case)
-        if case not in ('calibration',REQUALIFICATION_CASE):
+        if case not in QUALIFICATION_CASES:
             with self.ledger._connection() as db:
                 self.ledger._validate(db)
-                calibrated={r[0] for r in db.execute("SELECT model FROM calls WHERE case_id IN (?,?) AND state='complete'",
-                            ('calibration',REQUALIFICATION_CASE))}
+                calibrated={r[0] for r in db.execute("SELECT model FROM calls WHERE case_id IN (?,?,?) AND state='complete'",
+                            QUALIFICATION_CASES)}
             if calibrated!=set(MODELS):raise ValueError('Both calibration receipts required before corpus exposure')
         self.ledger.reserve(model,case,turn,packet['request_sha256'],now=now,admitted=True,input_tokens=counted)
         key=None;usage_known=False;message=None;observed_usage=None
@@ -756,7 +957,7 @@ class ComparisonBroker:
             candidate=strict_json(message['content'])
             # Validate before anything may leave the authority process, including credentials in output.
             checked=validate_response(request,candidate,request_sha256=packet['investigation_sha256'])
-            if case in ('calibration',REQUALIFICATION_CASE) and checked['status']!='abstain':raise ValueError('Calibration must remain read-only')
+            if case in QUALIFICATION_CASES and checked['status']!='abstain':raise ValueError('Calibration must remain read-only')
             from advisor_diagnostics import AdvisorFailure
             quota=AdvisorFailure('ok','provider',quota=result.get('_fg_quota')).diagnostic
             quota={k:v for k,v in quota.items() if k not in ('stage','code')}
@@ -770,7 +971,7 @@ class ComparisonBroker:
                 'token_accounting':accounting,
                 'quota_source':'same-completion-response','writes_authorized':False}
         except Exception as error:
-            if usage_known and case not in ('calibration',REQUALIFICATION_CASE):
+            if usage_known and case not in QUALIFICATION_CASES:
                 # A known completed model response with a bad contract is a
                 # scored failure, not an uncertain send or permission to retry.
                 from code_investigator import CONTRACT_FAILURE_CODES
@@ -814,11 +1015,12 @@ class ComparisonBroker:
         self.ledger.acknowledge(report['model'],report['case_id'],report['turn'],report['response_sha256'])
 
 
-    def calibration_packet(self,model,*,requalification=False):
+    def calibration_packet(self,model,*,requalification=False,final_qualification=False):
         from code_investigator import InvestigationRequest,SourceFile,Evidence
-        if type(requalification) is not bool or (requalification and model!=MODELS[0]):
+        if (type(requalification) is not bool or type(final_qualification) is not bool
+                or (requalification and final_qualification) or ((requalification or final_qualification) and model!=MODELS[0])):
             raise ValueError('Only approved 120B requalification exists')
-        raw=self.initial[REQUALIFICATION_CASE if requalification else 'calibration']['request']
+        raw=self.initial[FINAL_QUALIFICATION_CASE if final_qualification else REQUALIFICATION_CASE if requalification else 'calibration']['request']
         request=InvestigationRequest(raw['target_id'],tuple(SourceFile(s['path'],s['content']) for s in raw['sources']),
             tuple(Evidence(e['evidence_id'],e['kind'],e['text']) for e in raw['observations']),raw['available_probes'])
         return self.reviewed_packet(request,model)
@@ -976,7 +1178,7 @@ class ComparisonController:
     def execute(self,packet,*,model,case,turn):
         import base64,copy,json
         packet=copy.deepcopy(packet)
-        remaining=1 if case in ('calibration',REQUALIFICATION_CASE) else self.ledger.case_call_limit(case)-turn+1
+        remaining=1 if case in QUALIFICATION_CASES else self.ledger.case_call_limit(case)-turn+1
         self.inspector._admit(model,self.clock(),remaining,case=case)
         request,counted=self.inspector._packet(packet,model,case)
         self._pace(model,case,remaining)
@@ -1021,7 +1223,7 @@ class ComparisonLoopExchange:
     """
     def __init__(self,broker,*,model,case,retain_receipt):
         if (type(broker) is not ComparisonBroker or model not in MODELS
-                or case not in broker.initial or case in ('calibration',REQUALIFICATION_CASE) or not callable(retain_receipt)):
+                or case not in broker.initial or case in QUALIFICATION_CASES or not callable(retain_receipt)):
             raise ValueError('Bound frozen broker case and receipt persistence required')
         self.broker,self.model,self.case,self.retain=broker,model,case,retain_receipt
         self.turn=0

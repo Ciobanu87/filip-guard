@@ -24,7 +24,6 @@ def prepare():
     for path,commitment in evaluation['source_sha256'].items():
         if hashlib.sha256((ROOT/path).read_bytes()).hexdigest()!=commitment:
             raise ValueError('Frozen scenario/evaluator/scoring source changed')
-    budget=next(r for r in bundle['modules'] if r['name']=='fg_comparison_budget')
     # The policy constant is obtained from already reviewed source, without an inference factory.
     spec=importlib.util.spec_from_file_location('resume_budget',ROOT/'tests/ai_model_evaluation/budget.py')
     runtime=importlib.util.module_from_spec(spec);spec.loader.exec_module(runtime)
@@ -34,7 +33,7 @@ def prepare():
     return {'bundle':bundle,'bundle_sha256':bundle_hash,'manifest':manifest,
         'manifest_sha256':manifest_hash,'initial_envelopes':envelopes,
         'envelopes_sha256':envelopes_hash,'remote_command':command,
-        'evaluation_plan':evaluation,'authority_journal_reset_allowed':False,
+        'evaluation_plan':evaluation,'qualification_stage':runtime.FINAL_RECOVERY_POLICY,'authority_journal_reset_allowed':False,
         'provider_daily_quota_verified':False,'budget_lei':0}
 
 

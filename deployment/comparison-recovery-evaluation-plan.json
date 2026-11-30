@@ -1,14 +1,14 @@
 {
-  "policy": "owner-20261130-one-120b-requalification-89-each-v1",
+  "policy": "owner-20261130-two-failures-one-final-120b-89-each-v1",
   "models": [
     "openai/gpt-oss-120b",
     "openai/gpt-oss-20b"
   ],
   "cases_per_model": 30,
   "evaluation_calls_per_model": 89,
-  "historical_failed_attempts": 1,
+  "historical_failed_attempts": 2,
   "new_qualification_attempts_maximum": 2,
-  "total_attempts_maximum_for_this_plan": 181,
+  "total_attempts_maximum_for_this_plan": 182,
   "owner_ceiling": 182,
   "spare_slot_authorizes_retry": false,
   "optional_stability_approved": false,
@@ -298,5 +298,7 @@
   "case_deadline_seconds": 240,
   "budget_lei": 0,
   "main_changed": false,
-  "production_changed": false
+  "production_changed": false,
+  "qualification_stage": "final-single-120b-after-two-retained-failures",
+  "exact_oracle_offline_preflight_required": true
 }
