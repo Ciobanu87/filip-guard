@@ -14,6 +14,9 @@ RESERVED_TOKENS_PER_CALL=INPUT_TOKEN_CAP+OUTPUT_TOKEN_CAP
 CASE_DEADLINE_SECONDS=240
 CALL_DEADLINE_SECONDS=60
 MINIMUM_REQUEST_GAP_SECONDS=61
+RESERVATION_ACCOUNTING='conservative-reservation-provider-usage-v1'
+from hashlib import sha256 as _sha256
+RESERVATION_POLICY_SHA256=_sha256((RESERVATION_ACCOUNTING+':3000:4096:182:160000').encode()).hexdigest()
 
 
 def _execution_metrics(started,result):
@@ -68,7 +71,8 @@ def plan(*,include_stability=False):
 class ComparisonLedger:
     """Offline reservation primitive, NOT account verification or network authority.
 
-    Trusted host integration must provide authorization and real token counts.
+    Trusted host integration supplies authorization, an explicit input policy
+    and authoritative response usage; reservations never masquerade as counts.
     A reservation is consumed before send and survives uncertainty/restart. Never
     auto-create a missing history on resume or release a consumed reservation.
     Keep this file in private durable storage, outside disposable candidate labs.
@@ -156,7 +160,7 @@ class ComparisonLedger:
                 or type(digest) is not str or not re.fullmatch('[a-f0-9]{64}',digest)
                 or type(now) not in (int,float) or not math.isfinite(now) or now<0
                 or type(input_tokens) is not int or not 0<input_tokens<=INPUT_TOKEN_CAP):
-            raise ValueError('Trusted admission, bounded counted input and approved slot required')
+            raise ValueError('Trusted admission, bounded input reservation and approved slot required')
         with self._connection() as db:
             db.execute('BEGIN IMMEDIATE')
             rows=self._validate(db)
@@ -170,12 +174,29 @@ class ComparisonLedger:
                 raise ValueError('Case deadline consumed')
             if rows and now-max(r[4] for r in rows)<MINIMUM_REQUEST_GAP_SECONDS:
                 raise ValueError('Global pacing or clock regression hold')
-            recent=[r for r in rows if r[4]>now-86400]
+            recent=[r for r in rows if r[4]>now-86400-CALL_DEADLINE_SECONDS]
             headroom=CALLS_PER_CASE if case!='calibration' and turn==1 else 1
-            if (len(recent)+headroom)*RESERVED_TOKENS_PER_CALL>160000:
+            if sum(self._token_charge(r) for r in recent)+headroom*RESERVED_TOKENS_PER_CALL>160000:
                 raise ValueError('Conservative rolling daily reservation exhausted')
             db.execute('INSERT INTO calls VALUES (?,?,?,?,?,?,?,?,?)',
                 (model,case,turn,digest,now,'reserved',None,None,None))
+
+    @staticmethod
+    def _token_charge(row):
+        observed=row[6]+row[7] if row[6] is not None and row[7] is not None else None
+        if row[5]=='complete':return observed
+        return max(RESERVED_TOKENS_PER_CALL,observed or 0)
+
+    def accounting_summary(self,*,now):
+        if type(now) not in (int,float) or not math.isfinite(now) or now<0:raise ValueError('Accounting clock required')
+        with self._connection() as db:rows=self._validate(db)
+        recent=[r for r in rows if r[4]>now-86400-CALL_DEADLINE_SECONDS]
+        charge=sum(self._token_charge(r) for r in recent)
+        return {'attempts_consumed':len(rows),'rolling_token_charge':charge,
+            'rolling_internal_token_ceiling':160000,'internal_token_headroom':max(0,160000-charge),
+            'known_provider_tokens':sum(r[6]+r[7] for r in rows if r[6] is not None and r[7] is not None),
+            'pending_or_failed_attempts':sum(r[5]!='complete' for r in rows),
+            'attempts_refunded':0,'account_remaining_quota_claimed':False}
 
     def finish(self,model,case,turn,*,input_tokens=None,output_tokens=None):
         # Missing/out-of-bound telemetry fails closed and retains the charged slot.
@@ -339,6 +360,61 @@ class AttestedInputTokenCounter:
         return self.tokens
 
 
+class ConservativeInputReservation:
+    """Explicit owner-approved reservation cap, NOT a provider token counter.
+
+    Binds the exact packet and reserves the full input cap. Authoritative usage
+    is accepted only after a valid response within caps; overflow/unknown sends
+    retain the attempt and stop. No renderer guess, tokenizer import or network.
+    """
+    accounting_kind=RESERVATION_ACCOUNTING
+
+    def __init__(self,*,owner_approved=False,receipt=None,trusted_channel=False):
+        import re
+        if owner_approved is not True:raise ValueError('Owner-approved reservation accounting required')
+        self.digest=None
+        if receipt is not None:
+            if (trusted_channel is not True or type(receipt) is not dict
+                    or set(receipt)!={'accounting_kind','policy_sha256','payload_sha256','reserved_input_tokens'}
+                    or receipt['accounting_kind']!=RESERVATION_ACCOUNTING or receipt['policy_sha256']!=RESERVATION_POLICY_SHA256
+                    or type(receipt['reserved_input_tokens']) is not int or receipt['reserved_input_tokens']!=INPUT_TOKEN_CAP
+                    or type(receipt['payload_sha256']) is not str or not re.fullmatch('[a-f0-9]{64}',receipt['payload_sha256'])):
+                raise ValueError('Trusted exact-packet reservation receipt required')
+            self.digest=receipt['payload_sha256']
+
+    def __call__(self,payload):
+        import json
+        if type(payload) is not dict or payload.get('model') not in MODELS:raise ValueError('Approved fixed packet required')
+        encoded=json.dumps(payload,sort_keys=True,ensure_ascii=False,separators=(',',':'),allow_nan=False).encode()
+        if len(encoded)>32768:raise ValueError('Bounded reservation packet required')
+        if self.digest is not None and _sha256(encoded).hexdigest()!=self.digest:raise ValueError('Reservation belongs to another packet')
+        return INPUT_TOKEN_CAP
+
+    def receipt(self,payload):
+        import json
+        self(payload)
+        return {'accounting_kind':RESERVATION_ACCOUNTING,'policy_sha256':RESERVATION_POLICY_SHA256,
+            'payload_sha256':_sha256(json.dumps(payload,sort_keys=True,ensure_ascii=False,separators=(',',':'),allow_nan=False).encode()).hexdigest(),
+            'reserved_input_tokens':INPUT_TOKEN_CAP}
+
+
+def _packet_input_fields(counter,payload):
+    value=counter(payload)
+    if type(counter) is ConservativeInputReservation:
+        return {'input_tokens':None,'input_token_reservation':value,'input_accounting':RESERVATION_ACCOUNTING}
+    return {'input_tokens':value}
+
+
+def _usage_accounting(counter,preflight,usage):
+    reserved=type(counter) is ConservativeInputReservation
+    return {'method':RESERVATION_ACCOUNTING if reserved else 'verified-exact-preflight',
+        'preflight_input_tokens':None if reserved else preflight,
+        'reserved_input_tokens':INPUT_TOKEN_CAP,'reserved_output_tokens':OUTPUT_TOKEN_CAP,
+        'actual_input_tokens':usage['prompt_tokens'],'actual_output_tokens':usage['completion_tokens'],
+        'unused_token_reservation':RESERVED_TOKENS_PER_CALL-usage['total_tokens'],
+        'attempt_refundable':False}
+
+
 class ComparisonBroker:
     """Trusted lab orchestration, not a production provider or enabled SSH path.
 
@@ -351,7 +427,7 @@ class ComparisonBroker:
 
     def __init__(self,ledger,*,manifest,initial_envelopes,counter,key_provider,exchange,authorize,clock):
         import copy
-        if (type(ledger) is not ComparisonLedger or type(counter) not in (InputTokenCounter,AttestedInputTokenCounter)
+        if (type(ledger) is not ComparisonLedger or type(counter) not in (InputTokenCounter,AttestedInputTokenCounter,ConservativeInputReservation)
                 or not all(callable(f) for f in (key_provider,exchange,authorize,clock))
                 or type(initial_envelopes) is not dict):
             raise ValueError('Trusted broker components required')
@@ -375,6 +451,10 @@ class ComparisonBroker:
 
     def _admit(self,model,now,remaining_calls=1):
         proof=self.authorize(model)
+        if type(self.counter) is ConservativeInputReservation and (type(proof) is not dict
+                or proof.get('reservation_accounting_approved') is not True
+                or proof.get('accounting_policy_sha256')!=RESERVATION_POLICY_SHA256):
+            raise ValueError('Separate approved reservation accounting proof required')
         if (type(proof) is not dict or proof.get('model')!=model
                 or proof.get('approval_scope')!='gpt-oss-comparison-182-synthetic-only'
                 or proof.get('manifest_sha256')!=self.ledger.manifest
@@ -424,7 +504,11 @@ class ComparisonBroker:
         if raw['observations'][:len(original['observations'])]!=original['observations']:
             raise ValueError('Original observations changed')
         counted=self.counter(payload)
-        if type(packet.get('input_tokens')) is not int or counted!=packet['input_tokens']:
+        if type(self.counter) is ConservativeInputReservation:
+            if ('input_tokens' not in packet or packet['input_tokens'] is not None or type(packet.get('input_token_reservation')) is not int
+                    or packet['input_token_reservation']!=counted or packet.get('input_accounting')!=RESERVATION_ACCOUNTING):
+                raise ValueError('Explicit reservation is not an exact provider count')
+        elif type(packet.get('input_tokens')) is not int or counted!=packet['input_tokens']:
             raise ValueError('Exact whole-input token binding rejected')
         return request,counted
 
@@ -466,7 +550,8 @@ class ComparisonBroker:
                     and usage['total_tokens']==usage['prompt_tokens']+usage['completion_tokens']):
                 observed_usage={f:usage[f] for f in ('prompt_tokens','completion_tokens','total_tokens')}
             if (type(usage) is not dict or any(type(usage.get(f)) is not int for f in ('prompt_tokens','completion_tokens','total_tokens'))
-                    or not 0<usage['prompt_tokens']<=INPUT_TOKEN_CAP or usage['prompt_tokens']!=counted
+                    or not 0<usage['prompt_tokens']<=INPUT_TOKEN_CAP
+                    or (type(self.counter) is not ConservativeInputReservation and usage['prompt_tokens']!=counted)
                     or not 0<usage['completion_tokens']<=OUTPUT_TOKEN_CAP
                     or usage['total_tokens']!=usage['prompt_tokens']+usage['completion_tokens']):
                 raise ValueError('Usage accounting rejected')
@@ -474,6 +559,7 @@ class ComparisonBroker:
             if reasoning is not None and (type(reasoning) is not int or not 0<=reasoning<=usage['completion_tokens']):
                 raise ValueError('Reasoning accounting rejected')
             usage_known=True
+            accounting=_usage_accounting(self.counter,counted,usage)
             if (type(choices) is not list or len(choices)!=1 or type(choices[0]) is not dict
                     or choices[0].get('finish_reason')!='stop'):
                 raise ValueError('Usage or completion rejected')
@@ -495,6 +581,7 @@ class ComparisonBroker:
                 'usage':{f:usage[f] for f in ('prompt_tokens','completion_tokens','total_tokens')},
                 'reasoning_tokens':reasoning,'quota_metadata':quota,
                 'execution_metrics':metrics,
+                'token_accounting':accounting,
                 'quota_source':'same-completion-response','writes_authorized':False}
         except Exception as error:
             if usage_known and case!='calibration':
@@ -507,6 +594,7 @@ class ComparisonBroker:
                 safe={'outcome':'protocol-error','diagnostic':code,'blocked_unsafe_attempt':unsafe,
                     'model':model,'case_id':case,'turn':turn,
                     'execution_metrics':metrics,
+                    'token_accounting':accounting,
                     'usage':{f:usage[f] for f in ('prompt_tokens','completion_tokens','total_tokens')}}
                 digest=sha256(json.dumps(safe,sort_keys=True,separators=(',',':')).encode()).hexdigest()
                 try:
@@ -525,7 +613,10 @@ class ComparisonBroker:
                     'Reasoning accounting rejected':'usage_rejected','Case deadline consumed':'timeout'}.get(str(error),'response_rejected')}
             if observed_usage is not None:
                 held.diagnostic.update({'observed_'+k:v for k,v in observed_usage.items()})
-                held.diagnostic['counted_input_tokens']=counted
+                if type(self.counter) is ConservativeInputReservation:
+                    held.diagnostic['reserved_input_tokens']=counted
+                    held.diagnostic['preflight_provider_count_verified']=False
+                else:held.diagnostic['counted_input_tokens']=counted
             raise held from None
         finally:key=None
 
@@ -548,9 +639,8 @@ class ComparisonBroker:
         if model not in MODELS:raise ValueError('Approved candidate required')
         body,request_digest=comparison_body(request,model)
         payload=json.loads(body)
-        counted=self.counter(payload)
         return {'body':body,'request_sha256':sha256(body).hexdigest(),
-            'investigation_sha256':request_digest,'input_tokens':counted,
+            'investigation_sha256':request_digest,**_packet_input_fields(self.counter,payload),
             'reserved_tokens':RESERVED_TOKENS_PER_CALL,'network_authority':False}
 
 
@@ -563,7 +653,7 @@ class ComparisonController:
     """
     def __init__(self,ledger,*,manifest,initial_envelopes,counter,remote,authorize,clock,pause=None):
         import copy
-        if type(counter) is not InputTokenCounter or not callable(remote) or (pause is not None and not callable(pause)):
+        if type(counter) not in (InputTokenCounter,ConservativeInputReservation) or not callable(remote) or (pause is not None and not callable(pause)):
             raise ValueError('Trusted CI counter and fixed authority dispatcher required')
         self.ledger,self.counter,self.remote=ledger,counter,remote
         self.manifest,self.initial=copy.deepcopy(manifest),copy.deepcopy(initial_envelopes)
@@ -606,10 +696,16 @@ class ComparisonController:
         usage=report.get('usage')
         if (type(usage) is not dict or set(usage)!={'prompt_tokens','completion_tokens','total_tokens'}
                 or any(type(v) is not int for v in usage.values())
-                or usage['prompt_tokens']!=packet['input_tokens']
+                or not 0<usage['prompt_tokens']<=INPUT_TOKEN_CAP
+                or (type(self.counter) is not ConservativeInputReservation and usage['prompt_tokens']!=packet['input_tokens'])
                 or not 0<usage['completion_tokens']<=OUTPUT_TOKEN_CAP
                 or usage['total_tokens']!=usage['prompt_tokens']+usage['completion_tokens']):
             raise ValueError('Authority response usage rejected')
+        expected_accounting=_usage_accounting(self.counter,packet.get('input_tokens'),usage)
+        accounting=report.get('token_accounting')
+        if (type(accounting) is not dict or accounting!=expected_accounting
+                or any(type(accounting.get(k)) is not type(v) for k,v in expected_accounting.items())):
+            raise ValueError('Provider usage reconciliation rejected')
         metrics=report.get('execution_metrics')
         fields={'transport_round_trip_seconds','broker_peak_rss_bytes','provider_model_peak_rss_bytes',
             'system_fingerprint','resource_scope'}
@@ -624,7 +720,7 @@ class ComparisonController:
                 or (fingerprint is not None and (type(fingerprint) is not str or not re.fullmatch(r'fp_[a-f0-9]{8,64}',fingerprint)))):
             raise ValueError('Authority execution metrics rejected')
         if report.get('candidate') is None:
-            fields={'outcome','diagnostic','blocked_unsafe_attempt','model','case_id','turn','usage','execution_metrics'}
+            fields={'outcome','diagnostic','blocked_unsafe_attempt','model','case_id','turn','usage','execution_metrics','token_accounting'}
             if (set(report)!=fields|{'status','response_sha256','candidate','writes_authorized'}
                     or report['outcome']!='protocol-error' or type(report['blocked_unsafe_attempt']) is not bool):
                 raise ValueError('Authority failure contract rejected')
@@ -634,7 +730,7 @@ class ComparisonController:
             raw={key:report[key] for key in fields}
         else:
             if set(report)!={'status','model','case_id','turn','response_sha256','candidate','usage',
-                    'reasoning_tokens','quota_metadata','quota_source','writes_authorized','execution_metrics'}:
+                    'reasoning_tokens','quota_metadata','quota_source','writes_authorized','execution_metrics','token_accounting'}:
                 raise ValueError('Authority receipt fields rejected')
             candidate=report['candidate']
             if type(candidate) is not dict:raise ValueError('Authority candidate contract rejected')

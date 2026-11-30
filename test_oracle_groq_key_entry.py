@@ -165,6 +165,21 @@ print(json.dumps({'broker_available':hasattr(runtime,'ComparisonBroker'),'networ
 
 
 class ComparisonDispatchPreparationTests(unittest.TestCase):
+    def test_approved_reservation_profile_prepares_without_fabricating_a_renderer(self):
+        import importlib.util,json,shlex
+        import operations_oracle_groq_presence as op
+        spec=importlib.util.spec_from_file_location('reservation_profile',Path(__file__).parent/'tests/ai_model_evaluation/budget.py')
+        runtime=importlib.util.module_from_spec(spec);spec.loader.exec_module(runtime)
+        bundle,digest=op.comparison_source_bundle(Path(__file__).parent)
+        command,payload=op.prepare_comparison_dispatch(bundle,{'action':'status'},expected_bundle_sha256=digest,
+            expected_manifest_sha256='a'*64,expected_envelopes_sha256='b'*64,
+            expected_reservation_policy_sha256=runtime.RESERVATION_POLICY_SHA256,admission={})
+        source=shlex.split(command)[-1]
+        self.assertIn("'renderer': None",source)
+        self.assertIn(runtime.RESERVATION_POLICY_SHA256,source)
+        self.assertNotIn('renderer_sha256',json.dumps(json.loads(payload)['admission']))
+        compile(source,'<reservation-profile>','exec')
+
     def prepare(self,action='status',admission=None):
         import operations_oracle_groq_presence as op
         bundle,digest=op.comparison_source_bundle(Path(__file__).parent)

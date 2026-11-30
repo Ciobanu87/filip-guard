@@ -80,9 +80,9 @@ def verify_baselines(*,require_all_runtimes=False):
 def comparison_payload(case_id,model,*,count_tokens=None):
     """Prepare only a frozen synthetic initial request, never send or read a key.
 
-    The trusted counter must account for the exact model's chat template AND
-    strict response schema. No heuristic/default counter is accepted. A test
-    callback proves boundaries only, not that live token accounting is solved.
+    Explicit policy: a verified full-input counter, or the separately approved
+    conservative reservation marked as such (input_tokens=None). No automatic
+    heuristic, model factory or provider call. Response usage is authoritative.
     """
     from advisor_groq import comparison_body
     if model not in ('openai/gpt-oss-120b','openai/gpt-oss-20b') or not callable(count_tokens):
@@ -93,8 +93,11 @@ def comparison_payload(case_id,model,*,count_tokens=None):
     payload=json.loads(encoded)
     tokens=count_tokens(copy.deepcopy(payload))
     if type(tokens) is not int or not 0<tokens<=3000:raise ValueError('Counted full input exceeds fixed budget')
+    fields={'input_tokens':tokens}
+    if getattr(count_tokens,'accounting_kind',None)=='conservative-reservation-provider-usage-v1':
+        fields={'input_tokens':None,'input_token_reservation':3000,'input_accounting':count_tokens.accounting_kind}
     return {'body':encoded,'request_sha256':sha256(encoded).hexdigest(),
-        'investigation_sha256':investigation_digest,'input_tokens':tokens,
+        'investigation_sha256':investigation_digest,**fields,
         'reserved_tokens':7096,'network_authority':False}
 
 

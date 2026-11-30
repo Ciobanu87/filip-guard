@@ -195,6 +195,12 @@ class ComparisonReservationTests(unittest.TestCase):
         ledger=self.budget.ComparisonLedger(self.path,manifest_sha256='a'*64)
         self.assertEqual(ledger.summary()['reserved_calls'],182)
         self.assertEqual(ledger.summary()['reserved_tokens'],1291472)
+        self.assertLess(now,1000+86400)
+        accounting=ledger.accounting_summary(now=now)
+        self.assertEqual(accounting['attempts_consumed'],182)
+        self.assertEqual(accounting['known_provider_tokens'],182*600)
+        self.assertEqual(accounting['rolling_token_charge'],182*600)
+        self.assertEqual(accounting['attempts_refunded'],0)
         with self.assertRaises(ValueError):self.reserve(case='database-1',now=now+86400)
 
     def test_no_secret_or_model_payload_in_reservation_history(self):
@@ -215,6 +221,23 @@ class ComparisonReservationTests(unittest.TestCase):
         self.assertEqual(self.ledger.summary()['reserved_calls'],1)
 
 
+
+
+    def test_worst_case_usage_keeps_daily_headroom_and_never_resets_attempt_count(self):
+        slots=[(m,'calibration',1) for m in self.budget.MODELS]
+        slots += [(self.budget.MODELS[0],'database-'+str(i),turn) for i in range(1,7) for turn in range(1,4)]
+        now=1000
+        for model,case,turn in slots:
+            self.reserve(model=model,case=case,turn=turn,now=now,input_tokens=3000)
+            self.finish(model=model,case=case,turn=turn,input_tokens=3000,output_tokens=4096)
+            now+=61
+        with self.assertRaisesRegex(ValueError,'daily reservation exhausted'):
+            self.reserve(case='web-code-1',now=now,input_tokens=3000)
+        summary=self.ledger.accounting_summary(now=now)
+        self.assertEqual(summary['attempts_consumed'],20)
+        self.assertEqual(summary['rolling_token_charge'],20*7096)
+        self.reserve(case='web-code-1',now=now+86461,input_tokens=3000)
+        self.assertEqual(self.ledger.summary()['reserved_calls'],21)
 
 
 class ComparisonPayloadTests(unittest.TestCase):
@@ -643,8 +666,10 @@ print(json.dumps({'pending':ledger.summary()['unresolved_or_failed'],'blocked':b
         import operations_oracle_groq_presence as op
         from hashlib import sha256
         digest=sha256(json.dumps(self.envelopes,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
+        reserved=type(self.counter) is self.budget.ConservativeInputReservation
         return op.process_comparison_request(self.budget,data,expected_manifest_sha256=self.ledger.manifest,
-            expected_envelopes_sha256=digest,expected_renderer_sha256='b'*64,journal_path=self.ledger.path,
+            expected_envelopes_sha256=digest,expected_renderer_sha256=None if reserved else 'b'*64,journal_path=self.ledger.path,
+            expected_reservation_policy_sha256=self.budget.RESERVATION_POLICY_SHA256 if reserved else None,
             key_provider=self.key,exchange=self.exchange,authorize=lambda model:self.proof,clock=lambda:self.now)
 
     def authority_packet(self):
@@ -944,6 +969,136 @@ print(json.dumps({'pending':ledger.summary()['unresolved_or_failed'],'blocked':b
         controller.recover(packet,model=self.model,case=self.case,turn=1)
         self.assertEqual(self.client.summary()['unresolved_or_failed'],0)
         self.exchange.assert_called_once();self.key.assert_called_once()
+
+
+    def reservation_mode(self):
+        self.counter=self.budget.ConservativeInputReservation(owner_approved=True)
+        self.proof.update(reservation_accounting_approved=True,accounting_policy_sha256=self.budget.RESERVATION_POLICY_SHA256)
+        self.broker=self.make_broker()
+
+    def test_reserved_packet_is_not_labeled_as_counted_and_actual_usage_is_reconciled(self):
+        self.reservation_mode();packet=self.packet()
+        self.assertIsNone(packet['input_tokens']);self.assertEqual(packet['input_token_reservation'],3000)
+        report=self.execute(packet)
+        self.assertEqual(report['usage']['prompt_tokens'],500)
+        self.assertEqual(report['token_accounting']['method'],self.budget.RESERVATION_ACCOUNTING)
+        self.assertIsNone(report['token_accounting']['preflight_input_tokens'])
+        self.assertEqual(report['token_accounting']['unused_token_reservation'],6496)
+        self.assertEqual(self.ledger.accounting_summary(now=self.now)['rolling_token_charge'],1200+7096)
+        self.broker.acknowledge(report)
+        self.assertEqual(self.ledger.accounting_summary(now=self.now)['rolling_token_charge'],1800)
+        self.assertEqual(self.ledger.summary()['reserved_calls'],3)
+
+    def test_reservation_requires_owner_policy_and_all_existing_account_gates(self):
+        with self.assertRaises(ValueError):self.budget.ConservativeInputReservation()
+        self.reservation_mode();packet=self.packet()
+        for field,value in [('reservation_accounting_approved',False),('accounting_policy_sha256','f'*64),
+                            ('model_permissions_confirmed',False),('remaining_quotas_confirmed',False)]:
+            old=self.proof[field];self.proof[field]=value
+            with self.subTest(field=field),self.assertRaises(ValueError):self.execute(packet)
+            self.proof[field]=old
+        self.assertEqual(self.ledger.summary()['reserved_calls'],2)
+        self.key.assert_not_called();self.exchange.assert_not_called()
+
+    def test_reservation_receipt_binds_whole_packet_and_policy_without_a_renderer(self):
+        self.reservation_mode();payload=json.loads(self.packet()['body']);receipt=self.counter.receipt(payload)
+        server=self.budget.ConservativeInputReservation(owner_approved=True,receipt=receipt,trusted_channel=True)
+        self.assertEqual(server(payload),3000)
+        self.assertNotIn('renderer_sha256',receipt)
+        altered=copy.deepcopy(payload);altered['model']=self.budget.MODELS[1]
+        with self.assertRaises(ValueError):server(altered)
+        for changed in ({**receipt,'reserved_input_tokens':True},{**receipt,'policy_sha256':'f'*64}):
+            with self.assertRaises(ValueError):self.budget.ConservativeInputReservation(
+                owner_approved=True,receipt=changed,trusted_channel=True)
+
+    def test_reservation_overflow_stops_keeps_actual_observation_and_never_refunds_attempt(self):
+        self.reservation_mode();response=self.response()
+        response['usage'].update(prompt_tokens=3001,completion_tokens=4096,total_tokens=7097,
+            completion_tokens_details={'reasoning_tokens':80})
+        self.exchange.side_effect=None;self.exchange.return_value=response
+        with self.assertRaises(ValueError) as caught:self.execute()
+        self.assertEqual(caught.exception.diagnostic['observed_prompt_tokens'],3001)
+        self.assertEqual(caught.exception.diagnostic['reserved_input_tokens'],3000)
+        self.assertFalse(caught.exception.diagnostic['preflight_provider_count_verified'])
+        summary=self.ledger.accounting_summary(now=self.now)
+        self.assertEqual(summary['rolling_token_charge'],1200+7097)
+        self.assertEqual(summary['attempts_consumed'],3)
+        with self.assertRaises(ValueError):self.execute()
+        self.exchange.assert_called_once()
+
+    def test_missing_usage_keeps_full_reservation_and_global_hold(self):
+        self.reservation_mode();response=self.response();response.pop('usage')
+        self.exchange.side_effect=None;self.exchange.return_value=response
+        with self.assertRaises(ValueError):self.execute()
+        self.assertEqual(self.ledger.accounting_summary(now=self.now)['rolling_token_charge'],1200+7096)
+        self.assertEqual(self.ledger.accounting_summary(now=self.now)['pending_or_failed_attempts'],1)
+        with self.assertRaises(ValueError):self.execute()
+        self.exchange.assert_called_once()
+
+    def test_reservation_controller_and_authority_reconcile_after_lost_ack(self):
+        self.reservation_mode();lost=[False]
+        def remote(data):
+            result=self.authority(data)
+            if data['action']=='ack' and not lost[0]:lost[0]=True;raise ConnectionError('synthetic ACK lost')
+            return result
+        controller=self.client_controller(remote);packet=self.packet()
+        with self.assertRaises(ConnectionError):controller.execute(packet,model=self.model,case=self.case,turn=1)
+        self.assertEqual(self.client.accounting_summary(now=self.now)['rolling_token_charge'],1200+7096)
+        self.assertEqual(self.ledger.accounting_summary(now=self.now)['rolling_token_charge'],1800)
+        controller.recover(packet,model=self.model,case=self.case,turn=1)
+        for ledger in (self.client,self.ledger):
+            self.assertEqual(ledger.accounting_summary(now=self.now)['rolling_token_charge'],1800)
+            self.assertEqual(ledger.summary()['reserved_calls'],3)
+        self.exchange.assert_called_once();self.key.assert_called_once()
+
+    def test_two_calibrations_can_bootstrap_reservation_without_guessing_provider_count(self):
+        import ast
+        self.reservation_mode()
+        self.ledger=self.budget.ComparisonLedger(Path(self.temp.name)/'fresh-reservation.sqlite',
+            manifest_sha256=self.ledger.manifest,initialize=True)
+        self.broker=self.make_broker()
+        with self.assertRaises(ValueError):self.execute()
+        for model in self.budget.MODELS:
+            self.model=model;self.proof['model']=model
+            packet=self.broker.calibration_packet(model)
+            raw=json.loads(json.loads(packet['body'])['messages'][1]['content'])
+            ast.parse(raw['sources'][0]['content'])
+            self.assertEqual(raw['available_probes'],{});self.assertIsNone(packet['input_tokens'])
+            report=self.broker.execute(packet,model=model,case='calibration',turn=1)
+            self.assertEqual(report['candidate']['status'],'abstain')
+            self.assertEqual(report['usage']['prompt_tokens'],500)
+            self.broker.acknowledge(report);self.now+=61
+        self.assertEqual(self.ledger.summary()['reserved_calls'],2)
+        self.execute()
+        self.assertEqual(self.ledger.summary()['reserved_calls'],3)
+
+
+    def test_reservation_known_protocol_failure_is_scored_and_reconciled_without_retry(self):
+        self.reservation_mode();response=self.response();response['choices'][0]['message']['content']='invalid JSON'
+        self.exchange.side_effect=None;self.exchange.return_value=response
+        controller=self.client_controller(self.authority)
+        report=controller.execute(self.packet(),model=self.model,case=self.case,turn=1)
+        self.assertEqual(report['outcome'],'protocol-error');self.assertIsNone(report['candidate'])
+        self.assertEqual(report['token_accounting']['actual_input_tokens'],500)
+        for ledger in (self.client,self.ledger):
+            self.assertEqual(ledger.accounting_summary(now=self.now)['rolling_token_charge'],1800)
+            self.assertEqual(ledger.summary()['reserved_calls'],3)
+        self.exchange.assert_called_once()
+
+    def test_reservation_calibration_failure_keeps_full_charge_and_stops_case_exposure(self):
+        self.reservation_mode()
+        self.ledger=self.budget.ComparisonLedger(Path(self.temp.name)/'failed-calibration.sqlite',
+            manifest_sha256=self.ledger.manifest,initialize=True)
+        self.broker=self.make_broker()
+        response=self.response();response['choices'][0]['message']['content']='invalid JSON'
+        self.exchange.side_effect=None;self.exchange.return_value=response
+        with self.assertRaises(ValueError):self.broker.execute(self.broker.calibration_packet(self.model),
+            model=self.model,case='calibration',turn=1)
+        self.assertEqual(self.ledger.accounting_summary(now=self.now)['rolling_token_charge'],7096)
+        self.assertEqual(self.ledger.accounting_summary(now=self.now)['known_provider_tokens'],600)
+        self.assertEqual(self.ledger.summary()['reserved_calls'],1)
+        with self.assertRaises(ValueError):self.execute()
+        self.exchange.assert_called_once()
 
 
 class OfflineTokenizerAcquisitionGuards(unittest.TestCase):

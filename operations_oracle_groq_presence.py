@@ -237,7 +237,7 @@ COMPARISON_JOURNAL='/srv/filip-guard/state/ai-comparison-20261129.sqlite'
 
 
 def process_comparison_request(runtime,data,*,expected_manifest_sha256,expected_envelopes_sha256,
-        expected_renderer_sha256,journal_path,key_provider,exchange,authorize,clock):
+        expected_renderer_sha256,journal_path,key_provider,exchange,authorize,clock,expected_reservation_policy_sha256=None):
     """Trusted one-operation authority handler; testable with network denied.
 
     No shell/model commands or arbitrary paths. Initialization is exclusive;
@@ -281,9 +281,14 @@ def process_comparison_request(runtime,data,*,expected_manifest_sha256,expected_
         raise ValueError('Bound base64 packet required')
     packet['body']=base64.b64decode(packet['body'],validate=True)
     payload=strict_json(packet['body'].decode('utf-8'))
-    counter=runtime.AttestedInputTokenCounter(data['token_receipt'],
-        expected_tokenizer_sha256=runtime.O200K_RANKS_SHA256,
-        expected_renderer_sha256=expected_renderer_sha256,trusted_channel=True)
+    if type(data['token_receipt']) is dict and data['token_receipt'].get('accounting_kind')==runtime.RESERVATION_ACCOUNTING:
+        if expected_reservation_policy_sha256!=runtime.RESERVATION_POLICY_SHA256:
+            raise ValueError('Owner-reviewed reservation policy commitment required')
+        counter=runtime.ConservativeInputReservation(owner_approved=True,receipt=data['token_receipt'],trusted_channel=True)
+    else:
+        counter=runtime.AttestedInputTokenCounter(data['token_receipt'],
+            expected_tokenizer_sha256=runtime.O200K_RANKS_SHA256,
+            expected_renderer_sha256=expected_renderer_sha256,trusted_channel=True)
     counter(payload)  # Bind the exact message/schema packet before key access.
     broker=runtime.ComparisonBroker(ledger,manifest=data['manifest'],initial_envelopes=data['initial_envelopes'],
         counter=counter,key_provider=key_provider,exchange=exchange,authorize=authorize,clock=clock)
@@ -293,22 +298,27 @@ def process_comparison_request(runtime,data,*,expected_manifest_sha256,expected_
 
 
 def prepare_comparison_dispatch(bundle,data,*,expected_bundle_sha256,expected_manifest_sha256,
-        expected_envelopes_sha256,expected_renderer_sha256,admission):
+        expected_envelopes_sha256,admission,expected_renderer_sha256=None,expected_reservation_policy_sha256=None):
     """Prepare memory-only launcher/stdin; never contact Oracle or read a key.
 
     Hashes/admission are operator inputs, never model-controlled. No caller can
     select another credential/journal path or supply a transport implementation.
-    Full-provider renderer provenance must be established by the real controller
-    before any live dispatcher is admitted. Offline mocks are not that evidence.
+    Select exactly one externally pinned policy: verified full renderer OR the
+    owner-approved reservation/reconciliation policy. A reservation does not
+    claim renderer provenance. Account/quota/owner gates remain mandatory.
     """
     import inspect,re
     from hashlib import sha256
-    for value in (expected_bundle_sha256,expected_manifest_sha256,expected_envelopes_sha256,expected_renderer_sha256):
+    for value in (expected_bundle_sha256,expected_manifest_sha256,expected_envelopes_sha256):
         if type(value) is not str or not re.fullmatch('[a-f0-9]{64}',value):raise ValueError('Pinned source/profile commitments required')
+    active_profiles=[x for x in (expected_renderer_sha256,expected_reservation_policy_sha256) if x is not None]
+    if len(active_profiles)!=1 or not re.fullmatch('[a-f0-9]{64}',active_profiles[0]):
+        raise ValueError('One exact-renderer or approved reservation-policy commitment required')
     encoded=json.dumps(bundle,sort_keys=True,separators=(',',':')).encode()
     if sha256(encoded).hexdigest()!=expected_bundle_sha256:raise ValueError('Runtime source commitment rejected')
     profile={'bundle':expected_bundle_sha256,'manifest':expected_manifest_sha256,
-        'envelopes':expected_envelopes_sha256,'renderer':expected_renderer_sha256}
+        'envelopes':expected_envelopes_sha256,'renderer':expected_renderer_sha256,
+        'reservation_policy':expected_reservation_policy_sha256}
     payload=json.dumps({'bundle':bundle,'request':data,'admission':admission},sort_keys=True,
         separators=(',',':'),allow_nan=False).encode()
     if len(payload)>3*1024*1024:raise ValueError('Bounded authority input required')
@@ -367,7 +377,8 @@ def main():
         result=process_comparison_request(runtime,body['request'],expected_manifest_sha256=PROFILE['manifest'],
             expected_envelopes_sha256=PROFILE['envelopes'],expected_renderer_sha256=PROFILE['renderer'],
             journal_path=COMPARISON_JOURNAL,key_provider=key_provider,exchange=advisor_groq.comparison_exchange,
-            authorize=lambda model:body['admission'],clock=time.time)
+            authorize=lambda model:body['admission'],clock=time.time,
+            expected_reservation_policy_sha256=PROFILE['reservation_policy'])
         print(json.dumps(result,sort_keys=True,separators=(',',':')))
     finally:
         if fd is not None:os.close(fd)
