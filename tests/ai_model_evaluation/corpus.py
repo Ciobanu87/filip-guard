@@ -84,22 +84,80 @@ def comparison_payload(case_id,model,*,count_tokens=None):
     strict response schema. No heuristic/default counter is accepted. A test
     callback proves boundaries only, not that live token accounting is solved.
     """
-    from code_investigator import SYSTEM,SCHEMA
+    from advisor_groq import comparison_body
     if model not in ('openai/gpt-oss-120b','openai/gpt-oss-20b') or not callable(count_tokens):
         raise ValueError('Approved candidate and trusted token counter required')
-    envelope=investigator_envelope(case_id)
-    payload={'model':model,'messages':[{'role':'system','content':SYSTEM},
-        {'role':'user','content':json.dumps(envelope['request'],sort_keys=True,ensure_ascii=False,separators=(',',':'))}],
-        'stream':False,'temperature':0,'reasoning_effort':'high','reasoning_format':'hidden',
-        'max_completion_tokens':4096,'response_format':{'type':'json_schema','json_schema':{
-            'name':'filip_guard_code_investigation','strict':True,'schema':copy.deepcopy(SCHEMA)}}}
-    encoded=json.dumps(payload,sort_keys=True,ensure_ascii=False,separators=(',',':'),allow_nan=False).encode('utf-8')
-    if len(encoded)>32768:raise ValueError('Bounded packet required')
+    public,_,_=load()
+    fixture=next(c['fixture'] for c in public['cases'] if c['id']==case_id)
+    encoded,investigation_digest=comparison_body(request_for_fixture(fixture),model)
+    payload=json.loads(encoded)
     tokens=count_tokens(copy.deepcopy(payload))
     if type(tokens) is not int or not 0<tokens<=3000:raise ValueError('Counted full input exceeds fixed budget')
     return {'body':encoded,'request_sha256':sha256(encoded).hexdigest(),
-        'investigation_sha256':envelope['request_sha256'],'input_tokens':tokens,
+        'investigation_sha256':investigation_digest,'input_tokens':tokens,
         'reserved_tokens':7096,'network_authority':False}
+
+
+def comparison_case_order():
+    """Counterbalanced whole-case blocks; never delay a turn behind another model.
+
+    Interleaving every turn under a 61-second shared gap can exhaust a 240-second
+    case deadline before turn three. Alternate the starting model per case and
+    interleave categories while keeping each admitted case's turns together.
+    """
+    public,_,_=load()
+    categories=('commerce-booking','web-code','database','wordpress-custom','configuration-security')
+    ids={e['id'] for e in public['cases']};blocks=[]
+    for index in range(1,7):
+        for category in categories:
+            case=category+'-'+str(index)
+            if case not in ids:raise ValueError('Frozen case missing')
+            models=['openai/gpt-oss-120b','openai/gpt-oss-20b']
+            if len(blocks)//2%2:models.reverse()
+            blocks.extend({'case_id':case,'model':model} for model in models)
+    return blocks
+
+
+def audit_comparison_api_format():
+    """Audit every frozen initial API request, no counter/model/baseline run.
+
+    Official Groq strict-mode constraints are checked independently of the
+    response validator. Complete request serialization is not provider token
+    serialization; neither this audit nor its hashes assert live readiness.
+    """
+    from advisor_groq import comparison_body
+    from code_investigator import SYSTEM,SCHEMA
+    def schema_check(node):
+        kind=node.get('type')
+        if kind not in ('object','array','string'):raise ValueError('Unreviewed schema type')
+        if kind=='object':
+            if node.get('additionalProperties') is not False or set(node.get('required',[]))!=set(node['properties']):
+                raise ValueError('Groq strict object requirements rejected')
+            for child in node['properties'].values():schema_check(child)
+        if kind=='array':schema_check(node['items'])
+    schema_check(SCHEMA)
+    public,_,manifest=load();reports=[]
+    for entry in public['cases']:
+        bodies=[];sizes=[];hashes=[]
+        for model in ('openai/gpt-oss-120b','openai/gpt-oss-20b'):
+            body,digest=comparison_body(request_for_fixture(entry['fixture']),model)
+            payload=json.loads(body)
+            if (set(payload)!={'model','messages','stream','temperature','reasoning_effort','reasoning_format','max_completion_tokens','response_format'}
+                    or payload['stream'] is not False or payload['reasoning_effort']!='high'
+                    or payload['reasoning_format']!='hidden' or payload['temperature']!=0
+                    or payload['max_completion_tokens']!=4096 or payload['messages'][0]!={'role':'system','content':SYSTEM}
+                    or payload['response_format']!={'type':'json_schema','json_schema':{
+                        'name':'filip_guard_code_investigation','strict':True,'schema':SCHEMA}}):
+                raise ValueError('Documented fixed comparison API profile rejected')
+            sizes.append(len(body));hashes.append(sha256(body).hexdigest());payload.pop('model');bodies.append(payload)
+        if bodies[0]!=bodies[1]:raise ValueError('Unequal model evaluation input')
+        reports.append({'id':entry['id'],'request_bytes':sizes,'request_sha256':hashes})
+    return {'status':'comparison-api-format-checked-offline','cases':30,'initial_bodies_checked':60,
+        'same_inputs_except_model':True,'strict_schema_requirements_checked':True,
+        'schema_sha256':sha256(canonical(SCHEMA).encode()).hexdigest(),'reports':reports,
+        'whole_case_order':comparison_case_order(),
+        'model_calls':0,'baseline_tests_repeated':False,'input_token_count_verified':False,
+        'full_provider_harmony_renderer_verified':False,'live_contest_ready':False}
 
 
 if __name__=='__main__':

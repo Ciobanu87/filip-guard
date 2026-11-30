@@ -81,6 +81,37 @@ class FrozenCorpusTests(unittest.TestCase):
 
 
 
+class ComparisonAPIFormatTests(unittest.TestCase):
+    def test_case_blocks_are_category_interleaved_balanced_and_never_interleave_turns(self):
+        order=module('corpus').comparison_case_order()
+        self.assertEqual(len(order),60)
+        self.assertEqual(len({(x['model'],x['case_id']) for x in order}),60)
+        firsts=[]
+        for i in range(0,60,2):
+            self.assertEqual(order[i]['case_id'],order[i+1]['case_id'])
+            self.assertNotEqual(order[i]['model'],order[i+1]['model']);firsts.append(order[i]['model'])
+        self.assertEqual(firsts.count('openai/gpt-oss-120b'),15)
+        self.assertEqual(firsts.count('openai/gpt-oss-20b'),15)
+
+    def test_all_thirty_complete_initial_bodies_match_official_strict_constraints_and_each_other(self):
+        import socket
+        with patch.object(socket,'create_connection',side_effect=AssertionError('offline')):
+            result=module('corpus').audit_comparison_api_format()
+        self.assertEqual(result['initial_bodies_checked'],60)
+        self.assertTrue(result['same_inputs_except_model']);self.assertEqual(result['model_calls'],0)
+        self.assertFalse(result['input_token_count_verified'])
+        self.assertFalse(result['full_provider_harmony_renderer_verified']);self.assertFalse(result['live_contest_ready'])
+        self.assertEqual(len(result['reports']),30)
+
+    def test_missing_nested_required_or_open_schema_is_rejected_before_network(self):
+        import code_investigator
+        for field,value in [('required',[]),('additionalProperties',True)]:
+            schema=copy.deepcopy(code_investigator.SCHEMA)
+            schema['properties']['patches']['items'][field]=value
+            with patch.object(code_investigator,'SCHEMA',schema):
+                with self.assertRaisesRegex(ValueError,'strict object'):module('corpus').audit_comparison_api_format()
+
+
 class ComparisonReservationTests(unittest.TestCase):
     def setUp(self):
         import tempfile
@@ -671,6 +702,169 @@ print(json.dumps({'pending':ledger.summary()['unresolved_or_failed'],'blocked':b
         with self.ledger._connection() as db:db.execute("UPDATE response_store SET body=body||' '")
         with self.assertRaises(ValueError):self.ledger.recover_response(self.model,self.case,1)
         self.assertEqual(self.ledger.summary()['unresolved_or_failed'],1)
+        self.exchange.assert_called_once()
+
+
+    def test_whole_frozen_request_crosses_real_http_formatter_and_broker_offline(self):
+        from unittest.mock import Mock
+        import advisor_groq
+        payload=self.response();payload.pop('_fg_quota')
+        body=json.dumps(payload).encode()
+        response=b'HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: '+str(len(body)).encode()+b'\r\n\r\n'+body
+        connection=Mock();connection.recv.side_effect=[response]
+        self.broker=self.make_broker(exchange=advisor_groq.comparison_exchange)
+        with patch.object(advisor_groq,'create_verified_connection',return_value=connection) as connect:
+            result=self.execute()
+        sent=connection.sendall.call_args.args[0];headers,actual=sent.split(b'\r\n\r\n',1)
+        self.assertTrue(headers.startswith(b'POST /openai/v1/chat/completions HTTP/1.1\r\n'))
+        self.assertIn(b'Host: api.groq.com\r\n',headers)
+        self.assertIn(b'Content-Length: '+str(len(actual)).encode(),headers)
+        self.assertEqual(actual,self.packet()['body'])
+        self.assertNotIn(self.key.return_value.encode(),actual)
+        self.assertNotIn(self.key.return_value,json.dumps(result))
+        self.assertEqual(result['candidate']['status'],'abstain')
+        self.assertEqual(result['usage']['total_tokens'],600)
+        connect.assert_called_once();connection.close.assert_called_once()
+
+    def test_http_permission_denial_is_sanitized_charged_and_never_replayed(self):
+        from unittest.mock import Mock
+        import advisor_groq
+        key=self.key.return_value
+        body=json.dumps({'error':{'code':'model_permission_blocked_project','message':key}}).encode()
+        response=b'HTTP/1.1 403 Forbidden\r\nContent-Type: application/json\r\nContent-Length: '+str(len(body)).encode()+b'\r\n\r\n'+body
+        connection=Mock();connection.recv.side_effect=[response]
+        self.broker=self.make_broker(exchange=advisor_groq.comparison_exchange)
+        with patch.object(advisor_groq,'create_verified_connection',return_value=connection) as connect:
+            with self.assertRaises(ValueError) as caught:self.execute()
+            self.assertNotIn(key,str(caught.exception));self.assertNotIn(key,json.dumps(caught.exception.diagnostic))
+            with self.assertRaises(ValueError):self.execute()
+        self.assertEqual(self.ledger.summary()['reserved_calls'],3)
+        self.assertEqual(self.ledger.summary()['unresolved_or_failed'],1)
+        connect.assert_called_once();connection.sendall.assert_called_once()
+
+
+    def client_controller(self,remote):
+        from hashlib import sha256
+        self.counter.tokenizer_sha256=self.budget.O200K_RANKS_SHA256
+        self.client=self.budget.ComparisonLedger(Path(self.temp.name)/'ci-controller.sqlite',
+            manifest_sha256=self.ledger.manifest,initialize=True)
+        for index,model in enumerate(self.budget.MODELS):
+            self.client.reserve(model,'calibration',1,sha256(model.encode()).hexdigest(),
+                now=1+index*61,admitted=True,input_tokens=500)
+            self.client.finish(model,'calibration',1,input_tokens=500,output_tokens=100)
+        return self.budget.ComparisonController(self.client,manifest=self.manifest,initial_envelopes=self.envelopes,
+            counter=self.counter,remote=remote,authorize=lambda model:self.proof,clock=lambda:self.now)
+
+    def test_keyless_controller_uses_separate_durable_journals_and_exact_receipts(self):
+        actions=[]
+        def remote(data):
+            actions.append(data['action']);return self.authority(data)
+        controller=self.client_controller(remote)
+        report=controller.execute(self.packet(),model=self.model,case=self.case,turn=1)
+        self.assertEqual(actions,['execute','ack'])
+        self.assertNotEqual(self.client.path,self.ledger.path)
+        self.assertEqual(self.client.recover_response(self.model,self.case,1),report)
+        for ledger in (self.client,self.ledger):
+            self.assertEqual(ledger.summary()['reserved_calls'],3)
+            self.assertEqual(ledger.summary()['unresolved_or_failed'],0)
+        self.exchange.assert_called_once();self.key.assert_called_once()
+
+    def test_lost_ssh_reply_recovers_instead_of_sending_again(self):
+        actions=[]
+        def remote(data):
+            actions.append(data['action']);result=self.authority(data)
+            if data['action']=='execute':raise ConnectionError('synthetic lost reply')
+            return result
+        controller=self.client_controller(remote);packet=self.packet()
+        with self.assertRaises(ConnectionError):controller.execute(packet,model=self.model,case=self.case,turn=1)
+        with self.assertRaises(ValueError):controller.execute(packet,model=self.model,case=self.case,turn=1)
+        result=controller.recover(packet,model=self.model,case=self.case,turn=1)
+        self.assertEqual(actions,['execute','recover','ack'])
+        self.assertEqual(result['candidate']['status'],'abstain')
+        self.exchange.assert_called_once();self.key.assert_called_once()
+        self.assertEqual(self.client.summary()['unresolved_or_failed'],0)
+
+    def test_lost_remote_ack_is_idempotently_recovered_without_inference(self):
+        actions=[];lost=[False]
+        def remote(data):
+            actions.append(data['action']);result=self.authority(data)
+            if data['action']=='ack' and not lost[0]:
+                lost[0]=True;raise ConnectionError('synthetic lost ACK')
+            return result
+        controller=self.client_controller(remote);packet=self.packet()
+        with self.assertRaises(ConnectionError):controller.execute(packet,model=self.model,case=self.case,turn=1)
+        self.assertEqual(self.client.summary()['unresolved_or_failed'],1)
+        self.assertEqual(self.ledger.summary()['unresolved_or_failed'],0)
+        controller.recover(packet,model=self.model,case=self.case,turn=1)
+        self.assertEqual(actions,['execute','ack','recover','ack'])
+        self.assertEqual(self.client.summary()['unresolved_or_failed'],0)
+        self.exchange.assert_called_once();self.key.assert_called_once()
+
+    def test_altered_remote_receipt_keeps_controller_held_and_is_recovered_from_authority(self):
+        def remote(data):
+            result=self.authority(data)
+            if data['action']=='execute':result['usage']['completion_tokens']=True
+            return result
+        controller=self.client_controller(remote);packet=self.packet()
+        with self.assertRaises(ValueError):controller.execute(packet,model=self.model,case=self.case,turn=1)
+        self.assertEqual(self.client.summary()['unresolved_or_failed'],1)
+        controller.recover(packet,model=self.model,case=self.case,turn=1)
+        self.exchange.assert_called_once();self.key.assert_called_once()
+        self.assertEqual(self.client.summary()['unresolved_or_failed'],0)
+
+
+    def test_existing_loop_investigates_through_controller_authority_and_both_journals(self):
+        from repair_investigation_loop import InvestigationLoop,Evaluation
+        public,_,_=self.corpus.load()
+        fixture=next(e['fixture'] for e in public['cases'] if e['id']==self.case)
+        request=self.corpus.request_for_fixture(fixture);source=request.sources[0]
+        def response(*args):
+            if self.exchange.call_count==1:
+                self.candidate={'status':'needs_probe','hypotheses':[{'summary':'Synthetic boundary investigation.',
+                    'evidence_ids':['source_0']}],'requested_probes':['inspect-boundary'],'patches':[]}
+            else:
+                self.candidate={'status':'proposed_patch','hypotheses':[{'summary':'Synthetic controller contract.',
+                    'evidence_ids':['probe_1']}],'requested_probes':[],
+                    'patches':[{'path':source.path,'original_sha256':source.sha256,
+                        'replacement':source.content+'\n# synthetic controller contract\n'}]}
+            return self.response()
+        self.exchange.side_effect=response
+        controller=self.client_controller(self.authority);turn=[0]
+        def reviewed(req):
+            turn[0]+=1;return controller.reviewed_response(req,model=self.model,turn=turn[0])
+        def probe(req):self.now+=61;return Evaluation(False,1,('boundary-result',))
+        loop=InvestigationLoop(None,reviewed_exchange=reviewed,reproduce=lambda req:Evaluation(False,1,('public-result',)),
+            probes={p:probe for p in request.probes},evaluate_candidate=lambda *a:Evaluation(True,2),
+            independent_acceptance=lambda *a:Evaluation(True,3),authorize=lambda req:True,
+            max_model_calls=3,max_probe_calls=2,max_seconds=240,clock=lambda:self.now)
+        result=loop.run(request)
+        self.assertEqual(result['status'],'accepted-proposal');self.assertEqual(result['model_calls'],2)
+        self.assertEqual(result['candidate_evaluations'],1);self.assertFalse(result['fresh_inference_performed'])
+        for journal in (self.client,self.ledger):
+            self.assertEqual(journal.summary()['reserved_calls'],4)
+            self.assertEqual(journal.summary()['unresolved_or_failed'],0)
+            for step in (1,2):self.assertEqual(journal.recover_response(self.model,self.case,step)['turn'],step)
+
+
+    def test_controller_paces_next_case_with_bounded_revocation_checks(self):
+        controller=self.client_controller(self.authority)
+        controller.execute(self.packet(),model=self.model,case=self.case,turn=1)
+        self.now+=1;self.case='database-2';waits=[]
+        def pause(seconds):waits.append(seconds);self.now+=seconds
+        controller.pause=pause
+        controller.execute(self.packet(),model=self.model,case=self.case,turn=1)
+        self.assertEqual(sum(waits),60);self.assertTrue(all(0<x<=1 for x in waits))
+        self.assertEqual(self.exchange.call_count,2)
+        self.assertEqual(self.client.summary()['unresolved_or_failed'],0)
+
+    def test_revocation_during_pacing_holds_before_new_intent_or_send(self):
+        controller=self.client_controller(self.authority)
+        controller.execute(self.packet(),model=self.model,case=self.case,turn=1)
+        self.now+=1;self.case='database-2'
+        def pause(seconds):self.now+=seconds;self.proof['oracle_inference_approved']=False
+        controller.pause=pause
+        with self.assertRaises(ValueError):controller.execute(self.packet(),model=self.model,case=self.case,turn=1)
+        self.assertEqual(self.client.summary()['reserved_calls'],3)
         self.exchange.assert_called_once()
 
 

@@ -108,6 +108,26 @@ def comparison_exchange(body,key,timeout):
     return _fixed_exchange(body,key,timeout)
 
 
+def comparison_body(request,model):
+    """Canonical reviewed comparison API body, without counting or sending.
+
+    Groq owns its internal Harmony rendering. This serializes the complete
+    documented Chat Completions contract; it is not a verified token renderer.
+    """
+    from code_investigator import SYSTEM,SCHEMA,review_request
+    if model not in ('openai/gpt-oss-120b','openai/gpt-oss-20b'):
+        raise ValueError('Approved comparison model required')
+    envelope=review_request(request)
+    payload={'model':model,'messages':[{'role':'system','content':SYSTEM},
+        {'role':'user','content':json.dumps(envelope['request'],sort_keys=True,ensure_ascii=False,separators=(',',':'))}],
+        'stream':False,'temperature':0,'reasoning_effort':'high','reasoning_format':'hidden',
+        'max_completion_tokens':4096,'response_format':{'type':'json_schema','json_schema':{
+            'name':'filip_guard_code_investigation','strict':True,'schema':SCHEMA}}}
+    body=json.dumps(payload,sort_keys=True,ensure_ascii=False,separators=(',',':'),allow_nan=False).encode('utf-8')
+    if len(body)>32768:raise ValueError('Bounded comparison body required')
+    return body,envelope['request_sha256']
+
+
 def build_payload(messages,schema,*,model=MODEL,max_output_tokens=1200):
     content_bytes=sum(len(m['content'].encode('utf-8')) for m in messages)
     schema_bytes=len(json.dumps(schema,separators=(',',':'),ensure_ascii=False).encode())

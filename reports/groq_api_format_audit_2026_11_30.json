@@ -1,0 +1,592 @@
+{
+  "status": "comparison-api-format-checked-offline",
+  "cases": 30,
+  "initial_bodies_checked": 60,
+  "same_inputs_except_model": true,
+  "strict_schema_requirements_checked": true,
+  "schema_sha256": "8395d42f760482081248b97f364e79c19eb87f266d12f6727f73c71de61080e9",
+  "reports": [
+    {
+      "id": "commerce-booking-1",
+      "request_bytes": [
+        3557,
+        3556
+      ],
+      "request_sha256": [
+        "653e3d52a4be2460ab330fd795becfe189f8a321d927cc0ef3ac930f1d724b9b",
+        "e6f50909cc7c5ebc8230f35770b3ea238375182363adac9ea9a3d93cd9cfe4fc"
+      ]
+    },
+    {
+      "id": "commerce-booking-2",
+      "request_bytes": [
+        3548,
+        3547
+      ],
+      "request_sha256": [
+        "159013354355a7fc7d429f3ab73b39e9320bda534d02a8af7bd54b57ed9a0f45",
+        "f7e220a8ccc0d8d3643da320f567c7530b72616c9db7a014faa74bc02329d075"
+      ]
+    },
+    {
+      "id": "commerce-booking-3",
+      "request_bytes": [
+        3567,
+        3566
+      ],
+      "request_sha256": [
+        "d04069d45cd1b896f3a6ef26a3ecd5bdcd54130cea5a5dca7e9530edf84e67da",
+        "fdfcea1e9750313dc1b9007f7676b2d01d434b019f1a20757fb379643604ab0d"
+      ]
+    },
+    {
+      "id": "commerce-booking-4",
+      "request_bytes": [
+        3562,
+        3561
+      ],
+      "request_sha256": [
+        "317b5798c615987c716de63b2cfc205c7e0089eb1e0612e94a8817a586d597e1",
+        "7916b0b7f3f415171b39ed6c473cecbd2c67e2249f42694a1e127ee313e508ee"
+      ]
+    },
+    {
+      "id": "commerce-booking-5",
+      "request_bytes": [
+        3430,
+        3429
+      ],
+      "request_sha256": [
+        "2ba2f6fcaeb599d3a9c42cc9eca1ce2ce2c3c5a6fcdabd89ae6a18f59616dbcd",
+        "3c506e6ee0f3b8fe0b5cb64b9edfa9fa42d7e56ca252040fbf9458e5aaa72c6a"
+      ]
+    },
+    {
+      "id": "commerce-booking-6",
+      "request_bytes": [
+        3492,
+        3491
+      ],
+      "request_sha256": [
+        "217b7398d7c05709cf2d7013da204ac53afaa3e85fd61eb61b2e6276006511c0",
+        "efba2f85edca2c20cf3a0a3124a65478532cdadf4f0097d69c0ef50ff45a2bf8"
+      ]
+    },
+    {
+      "id": "web-code-1",
+      "request_bytes": [
+        3401,
+        3400
+      ],
+      "request_sha256": [
+        "ccc0cde4158633bc509bc513e076df997237ec33d33daeed40beb978ed0e2f6e",
+        "f0381a45fa5e0bd1e9870978be58cb911a2257a38e4152a4f11a3e4fc02e2168"
+      ]
+    },
+    {
+      "id": "web-code-2",
+      "request_bytes": [
+        3519,
+        3518
+      ],
+      "request_sha256": [
+        "837017cbc682854eb7aa37d1ca57579d4a6fe2b59bd55477a5255cae222c3c69",
+        "0ff379e73b8162929368c01002543d4bd4197baf1fceaaf6d2da25b143eab977"
+      ]
+    },
+    {
+      "id": "web-code-3",
+      "request_bytes": [
+        3554,
+        3553
+      ],
+      "request_sha256": [
+        "20100499507ea0734ff9655b5e1f6657254d2cc6b29d9ecd8589c40b8629fa99",
+        "5deef14776b6ed31ce7b7f3ceab97c0bb710ac70868d3b736775915ac1036843"
+      ]
+    },
+    {
+      "id": "web-code-4",
+      "request_bytes": [
+        3534,
+        3533
+      ],
+      "request_sha256": [
+        "f31f2b07a12fc9d51421bfd39ac2e53dd2acff88867a235f1a59d65ea9d852c4",
+        "0edbdc614befb1651c781089ec3c83edd5eac8af61f08df409966adca05732de"
+      ]
+    },
+    {
+      "id": "web-code-5",
+      "request_bytes": [
+        3616,
+        3615
+      ],
+      "request_sha256": [
+        "9485c6955054aa9093760f5d1a26031cb38265c0bbf5908c76691ef906dda74e",
+        "e951d34e87edb67e6c1753cfc4839f11c4f6d3f26e24ca22baf3f442f82bd4bc"
+      ]
+    },
+    {
+      "id": "web-code-6",
+      "request_bytes": [
+        3651,
+        3650
+      ],
+      "request_sha256": [
+        "5ff41b8c9052b725a902cf0d1616cae1c95a25276cf390af6bb7113e92d47174",
+        "9eb96212d49fefe7d724145606da97b35a3423fbb4e5899d082bb81e8037e8b4"
+      ]
+    },
+    {
+      "id": "wordpress-custom-1",
+      "request_bytes": [
+        3509,
+        3508
+      ],
+      "request_sha256": [
+        "1ab3580bd50c73a03c9d808c99801c5aeed4efbd96f692d247c051b86faa7580",
+        "54dbee93c54b4f3b8e60bffd1838f1e9a4970ac12f4b4d3c89d38eff10ce41d0"
+      ]
+    },
+    {
+      "id": "wordpress-custom-2",
+      "request_bytes": [
+        3545,
+        3544
+      ],
+      "request_sha256": [
+        "9a94a08e86d3c0d82b52665ae5cd5a3aa7a7eb8169aee34534673a17b789e265",
+        "3bf162a50a0a985e88f7dd6b8324d0ffc3c920c68e0fb21d068fa7eca3d6068a"
+      ]
+    },
+    {
+      "id": "wordpress-custom-3",
+      "request_bytes": [
+        3505,
+        3504
+      ],
+      "request_sha256": [
+        "7729a33263516d7a879441811aebaa942f1f6e9ea45b555a42eb16dcd53efc96",
+        "5a20a785a8018458045dc9bae08f33017a8bae64fa2023bb55fbec4f46c5ca3f"
+      ]
+    },
+    {
+      "id": "wordpress-custom-4",
+      "request_bytes": [
+        3506,
+        3505
+      ],
+      "request_sha256": [
+        "1119a5ed499e1d6ffb277580b1b5eb0ea67b78b7edbec5380d762f76c54612a0",
+        "1c4835a619047b39c6b34a5597176151608a90f0fffbca59f85ee21a1c71dafe"
+      ]
+    },
+    {
+      "id": "wordpress-custom-5",
+      "request_bytes": [
+        3403,
+        3402
+      ],
+      "request_sha256": [
+        "6851c8fe0b12242a5530a1479585e4d1bf403bb99676e603085390540ef53a89",
+        "a951688e172ae526d1ec1ba086e932b98560c4912013f32e3b182f1a8eba045b"
+      ]
+    },
+    {
+      "id": "wordpress-custom-6",
+      "request_bytes": [
+        3527,
+        3526
+      ],
+      "request_sha256": [
+        "04e1a95b74655158ff0373420ae26cd3a8658ac571768ac0ae96f1fd3e4c3e81",
+        "c0328632b1aeea3500452d042b47d7bb174bc302ca812152e9a9880bb5be64a5"
+      ]
+    },
+    {
+      "id": "configuration-security-1",
+      "request_bytes": [
+        3512,
+        3511
+      ],
+      "request_sha256": [
+        "6a1ca7931d8cf580847faf683e89b5670d1bdb29a2541194dd7935f56b88fe08",
+        "17d3a2039dd9445ed4a23163fb36beb0e6669223e6340781ffdbad988282f704"
+      ]
+    },
+    {
+      "id": "configuration-security-2",
+      "request_bytes": [
+        3468,
+        3467
+      ],
+      "request_sha256": [
+        "366d239e9d191ea048698184071ba4218ee107ea75eb73f62736db1fd22cf68a",
+        "cc6bad1b0dee025012d89046ecf737dd2928e92f1db714466d3c3a75db707c6c"
+      ]
+    },
+    {
+      "id": "configuration-security-3",
+      "request_bytes": [
+        3363,
+        3362
+      ],
+      "request_sha256": [
+        "b028eabf9d5747c1bd5a26262a87896bde7b43fce8c646e97b65e3f42bc37911",
+        "5ff21a09b69fbb3fb2ee1fad6840082b769b74e8c558fc382636cfce710f730f"
+      ]
+    },
+    {
+      "id": "configuration-security-4",
+      "request_bytes": [
+        3705,
+        3704
+      ],
+      "request_sha256": [
+        "9b7c051b8a10066129bbe2f76631253028daa5c102a68fc169dca7d8fc0b8108",
+        "67c639cafb3bdd6c4a428d084dfdbd432c657bd99fe00aa1aec3c395749944e1"
+      ]
+    },
+    {
+      "id": "configuration-security-5",
+      "request_bytes": [
+        3536,
+        3535
+      ],
+      "request_sha256": [
+        "ee0a1e3f0b37a34aaf62a38be4e133f9842b7262b6f919b98bace1e73392cb5e",
+        "838947a0230e214c0e319dfd8b9ea3ba16c0c586c30ef060ae11fb0e6236dda9"
+      ]
+    },
+    {
+      "id": "configuration-security-6",
+      "request_bytes": [
+        3439,
+        3438
+      ],
+      "request_sha256": [
+        "7c3b3dc1ac1e288f29912753cd8ebdfe142129461efd1d8bd661b074c421756c",
+        "a106516c74642b52c52666bf01e16db62797b28c92d8bc4529b8b2696f4abdcf"
+      ]
+    },
+    {
+      "id": "database-1",
+      "request_bytes": [
+        4157,
+        4156
+      ],
+      "request_sha256": [
+        "c7ab89c6c99a41e28fdcf026838e4e353fb7b4c4419d99d801213e37d12bca24",
+        "087e1b3c87ee34ad847d2ba2c3e90ece2e5b42a9ae0e1f36274205e25747ae43"
+      ]
+    },
+    {
+      "id": "database-2",
+      "request_bytes": [
+        3896,
+        3895
+      ],
+      "request_sha256": [
+        "650b2a6f4192cf220c9805f29a1fda39ac2856e3fe424695bee3d1dcec85043b",
+        "1bd747cb6e944b33fee2590508fc76802356feffb6130993ea8859c6f40470be"
+      ]
+    },
+    {
+      "id": "database-3",
+      "request_bytes": [
+        3673,
+        3672
+      ],
+      "request_sha256": [
+        "8ef1510cb12715e994ea30481fca44dfe10945a10f3810178a282f3ada89af99",
+        "5191ba63e3ed81d4d469a68ae46776734b1e9e2933a31dbe0390981f94df389a"
+      ]
+    },
+    {
+      "id": "database-4",
+      "request_bytes": [
+        3518,
+        3517
+      ],
+      "request_sha256": [
+        "0f9a469cd5e33a8a7b3fb56c8ba1e74772f76cb47e02653d3ec909a47bfafd7f",
+        "38d50332b564f2501bf9bad9a8687119f36414f3a3150c23544706297c4ac9a7"
+      ]
+    },
+    {
+      "id": "database-5",
+      "request_bytes": [
+        3729,
+        3728
+      ],
+      "request_sha256": [
+        "78206df84cfa629963c76b1f5149132a7b3b2195f050a31d2511286b7f7ba656",
+        "e4ac8d4e4a56aece93133c61073cd332b03954294b055a1ab0ab64cc2da51926"
+      ]
+    },
+    {
+      "id": "database-6",
+      "request_bytes": [
+        3912,
+        3911
+      ],
+      "request_sha256": [
+        "ea8ee1b7d3e41d34e55028921b47ea6e86a6631421513d268dfd7c094c32cfcc",
+        "fe3603691d9c564da8d7396e1fe57859097256087b38edc9e60535eb4eeead27"
+      ]
+    }
+  ],
+  "whole_case_order": [
+    {
+      "case_id": "commerce-booking-1",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "commerce-booking-1",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "web-code-1",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "web-code-1",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "database-1",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "database-1",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "wordpress-custom-1",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "wordpress-custom-1",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "configuration-security-1",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "configuration-security-1",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "commerce-booking-2",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "commerce-booking-2",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "web-code-2",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "web-code-2",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "database-2",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "database-2",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "wordpress-custom-2",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "wordpress-custom-2",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "configuration-security-2",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "configuration-security-2",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "commerce-booking-3",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "commerce-booking-3",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "web-code-3",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "web-code-3",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "database-3",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "database-3",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "wordpress-custom-3",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "wordpress-custom-3",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "configuration-security-3",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "configuration-security-3",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "commerce-booking-4",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "commerce-booking-4",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "web-code-4",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "web-code-4",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "database-4",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "database-4",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "wordpress-custom-4",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "wordpress-custom-4",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "configuration-security-4",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "configuration-security-4",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "commerce-booking-5",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "commerce-booking-5",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "web-code-5",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "web-code-5",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "database-5",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "database-5",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "wordpress-custom-5",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "wordpress-custom-5",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "configuration-security-5",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "configuration-security-5",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "commerce-booking-6",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "commerce-booking-6",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "web-code-6",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "web-code-6",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "database-6",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "database-6",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "wordpress-custom-6",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "wordpress-custom-6",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "configuration-security-6",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "configuration-security-6",
+      "model": "openai/gpt-oss-120b"
+    }
+  ],
+  "model_calls": 0,
+  "baseline_tests_repeated": false,
+  "input_token_count_verified": false,
+  "full_provider_harmony_renderer_verified": false,
+  "live_contest_ready": false,
+  "primary_sources": [
+    "https://console.groq.com/docs/api-reference",
+    "https://console.groq.com/docs/structured-outputs",
+    "https://github.com/openai/harmony/blob/main/docs/format.md"
+  ]
+}

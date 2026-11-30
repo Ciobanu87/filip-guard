@@ -230,9 +230,10 @@ class ComparisonLedger:
         digest=hashlib.sha256(body.encode()).hexdigest()
         with self._connection() as db:
             db.execute('BEGIN IMMEDIATE');self._validate(db)
-            row=db.execute('SELECT state,response_digest FROM calls WHERE model=? AND case_id=? AND turn=?',
+            row=db.execute('SELECT state,response_digest,input_tokens,output_tokens FROM calls WHERE model=? AND case_id=? AND turn=?',
                 (model,case,turn)).fetchone()
-            if not row or row[0] not in ('received','complete') or row[1]!=report.get('response_sha256'):
+            if (not row or row[0] not in ('received','complete') or row[1]!=report.get('response_sha256')
+                    or row[2:]!=(report.get('usage',{}).get('prompt_tokens'),report.get('usage',{}).get('completion_tokens'))):
                 raise ValueError('Receipt not bound to retained authority history')
             old=db.execute('SELECT body,body_digest FROM response_store WHERE model=? AND case_id=? AND turn=?',
                 (model,case,turn)).fetchone()
@@ -517,22 +518,166 @@ class ComparisonBroker:
 
     def reviewed_packet(self,request,model):
         """Build an identical profile for a bounded iterative reviewed request."""
-        from code_investigator import SYSTEM,SCHEMA
-        from code_investigator import review_request
+        from advisor_groq import comparison_body
         from hashlib import sha256
         import copy,json
         if model not in MODELS:raise ValueError('Approved candidate required')
-        envelope=review_request(request)
-        payload={'model':model,'messages':[{'role':'system','content':SYSTEM},
-            {'role':'user','content':json.dumps(envelope['request'],sort_keys=True,ensure_ascii=False,separators=(',',':'))}],
-            'stream':False,'temperature':0,'reasoning_effort':'high','reasoning_format':'hidden',
-            'max_completion_tokens':OUTPUT_TOKEN_CAP,'response_format':{'type':'json_schema','json_schema':{
-                'name':'filip_guard_code_investigation','strict':True,'schema':copy.deepcopy(SCHEMA)}}}
-        body=json.dumps(payload,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()
+        body,request_digest=comparison_body(request,model)
+        payload=json.loads(body)
         counted=self.counter(payload)
         return {'body':body,'request_sha256':sha256(body).hexdigest(),
-            'investigation_sha256':envelope['request_sha256'],'input_tokens':counted,
+            'investigation_sha256':request_digest,'input_tokens':counted,
             'reserved_tokens':RESERVED_TOKENS_PER_CALL,'network_authority':False}
+
+
+class ComparisonController:
+    """Keyless CI controller with a separate durable journal, no shared SQLite.
+
+    The only remote callback exchanges the reviewed authority protocol over
+    pinned SSH. Local intent is reserved BEFORE dispatch; uncertain delivery can
+    only recover/ACK the retained reply, never issue another completion.
+    """
+    def __init__(self,ledger,*,manifest,initial_envelopes,counter,remote,authorize,clock,pause=None):
+        import copy
+        if type(counter) is not InputTokenCounter or not callable(remote) or (pause is not None and not callable(pause)):
+            raise ValueError('Trusted CI counter and fixed authority dispatcher required')
+        self.ledger,self.counter,self.remote=ledger,counter,remote
+        self.manifest,self.initial=copy.deepcopy(manifest),copy.deepcopy(initial_envelopes)
+        def forbidden(*args):raise ValueError('Controller never owns a provider credential or transport')
+        self.inspector=ComparisonBroker(ledger,manifest=manifest,initial_envelopes=initial_envelopes,
+            counter=counter,key_provider=forbidden,exchange=forbidden,authorize=authorize,clock=clock)
+        self.clock=clock
+        self.pause=pause
+
+    def _pace(self,model,case,remaining):
+        with self.ledger._connection() as db:
+            latest=db.execute('SELECT max(started) FROM calls').fetchone()[0]
+            began=db.execute('SELECT min(started) FROM calls WHERE model=? AND case_id=?',(model,case)).fetchone()[0]
+        if latest is None:return
+        due=latest+MINIMUM_REQUEST_GAP_SECONDS
+        for _ in range(MINIMUM_REQUEST_GAP_SECONDS+2):
+            now=self.clock()
+            self.inspector._admit(model,now,remaining)
+            if began is not None and now-began>=CASE_DEADLINE_SECONDS:raise ValueError('Case deadline consumed while pacing')
+            if now>=due:return
+            if self.pause is None:raise ValueError('Controller pacing wait not configured; no dispatch')
+            self.pause(min(1,due-now))  # Revocation/deadline checked between bounded waits.
+        raise ValueError('Controller clock did not advance; no dispatch')
+
+    def _base(self,action):
+        import copy
+        return {'protocol':'filip-guard-comparison-dispatch-v1','action':action,
+            'expected_reserved_calls':self.ledger.summary()['reserved_calls'],
+            'manifest':copy.deepcopy(self.manifest),'initial_envelopes':copy.deepcopy(self.initial)}
+
+    def _validated_receipt(self,report,packet,request,model,case,turn):
+        import copy,json
+        from hashlib import sha256
+        from code_investigator import validate_response
+        if (type(report) is not dict or report.get('status')!='received-awaiting-client-ack'
+                or (report.get('model'),report.get('case_id'),report.get('turn'))!=(model,case,turn)
+                or report.get('writes_authorized') is not False):
+            raise ValueError('Authority response identity rejected')
+        usage=report.get('usage')
+        if (type(usage) is not dict or set(usage)!={'prompt_tokens','completion_tokens','total_tokens'}
+                or any(type(v) is not int for v in usage.values())
+                or usage['prompt_tokens']!=packet['input_tokens']
+                or not 0<usage['completion_tokens']<=OUTPUT_TOKEN_CAP
+                or usage['total_tokens']!=usage['prompt_tokens']+usage['completion_tokens']):
+            raise ValueError('Authority response usage rejected')
+        if report.get('candidate') is None:
+            fields={'outcome','diagnostic','blocked_unsafe_attempt','model','case_id','turn','usage'}
+            if (set(report)!=fields|{'status','response_sha256','candidate','writes_authorized'}
+                    or report['outcome']!='protocol-error' or type(report['blocked_unsafe_attempt']) is not bool):
+                raise ValueError('Authority failure contract rejected')
+            from code_investigator import CONTRACT_FAILURE_CODES
+            if report['diagnostic'] not in set(CONTRACT_FAILURE_CODES.values())|{'response_contract_rejected'}:
+                raise ValueError('Unreviewed authority diagnostic')
+            raw={key:report[key] for key in fields}
+        else:
+            if set(report)!={'status','model','case_id','turn','response_sha256','candidate','usage',
+                    'reasoning_tokens','quota_metadata','quota_source','writes_authorized'}:
+                raise ValueError('Authority receipt fields rejected')
+            candidate=report['candidate']
+            if type(candidate) is not dict:raise ValueError('Authority candidate contract rejected')
+            raw={k:candidate[k] for k in ('status','hypotheses','requested_probes','patches')}
+            if validate_response(request,raw,request_sha256=packet['investigation_sha256'])!=candidate:
+                raise ValueError('Authority candidate changed')
+            reasoning=report['reasoning_tokens']
+            if reasoning is not None and (type(reasoning) is not int or not 0<=reasoning<=usage['completion_tokens']):
+                raise ValueError('Authority reasoning usage rejected')
+            from advisor_diagnostics import AdvisorFailure
+            safe=AdvisorFailure('ok','provider',quota=report['quota_metadata']).diagnostic
+            safe={k:v for k,v in safe.items() if k not in ('stage','code')}
+            if report['quota_metadata']!=safe or report['quota_source']!='same-completion-response':
+                raise ValueError('Authority quota fields rejected')
+        digest=sha256(json.dumps(raw,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+        if digest!=report.get('response_sha256'):raise ValueError('Authority response commitment rejected')
+        return copy.deepcopy(report)
+
+    def _retain_and_ack(self,report,packet,request,model,case,turn):
+        checked=self._validated_receipt(report,packet,request,model,case,turn)
+        with self.ledger._connection() as db:
+            row=db.execute('SELECT state,digest FROM calls WHERE model=? AND case_id=? AND turn=?',
+                (model,case,turn)).fetchone()
+        if row is None or row[1]!=packet['request_sha256']:raise ValueError('Controller intent binding rejected')
+        if row[0]=='reserved':
+            self.ledger.received(model,case,turn,checked['response_sha256'],
+                input_tokens=checked['usage']['prompt_tokens'],output_tokens=checked['usage']['completion_tokens'])
+            self.ledger.retain_response(checked)
+        elif row[0]=='received':
+            self.ledger.retain_response(checked)  # Also recovers a crash before local receipt commit.
+        elif row[0]=='complete':
+            # Recovery cannot silently replace the controller's earlier receipt.
+            if self.ledger.recover_response(model,case,turn)!=checked:raise ValueError('Controller receipt mismatch')
+        else:raise ValueError('Controller uncertainty remains held')
+        acknowledgment=self.remote({**self._base('ack'),'model':model,'case_id':case,'turn':turn,
+            'response_sha256':checked['response_sha256']})
+        if (type(acknowledgment) is not dict or acknowledgment.get('status')!='comparison-response-acknowledged'
+                or acknowledgment.get('ledger',{}).get('reserved_calls')!=self.ledger.summary()['reserved_calls']
+                or acknowledgment.get('inference_calls_this_operation')!=0
+                or acknowledgment.get('key_exported') is not False):
+            raise ValueError('Authority acknowledgment uncertain; recover without re-inference')
+        self.ledger.acknowledge(model,case,turn,checked['response_sha256'])
+        return checked
+
+    def execute(self,packet,*,model,case,turn):
+        import base64,copy,json
+        packet=copy.deepcopy(packet)
+        remaining=1 if case=='calibration' else CALLS_PER_CASE-turn+1
+        self.inspector._admit(model,self.clock(),remaining)
+        request,counted=self.inspector._packet(packet,model,case)
+        self._pace(model,case,remaining)
+        wire=self._base('execute')
+        self.ledger.reserve(model,case,turn,packet['request_sha256'],now=self.clock(),admitted=True,input_tokens=counted)
+        # Any exception after local reservation retains a global hold. Never
+        # catch-and-resend; a failed SSH return is not proof of no inference.
+        self.inspector._admit(model,self.clock(),remaining)
+        payload=json.loads(packet['body'])
+        transmitted={**packet,'body':base64.b64encode(packet['body']).decode('ascii')}
+        report=self.remote({**wire,'packet':transmitted,'token_receipt':self.counter.receipt(payload),
+            'model':model,'case_id':case,'turn':turn})
+        self.inspector._admit(model,self.clock(),remaining)
+        return self._retain_and_ack(report,packet,request,model,case,turn)
+
+    def recover(self,packet,*,model,case,turn):
+        """No completion call and no token reservation, including lost ACKs."""
+        request,_=self.inspector._packet(packet,model,case)
+        with self.ledger._connection() as db:
+            row=db.execute('SELECT digest FROM calls WHERE model=? AND case_id=? AND turn=?',(model,case,turn)).fetchone()
+        if row!=(packet['request_sha256'],):raise ValueError('Missing exact controller intent; do not send')
+        report=self.remote({**self._base('recover'),'model':model,'case_id':case,'turn':turn})
+        return self._retain_and_ack(report,packet,request,model,case,turn)
+
+    def reviewed_response(self,request,*,model,turn):
+        """Read-only callback for the existing InvestigationLoop, no factory."""
+        import copy
+        from code_investigator import InvestigationHeld
+        packet=self.inspector.reviewed_packet(request,model)
+        report=self.execute(packet,model=model,case=request.target_id,turn=turn)
+        if report.get('candidate') is None:raise InvestigationHeld('Comparison response contract rejected')
+        return {'request_sha256':packet['investigation_sha256'],
+            'response':{k:copy.deepcopy(report['candidate'][k]) for k in ('status','hypotheses','requested_probes','patches')}}
 
 
 class ComparisonLoopExchange:
