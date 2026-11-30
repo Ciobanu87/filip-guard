@@ -1,6 +1,6 @@
-{"control":{"status":"running","attempts_consumed":4,"eligible_after":null,"last_started_sequence":0,"github_run_id":"46444076975","controlled_policy_sha256":"ef3cb0595ced9638cc30464322de190abc2063204331b52c9d66740d67d16421","evaluated_model_cases":0},"data":{
+{"control":{"status":"running","attempts_consumed":5,"eligible_after":null,"last_started_sequence":0,"github_run_id":"46444076975","controlled_policy_sha256":"ef3cb0595ced9638cc30464322de190abc2063204331b52c9d66740d67d16421","evaluated_model_cases":0},"data":{
   "active_case": "commerce-booking-1",
-  "attempts_consumed": 4,
+  "attempts_consumed": 5,
   "budget_lei": 0,
   "cases": [],
   "controlled_policy_sha256": "ef3cb0595ced9638cc30464322de190abc2063204331b52c9d66740d67d16421",
@@ -12,7 +12,15 @@
   "maximum_attempts": 182,
   "protocol": "filip-guard-controlled-comparison-v1",
   "qualitative_review_pending": true,
-  "receipts": [],
+  "receipts": [
+    {
+      "case_id": "commerce-booking-1",
+      "model": "openai/gpt-oss-120b",
+      "receipt_body_sha256": "2ba05e17acf2f0cd23ce78433b323bc5890b28b876ba9e03c0efbd30cbfd6da0",
+      "response_sha256": "b0fa490c958771637107464a6335458cd1dd7031d3a6af2ed1c91143af07ec29",
+      "turn": 1
+    }
+  ],
   "status": "running",
   "winner": null
 }}
