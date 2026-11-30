@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
-  "source_commit": "2d38b07ef359f1d5baf1decf36924882726b7804",
-  "source_bundle_sha256": "8b4f37c7a10a17d72c2c62f65109e4b143b10142f677af1f66a2db9787f7652a",
+  "source_commit": "3922002fe1191de7daee5d5dd9e82fd54983de4c",
+  "source_bundle_sha256": "8442d6650af68e1653d2ded3b39a444ca3ec2affec29f4700926a3ef2b974e4f",
   "validated_stages": [
     {
       "commit": "d1dfdc077c008d1adde85e75d01d0be957c1f952",
@@ -22,9 +22,16 @@
       "workflow_run": 46369106453,
       "all_seven_jobs": "success",
       "general_tests": 1235
+    },
+    {
+      "commit": "3922002fe1191de7daee5d5dd9e82fd54983de4c",
+      "workflow_run": 46375187839,
+      "all_seven_jobs": "success",
+      "general_tests": 1241,
+      "isolated_code_repair_tests": 34
     }
   ],
-  "offline_affected_suites_tests": 126,
+  "offline_affected_suites_tests": 132,
   "token_measurement_workflow": 46369106423,
   "token_measurement_job": 141681577793,
   "configured_account_limits_per_model": {
@@ -63,5 +70,15 @@
     "Provider full-input serializer commitment or an approved admissible calibration path; API/encoder tests do not establish it."
   ],
   "acquisition_workflow_disarmed_after_measurement": true,
-  "oracle_workflows_remain_disabled": true
+  "oracle_workflows_remain_disabled": true,
+  "patch_stall_found": false,
+  "other_running_agents_or_pending_patch_processes_found": false,
+  "execution_metrics_recorded": {
+    "clock": "local monotonic transport round trip",
+    "memory": "Linux broker-process peak RSS only",
+    "provider_model_host_ram_observable": false,
+    "provider_fingerprint": "optional bounded hexadecimal fp_ value; secret-like values omitted",
+    "known_protocol_failure_metrics_retained": true
+  },
+  "authority_ack_exact_complete_summary_and_types_verified": true
 }
