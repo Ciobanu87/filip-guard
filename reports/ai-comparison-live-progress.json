@@ -1,8 +1,208 @@
-{"control":{"status":"running","attempts_consumed":5,"eligible_after":null,"last_started_sequence":0,"github_run_id":"46444076975","controlled_policy_sha256":"ef3cb0595ced9638cc30464322de190abc2063204331b52c9d66740d67d16421","evaluated_model_cases":0},"data":{
+{"control":{"status":"running","attempts_consumed":5,"eligible_after":null,"last_started_sequence":0,"github_run_id":"46444076975","controlled_policy_sha256":"ef3cb0595ced9638cc30464322de190abc2063204331b52c9d66740d67d16421","evaluated_model_cases":1},"data":{
   "active_case": "commerce-booking-1",
   "attempts_consumed": 5,
   "budget_lei": 0,
-  "cases": [],
+  "cases": [
+    {
+      "case_id": "commerce-booking-1",
+      "changes_applied_in_disposable_lab": true,
+      "evidence": {
+        "apply": {
+          "autonomous_model_success_claimed": false,
+          "baseline": {
+            "available": true,
+            "failed_checks": [
+              "check-0"
+            ],
+            "passed": false,
+            "reason": "behavior-mismatch",
+            "tests": 1
+          },
+          "changes_applied": true,
+          "encrypted_backup_verified": true,
+          "final_source_matches_original": false,
+          "followup_checks": {
+            "available": true,
+            "failed_checks": [],
+            "passed": true,
+            "reason": "checks-passed",
+            "tests": 4
+          },
+          "fresh_inference_performed": false,
+          "id": "commerce-booking-1",
+          "independent": {
+            "available": true,
+            "failed_checks": [],
+            "passed": true,
+            "reason": "checks-passed",
+            "tests": 4
+          },
+          "public": {
+            "available": true,
+            "failed_checks": [],
+            "passed": true,
+            "reason": "checks-passed",
+            "tests": 1
+          },
+          "runtime": "python",
+          "status": "applied"
+        },
+        "loop": {
+          "attempts": [
+            {
+              "attempt": 1,
+              "candidate_evaluation": {
+                "diagnostics": [],
+                "failed_checks": [],
+                "passed": true,
+                "tests": 1
+              },
+              "independent_acceptance": {
+                "passed": true,
+                "tests": 4
+              },
+              "request_sha256": "ae2e32ccccaf2d2d39d9b40eb17c39ab5e5fb0baf95053de75a45e8286944eac",
+              "response_status": "proposed_patch"
+            }
+          ],
+          "autonomous_repair_demonstrated": false,
+          "baseline": {
+            "diagnostics": [],
+            "failed_checks": [
+              "check-0"
+            ],
+            "passed": false,
+            "tests": 1
+          },
+          "candidate_evaluations": 1,
+          "changes_applied": false,
+          "external_provider_calls": 0,
+          "fresh_inference_performed": false,
+          "independent_acceptance": {
+            "passed": true,
+            "tests": 4
+          },
+          "inference_mode": "reviewed-comparison-exchange",
+          "knowledge_contexts": 0,
+          "memory_contexts": 0,
+          "model_calls": 1,
+          "probe_calls": 0,
+          "proposal": {
+            "autonomous_repair_demonstrated": false,
+            "hypotheses": [
+              {
+                "evidence_ids": [
+                  "contract_1",
+                  "public_checks_1",
+                  "source_0",
+                  "baseline_1"
+                ],
+                "summary": "The function incorrectly computes occupied nights by subtracting the day components (end.day - start.day), which fails for dates spanning month or year boundaries, causing the public test to fail. The contract requires calculating the difference in calendar days. Using (end - start).days correctly computes the number of nights."
+              }
+            ],
+            "independent_validation_required": true,
+            "inference_independently_attested": false,
+            "inference_mode": "review-exchange",
+            "patches": [
+              {
+                "original_sha256": "78f85e146d052f957ff9300cc01606f4c9ab024255e77c8ce92683317bb4f4af",
+                "path": "site_logic.py",
+                "replacement": "from datetime import date\n\ndef investigate_9202be43f582(start, end):\n    start = date.fromisoformat(start)\n    end = date.fromisoformat(end)\n    if end <= start:\n        raise ValueError(\"Checkout must follow checkin\")\n    return (end - start).days\n"
+              }
+            ],
+            "request_sha256": "ae2e32ccccaf2d2d39d9b40eb17c39ab5e5fb0baf95053de75a45e8286944eac",
+            "requested_probes": [],
+            "requires_explicit_approval": true,
+            "root_cause_verified": false,
+            "source": "reviewed-external-response",
+            "status": "proposed_patch",
+            "writes_authorized": false
+          },
+          "reason": "isolated-checks-passed",
+          "references": [],
+          "requires_explicit_approval": true,
+          "reviewed_request": {
+            "available_probes": {
+              "inspect-boundary": "Run the separately admitted synthetic boundary diagnostic, returning bounded observed evidence; never run model commands or reveal independent acceptance checks.",
+              "reproduce": "Execute only the provided public reproduction inside the trusted language sandbox."
+            },
+            "observations": [
+              {
+                "evidence_id": "contract_1",
+                "kind": "operator-contract",
+                "text": "Given ISO calendar dates YYYY-MM-DD, return occupied nights as a positive integer. Checkout must be strictly after checkin. Invalid dates or nonpositive stays raise ValueError. Calculate calendar dates, not times of day."
+              },
+              {
+                "evidence_id": "public_checks_1",
+                "kind": "public-reproduction",
+                "text": "[{\"args\":[\"2026-12-30\",\"2027-01-02\"],\"expected\":3}]"
+              },
+              {
+                "evidence_id": "baseline_1",
+                "kind": "trusted-reproduction-summary",
+                "text": "{\"diagnostics\": [], \"failed_checks\": [\"check-0\"], \"passed\": false, \"tests\": 1}"
+              }
+            ],
+            "protocol": "filip-guard-code-investigation-v1",
+            "sources": [
+              {
+                "content": "from datetime import date\n\ndef investigate_9202be43f582(start, end):\n    start = date.fromisoformat(start)\n    end = date.fromisoformat(end)\n    if end <= start:\n        raise ValueError(\"Checkout must follow checkin\")\n    return end.day - start.day\n",
+                "evidence_id": "source_0",
+                "original_sha256": "78f85e146d052f957ff9300cc01606f4c9ab024255e77c8ce92683317bb4f4af",
+                "path": "site_logic.py"
+              }
+            ],
+            "target_id": "commerce-booking-1"
+          },
+          "root_cause_verified": false,
+          "schema_validated_candidates": 1,
+          "status": "accepted-proposal",
+          "writes_authorized": false
+        },
+        "rollback": {
+          "autonomous_model_success_claimed": false,
+          "baseline": {
+            "available": true,
+            "failed_checks": [
+              "check-0"
+            ],
+            "passed": false,
+            "reason": "behavior-mismatch",
+            "tests": 1
+          },
+          "changes_applied": false,
+          "encrypted_backup_verified": true,
+          "final_source_matches_original": true,
+          "fresh_inference_performed": false,
+          "id": "commerce-booking-1",
+          "independent": {
+            "available": true,
+            "failed_checks": [],
+            "passed": true,
+            "reason": "checks-passed",
+            "tests": 4
+          },
+          "public": {
+            "available": true,
+            "failed_checks": [],
+            "passed": true,
+            "reason": "checks-passed",
+            "tests": 1
+          },
+          "runtime": "python",
+          "status": "rolled_back"
+        }
+      },
+      "fresh_provider_response_verified": true,
+      "independent_repair_verified": true,
+      "model": "openai/gpt-oss-120b",
+      "model_calls": 1,
+      "outcome": "repaired",
+      "probe_calls": 0,
+      "qualitative_review_pending": true,
+      "seconds": 15.285759
+    }
+  ],
   "controlled_policy_sha256": "ef3cb0595ced9638cc30464322de190abc2063204331b52c9d66740d67d16421",
   "evaluation_calls_per_model": 89,
   "external_daily_balance_verified": false,
