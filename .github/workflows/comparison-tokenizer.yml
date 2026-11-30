@@ -10,8 +10,15 @@ permissions:
 
 jobs:
   tokenizer-only:
-    # Completed once: 46314710062 / 141508851386. Never acquire on later pushes.
-    if: ${{ false }}
+    # New component measurement needs the same approved ephemeral tokenizer.
+    # Source push is one-shot; no inference/Oracle secrets or model downloads.
+    if: >-
+      github.repository == 'Ciobanu87/filip-guard' &&
+      github.ref == 'refs/heads/filip-guard-development' &&
+      github.event.repository.private == false &&
+      github.run_attempt == 1 &&
+      github.event.before == '48b49c2ce5620f3ccef892e99a7e37f9304b6950' &&
+      github.event.head_commit.message == 'test: measure frozen input components with the approved CI tokenizer'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -36,4 +43,4 @@ jobs:
       - name: Verify approved artifacts and positively validate tokenization offline
         env:
           FG_TOKENIZER_ACQUISITION_APPROVED: three-pinned-artifacts-ci-only
-        run: python tests/ai_model_evaluation/budget.py --validate-approved-tokenizer "$RUNNER_TEMP/fg-approved-tokenizer"
+        run: python tests/ai_model_evaluation/budget.py --validate-approved-tokenizer "$RUNNER_TEMP/fg-approved-tokenizer" --measure-comparison-inputs

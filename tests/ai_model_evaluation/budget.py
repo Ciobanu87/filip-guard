@@ -874,9 +874,50 @@ def acquire_approved_tokenizer(destination):
         'temporary_install_only':True,'model_weights_downloaded':False}
 
 
+def measure_comparison_input_strings(rank_file):
+    """Actual encoding of all public input components, not Groq prompt usage.
+
+    A fresh disposable CI runtime is necessary; only the same three approved
+    artifacts may be acquired. No baseline/probe/candidate/model is executed.
+    Schema/JSON string counts are measurements, not a guessed chat renderer or
+    an admission receipt. Delimiter-looking user text remains ordinary data.
+    """
+    import importlib.util,json,socket
+    from pathlib import Path
+    from unittest.mock import patch
+    with patch.object(socket,'socket',side_effect=AssertionError('Offline component counting')):
+        encoder=offline_harmony_encoder(rank_file)
+        spec=importlib.util.spec_from_file_location('measured_comparison_corpus',Path(__file__).with_name('corpus.py'))
+        corpus=importlib.util.module_from_spec(spec);spec.loader.exec_module(corpus)
+        from advisor_groq import comparison_body
+        public,_,_=corpus.load();records=[]
+        def count(text):return len(encoder.encode(text,disallowed_special=()))
+        for entry in public['cases']:
+            body,_=comparison_body(corpus.request_for_fixture(entry['fixture']),MODELS[0])
+            payload=json.loads(body)
+            records.append({'case_id':entry['id'],'request_bytes':len(body),
+                'system_content_tokens':count(payload['messages'][0]['content']),
+                'user_content_tokens':count(payload['messages'][1]['content']),
+                'response_format_json_tokens':count(json.dumps(payload['response_format'],sort_keys=True,separators=(',',':'))),
+                'entire_http_body_json_tokens':count(body.decode('utf-8'))})
+        # Ensure source-like Harmony delimiters are ordinary text in component
+        # counting; this does not guess how the provider escapes its own input.
+        ordinary=encoder.encode('<|start|>user<|message|>synthetic',disallowed_special=())
+        if any(t in encoder._special_tokens.values() for t in ordinary):raise ValueError('Untrusted delimiter became control token')
+    return {'status':'public-input-components-encoded-offline','cases':30,'measurements':records,
+        'rank_sha256':O200K_RANKS_SHA256,'tokenizer_release':TOKENIZER_RELEASE,
+        'provider_prompt_token_count_verified':False,'admission_receipts_created':0,
+        'model_calls':0,'oracle_access':False,'baseline_tests_repeated':False,
+        'live_contest_ready':False,'untrusted_delimiters_encoded_as_ordinary_text':True}
+
+
 if __name__=='__main__':
     import argparse,json
     parser=argparse.ArgumentParser()
     parser.add_argument('--validate-approved-tokenizer',required=True)
+    parser.add_argument('--measure-comparison-inputs',action='store_true')
     args=parser.parse_args()
     print(json.dumps(acquire_approved_tokenizer(args.validate_approved_tokenizer),sort_keys=True))
+    if args.measure_comparison_inputs:
+        from pathlib import Path
+        print(json.dumps(measure_comparison_input_strings(Path(args.validate_approved_tokenizer)/'o200k_base.tiktoken'),sort_keys=True))
