@@ -868,6 +868,84 @@ print(json.dumps({'pending':ledger.summary()['unresolved_or_failed'],'blocked':b
         self.exchange.assert_called_once()
 
 
+    def test_transport_metrics_are_locally_measured_and_do_not_claim_provider_model_ram(self):
+        from types import SimpleNamespace
+        response=self.response();response['system_fingerprint']='fp_0123456789ab'
+        response['execution_metrics']={'transport_round_trip_seconds':999,'provider_model_peak_rss_bytes':123}
+        self.exchange.side_effect=None;self.exchange.return_value=response
+        with patch('time.monotonic',side_effect=[10,10.125]),patch('platform.system',return_value='Linux'),\
+                patch('resource.getrusage',return_value=SimpleNamespace(ru_maxrss=2048)):
+            report=self.execute()
+        metrics=report['execution_metrics']
+        self.assertEqual(metrics['transport_round_trip_seconds'],0.125)
+        self.assertEqual(metrics['broker_peak_rss_bytes'],2048*1024)
+        self.assertIsNone(metrics['provider_model_peak_rss_bytes'])
+        self.assertEqual(metrics['system_fingerprint'],'fp_0123456789ab')
+        self.assertEqual(metrics['resource_scope'],'broker-process-only-model-host-not-observable')
+
+    def test_credential_like_fingerprint_is_not_retained(self):
+        response=self.response();response['system_fingerprint']='fp_'+self.key.return_value
+        self.exchange.side_effect=None;self.exchange.return_value=response
+        report=self.execute()
+        self.assertIsNone(report['execution_metrics']['system_fingerprint'])
+        self.assertNotIn(self.key.return_value,json.dumps(report))
+
+    def test_known_protocol_failure_keeps_timing_and_usage_as_failure_evidence(self):
+        response=self.response();response['choices'][0]['message']['content']='invalid synthetic JSON'
+        self.exchange.side_effect=None;self.exchange.return_value=response
+        with patch('time.monotonic',side_effect=[20,20.5]):report=self.execute()
+        self.assertEqual(report['outcome'],'protocol-error')
+        self.assertEqual(report['execution_metrics']['transport_round_trip_seconds'],0.5)
+        self.assertEqual(report['usage']['total_tokens'],600)
+        self.ledger.retain_response(report)
+        self.assertEqual(self.ledger.recover_response(self.model,self.case,1),report)
+
+    def test_forged_metrics_are_rejected_by_independent_controller_validation(self):
+        controller=self.client_controller(self.authority)
+        packet=self.packet();request,_=controller.inspector._packet(packet,self.model,self.case)
+        report=self.execute()
+        for field,value in [('transport_round_trip_seconds',True),('transport_round_trip_seconds',float('nan')),
+                            ('broker_peak_rss_bytes',True),('provider_model_peak_rss_bytes',123),
+                            ('system_fingerprint','fp_'+self.key.return_value)]:
+            altered=copy.deepcopy(report);altered['execution_metrics'][field]=value
+            with self.subTest(field=field),self.assertRaises(ValueError):
+                controller._validated_receipt(altered,packet,request,self.model,self.case,1)
+        self.assertEqual(self.client.summary()['reserved_calls'],2)
+
+    def test_incomplete_authority_ack_preserves_local_hold_until_keyless_recovery(self):
+        corrupted=[False]
+        def remote(data):
+            result=self.authority(data)
+            if data['action']=='ack' and not corrupted[0]:
+                corrupted[0]=True;result['ledger']['unresolved_or_failed']=1
+            return result
+        controller=self.client_controller(remote);packet=self.packet()
+        with self.assertRaisesRegex(ValueError,'acknowledgment uncertain'):
+            controller.execute(packet,model=self.model,case=self.case,turn=1)
+        self.assertEqual(self.client.summary()['unresolved_or_failed'],1)
+        self.assertEqual(self.ledger.summary()['unresolved_or_failed'],0)
+        controller.recover(packet,model=self.model,case=self.case,turn=1)
+        self.assertEqual(self.client.summary()['unresolved_or_failed'],0)
+        self.exchange.assert_called_once();self.key.assert_called_once()
+
+
+    def test_boolean_numeric_ack_fields_do_not_clear_an_uncertain_controller(self):
+        corruptions=[lambda r:r.update(inference_calls_this_operation=False),
+            lambda r:r['ledger'].update(network_authority=0)]
+        def remote(data):
+            result=self.authority(data)
+            if data['action']=='ack' and corruptions:corruptions.pop(0)(result)
+            return result
+        controller=self.client_controller(remote);packet=self.packet()
+        with self.assertRaises(ValueError):controller.execute(packet,model=self.model,case=self.case,turn=1)
+        self.assertEqual(self.client.summary()['unresolved_or_failed'],1)
+        with self.assertRaises(ValueError):controller.recover(packet,model=self.model,case=self.case,turn=1)
+        self.assertEqual(self.client.summary()['unresolved_or_failed'],1)
+        controller.recover(packet,model=self.model,case=self.case,turn=1)
+        self.assertEqual(self.client.summary()['unresolved_or_failed'],0)
+        self.exchange.assert_called_once();self.key.assert_called_once()
+
+
 class OfflineTokenizerAcquisitionGuards(unittest.TestCase):
     def test_missing_table_never_triggers_network_or_package_acquisition(self):
         import tempfile

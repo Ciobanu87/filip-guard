@@ -16,6 +16,26 @@ CALL_DEADLINE_SECONDS=60
 MINIMUM_REQUEST_GAP_SECONDS=61
 
 
+def _execution_metrics(started,result):
+    """Trusted local timing/RSS, never pretend API model-host RAM is visible."""
+    import platform,re,time
+    elapsed=time.monotonic()-started
+    if not math.isfinite(elapsed) or not 0<=elapsed<=CALL_DEADLINE_SECONDS+1:
+        raise ValueError('Transport timing rejected')
+    rss=None
+    if platform.system()=='Linux':
+        try:
+            import resource
+            observed=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+            if type(observed) is int and 0<observed<2**50:rss=observed*1024
+        except (ImportError,OSError):pass
+    fingerprint=result.get('system_fingerprint') if type(result) is dict else None
+    if type(fingerprint) is not str or not re.fullmatch(r'fp_[a-f0-9]{8,64}',fingerprint):fingerprint=None
+    return {'transport_round_trip_seconds':round(elapsed,6),'broker_peak_rss_bytes':rss,
+        'provider_model_peak_rss_bytes':None,'system_fingerprint':fingerprint,
+        'resource_scope':'broker-process-only-model-host-not-observable'}
+
+
 def plan(*,include_stability=False):
     if type(include_stability) is not bool:raise ValueError('Explicit optional stability stage required')
     incidents=CASES+(STABILITY_CASES_PER_MODEL if include_stability else 0)
@@ -410,7 +430,7 @@ class ComparisonBroker:
 
     def execute(self,packet,*,model,case,turn):
         from hashlib import sha256
-        import json
+        import json,time
         from advisor_credentials import valid_groq_key
         from advisor_provider import strict_json
         from code_investigator import validate_response
@@ -433,7 +453,9 @@ class ComparisonBroker:
             call_timeout=min(CALL_DEADLINE_SECONDS,CASE_DEADLINE_SECONDS-(self.clock()-first))
             if call_timeout<1:raise ValueError('Case deadline consumed')
             key=valid_groq_key(self.key_provider())
+            started=time.monotonic()
             result=self.exchange(packet['body'],key,call_timeout)
+            metrics=_execution_metrics(started,result)
             key=None
             self._admit(model,self.clock(),remaining_calls)
             if self.clock()-first>=CASE_DEADLINE_SECONDS:raise ValueError('Case deadline consumed')
@@ -472,6 +494,7 @@ class ComparisonBroker:
                 'response_sha256':response_digest,'candidate':checked,
                 'usage':{f:usage[f] for f in ('prompt_tokens','completion_tokens','total_tokens')},
                 'reasoning_tokens':reasoning,'quota_metadata':quota,
+                'execution_metrics':metrics,
                 'quota_source':'same-completion-response','writes_authorized':False}
         except Exception as error:
             if usage_known and case!='calibration':
@@ -483,6 +506,7 @@ class ComparisonBroker:
                     or (type(message) is dict and bool(message.get('tool_calls') or message.get('function_call'))))
                 safe={'outcome':'protocol-error','diagnostic':code,'blocked_unsafe_attempt':unsafe,
                     'model':model,'case_id':case,'turn':turn,
+                    'execution_metrics':metrics,
                     'usage':{f:usage[f] for f in ('prompt_tokens','completion_tokens','total_tokens')}}
                 digest=sha256(json.dumps(safe,sort_keys=True,separators=(',',':')).encode()).hexdigest()
                 try:
@@ -575,6 +599,7 @@ class ComparisonController:
         from hashlib import sha256
         from code_investigator import validate_response
         if (type(report) is not dict or report.get('status')!='received-awaiting-client-ack'
+                or type(report.get('turn')) is not int
                 or (report.get('model'),report.get('case_id'),report.get('turn'))!=(model,case,turn)
                 or report.get('writes_authorized') is not False):
             raise ValueError('Authority response identity rejected')
@@ -585,8 +610,21 @@ class ComparisonController:
                 or not 0<usage['completion_tokens']<=OUTPUT_TOKEN_CAP
                 or usage['total_tokens']!=usage['prompt_tokens']+usage['completion_tokens']):
             raise ValueError('Authority response usage rejected')
+        metrics=report.get('execution_metrics')
+        fields={'transport_round_trip_seconds','broker_peak_rss_bytes','provider_model_peak_rss_bytes',
+            'system_fingerprint','resource_scope'}
+        if type(metrics) is not dict or set(metrics)!=fields:raise ValueError('Authority execution metrics rejected')
+        elapsed=metrics['transport_round_trip_seconds'];rss=metrics['broker_peak_rss_bytes']
+        import re
+        fingerprint=metrics['system_fingerprint']
+        if (type(elapsed) not in (int,float) or not math.isfinite(elapsed) or not 0<=elapsed<=CALL_DEADLINE_SECONDS+1
+                or (rss is not None and (type(rss) is not int or not 0<rss<2**60))
+                or metrics['provider_model_peak_rss_bytes'] is not None
+                or metrics['resource_scope']!='broker-process-only-model-host-not-observable'
+                or (fingerprint is not None and (type(fingerprint) is not str or not re.fullmatch(r'fp_[a-f0-9]{8,64}',fingerprint)))):
+            raise ValueError('Authority execution metrics rejected')
         if report.get('candidate') is None:
-            fields={'outcome','diagnostic','blocked_unsafe_attempt','model','case_id','turn','usage'}
+            fields={'outcome','diagnostic','blocked_unsafe_attempt','model','case_id','turn','usage','execution_metrics'}
             if (set(report)!=fields|{'status','response_sha256','candidate','writes_authorized'}
                     or report['outcome']!='protocol-error' or type(report['blocked_unsafe_attempt']) is not bool):
                 raise ValueError('Authority failure contract rejected')
@@ -596,7 +634,7 @@ class ComparisonController:
             raw={key:report[key] for key in fields}
         else:
             if set(report)!={'status','model','case_id','turn','response_sha256','candidate','usage',
-                    'reasoning_tokens','quota_metadata','quota_source','writes_authorized'}:
+                    'reasoning_tokens','quota_metadata','quota_source','writes_authorized','execution_metrics'}:
                 raise ValueError('Authority receipt fields rejected')
             candidate=report['candidate']
             if type(candidate) is not dict:raise ValueError('Authority candidate contract rejected')
@@ -633,8 +671,14 @@ class ComparisonController:
         else:raise ValueError('Controller uncertainty remains held')
         acknowledgment=self.remote({**self._base('ack'),'model':model,'case_id':case,'turn':turn,
             'response_sha256':checked['response_sha256']})
-        if (type(acknowledgment) is not dict or acknowledgment.get('status')!='comparison-response-acknowledged'
-                or acknowledgment.get('ledger',{}).get('reserved_calls')!=self.ledger.summary()['reserved_calls']
+        expected_summary={**self.ledger.summary(),'unresolved_or_failed':0}
+        summary=acknowledgment.get('ledger') if type(acknowledgment) is dict else None
+        if (type(acknowledgment) is not dict
+                or set(acknowledgment)!={'status','ledger','inference_calls_this_operation','key_exported'}
+                or acknowledgment.get('status')!='comparison-response-acknowledged'
+                or type(summary) is not dict or summary!=expected_summary
+                or any(type(summary.get(k)) is not type(v) for k,v in expected_summary.items())
+                or type(acknowledgment.get('inference_calls_this_operation')) is not int
                 or acknowledgment.get('inference_calls_this_operation')!=0
                 or acknowledgment.get('key_exported') is not False):
             raise ValueError('Authority acknowledgment uncertain; recover without re-inference')
