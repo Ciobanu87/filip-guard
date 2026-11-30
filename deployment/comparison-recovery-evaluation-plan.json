@@ -1,0 +1,302 @@
+{
+  "policy": "owner-20261130-one-120b-requalification-89-each-v1",
+  "models": [
+    "openai/gpt-oss-120b",
+    "openai/gpt-oss-20b"
+  ],
+  "cases_per_model": 30,
+  "evaluation_calls_per_model": 89,
+  "historical_failed_attempts": 1,
+  "new_qualification_attempts_maximum": 2,
+  "total_attempts_maximum_for_this_plan": 181,
+  "owner_ceiling": 182,
+  "spare_slot_authorizes_retry": false,
+  "optional_stability_approved": false,
+  "case_call_limits": {
+    "commerce-booking-1": 3,
+    "commerce-booking-2": 3,
+    "commerce-booking-3": 3,
+    "commerce-booking-4": 3,
+    "commerce-booking-5": 3,
+    "commerce-booking-6": 3,
+    "web-code-1": 3,
+    "web-code-2": 3,
+    "web-code-3": 3,
+    "web-code-4": 3,
+    "web-code-5": 3,
+    "web-code-6": 3,
+    "wordpress-custom-1": 3,
+    "wordpress-custom-2": 3,
+    "wordpress-custom-3": 3,
+    "wordpress-custom-4": 3,
+    "wordpress-custom-5": 3,
+    "wordpress-custom-6": 3,
+    "configuration-security-1": 3,
+    "configuration-security-2": 3,
+    "configuration-security-3": 3,
+    "configuration-security-4": 3,
+    "configuration-security-5": 3,
+    "configuration-security-6": 2,
+    "database-1": 3,
+    "database-2": 3,
+    "database-3": 3,
+    "database-4": 3,
+    "database-5": 3,
+    "database-6": 3
+  },
+  "case_order": [
+    {
+      "case_id": "commerce-booking-1",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "commerce-booking-1",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "web-code-1",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "web-code-1",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "database-1",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "database-1",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "wordpress-custom-1",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "wordpress-custom-1",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "configuration-security-1",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "configuration-security-1",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "commerce-booking-2",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "commerce-booking-2",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "web-code-2",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "web-code-2",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "database-2",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "database-2",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "wordpress-custom-2",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "wordpress-custom-2",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "configuration-security-2",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "configuration-security-2",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "commerce-booking-3",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "commerce-booking-3",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "web-code-3",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "web-code-3",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "database-3",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "database-3",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "wordpress-custom-3",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "wordpress-custom-3",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "configuration-security-3",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "configuration-security-3",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "commerce-booking-4",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "commerce-booking-4",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "web-code-4",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "web-code-4",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "database-4",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "database-4",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "wordpress-custom-4",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "wordpress-custom-4",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "configuration-security-4",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "configuration-security-4",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "commerce-booking-5",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "commerce-booking-5",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "web-code-5",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "web-code-5",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "database-5",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "database-5",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "wordpress-custom-5",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "wordpress-custom-5",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "configuration-security-5",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "configuration-security-5",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "commerce-booking-6",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "commerce-booking-6",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "web-code-6",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "web-code-6",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "database-6",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "database-6",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "wordpress-custom-6",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "case_id": "wordpress-custom-6",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "configuration-security-6",
+      "model": "openai/gpt-oss-20b"
+    },
+    {
+      "case_id": "configuration-security-6",
+      "model": "openai/gpt-oss-120b"
+    }
+  ],
+  "source_sha256": {
+    "tests/ai_model_evaluation/manifest.json": "0dcf96fab2c710288d27b5d21d7dbf6297f2261386c3bf39b2eabf498f97357a",
+    "tests/ai_model_evaluation/corpus.json": "c5e7214d5da9d79d6a4d9d3b815f088a17dd74c543360c1338bcf9ef82aa6e06",
+    "tests/ai_model_evaluation/evaluator_only.json": "2a04768207f9a6737f70aafcb3996cd679ae62eecf2b317fe8b1762ac62d823b",
+    "tests/ai_model_evaluation/scoring.py": "8ee3f0108e6f2f1355fb758f063a1b3e2d07708606b3dfdf190ac7943b6f98bc"
+  },
+  "input_token_reservation": 3000,
+  "completion_token_cap": 4096,
+  "minimum_request_gap_seconds": 61,
+  "case_deadline_seconds": 240,
+  "budget_lei": 0,
+  "main_changed": false,
+  "production_changed": false
+}

@@ -250,7 +250,7 @@ def process_comparison_request(runtime,data,*,expected_manifest_sha256,expected_
         raise ValueError('Comparison dispatch contract rejected')
     common={'protocol','action','expected_reserved_calls','manifest','initial_envelopes'}
     action=data.get('action')
-    extras={'initialize':set(),'status':set(),'execute':{'packet','model','case_id','turn','token_receipt'},
+    extras={'initialize':set(),'status':set(),'authorize-requalification':set(),'execute':{'packet','model','case_id','turn','token_receipt'},
         'recover':{'model','case_id','turn'},'diagnostic':{'model','case_id','turn'},'ack':{'model','case_id','turn','response_sha256'}}
     if (action not in extras or set(data)!=common|extras[action]
             or type(data['expected_reserved_calls']) is not int or not 0<=data['expected_reserved_calls']<=182):
@@ -262,6 +262,17 @@ def process_comparison_request(runtime,data,*,expected_manifest_sha256,expected_
     ledger=runtime.ComparisonLedger(journal_path,manifest_sha256=expected_manifest_sha256,initialize=action=='initialize')
     if ledger.summary()['reserved_calls']!=data['expected_reserved_calls']:
         raise ValueError('Authority history differs from controller anchor; stop')
+    if action=='authorize-requalification':
+        proof=authorize(runtime.MODELS[0])
+        if (type(proof) is not dict or proof.get('approval_scope')!=runtime.RECOVERY_APPROVAL_SCOPE
+                or proof.get('qualification_only_approved') is not True
+                or proof.get('manifest_sha256')!=expected_manifest_sha256
+                or type(proof.get('expires_at')) not in (int,float)
+                or not clock()<=proof['expires_at']<=clock()+300):
+            raise ValueError('Explicit fresh recovery authorization required')
+        ledger.authorize_requalification(owner_approved=True)
+        return {'status':'requalification-policy-bound','snapshot':ledger.recovery_snapshot(),
+            'ledger':ledger.summary(),'inference_calls_this_operation':0,'key_exported':False}
     if action in ('initialize','status'):
         return {'status':'comparison-authority-'+('initialized' if action=='initialize' else 'observed'),
             'ledger':ledger.summary(),'inference_calls_this_operation':0,'key_exported':False}
@@ -366,9 +377,17 @@ def main():
                 and proof.get('remaining_quotas_confirmed') is False
                 and all(proof.get(g) is True for g in ('free_plan_confirmed','oracle_inference_approved',
                     'synthetic_only','tokenizer_verified','oracle_context_verified')))
+            requalification=(type(proof) is dict and proof.get('qualification_only_approved') is True
+                and proof.get('approval_scope')=='gpt-oss-one-120b-requalification-within-182'
+                and body['request'].get('case_id')=='calibration-requalification'
+                and body['request'].get('turn')==1 and body['request'].get('model')=='openai/gpt-oss-120b'
+                and proof.get('model_permissions_confirmed') is False
+                and proof.get('remaining_quotas_confirmed') is False
+                and all(proof.get(g) is True for g in ('free_plan_confirmed','oracle_inference_approved',
+                    'synthetic_only','tokenizer_verified','oracle_context_verified')))
             normal=(type(proof) is dict and all(proof.get(g) is True for g in gates)
                 and proof.get('approval_scope')=='gpt-oss-comparison-182-synthetic-only')
-            if (not (qualification or normal) or proof.get('manifest_sha256')!=PROFILE['manifest']):
+            if (not (qualification or requalification or normal) or proof.get('manifest_sha256')!=PROFILE['manifest']):
                 raise ValueError('Live admission held before credential descriptor')
             for path in ('/etc/filip-guard','/etc/filip-guard/secrets'):
                 info=os.lstat(path)

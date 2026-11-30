@@ -1,0 +1,21 @@
+{
+  "date": "2026-11-30",
+  "status": "offline-validated-not-live-executed",
+  "affected_tests_passed": 109,
+  "tests_used_mock_provider_and_ssh": true,
+  "owner_confirmed_historical_attempts": 1,
+  "new_live_ai_calls_this_stage": 0,
+  "new_oracle_access_this_stage": false,
+  "historical_failure_unchanged": true,
+  "maximum_total_attempts": 182,
+  "evaluation_calls_per_model": 89,
+  "two_turn_case_for_both": "configuration-security-6",
+  "planned_maximum_including_qualifications": 181,
+  "automatic_retries": 0,
+  "provider_daily_quota_verified": false,
+  "contest_started": false,
+  "winner": null,
+  "budget_lei": 0,
+  "main_changed": false,
+  "production_changed": false
+}
