@@ -64,3 +64,29 @@ once the external quota/safety conditions and isolated evaluator are ready.
 
 This document describes implementation and approved bounds, not successful live
 qualification, a started contest, a winner or verified account allowance.
+
+## Observed second qualification hold and transport correction
+
+Owner terminal output after the pinned fc33827 handoff reports 120B held with
+`code=invalid_http`, `stage=connect`, controller_attempts_consumed=2 and zero
+automatic retries. 20B was not reached. Preserve both charged attempts. The
+separately authorized additional 120B qualification is consumed; this correction
+authorizes no third 120B call, journal reconciliation or automatic restart.
+
+An isolated `python -I` reproduction of the exact fc33827 source payload proves
+a missing runtime dependency: `wordpress_secure_https.create_verified_connection`
+lazily imports `wordpress_https_deadline`, which the memory-only module registry
+omitted. It fails before network access in the reproduction. The Groq transport
+maps that exception to `invalid_http` at `connect`, matching the observed signal.
+The private persisted diagnostic does not retain the original Python exception,
+so the reproduction establishes the source defect rather than an independently
+recovered server traceback. Do not invent the cause of the first historical call.
+
+The minimal fix includes the existing standalone deadline module in the frozen
+source registry and updates its matching keyless loader registry. A new isolated
+child-process test executes the actual DNS/deadline/TCP/TLS/HTTP path with mocked
+low-level network primitives and a dummy key, from an empty working directory
+under `-I`. It checks the default TLS context, pinned public destination, SNI,
+handshake and socket close. No repository module may be supplied accidentally
+by the test runner's working directory. Existing source-only load tests alone
+did not exercise this lazy import and therefore missed the defect.

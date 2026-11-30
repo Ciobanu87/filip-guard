@@ -21,7 +21,7 @@ HOST='92.5.89.125'
 PUBLIC_KEY='AAAAC3NzaC1lZDI1NTE5AAAAIKR1FGv3QvjsjXbqFsFD94WBRyahccHMFaBn+8MjPjzq'
 FINGERPRINT='SHA256:cBeHzIIExa6a/VUmSPKEnTMgnVtMkygDdh3Ue2qH5iI'
 MODULES=('advisor_provider','advisor_diagnostics','advisor_credentials','advisor_quota',
-    'wordpress_dns_deadline','wordpress_secure_https','code_investigator','advisor_groq','fg_comparison_budget')
+    'wordpress_dns_deadline','wordpress_https_deadline','wordpress_secure_https','code_investigator','advisor_groq','fg_comparison_budget')
 
 
 def digest(value):

@@ -141,7 +141,7 @@ class ComparisonMemoryBundleTests(unittest.TestCase):
         import operations_oracle_groq_presence as operation
         root=Path(__file__).parent
         bundle,digest=operation.comparison_source_bundle(root)
-        self.assertEqual(len(bundle['modules']),9)
+        self.assertEqual(len(bundle['modules']),10)
         self.assertFalse(any('evaluator_only' in m['source'] for m in bundle['modules']))
         code='''import json,socket,sys
 from operations_oracle_groq_presence import load_comparison_bundle
@@ -154,6 +154,41 @@ print(json.dumps({'broker_available':hasattr(runtime,'ComparisonBroker'),'networ
         result=subprocess.run([sys.executable,'-B','-c',code],input=json.dumps([bundle,digest]),
             cwd=root,capture_output=True,text=True,timeout=10,check=True)
         self.assertEqual(json.loads(result.stdout),{'broker_available':True,'network_calls':0,'key_reads':0})
+
+    def test_isolated_bundle_exercises_lazy_https_dependencies_without_network(self):
+        import inspect,json,subprocess,sys
+        import operations_oracle_groq_presence as operation
+        root=Path(__file__).parent
+        bundle,digest=operation.comparison_source_bundle(root)
+        code='import json,sys,socket\nCOMPARISON_MODULES='+repr(operation.COMPARISON_MODULES)+'\n'
+        code+=inspect.getsource(operation.load_comparison_bundle)
+        code+='''
+from unittest.mock import Mock,patch
+bundle,digest=json.loads(sys.stdin.read())
+def deny(*args,**kwargs):raise AssertionError('Real network forbidden')
+with patch.object(socket,'socket',side_effect=deny):
+    runtime=load_comparison_bundle(bundle,expected_sha256=digest,trusted_source_approved=True)
+    import advisor_groq,ssl
+    tls=Mock();raw=Mock();context=Mock();context.wrap_socket.return_value=tls
+    body=b'{"ok":true}'
+    tls.recv.return_value=b'HTTP/1.1 200 OK\\r\\nContent-Type: application/json\\r\\nContent-Length: '+str(len(body)).encode()+b'\\r\\n\\r\\n'+body
+    addresses=[(socket.AF_INET,socket.SOCK_STREAM,6,'',('8.8.8.8',443))]
+    with patch.object(socket,'getaddrinfo',return_value=addresses),patch.object(socket,'create_connection',return_value=raw) as connect,patch.object(ssl,'create_default_context',return_value=context) as defaults:
+        result=advisor_groq._fixed_exchange(b'{}','gsk_'+'x'*30,60)
+        assert result['ok'] is True
+        defaults.assert_called_once_with()
+        assert connect.call_args.args[0]==('8.8.8.8',443)
+        assert context.wrap_socket.call_args.kwargs['server_hostname']=='api.groq.com'
+        tls.do_handshake.assert_called_once_with()
+        tls.sendall.assert_called_once()
+        tls.close.assert_called_once_with()
+print(json.dumps({'lazy_https_dependencies_available':True,'real_network_calls':0,'ai_calls':0}))
+'''
+        with tempfile.TemporaryDirectory() as isolated:
+            result=subprocess.run([sys.executable,'-I','-B','-c',code],input=json.dumps([bundle,digest]),
+                cwd=isolated,capture_output=True,text=True,timeout=10,check=True)
+        self.assertEqual(json.loads(result.stdout),{
+            'lazy_https_dependencies_available':True,'real_network_calls':0,'ai_calls':0})
 
     def test_missing_approval_or_changed_runtime_is_rejected_before_execution(self):
         import copy

@@ -176,6 +176,7 @@ COMPARISON_MODULES=(
     ('advisor_credentials','advisor_credentials.py'),
     ('advisor_quota','advisor_quota.py'),
     ('wordpress_dns_deadline','wordpress_dns_deadline.py'),
+    ('wordpress_https_deadline','wordpress_https_deadline.py'),
     ('wordpress_secure_https','wordpress_secure_https.py'),
     ('code_investigator','code_investigator.py'),
     ('advisor_groq','advisor_groq.py'),

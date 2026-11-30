@@ -1,0 +1,27 @@
+{
+  "date": "2026-11-30",
+  "owner_observed_attempts_consumed": 2,
+  "owner_observed_failure": {
+    "model": "openai/gpt-oss-120b",
+    "code": "invalid_http",
+    "stage": "connect"
+  },
+  "20b_called": false,
+  "reproduced_source_commit": "fc33827e493238c0a69d9438641ad08b89858b6c",
+  "reproduced_source_defect": "missing wordpress_https_deadline in memory-only runtime bundle",
+  "isolated_reproduction_network_calls": 0,
+  "original_server_python_exception_available": false,
+  "historical_first_cause_claimed": false,
+  "correction": "include existing deadline module in both matching source registries",
+  "affected_offline_tests_passed": 40,
+  "isolated_transport_regression_passed": true,
+  "new_ai_calls_this_correction": 0,
+  "new_oracle_access_this_correction": false,
+  "attempts_refunded": 0,
+  "third_120b_call_authorized": false,
+  "journal_changed_by_this_correction": false,
+  "automatic_restart_enabled": false,
+  "main_changed": false,
+  "production_changed": false,
+  "budget_lei": 0
+}
