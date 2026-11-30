@@ -1,0 +1,16 @@
+{
+  "status": "offline-correction-not-deployed",
+  "bundle_sha256": "fe1460f8fbd2ee46cf5cd51c84ea43d525b2191843f379d438895301624ccba8",
+  "historical_120b_cause_recoverable": false,
+  "historical_attempt_retained": true,
+  "automatic_replay_allowed": false,
+  "new_real_ai_calls": 0,
+  "oracle_access_this_stage": false,
+  "diagnostic_channel": "private-ssh-only",
+  "legacy_upgrade": "explicit-additive-no-history-backfill",
+  "public_oracle_workflow_enabled": false,
+  "production_changed": false,
+  "main_changed": false,
+  "paid_services_enabled": false,
+  "diagnostic_tests_passed": 8
+}

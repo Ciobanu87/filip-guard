@@ -68,6 +68,16 @@ def plan(*,include_stability=False):
         'paid_fallback_allowed':False,'budget_lei':0}
 
 
+def sanitized_failure_diagnostic(value):
+    """Reconstruct allowlisted telemetry; never serialize arbitrary exceptions."""
+    from advisor_diagnostics import AdvisorFailure
+    data=value if type(value) is dict else {}
+    return AdvisorFailure(data.get('code') if type(data.get('code')) is str else 'unknown',
+        data.get('stage') if type(data.get('stage')) is str else 'unknown',http_status=data.get('http_status'),
+        retry_after=data.get('retry_after_seconds'),provider_code=data.get('provider_code'),
+        provider_type=data.get('provider_type'),quota=data).diagnostic
+
+
 class ComparisonLedger:
     """Offline reservation primitive, NOT account verification or network authority.
 
@@ -103,6 +113,7 @@ class ComparisonLedger:
                 db.execute('''CREATE TABLE response_store (model TEXT NOT NULL,case_id TEXT NOT NULL,
                     turn INTEGER NOT NULL,body TEXT NOT NULL,body_digest TEXT NOT NULL,
                     PRIMARY KEY(model,case_id,turn))''')
+                self._create_diagnostic_table(db)
         with self._connection() as db:
             self._validate(db)
 
@@ -211,16 +222,65 @@ class ComparisonLedger:
                  output_tokens if good else None,model,case,turn))
         if not good:raise ValueError('Unknown or invalid usage; stop without retry')
 
-    def fail(self,model,case,turn,*,input_tokens=None,output_tokens=None):
-        """Keep bounded observed usage without releasing a failed/uncertain hold."""
+    @staticmethod
+    def _create_diagnostic_table(db):
+        db.execute("""CREATE TABLE failure_diagnostics (model TEXT NOT NULL,case_id TEXT NOT NULL,
+            turn INTEGER NOT NULL,request_digest TEXT NOT NULL,body TEXT NOT NULL,
+            body_digest TEXT NOT NULL,PRIMARY KEY(model,case_id,turn))""")
+
+    def diagnostic_storage_ready(self):
+        with self._connection() as db:
+            self._validate(db)
+            db.execute('SELECT model,case_id,turn,request_digest,body,body_digest FROM failure_diagnostics LIMIT 0')
+
+    def provision_diagnostic_storage(self,*,owner_approved=False):
+        """Explicit additive upgrade, never automatic on resume; no backfill."""
+        if owner_approved is not True:raise ValueError('Explicit diagnostic storage upgrade approval required')
+        with self._connection() as db:
+            db.execute('BEGIN IMMEDIATE');self._validate(db)
+            if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='failure_diagnostics'").fetchone():
+                self._create_diagnostic_table(db)
+            db.execute('SELECT model,case_id,turn,request_digest,body,body_digest FROM failure_diagnostics LIMIT 0')
+
+    def fail(self,model,case,turn,*,input_tokens=None,output_tokens=None,diagnostic=None):
+        """Atomically retain a safe diagnostic and the permanently charged hold."""
+        import json
+        from hashlib import sha256
+        safe=sanitized_failure_diagnostic(diagnostic)
+        body=json.dumps(safe,sort_keys=True,separators=(',',':'),allow_nan=False)
         known=(type(input_tokens) is int and 0<input_tokens<=131072
                and type(output_tokens) is int and 0<output_tokens<=131072)
         with self._connection() as db:
             db.execute('BEGIN IMMEDIATE');self._validate(db)
+            row=db.execute("SELECT digest FROM calls WHERE model=? AND case_id=? AND turn=? AND state='reserved'",
+                (model,case,turn)).fetchone()
+            if row is None:raise ValueError('Only a retained pending attempt may fail')
+            db.execute("INSERT INTO failure_diagnostics VALUES (?,?,?,?,?,?)",
+                (model,case,turn,row[0],body,sha256(body.encode()).hexdigest()))
             changed=db.execute("""UPDATE calls SET state='failed',input_tokens=?,output_tokens=?
                 WHERE model=? AND case_id=? AND turn=? AND state='reserved'""",
                 (input_tokens if known else None,output_tokens if known else None,model,case,turn)).rowcount
             if changed!=1:raise ValueError('Only a retained pending attempt may fail')
+
+    def failure_diagnostic(self,model,case,turn):
+        """Private recovery only; no inference and no state change or replay."""
+        import json
+        from hashlib import sha256
+        with self._connection() as db:
+            self._validate(db)
+            if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='failure_diagnostics'").fetchone():
+                return None  # Historical diagnostics cannot be reconstructed.
+            row=db.execute("""SELECT f.body,f.body_digest,f.request_digest,c.digest,c.state
+                FROM failure_diagnostics f JOIN calls c USING(model,case_id,turn)
+                WHERE f.model=? AND f.case_id=? AND f.turn=?""",(model,case,turn)).fetchone()
+            if row is None:return None
+            body,digest,request_digest,charged_digest,state=row
+            if (state!='failed' or request_digest!=charged_digest or len(body)>4096
+                    or sha256(body.encode()).hexdigest()!=digest):
+                raise ValueError('Diagnostic integrity rejected')
+            data=json.loads(body)
+            if data!=sanitized_failure_diagnostic(data):raise ValueError('Unreviewed diagnostic rejected')
+            return data
 
     def summary(self):
         with self._connection() as db:rows=self._validate(db)
@@ -537,6 +597,7 @@ class ComparisonBroker:
         if type(packet) is not dict:raise ValueError('Committed packet required')
         packet=dict(packet)  # Body/digests/counts are immutable scalars; detach the caller container.
         remaining_calls=1 if case=='calibration' else CALLS_PER_CASE-turn+1
+        self.ledger.diagnostic_storage_ready()  # Hold legacy journals before any new reserve/key read.
         now=self.clock();self._admit(model,now,remaining_calls,case=case)
         request,counted=self._packet(packet,model,case)
         if case!='calibration':
@@ -618,10 +679,6 @@ class ComparisonBroker:
                     return {'status':'received-awaiting-client-ack','response_sha256':digest,
                         'candidate':None,'writes_authorized':False,**safe}
                 except Exception:pass  # Journal uncertainty still holds globally below.
-            try:self.ledger.fail(model,case,turn,
-                input_tokens=observed_usage['prompt_tokens'] if observed_usage else None,
-                output_tokens=observed_usage['completion_tokens'] if observed_usage else None)
-            except Exception:pass
             from advisor_diagnostics import AdvisorFailure
             held=ValueError('Comparison attempt held; charged reservation retained')
             held.diagnostic=dict(error.diagnostic) if type(error) is AdvisorFailure else {
@@ -633,6 +690,14 @@ class ComparisonBroker:
                     held.diagnostic['reserved_input_tokens']=counted
                     held.diagnostic['preflight_provider_count_verified']=False
                 else:held.diagnostic['counted_input_tokens']=counted
+            safe=sanitized_failure_diagnostic(held.diagnostic)
+            try:
+                self.ledger.fail(model,case,turn,diagnostic=safe,
+                    input_tokens=observed_usage['prompt_tokens'] if observed_usage else None,
+                    output_tokens=observed_usage['completion_tokens'] if observed_usage else None)
+                held.diagnostic_persisted=True
+            except Exception:
+                held.diagnostic_persisted=False  # Reservation remains held; never replay or report saved.
             raise held from None
         finally:key=None
 

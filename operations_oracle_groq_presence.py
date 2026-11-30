@@ -251,7 +251,7 @@ def process_comparison_request(runtime,data,*,expected_manifest_sha256,expected_
     common={'protocol','action','expected_reserved_calls','manifest','initial_envelopes'}
     action=data.get('action')
     extras={'initialize':set(),'status':set(),'execute':{'packet','model','case_id','turn','token_receipt'},
-        'recover':{'model','case_id','turn'},'ack':{'model','case_id','turn','response_sha256'}}
+        'recover':{'model','case_id','turn'},'diagnostic':{'model','case_id','turn'},'ack':{'model','case_id','turn','response_sha256'}}
     if (action not in extras or set(data)!=common|extras[action]
             or type(data['expected_reserved_calls']) is not int or not 0<=data['expected_reserved_calls']<=182):
         raise ValueError('Exact authority operation and history anchor required')
@@ -267,6 +267,10 @@ def process_comparison_request(runtime,data,*,expected_manifest_sha256,expected_
             'ledger':ledger.summary(),'inference_calls_this_operation':0,'key_exported':False}
     model,case,turn=data['model'],data['case_id'],data['turn']
     if model not in runtime.MODELS or not ledger._slot(case,turn):raise ValueError('Approved comparison slot required')
+    if action=='diagnostic':
+        return {'status':'comparison-private-failure-diagnostic',
+            'diagnostic':ledger.failure_diagnostic(model,case,turn),
+            'inference_calls_this_operation':0,'key_exported':False}
     if action in ('recover','ack'):
         report=ledger.recover_response(model,case,turn)
         if action=='ack':
