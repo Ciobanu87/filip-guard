@@ -1,0 +1,202 @@
+"""One-off encrypted operator configuration over existing pinned SSH only.
+
+No web listener, product feature, inference, SMTP or synthetic Healthchecks ping.
+GitHub environment secrets enter stdin; persistent new URL storage is ciphertext.
+"""
+import hashlib
+import json
+import os
+from pathlib import Path
+import stat
+import subprocess
+import sys
+import tempfile
+
+BASE=Path('/opt/filip-guard-operations')
+CONFIG=Path('/etc/filip-guard/healthchecks.json')
+CIPHER=Path('/etc/filip-guard/ai-model-checks.cred')
+UNIT=Path('/etc/systemd/system/filip-guard-operator-monitor.service')
+OPS=Path('/srv/filip-guard/operations')
+MONITOR='filip-guard-operator-monitor.service'
+TIMER='filip-guard-operator-monitor.timer'
+CREDENTIAL='ai-model-checks'
+FLAGS=('expected_ui','expected_worker','expected_ai','expected_backup','recover_worker')
+APP=('filip-guard-ui.service','filip-guard-worker.service','filip-guard-state-backup.service','filip-guard-state-backup.timer')
+
+
+def call(args,*,data=None,timeout=30):
+    result=subprocess.run(args,input=data,capture_output=True,timeout=timeout)
+    if result.returncode:raise ValueError('Encrypted operator operation held')
+    return result.stdout
+
+
+def private_read(path,limit=131072):
+    fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW)
+    with os.fdopen(fd,'rb') as stream:
+        info=os.fstat(stream.fileno())
+        if (not stat.S_ISREG(info.st_mode) or info.st_uid!=0 or info.st_nlink!=1
+                or info.st_mode&0o022 or info.st_size>limit):raise ValueError('Reviewed root file required')
+        return stream.read(limit+1)
+
+
+def write(path,data,mode=0o600):
+    fd,name=tempfile.mkstemp(prefix='.fg-ai-credential-',dir=path.parent)
+    try:
+        os.fchmod(fd,mode)
+        with os.fdopen(fd,'wb') as stream:
+            stream.write(data);stream.flush();os.fsync(stream.fileno())
+        os.replace(name,path)
+        directory=os.open(path.parent,os.O_RDONLY|os.O_DIRECTORY)
+        try:os.fsync(directory)
+        finally:os.close(directory)
+    finally:
+        if os.path.exists(name):os.unlink(name)
+
+
+def inactive():
+    for unit in APP:
+        result=subprocess.run(['systemctl','is-active',unit],capture_output=True,timeout=5)
+        if result.stdout.strip()!=b'inactive':raise ValueError('Production must remain inactive')
+
+
+def encrypt(value):
+    return call(['systemd-creds','--with-key=host','--name='+CREDENTIAL,'encrypt','-','-'],data=value)
+
+
+def decrypt(value):
+    return call(['systemd-creds','--name='+CREDENTIAL,'decrypt','-','-'],data=value)
+
+
+def native_proof(source):
+    # Synthetic fixture only; the candidate's credential reader is executed in
+    # the actual native systemd credential sandbox, not merely mocked.
+    payload={'primary_url':'https://hc-ping.com/00000000-0000-0000-0000-000000000003',
+             'availability_url':'https://hc-ping.com/00000000-0000-0000-0000-000000000004',
+             'free_plan_confirmed':True,'email_channel_confirmed':True,'reminders_disabled':True}
+    raw=json.dumps(payload,sort_keys=True).encode()
+    cipher=encrypt(raw)
+    if raw in cipher or decrypt(cipher)!=raw:raise ValueError('Encrypted roundtrip not proved')
+    with tempfile.TemporaryDirectory(prefix='fg-ai-credential-proof-') as name:
+        path=Path(name)/'ai-model-checks';write(path,cipher)
+        # Source is public. No original configuration or actual customer state read.
+        code=('import sys,os,json\nsys.path.insert(0,'+repr(str(BASE))+')\n'
+              'namespace={"__name__":"offline_credential_reader"}\nexec('+repr(source)+',namespace)\n'
+              'config={"host_url":"https://hc-ping.com/00000000-0000-0000-0000-000000000001",'
+              '"incident_url":"https://hc-ping.com/00000000-0000-0000-0000-000000000002"}\n'
+              'received=namespace["with_model_credentials"](config)\n'
+              'assert received["ai_model_checks"]=='+repr(payload)+'\n'
+              # Verify the credential mount is memory-backed (tmpfs or ramfs).
+              'import ctypes\nclass FS(ctypes.Structure):\n _fields_=[("kind",ctypes.c_long),("rest",ctypes.c_byte*248)]\n'
+              'fs=FS();assert ctypes.CDLL(None).statfs(os.environ["CREDENTIALS_DIRECTORY"].encode(),ctypes.byref(fs))==0\n'
+              'assert fs.kind in (0x01021994,0x858458f6)\n'
+              'print(json.dumps({"credential_read":True,"memory_backed":True,"real_ai_calls":0}))\n')
+        result=call(['systemd-run','--quiet','--wait','--pipe','--collect',
+                     '--unit=fg-encrypted-ai-proof-'+os.urandom(5).hex(),
+                     '--property=LoadCredentialEncrypted='+CREDENTIAL+':'+str(path),
+                     '--property=PrivateNetwork=yes','--property=RestrictAddressFamilies=AF_UNIX',
+                     '--property=NoNewPrivileges=yes','--property=ProtectSystem=strict',
+                     '--property=ProtectHome=yes','--property=MemoryMax=128M',
+                     '--property=RuntimeMaxSec=20','--property=TimeoutStopSec=5',
+                     '--property=InaccessiblePaths=-/etc/filip-guard/secrets -/srv/filip-guard/state',
+                     '/usr/bin/python3','-I','-B','-c',code],timeout=35)
+        proof=json.loads(result)
+        if proof!={'credential_read':True,'memory_backed':True,'real_ai_calls':0}:raise ValueError('Native credential proof failed')
+    return proof
+
+
+def dispatch(data):
+    if os.geteuid()!=0:raise ValueError('Root operator required')
+    modes=('prepare-encrypted-ai-entry','install-encrypted-ai-checks')
+    fields={'action','monitor_source','expected_monitor_sha256','expected_unit_sha256'}
+    mode=data.get('action')
+    if mode not in modes or set(data)!=(fields if mode==modes[0] else fields|{'checks'}):raise ValueError('Fixed one-off operator request required')
+    inactive()
+    sys.path.insert(0,str(BASE))
+    from operations_healthchecks import private_json
+    from operations_alerting import model_check_config
+    config=private_json(CONFIG)
+    required={'schema','authorized','host_url','incident_url',*FLAGS}
+    if (set(config) not in (required,required|{'ai_model_checks'}) or config['schema']!=1
+            or config['authorized'] is not True or any(config[k] is not False for k in FLAGS)):
+        raise ValueError('Existing held operator configuration required')
+    candidate=data['monitor_source'].encode()
+    compile(candidate,'reviewed_monitor','exec')
+    old=private_read(BASE/'operations_healthchecks.py')
+    old_unit=private_read(UNIT)
+    candidate_sha=hashlib.sha256(candidate).hexdigest()
+    unit_sha=hashlib.sha256(old_unit).hexdigest()
+    binding={'candidate_sha256':candidate_sha,'predecessor_sha256':data['expected_monitor_sha256'],
+             'predecessor_unit_sha256':data['expected_unit_sha256']}
+    credential_line=('LoadCredentialEncrypted='+CREDENTIAL+':'+str(CIPHER)+'\n').encode()
+    if (mode==modes[1] and CIPHER.exists() and old==candidate
+            and old_unit.count(credential_line)==1
+            and hashlib.sha256(old_unit.replace(credential_line,b'',1)).hexdigest()==data['expected_unit_sha256']):
+        model_check_config(data['checks'],other_urls=(config['host_url'],config['incident_url']))
+        if json.loads(decrypt(private_read(CIPHER)))!=data['checks']:raise ValueError('Existing encrypted checks differ')
+        return {'status':'encrypted-ai-checks-already-installed-not-live-validated','real_ai_calls':0,'production_active':False}
+    if hashlib.sha256(old).hexdigest()!=data['expected_monitor_sha256'] or unit_sha!=data['expected_unit_sha256']:
+        raise ValueError('Installed predecessor differs')
+    if b'LoadCredentialEncrypted=' in old_unit:raise ValueError('Unexpected existing credential directive')
+    receipt=OPS/'encrypted-ai-entry-ready.json'
+    if mode==modes[0]:
+        proof=native_proof(data['monitor_source'])
+        write(receipt,json.dumps(binding,sort_keys=True).encode())
+        return {'status':'encrypted-ai-entry-preflight-passed','proof':proof,'real_ai_calls':0,
+                'production_active':False,'public_listeners_created':0,'config_unchanged':True}
+    if json.loads(private_read(receipt))!=binding:raise ValueError('Matching native proof required before private input')
+    checks=data['checks'];model_check_config(checks,other_urls=(config['host_url'],config['incident_url']))
+    if 'ai_model_checks' in config and config['ai_model_checks']!=checks:raise ValueError('Existing checks differ')
+    # Preserve any old partial entry; never silently overwrite its saved value.
+    draft=CONFIG.with_name('healthchecks.ai-entry.pending.json')
+    if draft.exists() or draft.is_symlink():
+        saved=private_json(draft)
+        if saved.get('base_sha256')!=hashlib.sha256(private_read(CONFIG)).hexdigest():raise ValueError('Existing private draft binding differs')
+        if any(checks.get(k)!=v for k,v in saved.get('values',{}).items()):raise ValueError('Existing private draft differs')
+    raw=json.dumps(checks,sort_keys=True).encode()
+    if CIPHER.exists() or CIPHER.is_symlink():
+        cipher=private_read(CIPHER)
+        if json.loads(decrypt(cipher))!=checks:raise ValueError('Existing encrypted input differs')
+    else:
+        cipher=encrypt(raw)
+        if decrypt(cipher)!=raw:raise ValueError('Cipher readback mismatch')
+        write(CIPHER,cipher)
+    # Backup only public sources/unit. Original private config is not copied or rewritten.
+    recovery=OPS/('encrypted-ai-entry-'+candidate_sha)
+    recovery.mkdir(mode=0o700,exist_ok=True)
+    for filename,content in (('operations_healthchecks.py',old),('operator-monitor.service',old_unit)):
+        target=recovery/filename
+        if target.exists():
+            if private_read(target)!=content:raise ValueError('Public-source recovery differs')
+        else:write(target,content)
+    was_active=subprocess.run(['systemctl','is-active',TIMER],capture_output=True,timeout=5).stdout.strip()==b'active'
+    call(['systemctl','stop',TIMER])
+    try:
+        call(['systemctl','stop',MONITOR])
+        inactive()
+        if private_read(BASE/'operations_healthchecks.py')!=old or private_read(UNIT)!=old_unit:raise ValueError('Concurrent operator change')
+        write(BASE/'operations_healthchecks.py',candidate)
+        write(UNIT,old_unit.replace(b'[Service]\n',b'[Service]\n'+credential_line),0o644)
+        call(['systemctl','daemon-reload'])
+        inactive()
+    except BaseException:
+        write(BASE/'operations_healthchecks.py',old);write(UNIT,old_unit,0o644)
+        call(['systemctl','daemon-reload'])
+        if was_active:call(['systemctl','start',TIMER])
+        raise
+    if was_active:call(['systemctl','start',TIMER])
+    return {'status':'encrypted-ai-checks-installed-not-live-validated','real_ai_calls':0,
+            'production_active':False,'private_config_unchanged':True,'persistent_url_storage':'encrypted',
+            'operator_timer_restored':was_active,'public_listeners_created':0}
+
+
+if __name__=='__main__':
+    try:
+        import resource
+        resource.setrlimit(resource.RLIMIT_CORE,(0,0))
+        raw=sys.stdin.buffer.read(262145)
+        if len(raw)>262144:raise ValueError('Bounded request required')
+        report=dispatch(json.loads(raw))
+    except Exception:
+        print('{"status":"encrypted-ai-entry-held","real_ai_calls":0,"production_active":false}')
+        raise SystemExit(1)
+    print(json.dumps(report,sort_keys=True))

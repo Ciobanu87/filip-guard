@@ -19,6 +19,24 @@ def private_json(path):
     return json.loads(path.read_text())
 
 
+def with_model_credentials(config,environ=None):
+    """Read an optional systemd-decrypted credential from its private RAM mount.
+
+    No credential is copied into persistent JSON, logs, arguments or environment.
+    Existing plain configurations are preserved and cannot be silently replaced.
+    """
+    env=os.environ if environ is None else environ
+    directory=env.get('CREDENTIALS_DIRECTORY')
+    if directory is None:return config
+    from operations_alerting import model_check_config
+    path=Path(directory)/'ai-model-checks'
+    checks=private_json(path)
+    model_check_config(checks,other_urls=(config['host_url'],config['incident_url']))
+    if 'ai_model_checks' in config and config['ai_model_checks']!=checks:
+        raise ValueError('Existing model check configuration differs')
+    return {**config,'ai_model_checks':checks}
+
+
 def service_state(unit):
     if unit not in (*UNITS,'systemd-journald.service'):raise ValueError('Unknown unit')
     result=subprocess.run(['systemctl','show',unit,'--property=LoadState,ActiveState,Result,InvocationID','--no-pager'],capture_output=True,text=True,timeout=5,check=True)
@@ -50,7 +68,7 @@ def _main(argv=None):
     parser=argparse.ArgumentParser();parser.add_argument('--config',default='/etc/filip-guard/healthchecks.json');parser.add_argument('--once',action='store_true',required=True)
     args=parser.parse_args(argv)
     try:
-        config=private_json(args.config)
+        config=with_model_credentials(private_json(args.config))
         required={'schema','authorized','host_url','incident_url','expected_ui','expected_worker','expected_ai','expected_backup','recover_worker'}
         if set(config) not in (required,required|{'ai_model_checks'}) or config['schema']!=1 or config['authorized'] is not True:raise ValueError('Explicit operator authorization required')
         for key in ('expected_ui','expected_worker','expected_ai','expected_backup','recover_worker'):

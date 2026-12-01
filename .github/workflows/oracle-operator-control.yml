@@ -27,4 +27,6 @@ jobs:
           FG_OCI_HOST: ${{ secrets.FG_OCI_HOST }}
           FG_OCI_HOST_ED25519_SHA256: ${{ secrets.FG_OCI_HOST_ED25519_SHA256 }}
           FG_OCI_SSH_PRIVATE_KEY: ${{ secrets.FG_OCI_SSH_PRIVATE_KEY }}
+          FG_HC_PRIMARY_URL: ${{ secrets.FG_HC_PRIMARY_URL }}
+          FG_HC_AVAILABILITY_URL: ${{ secrets.FG_HC_AVAILABILITY_URL }}
         run: python operations_oracle_operator_control.py

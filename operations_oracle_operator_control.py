@@ -2,6 +2,7 @@
 import base64
 import hashlib
 import json
+import os
 from pathlib import Path
 import shlex
 from operations_oracle_ssh_probe import run_pinned_command
@@ -13,6 +14,8 @@ def main():
         from deployment.oracle_operator_prepare import FILES
         request=json.loads((root/'deployment/oracle-operator-control-request.json').read_text())
         request.pop('revision',None)
+        if request.get('action') in ('prepare-encrypted-ai-entry','install-encrypted-ai-checks'):
+            return encrypted_ai_entry(root,request)
         request['hashes']={name:hashlib.sha256((root/name).read_bytes()).hexdigest() for name in FILES}
         if request.get('action')=='upgrade-isolated':
             accepted=json.loads((root/'deployment/operator-upgrade-predecessors.json').read_text())
@@ -29,6 +32,39 @@ def main():
     if report.get('status')=='operator-upgraded-isolated' and (report.get('production_active') is not False or report.get('guard_unit_states_unchanged') is not True):
         print('{"status":"operator-control-unverified","production_active":false}');return 1
     print(json.dumps(report,sort_keys=True));return 1 if report['status']=='operator-control-held-or-failed' else 0
+
+
+def encrypted_ai_entry(root,request,environ=None):
+    """Secrets are never workflow inputs, shell substitutions, files or reports."""
+    try:
+        env=os.environ if environ is None else environ
+        if set(request)!={'action','expected_monitor_sha256','expected_unit_sha256'}:
+            raise ValueError('Fixed encrypted-entry marker required')
+        data={**request,'monitor_source':(root/'operations_healthchecks.py').read_text()}
+        if request['action']=='install-encrypted-ai-checks':
+            from operations_alerting import model_check_config
+            checks={'primary_url':env.get('FG_HC_PRIMARY_URL',''),
+                    'availability_url':env.get('FG_HC_AVAILABILITY_URL',''),
+                    'free_plan_confirmed':True,'email_channel_confirmed':True,'reminders_disabled':True}
+            model_check_config(checks)
+            data['checks']=checks
+        source=(root/'deployment/oracle_ai_alert_credentials.py').read_bytes()
+        command='sudo -n /usr/bin/python3 -I -B -c '+shlex.quote('import base64;exec(compile(base64.b64decode('+repr(base64.b64encode(source).decode())+'),"<encrypted-operator-entry>","exec"))')
+        raw=run_pinned_command(command,operation='host-setup',input_data=json.dumps(data).encode(),timeout=180)
+        report=json.loads(raw)
+        allowed={'encrypted-ai-entry-preflight-passed','encrypted-ai-checks-installed-not-live-validated',
+                 'encrypted-ai-checks-already-installed-not-live-validated'}
+        if (report.get('status') not in allowed or report.get('real_ai_calls')!=0
+                or report.get('production_active') is not False):raise ValueError('Unverified encrypted-entry result')
+        # Strict allowlist avoids reflecting even malformed remote payloads.
+        public={k:report[k] for k in ('status','real_ai_calls','production_active')}
+        if report['status']=='encrypted-ai-entry-preflight-passed':
+            if report.get('proof')!={'credential_read':True,'memory_backed':True,'real_ai_calls':0}:raise ValueError('Native proof missing')
+            public.update(credential_read=True,memory_backed=True,config_unchanged=report.get('config_unchanged') is True)
+        print(json.dumps(public,sort_keys=True));return 0
+    except Exception:
+        print('{"status":"encrypted-ai-entry-unverified","real_ai_calls":0,"production_active":false}')
+        return 1
 
 
 if __name__=='__main__':raise SystemExit(main())
