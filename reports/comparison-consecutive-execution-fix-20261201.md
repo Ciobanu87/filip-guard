@@ -80,3 +80,26 @@ unit tests passed. All providers/credentials in these tests are synthetic.
 No qualification, live inference, schema change, production or main change is
 part of offline validation. Existing182 maximum,free-only operation and incident
 stop protections remain. The old first case stays separate from29 v2 pairs.
+
+## Controlled live verification after CI
+
+All seven CI jobs passed for fix1dc20722905e2c4cb78897fab2f552d768ae0f7f.
+Run46602683476 confirmed the reconciliation without repeating an earlier call.
+Oracle accepted call8 (120B web-code-1), which independently repaired the case;
+together with the saved20B repair this completed the first matched v2 pair.
+Call9 (120B database-1) also repaired its case. Call10 retained a20B response for
+that case. The next20B turn,call11, was rejected by Groq with HTTP400,
+json_validate_failed/invalid_request_error. This is a new provider-generation
+incident, not an eight-local/seven-authority synchronization discrepancy.
+
+The independent checkpoint now confirms11 calls and upper bound11, three v2
+model-case evaluations, the unchanged historical first-case120B result, and one
+complete v2 pair (both repaired). All four new intent commitments are retained.
+Continuation remains stopped; no provider retry or further schema change is made.
+Current provider-failure metadata is retained through the existing safe diagnostic
+read. Complementary coverage cannot be inferred beyond the one completed pair.
+
+A final offline regression preserves the typed, fixed-enum transport error through
+the InvestigationLoop boundary instead of losing it when the loop returns a held
+report. Eleven focused regression tests passed, including this boundary. This
+follow-up does not activate inference and changes no schema or scoring criterion.

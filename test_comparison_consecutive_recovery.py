@@ -132,6 +132,24 @@ class ConsecutiveRecovery(unittest.TestCase):
         with self.ctl.ledger._connection() as db:self.assertEqual(db.execute('SELECT * FROM calls').fetchall(),old)
         with self.assertRaises(ValueError):self.original_remote(request)
 
+    def test_safe_authority_error_survives_investigation_loop_boundary(self):
+        from operations_controlled_comparison import run_case
+        from operations_oracle_ssh_probe import ComparisonDispatchHeld
+        from unittest.mock import patch
+        f=self.f;model=self.admitted['models'][0];self.packet(model)
+        fixture=next(e['fixture'] for e in f.corpus.load()[0]['cases'] if e['id']==f.case)
+        hidden=f.corpus.load()[1]['cases'][f.case]
+        error=ComparisonDispatchHeld('authority_pacing_hold','not_reserved')
+        def held(data):raise error
+        self.ctl.remote=held
+        baseline={'available':True,'passed':False,'tests':1,'failed_checks':['public_1']}
+        with patch('maintenance_benchmark.evaluate_calls',return_value=baseline):
+            with self.assertRaises(ComparisonDispatchHeld) as caught:
+                run_case(self.ctl,f.corpus,fixture,hidden,model,f.case,3,object())
+        self.assertIs(caught.exception,error)
+        self.assertEqual(f.ledger.summary()['reserved_calls'],6)
+        f.exchange.assert_not_called()
+
     def test_live_monotonic_guard_rechecks_revocation_before_intent(self):
         f=self.f;model=self.admitted['models'][0];packet=self.packet(model)
         self.ctl.monotonic=lambda:f.now

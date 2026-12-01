@@ -218,9 +218,15 @@ def run_case(controller,corpus,fixture,hidden,model,case,limit,sandbox):
         if not value['available']:raise RuntimeError('Isolation/runtime incident')
         return Evaluation(value['passed'],value['tests'],tuple(value['failed_checks']))
     turn=[0]
+    dispatch_failure=[None]
     def exchange(current):
+        from operations_oracle_ssh_probe import ComparisonDispatchHeld
         turn[0]+=1
-        report=controller.execute(controller.inspector.reviewed_packet(current,model),model=model,case=case,turn=turn[0])
+        try:
+            report=controller.execute(controller.inspector.reviewed_packet(current,model),model=model,case=case,turn=turn[0])
+        except ComparisonDispatchHeld as error:
+            dispatch_failure[0]=error
+            raise
         if report.get('candidate') is None:raise RuntimeError('Response protocol incident')
         return {'request_sha256':report['candidate']['request_sha256'],
             'response':{k:report['candidate'][k] for k in ('status','hypotheses','requested_probes','patches')}}
@@ -233,6 +239,7 @@ def run_case(controller,corpus,fixture,hidden,model,case,limit,sandbox):
         independent_acceptance=lambda req,patches:evaluated(patches[0]['replacement'],hidden['checks']),
         authorize=lambda req:True,max_model_calls=limit,max_probe_calls=2,max_seconds=240)
     report=loop.run(request)
+    if dispatch_failure[0] is not None:raise dispatch_failure[0]
     if report['status']=='held' and report['reason'] not in ('independent-acceptance-failed','probe-returned-no-new-evidence'):
         raise RuntimeError('Investigation/transport incident; do not retry')
     if report['reason']=='time-budget':raise RuntimeError('Case deadline incident')
