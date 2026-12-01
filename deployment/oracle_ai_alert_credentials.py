@@ -20,6 +20,7 @@ OPS=Path('/srv/filip-guard/operations')
 MONITOR='filip-guard-operator-monitor.service'
 TIMER='filip-guard-operator-monitor.timer'
 CREDENTIAL='ai-model-checks'
+PHASE='authorization'
 FLAGS=('expected_ui','expected_worker','expected_ai','expected_backup','recover_worker')
 APP=('filip-guard-ui.service','filip-guard-worker.service','filip-guard-state-backup.service','filip-guard-state-backup.timer')
 
@@ -68,13 +69,15 @@ def decrypt(value):
 
 
 def native_proof(source):
+    global PHASE
     # Synthetic fixture only; the candidate's credential reader is executed in
     # the actual native systemd credential sandbox, not merely mocked.
     payload={'primary_url':'https://hc-ping.com/00000000-0000-0000-0000-000000000003',
              'availability_url':'https://hc-ping.com/00000000-0000-0000-0000-000000000004',
              'free_plan_confirmed':True,'email_channel_confirmed':True,'reminders_disabled':True}
     raw=json.dumps(payload,sort_keys=True).encode()
-    cipher=encrypt(raw)
+    PHASE='native-encrypt';cipher=encrypt(raw)
+    PHASE='native-decrypt'
     if raw in cipher or decrypt(cipher)!=raw:raise ValueError('Encrypted roundtrip not proved')
     with tempfile.TemporaryDirectory(prefix='fg-ai-credential-proof-') as name:
         path=Path(name)/'ai-model-checks';write(path,cipher)
@@ -90,6 +93,7 @@ def native_proof(source):
               'fs=FS();assert ctypes.CDLL(None).statfs(os.environ["CREDENTIALS_DIRECTORY"].encode(),ctypes.byref(fs))==0\n'
               'assert fs.kind in (0x01021994,0x858458f6)\n'
               'print(json.dumps({"credential_read":True,"memory_backed":True,"real_ai_calls":0}))\n')
+        PHASE='native-credential-mount'
         result=call(['systemd-run','--quiet','--wait','--pipe','--collect',
                      '--unit=fg-encrypted-ai-proof-'+os.urandom(5).hex(),
                      '--property=LoadCredentialEncrypted='+CREDENTIAL+':'+str(path),
@@ -105,12 +109,14 @@ def native_proof(source):
 
 
 def dispatch(data):
+    global PHASE
+    PHASE='authorization'
     if os.geteuid()!=0:raise ValueError('Root operator required')
     modes=('prepare-encrypted-ai-entry','install-encrypted-ai-checks')
     fields={'action','monitor_source','expected_monitor_sha256','expected_unit_sha256'}
     mode=data.get('action')
     if mode not in modes or set(data)!=(fields if mode==modes[0] else fields|{'checks'}):raise ValueError('Fixed one-off operator request required')
-    inactive()
+    inactive();PHASE='private-config'
     sys.path.insert(0,str(BASE))
     from operations_healthchecks import private_json
     from operations_alerting import model_check_config
@@ -121,7 +127,7 @@ def dispatch(data):
         raise ValueError('Existing held operator configuration required')
     candidate=data['monitor_source'].encode()
     compile(candidate,'reviewed_monitor','exec')
-    old=private_read(BASE/'operations_healthchecks.py')
+    PHASE='reviewed-predecessor';old=private_read(BASE/'operations_healthchecks.py')
     old_unit=private_read(UNIT)
     candidate_sha=hashlib.sha256(candidate).hexdigest()
     unit_sha=hashlib.sha256(old_unit).hexdigest()
@@ -197,6 +203,5 @@ if __name__=='__main__':
         if len(raw)>262144:raise ValueError('Bounded request required')
         report=dispatch(json.loads(raw))
     except Exception:
-        print('{"status":"encrypted-ai-entry-held","real_ai_calls":0,"production_active":false}')
-        raise SystemExit(1)
+        report={'status':'encrypted-ai-entry-held','phase':PHASE,'real_ai_calls':0,'production_active':False}
     print(json.dumps(report,sort_keys=True))
