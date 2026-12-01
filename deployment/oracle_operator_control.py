@@ -69,13 +69,16 @@ def upgrade(data):
         # Separate interpreter guarantees the staged modules, not cached imports.
         proof_source=CAPACITY_PROOF_SOURCE
         proof='import sys,json,time,os\nfrom pathlib import Path\n'+proof_source+'\nprint(json.dumps(observer_capacity_proof(Path(sys.argv[1]))))'
-        global CAPACITY_FAILURE
-        CAPACITY_FAILURE='unknown'
+        global CAPACITY_FAILURE,MISSING_DEPENDENCY
+        CAPACITY_FAILURE='unknown';MISSING_DEPENDENCY='none'
         try:
             checked=subprocess.run(['/usr/bin/python3','-I','-B','-c',proof,str(stage)],capture_output=True,text=True,check=True,timeout=45)
         except subprocess.CalledProcessError as error:
             for signature,code in (('MemoryError','memory'),('ModuleNotFoundError','dependency'),('SyntaxError','syntax'),('sqlite3.OperationalError','sqlite'),('Bounded native observer capacity','capacity-threshold'),('Queue failed to progress','queue-progress')):
                 if signature in error.stderr:CAPACITY_FAILURE=code;break
+            missing=__import__('re').search(r"ModuleNotFoundError: No module named '([a-zA-Z0-9_.]{1,80})'",error.stderr)
+            if missing and missing[1] in {'resource','_resource','sqlite3','_sqlite3','ssl','_ssl','hashlib','_hashlib','fcntl','signal','threading','selectors','math','json','operations_alerting','operations_observer','operations_common_observer','operations_journal','operations_events','operations_healthchecks','customer_auth','wordpress_execution_gate','wordpress_secure_https'}:
+                MISSING_DEPENDENCY=missing[1]
             if error.returncode<0:CAPACITY_FAILURE='signal-'+str(-error.returncode)
             raise ValueError('Isolated capacity proof did not complete') from None
         except subprocess.TimeoutExpired:
@@ -174,5 +177,5 @@ if __name__=='__main__':
         raw=sys.stdin.buffer.read(512*1024+1)
         if len(raw)>512*1024:raise ValueError('Request size exceeded')
         report=run(json.loads(raw))
-    except Exception:report={'status':'operator-control-held-or-failed','production_active':False,'failure_phase':globals().get('UPGRADE_PHASE','control-validation'),'capacity_failure':globals().get('CAPACITY_FAILURE','not-entered')}
+    except Exception:report={'status':'operator-control-held-or-failed','production_active':False,'failure_phase':globals().get('UPGRADE_PHASE','control-validation'),'capacity_failure':globals().get('CAPACITY_FAILURE','not-entered'),'missing_dependency':globals().get('MISSING_DEPENDENCY','none')}
     print(json.dumps(report,sort_keys=True))
