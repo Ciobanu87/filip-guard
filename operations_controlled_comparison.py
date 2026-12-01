@@ -109,6 +109,16 @@ class GitHubCheckpoint:
             'github_run_id','controlled_policy_sha256')} | {'evaluated_model_cases':len(self.data.get('cases',[]))}
 
     def commit(self):
+        grouped={}
+        for item in self.data.get('cases',[]):
+            grouped.setdefault(item['case_id'],{})[item['model']]=item.get('independent_repair_verified') is True
+        counts={'both_repair':0,'120b_only':0,'20b_only':0,'neither_repairs':0}
+        for models in grouped.values():
+            if set(models)!={'openai/gpt-oss-120b','openai/gpt-oss-20b'}:continue
+            left,right=models['openai/gpt-oss-120b'],models['openai/gpt-oss-20b']
+            counts['both_repair' if left and right else '120b_only' if left else '20b_only' if right else 'neither_repairs']+=1
+        self.data['complementary_analysis']={**counts,'matched_pairs':sum(counts.values()),
+            'union_is_observed_upper_bound_only':True,'routing_or_joint_pipeline_validated':False,'architecture_changed':False}
         # Reject provider account metadata and reusable credentials by construction.
         # One small first line lets the continuation task read control state
         # without loading transcripts or consuming Work on repeated analysis.
@@ -217,6 +227,8 @@ def run():
             or marker.get('rolling_internal_token_cap')!=160000 or marker.get('budget_lei')!=0
             or marker.get('do_not_repeat_qualifications') is not True
             or marker.get('continue_next_batches_approved') is not True
+            or marker.get('comparison_protocol')!='schema-v2' or marker.get('comparable_pairs')!=29
+            or marker.get('schema_v2_owner_approved') is not True or marker.get('preserved_migration_attempts')!=6
             or type(marker.get('sequence')) is not int or marker['sequence']<0):
         raise ValueError('Exact owner-controlled tranche bounds required')
     for path,expected in marker['source_sha256'].items():
@@ -243,6 +255,21 @@ def run():
             'controlled_policy_sha256':controlled.POLICY_SHA256,'attempts_consumed':4,'receipts':[],'cases':[],
             'status':'ready','last_started_sequence':-1,'maximum_attempts':182,'evaluation_calls_per_model':89,
             'external_daily_balance_verified':False,'budget_lei':0,'winner':None,'qualitative_review_pending':True}
+    migrating=store.data.get('comparison_protocol')!='schema-v2'
+    if migrating:
+        if (marker['sequence']!=1 or store.data.get('last_started_sequence')!=0
+                or store.data.get('status')!='incident' or store.data.get('attempts_consumed')!=6
+                or len(store.data.get('cases',[]))!=1 or len(store.data.get('receipts',[]))!=1):
+            raise ValueError('Exact preserved six-call migration checkpoint required')
+        historical=store.data['cases'][0]
+        if (historical.get('case_id')!='commerce-booking-1' or historical.get('model')!='openai/gpt-oss-120b'
+                or historical.get('independent_repair_verified') is not True):
+            raise ValueError('Original successful evaluation required')
+        store.data['historical_v1_cases']=store.data['cases']
+        store.data['historical_v1_incident']={k:store.data.get(k) for k in ('reason','incident_diagnostic','github_run_id','attempts_consumed_upper_bound')}
+        store.data['cases']=[]
+        for key in ('reason','incident_diagnostic','attempts_consumed_upper_bound'):store.data.pop(key,None)
+        store.data.update(status='budget_wait',comparison_protocol='schema-v2',comparable_pairs=29)
     if (store.data['manifest_sha256']!=digest(manifest) or store.data['controlled_policy_sha256']!=controlled.POLICY_SHA256
             or store.data['status'] in ('incident','complete') or marker['sequence']!=store.data['last_started_sequence']+1):
         raise ValueError('Persistent checkpoint forbids a new execution')
@@ -258,7 +285,7 @@ def run():
             'free_plan_confirmed':True,'oracle_inference_approved':True,'synthetic_only':True,
             'tokenizer_verified':True,'oracle_context_verified':True,'remaining_quotas_confirmed':False,
             'reservation_accounting_approved':True,'accounting_policy_sha256':runtime.RESERVATION_POLICY_SHA256,
-            'batch_nonce':nonce}
+            'batch_nonce':nonce,'comparison_protocol':'schema-v2','owner_schema_v2_approved':True}
     def base(action):
         return {'protocol':'filip-guard-comparison-dispatch-v1','action':action,
             'expected_reserved_calls':ledger.summary()['reserved_calls'] if ledger else store.data['attempts_consumed'],
@@ -307,6 +334,7 @@ def run():
             for model in admitted['models']:
                 active_model=model
                 result=run_case(controller,corpus,by_id[case],hidden['cases'][case],model,case,admitted['maximum_calls_per_model'],sandbox)
+                result['comparison_protocol']='schema-v2'
                 store.data['cases'].append(result)
                 store.data.update(attempts_consumed=ledger.summary()['reserved_calls'])
                 checkpoint=store.commit()

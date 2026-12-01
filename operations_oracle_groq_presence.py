@@ -284,7 +284,10 @@ def process_comparison_request(runtime,data,*,expected_manifest_sha256,expected_
                 or any(proof.get(k) is not True for k in gates)
                 or type(proof.get('expires_at')) not in (int,float)
                 or not clock()<=proof['expires_at']<=clock()+300):raise ValueError('Explicit controlled batch authorization required')
-        if action=='controlled-authorize':controlled.authorize(ledger,owner_approved=True)
+        if action=='controlled-authorize':
+            if proof.get('owner_schema_v2_approved') is True and proof.get('comparison_protocol')=='schema-v2':
+                controlled.authorize_v2(ledger,owner_approved=True)
+            else:controlled.authorize(ledger,owner_approved=True)
         if action in ('controlled-authorize','controlled-snapshot'):
             return {'status':'controlled-authority-snapshot','snapshot':controlled.snapshot(ledger),
                 'inference_calls_this_operation':0,'key_exported':False}

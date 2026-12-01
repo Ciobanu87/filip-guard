@@ -38,7 +38,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends bubblewrap libseccomp2
       - name: Offline tests of the new batch controller without credentials
-        run: python -m unittest test_controlled_comparison -q
+        run: python -m unittest test_controlled_comparison test_schema_v2_resume -q
       - name: Execute admitted synthetic pairs with existing pinned Oracle SSH
         env:
           FG_OCI_COMPARISON_AUTHORIZED: '1'

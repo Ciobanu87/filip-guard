@@ -399,7 +399,12 @@ class ComparisonLedger:
 
     def _terminal_failure_rows(self,db,rows):
         original=self._reconciled_failures(db,rows)
-        if self._final_policy(db,rows):return original+[self._second_failure(db,rows)[0]]
+        if self._final_policy(db,rows):
+            terminal=original+[self._second_failure(db,rows)[0]]
+            if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='controlled_schema_v2'").fetchone():
+                from fg_controlled_batches import v2_terminal
+                terminal.append(v2_terminal(db,self,rows))
+            return terminal
         return original
 
     def authorize_final_qualification(self,*,owner_approved=False):
@@ -864,6 +869,8 @@ class ComparisonBroker:
                 or packet.get('request_sha256')!=sha256(packet['body']).hexdigest()
                 or packet.get('reserved_tokens')!=RESERVED_TOKENS_PER_CALL or packet.get('network_authority') is not False):
             raise ValueError('Committed bounded packet required')
+        from advisor_groq import comparison_contract
+        schema,system=comparison_contract(case)
         payload=strict_json(packet['body'].decode('utf-8'))
         expected={'model','messages','stream','temperature','reasoning_effort','reasoning_format',
                   'max_completion_tokens','response_format'}
@@ -872,9 +879,9 @@ class ComparisonBroker:
                 or payload['reasoning_effort']!='high' or payload['reasoning_format']!='hidden'
                 or type(payload['max_completion_tokens']) is not int or payload['max_completion_tokens']!=OUTPUT_TOKEN_CAP
                 or payload['response_format']!={'type':'json_schema','json_schema':{
-                    'name':'filip_guard_code_investigation','strict':True,'schema':SCHEMA}}
+                    'name':'filip_guard_code_investigation','strict':True,'schema':schema}}
                 or type(payload['messages']) is not list or len(payload['messages'])!=2
-                or payload['messages'][0]!={'role':'system','content':SYSTEM}
+                or payload['messages'][0]!={'role':'system','content':system}
                 or set(payload['messages'][1])!={'role','content'} or payload['messages'][1]['role']!='user'):
             raise ValueError('Fixed safe comparison profile required')
         raw=strict_json(payload['messages'][1]['content'])

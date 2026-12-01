@@ -84,7 +84,7 @@ def comparison_payload(case_id,model,*,count_tokens=None):
     conservative reservation marked as such (input_tokens=None). No automatic
     heuristic, model factory or provider call. Response usage is authoritative.
     """
-    from advisor_groq import comparison_body
+    from advisor_groq import comparison_body,comparison_contract
     if model not in ('openai/gpt-oss-120b','openai/gpt-oss-20b') or not callable(count_tokens):
         raise ValueError('Approved candidate and trusted token counter required')
     public,_,_=load()
@@ -128,7 +128,7 @@ def audit_comparison_api_format():
     response validator. Complete request serialization is not provider token
     serialization; neither this audit nor its hashes assert live readiness.
     """
-    from advisor_groq import comparison_body
+    from advisor_groq import comparison_body,comparison_contract
     from code_investigator import SYSTEM,SCHEMA
     def schema_check(node):
         kind=node.get('type')
@@ -139,6 +139,8 @@ def audit_comparison_api_format():
             for child in node['properties'].values():schema_check(child)
         if kind=='array':schema_check(node['items'])
     schema_check(SCHEMA)
+    provider_schema,provider_system=comparison_contract('web-code-1')
+    schema_check(provider_schema)
     public,_,manifest=load();reports=[]
     for entry in public['cases']:
         bodies=[];sizes=[];hashes=[]
@@ -148,9 +150,9 @@ def audit_comparison_api_format():
             if (set(payload)!={'model','messages','stream','temperature','reasoning_effort','reasoning_format','max_completion_tokens','response_format'}
                     or payload['stream'] is not False or payload['reasoning_effort']!='high'
                     or payload['reasoning_format']!='hidden' or payload['temperature']!=0
-                    or payload['max_completion_tokens']!=4096 or payload['messages'][0]!={'role':'system','content':SYSTEM}
+                    or payload['max_completion_tokens']!=4096 or payload['messages'][0]!={'role':'system','content':provider_system}
                     or payload['response_format']!={'type':'json_schema','json_schema':{
-                        'name':'filip_guard_code_investigation','strict':True,'schema':SCHEMA}}):
+                        'name':'filip_guard_code_investigation','strict':True,'schema':provider_schema}}):
                 raise ValueError('Documented fixed comparison API profile rejected')
             sizes.append(len(body));hashes.append(sha256(body).hexdigest());payload.pop('model');bodies.append(payload)
         if bodies[0]!=bodies[1]:raise ValueError('Unequal model evaluation input')

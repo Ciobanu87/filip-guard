@@ -28,7 +28,7 @@ def models_for(ledger,case):
 
 
 def _authorized(db,ledger,rows):
-    if not ledger._final_policy(db,rows) or len(ledger._terminal_failure_rows(db,rows))!=2:
+    if not ledger._final_policy(db,rows) or len(ledger._terminal_failure_rows(db,rows))!=(3 if has_v2(db) else 2):
         raise ValueError('Both historical failures must remain reconciled')
     expected=(POLICY,POLICY_SHA256,ledger.manifest,182,89,160000,61)
     if db.execute('SELECT * FROM controlled_contest_authorization').fetchall()!=[expected]:
@@ -75,7 +75,7 @@ def claim(ledger,nonce,*,now):
         terminal=ledger._terminal_failure_rows(db,rows)
         if any(r[5]!='complete' and r not in terminal for r in rows):raise ValueError('Any new uncertain or failed attempt holds the contest')
         pairs={r[0]:r for r in db.execute('SELECT case_id,nonce,state,started,results FROM controlled_pairs')}
-        if any(r[2] in ('running','incident') for r in pairs.values()):raise ValueError('Active or incident pair cannot be replaced')
+        if any(r[2] in ('running','incident') for r in pairs.values() if not (has_v2(db) and r[0]=='commerce-booking-1')):raise ValueError('Active or incident pair cannot be replaced')
         remaining=[case for case in order() if case not in pairs]
         if not remaining:return {'status':'controlled-contest-complete','attempts_consumed':len(rows)}
         case=remaining[0];limit=ledger.case_call_limit(case)
@@ -96,9 +96,10 @@ def validate_admission(ledger,proof,model,case,now,remaining_calls):
             or any(proof.get(k) is not True for k in gates)
             or proof.get('remaining_quotas_confirmed') is not False
             or type(proof.get('expires_at')) not in (int,float) or not now<=proof['expires_at']<=now+300
-            or case not in order()):raise ValueError('Explicit bounded unknown-balance scope required')
+            or case not in order() or case=='commerce-booking-1' and proof.get('comparison_protocol')=='schema-v2'):raise ValueError('Explicit bounded unknown-balance scope required')
     with ledger._connection() as db:
         rows=ledger._validate(db);_authorized(db,ledger,rows)
+        if has_v2(db) and proof.get('comparison_protocol')!='schema-v2':raise ValueError('Versioned protocol proof required')
         pair=db.execute('SELECT nonce,state,results FROM controlled_pairs WHERE case_id=?',(case,)).fetchone()
         if pair is None or pair[:2]!=(proof.get('batch_nonce'),'running'):raise ValueError('Active exact pair lease required')
         results=json.loads(pair[2]);pending=[m for m in models_for(ledger,case) if m not in results]
@@ -153,6 +154,9 @@ def snapshot(ledger):
             'second_diagnostic':list(ledger._second_failure(db,rows)[1]),
             'controlled_authorization':db.execute('SELECT * FROM controlled_contest_authorization').fetchall(),
             'pairs':db.execute('SELECT * FROM controlled_pairs').fetchall()}
+        if has_v2(db):
+            result['schema_v2_authorization']=db.execute('SELECT * FROM controlled_schema_v2').fetchall()
+            result['schema_v2_diagnostic']=db.execute('SELECT * FROM failure_diagnostics WHERE model=? AND case_id=? AND turn=1',('openai/gpt-oss-20b','commerce-booking-1')).fetchall()
     result['qualification_responses']=[ledger.recover_response('openai/gpt-oss-120b','calibration-final-qualification',1),
         ledger.recover_response('openai/gpt-oss-20b','calibration',1)]
     return result
@@ -175,5 +179,61 @@ def import_snapshot(ledger,data):
             db.executemany('INSERT INTO '+name+' VALUES ('+','.join('?' for _ in range(columns))+')',data[key])
         db.execute('INSERT INTO failure_diagnostics VALUES (?,?,?,?,?,?)',
             ('openai/gpt-oss-120b','calibration-requalification',1)+tuple(data['second_diagnostic']))
+        if 'schema_v2_authorization' in data:
+            db.execute('CREATE TABLE controlled_schema_v2 (policy TEXT PRIMARY KEY,failure TEXT,diagnostic TEXT,retained TEXT,pair_hash TEXT,initial TEXT)')
+            db.executemany('INSERT INTO controlled_schema_v2 VALUES (?,?,?,?,?,?)',data['schema_v2_authorization'])
+            db.executemany('INSERT INTO failure_diagnostics VALUES (?,?,?,?,?,?)',data['schema_v2_diagnostic'])
         _authorized(db,ledger,ledger._validate(db))
     for receipt in data['qualification_responses']:ledger.retain_response(receipt)
+
+V2_POLICY='owner-20261201-schema-v2-29-pairs-six-history'
+V2_SHA256=hashlib.sha256(V2_POLICY.encode()).hexdigest()
+
+def has_v2(db):
+    return bool(db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='controlled_schema_v2'").fetchone())
+
+def v2_terminal(db,ledger,rows):
+    audit=db.execute('SELECT * FROM controlled_schema_v2').fetchall()
+    if len(audit)!=1 or audit[0][0]!=V2_POLICY:raise ValueError('Exact schema-v2 audit required')
+    policy,failure,diagnostic,retained,pair_hash,initial=audit[0]
+    candidates=[r for r in rows if r[:3]==('openai/gpt-oss-20b','commerce-booking-1',1)]
+    if len(candidates)!=1 or candidates[0][5:]!=('failed',None,None) or digest(candidates[0])!=failure:
+        raise ValueError('Original failed 20B attempt cannot change')
+    row=db.execute('SELECT request_digest,body,body_digest FROM failure_diagnostics WHERE model=? AND case_id=? AND turn=1',
+        ('openai/gpt-oss-20b','commerce-booking-1')).fetchone()
+    if not row or row[0]!=candidates[0][3] or hashlib.sha256(row[1].encode()).hexdigest()!=row[2] or row[2]!=diagnostic:
+        raise ValueError('Original provider failure diagnostic cannot change')
+    error=json.loads(row[1])
+    expected={'code':'http_error','stage':'http','http_status':400,'provider_code':'json_validate_failed','provider_type':'invalid_request_error'}
+    if any(error.get(k)!=v for k,v in expected.items()):raise ValueError('Only the recorded JSON generation rejection is reconciled')
+    receipt=db.execute('SELECT state,response_digest FROM calls WHERE model=? AND case_id=? AND turn=1',
+        ('openai/gpt-oss-120b','commerce-booking-1')).fetchone()
+    pair=db.execute('SELECT * FROM controlled_pairs WHERE case_id=?',('commerce-booking-1',)).fetchone()
+    if receipt!=('complete',retained) or pair is None or digest(pair)!=pair_hash:
+        raise ValueError('Historical successful evaluation and incident lease must remain unchanged')
+    history=[r for r in rows if r[1] in ('calibration','calibration-requalification','calibration-final-qualification','commerce-booking-1')]
+    if len(history)!=6 or digest(sorted(history))!=initial:raise ValueError('All six original attempts must remain unchanged')
+    return candidates[0]
+
+def authorize_v2(ledger,*,owner_approved=False):
+    if owner_approved is not True:raise ValueError('Owner schema-v2 and 29-pair approval required')
+    with ledger._connection() as db:
+        db.execute('BEGIN IMMEDIATE');rows=ledger._validate(db)
+        if has_v2(db):v2_terminal(db,ledger,rows);return
+        _authorized(db,ledger,rows)
+        if len(rows)!=6:raise ValueError('Migration must preserve exactly six initial attempts')
+        failed=[r for r in rows if r[:3]==('openai/gpt-oss-20b','commerce-booking-1',1)]
+        if len(failed)!=1:raise ValueError('Exact retained failed case required')
+        diag=db.execute('SELECT body_digest FROM failure_diagnostics WHERE model=? AND case_id=? AND turn=1',
+            ('openai/gpt-oss-20b','commerce-booking-1')).fetchone()
+        receipt=db.execute('SELECT response_digest FROM calls WHERE model=? AND case_id=? AND turn=1',
+            ('openai/gpt-oss-120b','commerce-booking-1')).fetchone()
+        pair=db.execute('SELECT * FROM controlled_pairs WHERE case_id=?',('commerce-booking-1',)).fetchone()
+        if not diag or not receipt or not pair or pair[2]!='incident':raise ValueError('Preserved complete incident evidence required')
+        outcomes=json.loads(pair[4])
+        if set(outcomes)!={'openai/gpt-oss-120b'} or outcomes['openai/gpt-oss-120b'].get('outcome')!='repaired':
+            raise ValueError('Original successful 120B evaluation must be retained')
+        db.execute('CREATE TABLE controlled_schema_v2 (policy TEXT PRIMARY KEY,failure TEXT,diagnostic TEXT,retained TEXT,pair_hash TEXT,initial TEXT)')
+        db.execute('INSERT INTO controlled_schema_v2 VALUES (?,?,?,?,?,?)',
+            (V2_POLICY,digest(failed[0]),diag[0],receipt[0],digest(pair),digest(sorted(rows))))
+        v2_terminal(db,ledger,rows)

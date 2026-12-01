@@ -108,6 +108,20 @@ def comparison_exchange(body,key,timeout):
     return _fixed_exchange(body,key,timeout)
 
 
+def comparison_contract(case):
+    """Versioned provider grammar; local validator remains unchanged."""
+    from code_investigator import SCHEMA,SYSTEM
+    if case in ('calibration','calibration-requalification','calibration-final-qualification'):
+        return SCHEMA,SYSTEM
+    def reduced(value):
+        if isinstance(value,list):return [reduced(v) for v in value]
+        if isinstance(value,dict):return {k:reduced(v) for k,v in value.items()
+            if k not in {'minItems','maxItems','minLength','maxLength'}}
+        return value
+    limits=' Maximum 3 hypotheses, 3 probes and 3 patches; each hypothesis needs 1-8 unique supplied evidence IDs. Summary at most 600 UTF-8 bytes; replacement at most 8192 UTF-8 bytes. All local authorization and validation rules remain mandatory.'
+    return reduced(SCHEMA),SYSTEM+limits
+
+
 def comparison_body(request,model):
     """Canonical reviewed comparison API body, without counting or sending.
 
@@ -118,11 +132,12 @@ def comparison_body(request,model):
     if model not in ('openai/gpt-oss-120b','openai/gpt-oss-20b'):
         raise ValueError('Approved comparison model required')
     envelope=review_request(request)
-    payload={'model':model,'messages':[{'role':'system','content':SYSTEM},
+    schema,system=comparison_contract(envelope['request']['target_id'])
+    payload={'model':model,'messages':[{'role':'system','content':system},
         {'role':'user','content':json.dumps(envelope['request'],sort_keys=True,ensure_ascii=False,separators=(',',':'))}],
         'stream':False,'temperature':0,'reasoning_effort':'high','reasoning_format':'hidden',
         'max_completion_tokens':4096,'response_format':{'type':'json_schema','json_schema':{
-            'name':'filip_guard_code_investigation','strict':True,'schema':SCHEMA}}}
+            'name':'filip_guard_code_investigation','strict':True,'schema':schema}}}
     body=json.dumps(payload,sort_keys=True,ensure_ascii=False,separators=(',',':'),allow_nan=False).encode('utf-8')
     if len(body)>32768:raise ValueError('Bounded comparison body required')
     return body,envelope['request_sha256']
