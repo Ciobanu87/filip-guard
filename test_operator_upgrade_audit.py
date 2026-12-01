@@ -38,3 +38,14 @@ class OperatorUpgradeAuditTests(unittest.TestCase):
             self.assertEqual(proof['synthetic_alert_transitions'],21)
             self.assertEqual(proof['real_ai_calls'],0);self.assertEqual(proof['smtp_messages'],0);self.assertEqual(proof['b2_calls'],0)
             self.assertEqual(sorted(p.name for p in stage.iterdir()),sorted(data['files']))
+
+    def test_virtual_address_reservation_does_not_get_mistaken_for_physical_memory(self):
+        data=self.data()
+        with tempfile.TemporaryDirectory() as name:
+            stage=Path(name);stage.chmod(0o700)
+            for path,text in data['files'].items():(stage/path).write_text(text)
+            source='import sys,json,os,mmap\nfrom pathlib import Path\nreservation=mmap.mmap(-1,256*1024**2)\n'+CAPACITY_PROOF_SOURCE+'\nprint(json.dumps(observer_capacity_proof(Path(sys.argv[1]))))'
+            result=subprocess.run([sys.executable,'-I','-B','-c',source,str(stage)],capture_output=True,text=True,timeout=45,check=True)
+            proof=json.loads(result.stdout)
+            self.assertLess(proof['peak_rss_kib'],128*1024)
+            self.assertEqual(proof['customers'],100)
