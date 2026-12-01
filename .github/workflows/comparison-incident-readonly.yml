@@ -1,0 +1,30 @@
+name: Read existing six-call Oracle incident only
+on:
+  push:
+    branches: [filip-guard-development]
+    paths: [operations_read_comparison_incident.py]
+permissions:
+  contents: read
+concurrency:
+  group: filip-guard-oracle-ssh-readonly
+  cancel-in-progress: false
+jobs:
+  read-incident:
+    if: github.repository == 'Ciobanu87/filip-guard' && github.actor == 'Ciobanu87' && github.run_attempt == 1
+    environment: filip-guard-oracle
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Read existing journal with pinned SSH and no inference capability
+        env:
+          FG_OCI_SSH_PROBE_AUTHORIZED: '1'
+          FG_OCI_HOST: ${{ secrets.FG_OCI_HOST }}
+          FG_OCI_HOST_ED25519_SHA256: ${{ secrets.FG_OCI_HOST_ED25519_SHA256 }}
+          FG_OCI_SSH_PRIVATE_KEY: ${{ secrets.FG_OCI_SSH_PRIVATE_KEY }}
+        run: python operations_read_comparison_incident.py
