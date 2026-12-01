@@ -1,9 +1,25 @@
-{"control":{"status":"incident","attempts_consumed":6,"eligible_after":null,"last_started_sequence":0,"github_run_id":"46444076975","controlled_policy_sha256":"ef3cb0595ced9638cc30464322de190abc2063204331b52c9d66740d67d16421","evaluated_model_cases":1},"data":{
+{"control":{"status":"starting","attempts_consumed":6,"eligible_after":null,"last_started_sequence":1,"github_run_id":"46596449627","controlled_policy_sha256":"ef3cb0595ced9638cc30464322de190abc2063204331b52c9d66740d67d16421","evaluated_model_cases":0},"data":{
   "active_case": "commerce-booking-1",
   "attempts_consumed": 6,
-  "attempts_consumed_upper_bound": 6,
   "budget_lei": 0,
-  "cases": [
+  "cases": [],
+  "comparable_pairs": 29,
+  "comparison_protocol": "schema-v2",
+  "complementary_analysis": {
+    "120b_only": 0,
+    "20b_only": 0,
+    "architecture_changed": false,
+    "both_repair": 0,
+    "matched_pairs": 0,
+    "neither_repairs": 0,
+    "routing_or_joint_pipeline_validated": false,
+    "union_is_observed_upper_bound_only": true
+  },
+  "controlled_policy_sha256": "ef3cb0595ced9638cc30464322de190abc2063204331b52c9d66740d67d16421",
+  "evaluation_calls_per_model": 89,
+  "external_daily_balance_verified": false,
+  "github_run_id": "46596449627",
+  "historical_v1_cases": [
     {
       "case_id": "commerce-booking-1",
       "changes_applied_in_disposable_lab": true,
@@ -204,16 +220,17 @@
       "seconds": 15.285759
     }
   ],
-  "controlled_policy_sha256": "ef3cb0595ced9638cc30464322de190abc2063204331b52c9d66740d67d16421",
-  "evaluation_calls_per_model": 89,
-  "external_daily_balance_verified": false,
-  "github_run_id": "46444076975",
-  "last_started_sequence": 0,
+  "historical_v1_incident": {
+    "attempts_consumed_upper_bound": 6,
+    "github_run_id": "46444076975",
+    "incident_diagnostic": null,
+    "reason": "execution-held-no-automatic-retry"
+  },
+  "last_started_sequence": 1,
   "manifest_sha256": "faebe528e7cb76f47299eea39492c40dbc5e30f6c19606017a7e8bd4bd6633ec",
   "maximum_attempts": 182,
   "protocol": "filip-guard-controlled-comparison-v1",
   "qualitative_review_pending": true,
-  "reason": "execution-held-no-automatic-retry",
   "receipts": [
     {
       "case_id": "commerce-booking-1",
@@ -223,6 +240,6 @@
       "turn": 1
     }
   ],
-  "status": "incident",
+  "status": "starting",
   "winner": null
 }}
