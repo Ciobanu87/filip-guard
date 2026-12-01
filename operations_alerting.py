@@ -34,7 +34,9 @@ class Incidents:
                   source TEXT PRIMARY KEY,kind TEXT NOT NULL,observed REAL NOT NULL,
                   active INTEGER NOT NULL,confirmed REAL,evidence TEXT);
                   CREATE TABLE IF NOT EXISTS restarts (unit TEXT,at REAL NOT NULL);
-                  CREATE TABLE IF NOT EXISTS metadata (name TEXT PRIMARY KEY,value TEXT);''')
+                  CREATE TABLE IF NOT EXISTS metadata (name TEXT PRIMARY KEY,value TEXT);
+                  CREATE TABLE IF NOT EXISTS ai_route_events (
+                    event_id TEXT PRIMARY KEY,state TEXT NOT NULL,observed REAL NOT NULL,delivered INTEGER NOT NULL);''')
         finally:os.umask(old)
         if self.path.stat().st_mode&0o077:raise ValueError('Unsafe journal permissions')
 
@@ -56,6 +58,19 @@ class Incidents:
 
     def active(self):
         with self.db() as db:return db.execute('SELECT source,kind,observed FROM incidents WHERE active=1 ORDER BY observed,source').fetchall()
+
+    def ai_route(self,state,event_id,observed):
+        import math
+        if (state not in ('primary','reserve','unavailable') or type(event_id) is not str
+                or not re.fullmatch('[0-9a-f]{64}',event_id) or type(observed) not in (int,float)
+                or not math.isfinite(observed) or not 0<=observed<1e12):
+            raise ValueError('Trusted bounded model route event required')
+        with self.db() as db:
+            db.execute('BEGIN IMMEDIATE')
+            if db.execute('SELECT 1 FROM ai_route_events WHERE event_id=?',(event_id,)).fetchone():return
+            old=db.execute('SELECT state,observed FROM ai_route_events ORDER BY observed DESC,rowid DESC LIMIT 1').fetchone()
+            duplicate=old is not None and (old[0]==state or observed<old[1])
+            db.execute('INSERT INTO ai_route_events VALUES (?,?,?,?)',(event_id,state,observed,int(duplicate)))
 
     def reserve_restart(self,unit,now):
         if unit!='filip-guard-worker.service':raise ValueError('Only read-only worker recovery is allowed')
@@ -96,10 +111,44 @@ def ping(url,failed=False,*,opener=None,sleep=time.sleep):
     return False
 
 
-def emit(journal,host_url,incident_url,*,send=ping):
+def model_check_config(config,*,other_urls=()):
+    fields={'primary_url','availability_url','free_plan_confirmed','email_channel_confirmed','reminders_disabled'}
+    if (type(config) is not dict or set(config)!=fields
+            or any(config[key] is not True for key in ('free_plan_confirmed','email_channel_confirmed','reminders_disabled'))):
+        raise ValueError('Free independent email checks without reminders must be confirmed')
+    urls=(endpoint(config['primary_url']),endpoint(config['availability_url']))
+    if len(set(urls+tuple(other_urls)))!=len(urls)+len(other_urls):
+        raise ValueError('Model checks must be independent of host and aggregate incidents')
+    return urls
+
+
+def emit_model_routes(journal,config,*,other_urls=(),send=ping):
+    with journal.db() as db:
+        latest=db.execute('SELECT state FROM ai_route_events ORDER BY observed DESC,rowid DESC LIMIT 1').fetchone()
+        queued=db.execute('SELECT event_id,state FROM ai_route_events WHERE delivered=0 ORDER BY rowid LIMIT 21').fetchall()
+    if latest is None:return True
+    if config is None:return False  # Never silently claim a missing channel delivered.
+    urls=model_check_config(config,other_urls=other_urls)
+    if len(queued)>20:return False  # Keep backlog/history; operator dead-man detects hold.
+    def deliver(state):
+        # Independent lanes catch reserve -> unavailable while primary is already DOWN.
+        return send(urls[0],state!='primary') and send(urls[1],state=='unavailable')
+    for event_id,state in queued:
+        if not deliver(state):return False
+        with journal.db() as db:
+            db.execute('UPDATE ai_route_events SET delivered=1 WHERE event_id=?',(event_id,))
+    # Normal heartbeats maintain the last observed route, not a new availability probe.
+    # Repeated identical Healthchecks signals do not create a new state transition.
+    return True if queued else bool(deliver(latest[0]))
+
+
+def emit(journal,host_url,incident_url,*,send=ping,ai_model_checks=None):
     # Aggregate incident success is impossible while ANY source remains active.
+    if ai_model_checks is not None:model_check_config(ai_model_checks,other_urls=(host_url,incident_url))
     failed=bool(journal.active())
     incident_ok=send(incident_url,failed)
     # Heartbeat is last: observer/collector/delivery failure becomes dead-man loss.
-    host_ok=send(host_url,False) if incident_ok else False
-    return dict(incident_delivery_confirmed=incident_ok,heartbeat_confirmed=host_ok,active_incidents=len(journal.active()))
+    routes_ok=emit_model_routes(journal,ai_model_checks,other_urls=(host_url,incident_url),send=send) if incident_ok else False
+    host_ok=send(host_url,False) if incident_ok and routes_ok else False
+    return dict(incident_delivery_confirmed=incident_ok,model_route_delivery_confirmed=routes_ok,
+                heartbeat_confirmed=host_ok,active_incidents=len(journal.active()))

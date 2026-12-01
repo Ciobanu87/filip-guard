@@ -15,6 +15,13 @@ def ingest(journal,records):
         if type(message) is not dict or message.get('fg_operator_event')!=1:continue
         if set(message)!={'fg_operator_event','kind','state','reference'}:raise ValueError('Malformed operator evidence')
         kind=message['kind'];state=message['state'];reference=message['reference']
+        if kind=='ai-route':
+            from hashlib import sha256
+            if (state not in ('primary','reserve','unavailable') or reference!=sha256(b'autofix-model-router-v1').hexdigest()
+                    or type(cursor) is not str or not 1<=len(cursor)<=512):raise ValueError('Invalid model route evidence')
+            at=int(item['__REALTIME_TIMESTAMP'])/1e6
+            journal.ai_route(state,opaque('model-route',cursor),at)
+            continue
         if kind not in ('autofix','rollback','ai','backup') or state not in ('failed','verified') or type(reference) is not str or not re.fullmatch('[0-9a-f]{64}',reference):raise ValueError('Invalid operator evidence')
         at=int(item['__REALTIME_TIMESTAMP'])/1e6
         source=opaque('journal',kind,reference)

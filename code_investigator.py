@@ -535,6 +535,8 @@ class PrimaryReserveInvestigationExchange:
         if self._status(self.PRIMARY, now) == 'available':
             return self.PRIMARY
         if self._status(self.RESERVE, now) != 'available':
+            from operations_events import record
+            record('ai-route','unavailable','autofix-model-router-v1')
             raise InvestigationHeld('Both models unavailable')
         return self.RESERVE
 
@@ -618,4 +620,6 @@ class PrimaryReserveInvestigationExchange:
                           "WHERE scope=? AND request_hash=? AND state='pending' AND result=?",
                           (scope, digest, metadata)).rowcount != 1:
                 raise InvestigationHeld('Retained exchange intent unavailable')
+        from operations_events import record
+        record('ai-route','primary' if model == self.PRIMARY else 'reserve','autofix-model-router-v1')
         return json.loads(json.dumps(result, allow_nan=False))

@@ -1,0 +1,45 @@
+# Alerte administrator pentru motorul AI — 1 decembrie 2026
+
+## Situație și implementare
+
+Alertele model-specific nu existau: mecanismul de rutare era doar în development, iar monitorul existent primea incidente generale. E-mailurile DOWN/UP generale au fost confirmate anterior de proprietar; acest lucru nu confirmă livrarea noilor alerte. Nu s-au reluat acele verificări și nu s-au trimis e-mailuri/ping-uri reale în această etapă.
+
+S-au reutilizat exclusiv `operations_events`, colectarea systemd din `operations_journal`, jurnalul privat `operations_alerting.Incidents`, timerul existent și transportul Healthchecks deja restricționat. Niciun serviciu, SMTP, cheie/API de management, model sau cost nou.
+
+| Situație | Semnal independent | E-mail așteptat după configurarea canalului |
+|---|---|---|
+| 120B → 20B | verificarea „FILIP GUARD — 120B principal” devine DOWN | 120B indisponibil; rezervă selectată și răspuns validat |
+| 20B → 120B | aceeași verificare revine UP | revenire la modelul principal |
+| Ambele confirmate indisponibile | verificarea „FILIP GUARD — disponibilitate AI” devine DOWN | niciunul dintre modele disponibil |
+
+Revenirea unui model după indisponibilitatea ambelor produce și recuperarea verificării de disponibilitate. Dacă 120B și ambele modele devin indisponibile simultan, pot exista două alerte distincte pentru cele două condiții, nu notificări repetate ale aceleiași condiții.
+
+Două verificări independente sunt necesare: un check general deja DOWN nu generează o nouă tranziție DOWN pentru un incident diferit. Nu se trimit semnale UP false pentru a forța un e-mail. Incidentele generale AutoFix/rollback/backup rămân separate și nu sunt șterse/confirmate de schimbarea modelului.
+
+## Legătura și deduplicarea
+
+Routerul emite un eveniment allowlisted numai după răspunsul validat și confirmarea intenției în registru pentru modelul folosit. Indisponibilitatea ambelor se emite numai din cele două stări specifice, confirmate și proaspete, înainte de orice apel nou. Timeoutul, cota epuizată și starea necunoscută nu sunt convertite în disponibilitate sau recuperare.
+
+`FG_OPERATOR_EVENTS=1` rămâne opțiunea existentă a runtime-ului, deja prevăzută în exemplul de configurare. Colectorul acceptă numai sursa fixă a routerului și păstrează tranzițiile într-o coadă în baza privată existentă `incidents.sqlite`. Nu salvează surse, patchuri, date client, chei sau Ping URL în eveniment. Cursorii recitiți, aceeași stare și evenimentele vechi nu regenerează notificări. Tranzițiile distincte dintre două tick-uri sunt păstrate, inclusiv după repornire; nu se pierde istoricul.
+
+Confirmarea ingestiei marchează evenimentul livrat; dacă un transport eșuează, coada rămâne păstrată și heartbeat-ul monitorului nu este confirmat. Retransmiterea aceluiași semnal este idempotentă ca stare, nu un semnal UP/DOWN artificial. Peste 20 tranziții restante, livrarea se blochează pentru controlul fluctuațiilor și incidentul monitorului devine detectabil; coada nu se șterge. Semnalele de heartbeat ale stării deja observate nu sunt probe de disponibilitate Groq și nu efectuează inferență.
+
+## Configurare privată necesară înainte de activare
+
+Implementarea și testele offline nu configurează contul extern și nu dovedesc livrarea e-mailului. Nu s-a activat runtime-ul AI, nu s-a modificat Oracle și nu s-au publicat URL-uri secrete. Configurația existentă fără alerte de modele rămâne acceptată dacă nu există evenimente de rutare. După apariția unui astfel de eveniment, absența canalelor nu este raportată fals ca livrare reușită.
+
+În același cont Healthchecks Hobbyist gratuit sunt necesare două verificări dedicate cu integrarea e-mail a administratorului activă și notificările repetitive/reminderele dezactivate. Nu se activează SMS, WhatsApp, apeluri ori upgrade. Cu cele două verificări existente confirmate anterior ar rezulta patru; înaintea instalării se confirmă că întregul cont rămâne în limita gratuită și fără upgrade. Documentația oficială consultată la 1 decembrie 2026:
+
+- https://healthchecks.io/pricing/ — Hobbyist: $0, maximum 20 verificări.
+- https://healthchecks.io/docs/signaling_failures/ — semnal explicit `/fail`.
+- https://healthchecks.io/docs/configuring_notifications/ — canalul e-mail și notificările de schimbare a stării.
+
+În `/etc/filip-guard/healthchecks.json`, doar prin intrare privată pe Oracle, se poate adăuga opțional obiectul `ai_model_checks` cu exact:
+
+- `primary_url`: Ping URL privat al verificării 120B;
+- `availability_url`: Ping URL privat al verificării disponibilității AI;
+- `free_plan_confirmed`, `email_channel_confirmed`, `reminders_disabled`: toate booleene `true`, numai după confirmarea efectivă a setărilor.
+
+Cele patru URL-uri trebuie să fie distincte și să respecte restricția HTTPS `hc-ping.com`, fără redirect, port sau query. Nu se trimit URL-urile în chat sau GitHub. Noile opțiuni nu schimbă aprobarea de lansare, flagurile expected-state, recuperarea workerului, protecțiile SSH sau custodia cheilor. Actualizarea monitorului instalat și introducerea celor două URL-uri sunt încă necesare; nu se pretinde că administratorul primește deja aceste e-mailuri.
+
+Validare locală: 14 teste noi de alerte, 96 teste țintite în total, toate reușite. Transportul extern este înlocuit cu un simulator de tranziții DOWN/UP. Testul integrat folosește modele simulate, trei schimburi validate și zero apeluri AI reale. Nu este dovadă de acceptare SMTP ori de livrare în inbox; dovada live generală precedentă rămâne păstrată.

@@ -6,7 +6,9 @@ import os
 
 def record(kind,state,reference='provider'):
     if os.environ.get('FG_OPERATOR_EVENTS')!='1':return
-    if kind not in ('autofix','rollback','ai','backup') or state not in ('failed','verified'):raise ValueError('Unsupported operator event')
+    route = kind == 'ai-route' and state in ('primary','reserve','unavailable') and reference == 'autofix-model-router-v1'
+    if not route and (kind not in ('autofix','rollback','ai','backup') or state not in ('failed','verified')):
+        raise ValueError('Unsupported operator event')
     # stderr/stdout are captured by systemd; no new customer-state database.
     try:print(json.dumps({'fg_operator_event':1,'kind':kind,'state':state,
         'reference':hashlib.sha256(str(reference).encode()).hexdigest()},separators=(',',':')),flush=True)

@@ -52,7 +52,7 @@ def main(argv=None):
     try:
         config=private_json(args.config)
         required={'schema','authorized','host_url','incident_url','expected_ui','expected_worker','expected_ai','expected_backup','recover_worker'}
-        if set(config)!=required or config['schema']!=1 or config['authorized'] is not True:raise ValueError('Explicit operator authorization required')
+        if set(config) not in (required,required|{'ai_model_checks'}) or config['schema']!=1 or config['authorized'] is not True:raise ValueError('Explicit operator authorization required')
         for key in ('expected_ui','expected_worker','expected_ai','expected_backup','recover_worker'):
             if type(config[key]) is not bool:raise ValueError('Explicit expected-state flags required')
         endpoint(config['host_url']);endpoint(config['incident_url'])
@@ -92,7 +92,7 @@ def main(argv=None):
                 if any(kind=='worker' for _,kind,_ in journal.active()):
                     with restart_interlock():
                         recover_worker(journal,now=now,properties=properties[UNITS[1]],gate=gate)
-            summary=emit(journal,config['host_url'],config['incident_url'])
+            summary=emit(journal,config['host_url'],config['incident_url'],ai_model_checks=config.get('ai_model_checks'))
         finally:os.close(fd)
         print(json.dumps({'status':'observer-completed',**summary}));return 0 if summary['heartbeat_confirmed'] else 1
     except Exception:
