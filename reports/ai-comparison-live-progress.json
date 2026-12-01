@@ -1,6 +1,7 @@
-{"control":{"status":"running","attempts_consumed":7,"eligible_after":null,"last_started_sequence":1,"github_run_id":"46596449627","controlled_policy_sha256":"ef3cb0595ced9638cc30464322de190abc2063204331b52c9d66740d67d16421","evaluated_model_cases":1},"data":{
+{"control":{"status":"incident","attempts_consumed":7,"eligible_after":null,"last_started_sequence":1,"github_run_id":"46596449627","controlled_policy_sha256":"ef3cb0595ced9638cc30464322de190abc2063204331b52c9d66740d67d16421","evaluated_model_cases":1},"data":{
   "active_case": "web-code-1",
   "attempts_consumed": 7,
+  "attempts_consumed_upper_bound": 8,
   "budget_lei": 0,
   "cases": [
     {
@@ -432,6 +433,7 @@
   "maximum_attempts": 182,
   "protocol": "filip-guard-controlled-comparison-v1",
   "qualitative_review_pending": true,
+  "reason": "execution-held-no-automatic-retry",
   "receipts": [
     {
       "case_id": "commerce-booking-1",
@@ -448,6 +450,6 @@
       "turn": 1
     }
   ],
-  "status": "running",
+  "status": "incident",
   "winner": null
 }}
