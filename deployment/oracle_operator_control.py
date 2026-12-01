@@ -69,7 +69,17 @@ def upgrade(data):
         # Separate interpreter guarantees the staged modules, not cached imports.
         proof_source=CAPACITY_PROOF_SOURCE
         proof='import sys,json,time,os\nfrom pathlib import Path\n'+proof_source+'\nprint(json.dumps(observer_capacity_proof(Path(sys.argv[1]))))'
-        checked=subprocess.run(['/usr/bin/python3','-I','-B','-c',proof,str(stage)],capture_output=True,text=True,check=True,timeout=45)
+        global CAPACITY_FAILURE
+        CAPACITY_FAILURE='unknown'
+        try:
+            checked=subprocess.run(['/usr/bin/python3','-I','-B','-c',proof,str(stage)],capture_output=True,text=True,check=True,timeout=45)
+        except subprocess.CalledProcessError as error:
+            for signature,code in (('MemoryError','memory'),('ModuleNotFoundError','dependency'),('SyntaxError','syntax'),('sqlite3.OperationalError','sqlite'),('Bounded native observer capacity','capacity-threshold'),('Queue failed to progress','queue-progress')):
+                if signature in error.stderr:CAPACITY_FAILURE=code;break
+            if error.returncode<0:CAPACITY_FAILURE='signal-'+str(-error.returncode)
+            raise ValueError('Isolated capacity proof did not complete') from None
+        except subprocess.TimeoutExpired:
+            CAPACITY_FAILURE='wall-clock';raise ValueError('Isolated capacity proof timed out') from None
         report=json.loads(checked.stdout)
     UPGRADE_PHASE='private-recovery-copy'
     revision=hashlib.sha256(json.dumps(data['hashes'],sort_keys=True).encode()).hexdigest()
@@ -164,5 +174,5 @@ if __name__=='__main__':
         raw=sys.stdin.buffer.read(512*1024+1)
         if len(raw)>512*1024:raise ValueError('Request size exceeded')
         report=run(json.loads(raw))
-    except Exception:report={'status':'operator-control-held-or-failed','production_active':False,'failure_phase':globals().get('UPGRADE_PHASE','control-validation')}
+    except Exception:report={'status':'operator-control-held-or-failed','production_active':False,'failure_phase':globals().get('UPGRADE_PHASE','control-validation'),'capacity_failure':globals().get('CAPACITY_FAILURE','not-entered')}
     print(json.dumps(report,sort_keys=True))
