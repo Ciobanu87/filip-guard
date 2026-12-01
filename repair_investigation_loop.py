@@ -143,8 +143,8 @@ class InvestigationLoop:
             raise InvestigationHeld('Trusted lab profile callback required')
         self.lab_profile = lab_profile
         # A trusted controller may supply already reviewed response data from
-        # a separately admitted broker. This never obtains a model
-        # provider, obtains a credential or grants network/write authority.
+        # a separately admitted broker. This never creates a provider, obtains
+        # a credential or grants network/write authority.
         self.reviewed_exchange = reviewed_exchange
         self.exchange_mode = reviewed_exchange is not None
         self.routed_mode = type(reviewed_exchange) is PrimaryReserveInvestigationExchange

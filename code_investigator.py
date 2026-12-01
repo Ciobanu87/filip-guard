@@ -605,7 +605,9 @@ class PrimaryReserveInvestigationExchange:
         if (type(result) is not dict or set(result) != {'request_sha256', 'response'}
                 or result['request_sha256'] != request_hash):
             raise InvestigationHeld('Admitted exchange binding rejected')
-        validate_response(request, result['response'], request_sha256=request_hash)
+        validated = validate_response(request, result['response'], request_sha256=request_hash)
+        result = {'request_sha256': request_hash, 'response':{
+            key:validated[key] for key in ('status','hypotheses','requested_probes','patches')}}
         with database() as db:
             db.execute('BEGIN IMMEDIATE')
             validate_budget_history(db)

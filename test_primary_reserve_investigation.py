@@ -255,3 +255,16 @@ class PrimaryReserveTests(unittest.TestCase):
             db.execute('INSERT INTO advisor_budget VALUES(?,?)',(1,8))
         with self.assertRaises(InvestigationHeld):self.router(self.req())
         self.assertEqual(self.spent(),8);self.assertFalse(self.calls)
+
+    def test_retained_provider_reference_cannot_mutate_validated_response(self):
+        captured=[];checks=[]
+        def exchange(model, req):
+            value=self.exchange(model, req);captured.append(value);return value
+        def guard(model,digest):
+            checks.append(model)
+            if captured:
+                captured[0]['response']['patches'][0]['original_sha256']='0'*64
+            return dict(self.allowed)
+        result=self.make_router(exchange=exchange,safety=guard)(self.req())
+        self.assertNotEqual(result['response']['patches'][0]['original_sha256'],'0'*64)
+        self.assertEqual(self.spent(),1)

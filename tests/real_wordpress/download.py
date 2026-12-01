@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 from pathlib import Path
 import sys
+from uuid import uuid4
 from urllib.request import urlopen
 import zipfile
 
@@ -19,6 +20,11 @@ def main(destination):
     root.mkdir(parents=True, exist_ok=True)
     def fetch(dependency):
         name, url, checksum = dependency
+        # GitHub release redirects carry expiring signatures. A unique request
+        # avoids replaying an expired cached redirect; the pinned path and hash
+        # remain unchanged. One request only: no automatic retry/fallback mirror.
+        if url.startswith('https://github.com/wp-cli/wp-cli/releases/download/'):
+            url += '?fg_fixture_request=' + uuid4().hex
         with urlopen(url, timeout=45) as response:
             content = response.read(80 * 1024 * 1024)
         if sha256(content).hexdigest() != checksum:
