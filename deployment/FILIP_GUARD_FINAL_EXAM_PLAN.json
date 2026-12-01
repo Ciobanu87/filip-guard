@@ -26,9 +26,9 @@
     "operator_alerts_failover_recovery_both_unavailable"
   ],
   "blocked_by": [
-    "independent_audit_remaining_runtime_items_3_8_12_14_15",
-    "actual_oracle_capacity_measurements",
-    "private_healthchecks_channels_and_delivery",
+    "independent_audit_remaining_runtime_items_3_8_12_15",
+    "full_application_100_customer_capacity_not_observer_only",
+    "private_healthchecks_url_entry_and_delivery",
     "real_ai_inference_not_authorized",
     "47_catalogue_scenarios_not_executed",
     "separate_owner_final_launch_approval"

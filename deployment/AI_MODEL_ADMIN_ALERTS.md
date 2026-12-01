@@ -26,7 +26,7 @@ Confirmarea ingestiei marchează evenimentul livrat; dacă un transport eșueaz�
 
 ## Configurare privată necesară înainte de activare
 
-Implementarea și testele offline nu configurează contul extern și nu dovedesc livrarea e-mailului. Nu s-a activat runtime-ul AI, nu s-a modificat Oracle și nu s-au publicat URL-uri secrete. Configurația existentă fără alerte de modele rămâne acceptată dacă nu există evenimente de rutare. După apariția unui astfel de eveniment, absența canalelor nu este raportată fals ca livrare reușită.
+Implementarea și testele offline nu configurează contul extern și nu dovedesc livrarea e-mailului. Runtime-ul AI rămâne inactiv. Monitorul existent Oracle a fost actualizat izolat; nu s-au publicat URL-uri secrete. Configurația existentă fără alerte de modele rămâne acceptată dacă nu există evenimente de rutare. După apariția unui astfel de eveniment, absența canalelor nu este raportată fals ca livrare reușită.
 
 În același cont Healthchecks Hobbyist gratuit sunt necesare două verificări dedicate cu integrarea e-mail a administratorului activă și notificările repetitive/reminderele dezactivate. Nu se activează SMS, WhatsApp, apeluri ori upgrade. Cu cele două verificări existente confirmate anterior ar rezulta patru; înaintea instalării se confirmă că întregul cont rămâne în limita gratuită și fără upgrade. Documentația oficială consultată la 1 decembrie 2026:
 
@@ -40,7 +40,7 @@ Implementarea și testele offline nu configurează contul extern și nu dovedesc
 - `availability_url`: Ping URL privat al verificării disponibilității AI;
 - `free_plan_confirmed`, `email_channel_confirmed`, `reminders_disabled`: toate booleene `true`, numai după confirmarea efectivă a setărilor.
 
-Cele patru URL-uri trebuie să fie distincte și să respecte restricția HTTPS `hc-ping.com`, fără redirect, port sau query. Nu se trimit URL-urile în chat sau GitHub. Noile opțiuni nu schimbă aprobarea de lansare, flagurile expected-state, recuperarea workerului, protecțiile SSH sau custodia cheilor. Actualizarea monitorului instalat și introducerea celor două URL-uri sunt încă necesare; nu se pretinde că administratorul primește deja aceste e-mailuri.
+Cele patru URL-uri trebuie să fie distincte și să respecte restricția HTTPS `hc-ping.com`, fără redirect, port sau query. Nu se trimit URL-urile în chat sau GitHub. Noile opțiuni nu schimbă aprobarea de lansare, flagurile expected-state, recuperarea workerului, protecțiile SSH sau custodia cheilor. Monitorul a fost actualizat pe Oracle (run 46645379994, success); introducerea celor două URL-uri este încă necesară; nu se pretinde că administratorul primește deja aceste e-mailuri.
 
 Validare locală: 14 teste noi de alerte, 96 teste țintite în total, toate reușite. Transportul extern este înlocuit cu un simulator de tranziții DOWN/UP. Testul integrat folosește modele simulate, trei schimburi validate și zero apeluri AI reale. Nu este dovadă de acceptare SMTP ori de livrare în inbox; dovada live generală precedentă rămâne păstrată.
 
@@ -49,3 +49,7 @@ Rezultatul CI precedent, a cărui notă finală a rămas nesalvată la întrerup
 
 
 Actualizare de pregătire: cele două verificări dedicate au fost create în contul Hobbyist existent, cu integrarea e-mail și fără remindere repetitive; 4/20 verificări, fără upgrade. Rămân „Never” până la o validare/runtime admis. Sursele și configurația Oracle se tratează separat; nu se declară e-mailuri livrate doar din crearea verificărilor.
+
+Monitorul actualizat este instalat, timerul anterior este restabilit, iar configurația privată existentă este neschimbată. Cele două verificări noi sunt încă Never; nu se trimite un heartbeat fals pentru a simula validarea. Intrarea privată este pregătită în `deployment/ENTER_AI_ALERT_CHECKS_CLOUD_SHELL.sh`, cu SSH pin-uit și două prompturi ascunse, fără transferarea URL-urilor prin GitHub. Această etapă nu activează producția sau inferența.
+
+Validarea finală a consolidării: commit `1cb88a5e2511d4e5914eba37209ef12a81b132cb`, CI 46647666603 success, 7/7 joburi, 1390 teste principale și 38 WordPress/MySQL. Rămâne necesară confirmarea e-mailurilor noilor canale după intrarea privată a URL-urilor; aceasta nu este substituită de testele simulate.

@@ -1,0 +1,51 @@
+{
+  "schema": "filip-guard-isolated-operator-audit-evidence-v1",
+  "recorded_on": "2026-12-01",
+  "repository": "Ciobanu87/filip-guard",
+  "branch": "filip-guard-development",
+  "source_commit": "9b6efdd9529bcb39bca43458876149e62b9f6b94",
+  "github_run_id": 46645379994,
+  "github_run_conclusion": "success",
+  "report": {
+    "capacity": {
+      "architecture": "aarch64",
+      "b2_calls": 0,
+      "customers": 100,
+      "evidence_scope": "native-observer-only-not-full-application-capacity",
+      "incidents_detected": 100,
+      "logical_cpus": 1,
+      "memory_mib": 5642,
+      "observer_seconds": 0.3825,
+      "peak_rss_kib": 32924,
+      "real_ai_calls": 0,
+      "smtp_messages": 0,
+      "synthetic_alert_transitions": 21
+    },
+    "config_unchanged": true,
+    "guard_unit_states_unchanged": true,
+    "installed_manifest_sha256": "26f49a0c5807e612a87aa820d41311afa874886fc55a699c7f3246bbb28d7fa4",
+    "operator_timer_restored": true,
+    "production_active": false,
+    "status": "operator-upgraded-isolated"
+  },
+  "limits": {
+    "memory_max_bytes": 134217728,
+    "cpu_seconds": 20,
+    "runtime_seconds": 45,
+    "stop_seconds": 5,
+    "private_network": true,
+    "customer_state_and_credentials_inaccessible": true
+  },
+  "scope": {
+    "full_application_capacity_proved": false,
+    "new_model_email_delivery_proved": false,
+    "new_private_ping_urls_installed": false,
+    "production_or_ai_runtime_activated": false,
+    "previous_qualifications_repeated": false
+  },
+  "historical_contest": {
+    "closed": true,
+    "all_attempts_preserved": true,
+    "new_real_ai_calls": 0
+  }
+}
