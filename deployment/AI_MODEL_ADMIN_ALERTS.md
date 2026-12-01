@@ -53,3 +53,9 @@ Actualizare de pregătire: cele două verificări dedicate au fost create în co
 Monitorul actualizat este instalat, timerul anterior este restabilit, iar configurația privată existentă este neschimbată. Cele două verificări noi sunt încă Never; nu se trimite un heartbeat fals pentru a simula validarea. Intrarea privată este pregătită în `deployment/ENTER_AI_ALERT_CHECKS_CLOUD_SHELL.sh`, cu SSH pin-uit și două prompturi ascunse, fără transferarea URL-urilor prin GitHub. Această etapă nu activează producția sau inferența.
 
 Validarea finală a consolidării: commit `1cb88a5e2511d4e5914eba37209ef12a81b132cb`, CI 46647666603 success, 7/7 joburi, 1390 teste principale și 38 WordPress/MySQL. Rămâne necesară confirmarea e-mailurilor noilor canale după intrarea privată a URL-urilor; aceasta nu este substituită de testele simulate.
+
+## Corecție pentru telefon: două intrări independente
+
+Intrarea veche cu două prompturi în aceeași sesiune SSH este înlocuită pentru proprietar de procedura din `deployment/AI_ALERT_PRIVATE_ENTRY.md`: sesiune Cloud Shell tmux reatașabilă și salvare atomică root-only pe Oracle după fiecare URL. Primul URL rămâne în draft privat, fără schimbarea configurației live. Al doilea completează configurația numai după revalidarea protecțiilor; un răspuns pierdut poate fi reconciliat idempotent, fără suprascriere și fără inference/ping. Monitorul deja instalat nu se reinstalează. Configurarea efectivă a celor două valori nu este declarată finalizată până la răspunsul proprietarului.
+
+Validarea corecției pentru deconectări: CI 46655222911 success, 7/7 joburi, 1403 teste principale, toate cele 13 teste noi reușite inclusiv tmux real. Nicio reinstalare pe Oracle și niciun apel AI sau ping nou în această etapă.
