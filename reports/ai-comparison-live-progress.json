@@ -218,6 +218,17 @@
     "union_is_observed_upper_bound_only": true
   },
   "controlled_policy_sha256": "ef3cb0595ced9638cc30464322de190abc2063204331b52c9d66740d67d16421",
+  "controller_intents": [
+    {
+      "authority_anchor_calls": 7,
+      "case_id": "web-code-1",
+      "investigation_sha256": "66103c5bcf451508547df0a469882de7336170890c9dcb2378527eed044327df",
+      "local_intent_ordinal": 8,
+      "model": "openai/gpt-oss-120b",
+      "packet_sha256": "355c1cf48cb58631af0f242dad0571dbb45363d37151a625b3c9395b0b87947a",
+      "turn": 1
+    }
+  ],
   "evaluation_calls_per_model": 89,
   "execution_recovery_audit": [
     {
