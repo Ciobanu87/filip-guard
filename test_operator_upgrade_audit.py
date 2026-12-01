@@ -32,7 +32,8 @@ class OperatorUpgradeAuditTests(unittest.TestCase):
             stage=Path(name);stage.chmod(0o700)
             for path,text in data['files'].items():(stage/path).write_text(text)
             source='import sys,json,os\nfrom pathlib import Path\n'+CAPACITY_PROOF_SOURCE+'\nprint(json.dumps(observer_capacity_proof(Path(sys.argv[1]))))'
-            result=subprocess.run([sys.executable,'-I','-B','-c',source,str(stage)],capture_output=True,text=True,timeout=45,check=True)
+            result=subprocess.run([sys.executable,'-I','-B','-c',source,str(stage)],capture_output=True,text=True,timeout=45,check=False)
+            self.assertEqual(result.returncode,0,result.stderr)
             proof=json.loads(result.stdout)
             self.assertEqual(proof['customers'],100);self.assertEqual(proof['incidents_detected'],100)
             self.assertEqual(proof['synthetic_alert_transitions'],21)
@@ -45,7 +46,20 @@ class OperatorUpgradeAuditTests(unittest.TestCase):
             stage=Path(name);stage.chmod(0o700)
             for path,text in data['files'].items():(stage/path).write_text(text)
             source='import sys,json,os,mmap\nfrom pathlib import Path\nreservation=mmap.mmap(-1,256*1024**2)\n'+CAPACITY_PROOF_SOURCE+'\nprint(json.dumps(observer_capacity_proof(Path(sys.argv[1]))))'
-            result=subprocess.run([sys.executable,'-I','-B','-c',source,str(stage)],capture_output=True,text=True,timeout=45,check=True)
+            result=subprocess.run([sys.executable,'-I','-B','-c',source,str(stage)],capture_output=True,text=True,timeout=45,check=False)
+            self.assertEqual(result.returncode,0,result.stderr)
             proof=json.loads(result.stdout)
             self.assertLess(proof['peak_rss_kib'],128*1024)
             self.assertEqual(proof['customers'],100)
+
+    def test_inherited_parent_rusage_does_not_create_false_worker_memory_failure(self):
+        data=self.data()
+        with tempfile.TemporaryDirectory() as name:
+            stage=Path(name);stage.chmod(0o700)
+            for path,text in data['files'].items():(stage/path).write_text(text)
+            # Reproduce Linux's inherited pre-exec rusage high-water mark while
+            # the measured worker itself remains small. No Oracle resources.
+            parent="import subprocess,sys\nblock=bytearray(140*1024**2)\ndel block\nworker="+repr('import sys,json,os\nfrom pathlib import Path\n'+CAPACITY_PROOF_SOURCE+'\nprint(json.dumps(observer_capacity_proof(Path(sys.argv[1]))))')+"\nr=subprocess.run([sys.executable,'-I','-B','-c',worker,sys.argv[1]],capture_output=True,text=True)\nprint(r.stdout,end='');print(r.stderr,end='',file=sys.stderr);sys.exit(r.returncode)"
+            result=subprocess.run([sys.executable,'-I','-B','-c',parent,str(stage)],capture_output=True,text=True,timeout=45)
+            self.assertEqual(result.returncode,0,result.stderr)
+            self.assertLess(json.loads(result.stdout)['peak_rss_kib'],128*1024)
