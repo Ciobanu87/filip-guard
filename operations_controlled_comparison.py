@@ -273,6 +273,7 @@ def run():
             or os.environ.get('GITHUB_RUN_ATTEMPT')!='1'):
         raise ValueError('Only the owner-approved first-attempt development workflow may run')
     marker=json.loads((ROOT/MARKER).read_text())
+    if marker.get('contest_closed') is True:raise ValueError('Owner closed the extended contest; no inference')
     if (marker.get('authorization')!='owner-approved-controlled-batches-unknown-daily-balance'
             or marker.get('maximum_total_attempts')!=182 or marker.get('evaluation_calls_per_model')!=89
             or marker.get('rolling_internal_token_cap')!=160000 or marker.get('budget_lei')!=0

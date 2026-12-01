@@ -413,5 +413,9 @@
   "preserved_migration_attempts": 6,
   "schema_v2_policy_sha256": "abc821140527204dd07402bb3ea22456c3fb04c8e0b6b2622d01b6c23a77b3df",
   "controller_recovery_owner_approved": true,
-  "intent_resolution_sha256": "800a6f072d363a48a2e4c688b9d8d007a09d495afda1e1091f5f5b02e1997ff0"
+  "intent_resolution_sha256": "800a6f072d363a48a2e4c688b9d8d007a09d495afda1e1091f5f5b02e1997ff0",
+  "contest_closed": true,
+  "closure_reason": "owner-ended-extended-contest-return-to-autofix",
+  "closed_at": "2026-12-01",
+  "maximum_additional_ai_calls": 0
 }

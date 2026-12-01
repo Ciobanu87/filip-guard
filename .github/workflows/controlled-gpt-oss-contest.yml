@@ -10,11 +10,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   controlled-contest:
-    if: >-
-      github.repository == 'Ciobanu87/filip-guard' &&
-      github.event.repository.private == false &&
-      github.actor == 'Ciobanu87' && github.run_attempt == 1 &&
-      startsWith(github.event.head_commit.message, 'ops: run approved controlled GPT-OSS batches')
+    # Owner closed the extended contest on 2026-12-01; preserve all source/history.
+    if: false
     environment: filip-guard-oracle
     runs-on: ubuntu-latest
     timeout-minutes: 330
