@@ -35,3 +35,16 @@ Commit `4df8098d5da40f76b4a23409fa71ff9346c1e9ac`, [CI 46615082611](https://gith
 - Examenul integral cu defecțiuni necunoscute și investigație proaspătă nu poate fi executat sub interdicția actuală de apeluri AI reale. Se pot pregăti criteriile/mediul și valida protecțiile offline, fără a pretinde o reparație autonomă demonstrată.
 
 Validarea finală și aprobarea separată a proprietarului rămân obligatorii. Nicio lansare.
+
+
+## Dovezi CI pentru corecțiile de audit
+
+Commit tehnic `813c42699196cc7fee1f6d69cf8cdf1215d6019c`, [run 46640664884](https://github.com/Ciobanu87/filip-guard/actions/runs/46640664884), toate cele 7 joburi success. Jobul principal: 1386 teste; integrarea WordPress/MySQL: 38 teste, inclusiv `test_real_resource_hold_blocks_new_workspace_after_server_receipt_loss` confirmat `ok`. Cele 164 teste țintite au trecut local. Pretenția de remediere a punctului 14 are astfel și dovadă WordPress/MySQL reală, nu doar mutex Python sau stub PHP.
+
+## Pregătirea monitorizării externe
+
+Contul existent a fost verificat prin sesiunea autentificată: Hobbyist $0, inițial 2/20 verificări. Au fost create exact două canale: „FILIP GUARD — 120B principal” și „FILIP GUARD — disponibilitate AI”, fiecare 2 minute perioadă / 2 minute grație, cu integrarea e-mail existentă. Contul arată acum 4/20, fără upgrade. Ongoing reminders este deja „Do not remind me”; această setare nu a fost modificată. Nu au fost trimise ping-uri sau notificări sintetice de pe browser. Ping URL-urile private nu sunt incluse în repository sau în raport.
+
+Consola Oracle a afișat „Site Unavailable / Unable to access this site” inclusiv după o singură reîncărcare. Nu s-au încercat ocoliri. Instalarea izolată a monitorului este pregătită prin controlerul SSH deja existent: se validează predecesorii aprobați, se păstrează o copie privată a surselor/unității, se validează 100 jurnale și coada de 21 într-un proces temporar cu 128 MiB / 20 s CPU, apoi se actualizează numai monitorul. Configurația privată și unitățile aplicației rămân neatinse. Nu se rulează vechiul pilot WordPress sau inferență.
+
+Comanda unică pentru introducerea ulterioară a celor două URL-uri, după confirmarea upgrade-ului, este în `deployment/ENTER_AI_ALERT_CHECKS_CLOUD_SHELL.sh`. Include SSH, cheia aprobată și pinul ED25519 verificat, fără modificarea known_hosts. Citește URL-urile ascuns prin TTY direct pe Oracle, păstrează copia configurației și toate flagurile de producție/AI pe false. Nu trimite URL-urile către GitHub și nu face apeluri AI.

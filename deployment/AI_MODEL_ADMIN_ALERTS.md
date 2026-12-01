@@ -46,3 +46,6 @@ Validare locală: 14 teste noi de alerte, 96 teste țintite în total, toate reu
 
 
 Rezultatul CI precedent, a cărui notă finală a rămas nesalvată la întrerupere: commit `4df8098d5da40f76b4a23409fa71ff9346c1e9ac`, [run 46615082611](https://github.com/Ciobanu87/filip-guard/actions/runs/46615082611), completed/success, toate cele 7 joburi reușite; 1362 teste în jobul principal, inclusiv 14 de alerte, toate `ok`. Actualizarea de audit este documentată separat; nu reprezintă instalare pe Oracle sau confirmare de e-mail live.
+
+
+Actualizare de pregătire: cele două verificări dedicate au fost create în contul Hobbyist existent, cu integrarea e-mail și fără remindere repetitive; 4/20 verificări, fără upgrade. Rămân „Never” până la o validare/runtime admis. Sursele și configurația Oracle se tratează separat; nu se declară e-mailuri livrate doar din crearea verificărilor.

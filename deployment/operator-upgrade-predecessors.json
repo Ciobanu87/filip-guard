@@ -1,0 +1,32 @@
+{
+  "files": {
+    "operations_healthchecks.py": [
+      "3101448628391ef0dd05368d477e8736900eab9e382c131a0e70d5373412731e",
+      "1c961649435884bce09781606ded3f9d1aae536b1f9d692eb951006336c3d958"
+    ],
+    "operations_healthchecks_entry.py": [
+      "dbd34d4672650dae7d29c0b2db74ae06b273e340fb25779f9fda50c2c5e8e142"
+    ],
+    "operations_confirm_recovery.py": [
+      "a80006f850b582a46bbb5471329af3816fa141e92effd23861ba89bbbc2234f7"
+    ],
+    "operations_common_observer.py": [
+      "888a4561c20446ec31d2c7d8ea8736f17a21df8d1ab9e65ef7ea3ec266c7cd21"
+    ],
+    "operations_observer.py": [
+      "031c32136d0c2d21b21af65f54c3226d175b55283f8eb05f204a0ecb01070a15",
+      "3dc26a3fb33cbc1f2c76a91df5a2c1db8e2fb15f5f2a5c92ca6f8af9bcbf5fe4"
+    ],
+    "operations_alerting.py": [
+      "0bfe20894e490db3d627b6df4856afffc4d64578ccd463bdca0f601efb96d17c",
+      "a44b1687b6e1a0772b2e7ae363f5b719a34942866c95613eb718f336a21fbeb1"
+    ],
+    "operations_journal.py": [
+      "6ffbcaa45aa7ad09f0039f9f7dd3fd954a50f0e32035c7e630adf190584d5b91",
+      "896e628f5d6fc8e78feb10ab501728a4a071ff2c69c2283f867d2452318fbfa4"
+    ]
+  },
+  "units": [
+    "06af982b0646a5d5132bec7abe0a8b212bf66be01f2d7b0d44afa425dcf5ab61"
+  ]
+}
