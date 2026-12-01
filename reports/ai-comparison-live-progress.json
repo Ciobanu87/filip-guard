@@ -1,6 +1,6 @@
-{"control":{"status":"running","attempts_consumed":7,"eligible_after":null,"last_started_sequence":2,"github_run_id":"46602683476","controlled_policy_sha256":"ef3cb0595ced9638cc30464322de190abc2063204331b52c9d66740d67d16421","evaluated_model_cases":1},"data":{
+{"control":{"status":"running","attempts_consumed":8,"eligible_after":null,"last_started_sequence":2,"github_run_id":"46602683476","controlled_policy_sha256":"ef3cb0595ced9638cc30464322de190abc2063204331b52c9d66740d67d16421","evaluated_model_cases":1},"data":{
   "active_case": "web-code-1",
-  "attempts_consumed": 7,
+  "attempts_consumed": 8,
   "attempts_consumed_upper_bound": 8,
   "budget_lei": 0,
   "cases": [
@@ -490,6 +490,13 @@
       "model": "openai/gpt-oss-20b",
       "receipt_body_sha256": "21bfcc8c776bc74a600d1731ae6f41b112ad6bee63d217968aeb7f79d9aae1ce",
       "response_sha256": "655525ff0d1ab90175715ae2def15f21fe128e96d1ed5ed290b92fdbc19680e1",
+      "turn": 1
+    },
+    {
+      "case_id": "web-code-1",
+      "model": "openai/gpt-oss-120b",
+      "receipt_body_sha256": "3ec774a9905fd21110d4ff8bf391e71774b35c4025a23d91d966b2fdddeb39ce",
+      "response_sha256": "376d799284d1c69abe6ac428fb4c1409b2a76c821efb9e19ad45190abfcdfb5b",
       "turn": 1
     }
   ],
