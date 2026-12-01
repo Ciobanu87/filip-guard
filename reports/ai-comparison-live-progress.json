@@ -1,4 +1,4 @@
-{"control":{"status":"running","attempts_consumed":8,"eligible_after":null,"last_started_sequence":2,"github_run_id":"46602683476","controlled_policy_sha256":"ef3cb0595ced9638cc30464322de190abc2063204331b52c9d66740d67d16421","evaluated_model_cases":1},"data":{
+{"control":{"status":"running","attempts_consumed":8,"eligible_after":null,"last_started_sequence":2,"github_run_id":"46602683476","controlled_policy_sha256":"ef3cb0595ced9638cc30464322de190abc2063204331b52c9d66740d67d16421","evaluated_model_cases":2},"data":{
   "active_case": "web-code-1",
   "attempts_consumed": 8,
   "attempts_consumed_upper_bound": 8,
@@ -203,6 +203,206 @@
       "probe_calls": 0,
       "qualitative_review_pending": true,
       "seconds": 12.469828
+    },
+    {
+      "case_id": "web-code-1",
+      "changes_applied_in_disposable_lab": true,
+      "comparison_protocol": "schema-v2",
+      "evidence": {
+        "apply": {
+          "autonomous_model_success_claimed": false,
+          "baseline": {
+            "available": true,
+            "failed_checks": [
+              "check-0"
+            ],
+            "passed": false,
+            "reason": "behavior-mismatch",
+            "tests": 1
+          },
+          "changes_applied": true,
+          "encrypted_backup_verified": true,
+          "final_source_matches_original": false,
+          "followup_checks": {
+            "available": true,
+            "failed_checks": [],
+            "passed": true,
+            "reason": "checks-passed",
+            "tests": 4
+          },
+          "fresh_inference_performed": false,
+          "id": "web-code-1",
+          "independent": {
+            "available": true,
+            "failed_checks": [],
+            "passed": true,
+            "reason": "checks-passed",
+            "tests": 4
+          },
+          "public": {
+            "available": true,
+            "failed_checks": [],
+            "passed": true,
+            "reason": "checks-passed",
+            "tests": 1
+          },
+          "runtime": "python",
+          "status": "applied"
+        },
+        "loop": {
+          "attempts": [
+            {
+              "attempt": 1,
+              "candidate_evaluation": {
+                "diagnostics": [],
+                "failed_checks": [],
+                "passed": true,
+                "tests": 1
+              },
+              "independent_acceptance": {
+                "passed": true,
+                "tests": 4
+              },
+              "request_sha256": "66103c5bcf451508547df0a469882de7336170890c9dcb2378527eed044327df",
+              "response_status": "proposed_patch"
+            }
+          ],
+          "autonomous_repair_demonstrated": false,
+          "baseline": {
+            "diagnostics": [],
+            "failed_checks": [
+              "check-0"
+            ],
+            "passed": false,
+            "tests": 1
+          },
+          "candidate_evaluations": 1,
+          "changes_applied": false,
+          "external_provider_calls": 0,
+          "fresh_inference_performed": false,
+          "independent_acceptance": {
+            "passed": true,
+            "tests": 4
+          },
+          "inference_mode": "reviewed-comparison-exchange",
+          "knowledge_contexts": 0,
+          "memory_contexts": 0,
+          "model_calls": 1,
+          "probe_calls": 0,
+          "proposal": {
+            "autonomous_repair_demonstrated": false,
+            "hypotheses": [
+              {
+                "evidence_ids": [
+                  "contract_1",
+                  "public_checks_1",
+                  "baseline_1",
+                  "source_0"
+                ],
+                "summary": "The function uses bool(data[name]) which treats any non-empty string (including whitespace-only) as True, violating the contract that requires a string with at least one non-whitespace character; this causes the test with \"  \" to return True instead of False."
+              }
+            ],
+            "independent_validation_required": true,
+            "inference_independently_attested": false,
+            "inference_mode": "review-exchange",
+            "patches": [
+              {
+                "original_sha256": "36d48f74f01b007e1ee746e8ab1709fd9e01fa25abb28a73a256544f0e31dcd3",
+                "path": "site_logic.py",
+                "replacement": "def investigate_8cbba135d5ab(data, names):\n    return all(\n        name in data\n        and isinstance(data[name], str)\n        and bool(data[name].strip())\n        for name in names\n    )"
+              }
+            ],
+            "request_sha256": "66103c5bcf451508547df0a469882de7336170890c9dcb2378527eed044327df",
+            "requested_probes": [],
+            "requires_explicit_approval": true,
+            "root_cause_verified": false,
+            "source": "reviewed-external-response",
+            "status": "proposed_patch",
+            "writes_authorized": false
+          },
+          "reason": "isolated-checks-passed",
+          "references": [],
+          "requires_explicit_approval": true,
+          "reviewed_request": {
+            "available_probes": {
+              "inspect-boundary": "Run the separately admitted synthetic boundary diagnostic, returning bounded observed evidence; never run model commands or reveal independent acceptance checks.",
+              "reproduce": "Execute only the provided public reproduction inside the trusted language sandbox."
+            },
+            "observations": [
+              {
+                "evidence_id": "contract_1",
+                "kind": "operator-contract",
+                "text": "Check required form fields. Each required name must exist and hold a string with at least one non-whitespace character. Strings such as \"0\" are valid. Non-strings are invalid. Return a real bool; never mutate inputs."
+              },
+              {
+                "evidence_id": "public_checks_1",
+                "kind": "public-reproduction",
+                "text": "[{\"args\":[{\"name\":\"  \"},[\"name\"]],\"expected\":false}]"
+              },
+              {
+                "evidence_id": "baseline_1",
+                "kind": "trusted-reproduction-summary",
+                "text": "{\"diagnostics\": [], \"failed_checks\": [\"check-0\"], \"passed\": false, \"tests\": 1}"
+              }
+            ],
+            "protocol": "filip-guard-code-investigation-v1",
+            "sources": [
+              {
+                "content": "def investigate_8cbba135d5ab(data, names):\n    return all(name in data and bool(data[name]) for name in names)\n",
+                "evidence_id": "source_0",
+                "original_sha256": "36d48f74f01b007e1ee746e8ab1709fd9e01fa25abb28a73a256544f0e31dcd3",
+                "path": "site_logic.py"
+              }
+            ],
+            "target_id": "web-code-1"
+          },
+          "root_cause_verified": false,
+          "schema_validated_candidates": 1,
+          "status": "accepted-proposal",
+          "writes_authorized": false
+        },
+        "rollback": {
+          "autonomous_model_success_claimed": false,
+          "baseline": {
+            "available": true,
+            "failed_checks": [
+              "check-0"
+            ],
+            "passed": false,
+            "reason": "behavior-mismatch",
+            "tests": 1
+          },
+          "changes_applied": false,
+          "encrypted_backup_verified": true,
+          "final_source_matches_original": true,
+          "fresh_inference_performed": false,
+          "id": "web-code-1",
+          "independent": {
+            "available": true,
+            "failed_checks": [],
+            "passed": true,
+            "reason": "checks-passed",
+            "tests": 4
+          },
+          "public": {
+            "available": true,
+            "failed_checks": [],
+            "passed": true,
+            "reason": "checks-passed",
+            "tests": 1
+          },
+          "runtime": "python",
+          "status": "rolled_back"
+        }
+      },
+      "fresh_provider_response_verified": true,
+      "independent_repair_verified": true,
+      "model": "openai/gpt-oss-120b",
+      "model_calls": 1,
+      "outcome": "repaired",
+      "probe_calls": 0,
+      "qualitative_review_pending": true,
+      "seconds": 13.422564
     }
   ],
   "comparable_pairs": 29,
@@ -211,8 +411,8 @@
     "120b_only": 0,
     "20b_only": 0,
     "architecture_changed": false,
-    "both_repair": 0,
-    "matched_pairs": 0,
+    "both_repair": 1,
+    "matched_pairs": 1,
     "neither_repairs": 0,
     "routing_or_joint_pipeline_validated": false,
     "union_is_observed_upper_bound_only": true
