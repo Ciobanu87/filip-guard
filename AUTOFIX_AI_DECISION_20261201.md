@@ -56,3 +56,6 @@ Validarea CI inițială a depistat o problemă independentă în bootstrapul Wor
 
 
 CI a identificat și o cuplare veche: testul de reproducibilitate al lansatorului concursului compara arhiva aprobată cu modulele AutoFix curente. După închiderea concursului, evoluția normală a motorului produce legitim un pachet diferit. Testul verifică acum reproducibilitatea folosind sursele istorice arhivate și un pin explicit al hashului original `61b4c0f3ead6b80676760af724dd06d29685f4dfe76201e26f0987103a5e1481`. Verificarea criptografică a pachetului, manifestului și lansatorului izolat rămâne activă. Pachetul publicat, hashurile, corpusul și protocoalele concursului nu au fost regenerate sau modificate; nicio calificare/inferență nu a fost reluată.
+
+
+Validare CI finală confirmată pentru `4d24f1c9aa164ec8552a767906d8d9cfa694633f`: [run 46612918370](https://github.com/Ciobanu87/filip-guard/actions/runs/46612918370), completed/success, toate cele 7 joburi reușite; jobul principal: 1348 teste, inclusiv cele 21 de rutare și cele 3 de bootstrap. Cele 58 teste țintite au trecut și local. Nicio inferență reală, acces la cheia Oracle, modificare de jurnal Oracle, activare runtime sau modificare main/producție. Rutarea este disponibilă în motorul development prin interfața existentă; nu este declarată activă pe server fără brokerul admis și starea de disponibilitate de încredere.
