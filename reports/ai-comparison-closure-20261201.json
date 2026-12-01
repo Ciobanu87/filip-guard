@@ -1,0 +1,30 @@
+{
+  "closed_at": "2026-12-01",
+  "owner_instruction": "end-extended-contest-no-additional-ai-calls-return-to-autofix",
+  "maximum_additional_ai_calls": 0,
+  "preserved_attempts": 11,
+  "historical_call_ceiling": 182,
+  "recommended_main_model": "openai/gpt-oss-120b",
+  "secondary_model": "openai/gpt-oss-20b",
+  "secondary_automatically_active": false,
+  "decision_confidence": "limited-sample-pragmatic-selection",
+  "complete_matched_pairs": 1,
+  "verified_repair_evaluations": 4,
+  "full_thirty_case_comparison_completed": false,
+  "available_evidence_review_completed": true,
+  "production_model_changed": false,
+  "report": "reports/AI_COMPARISON_FINAL_20261201.md",
+  "original_terminal_incident": {
+    "status": "incident",
+    "reason": "execution-held-no-automatic-retry",
+    "active_case": "database-1",
+    "incident_diagnostic": {
+      "code": "http_error",
+      "http_status": 400,
+      "provider_code": "json_validate_failed",
+      "provider_type": "invalid_request_error",
+      "stage": "http"
+    },
+    "github_run_id": "46602683476"
+  }
+}

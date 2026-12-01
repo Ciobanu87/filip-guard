@@ -1,0 +1,125 @@
+{
+  "20b_database_first_turn": {
+    "duplicate_join_diagnosis_terms_present": true,
+    "hypotheses_count": 1,
+    "patch_count": 1,
+    "requested_probes": [],
+    "status": "proposed_patch",
+    "uses_exists": true,
+    "uses_sum_distinct": false
+  },
+  "attempts": 11,
+  "key_reads": 0,
+  "models": {
+    "gpt-oss-120b": {
+      "attempts": 6,
+      "completion_tokens": 6958,
+      "known_total_tokens": 10528,
+      "known_usage_calls": 4,
+      "prompt_tokens": 3570,
+      "unknown_conservative_reserved_tokens": 14192,
+      "unknown_usage_calls": 2
+    },
+    "gpt-oss-20b": {
+      "attempts": 5,
+      "completion_tokens": 7311,
+      "known_total_tokens": 9970,
+      "known_usage_calls": 3,
+      "prompt_tokens": 2659,
+      "unknown_conservative_reserved_tokens": 14192,
+      "unknown_usage_calls": 2
+    }
+  },
+  "real_ai_calls": 0,
+  "responses": [
+    [
+      "gpt-oss-20b",
+      "calibration",
+      1,
+      691,
+      364,
+      1055,
+      325,
+      0.756118
+    ],
+    [
+      "gpt-oss-120b",
+      "calibration-final-qualification",
+      1,
+      694,
+      417,
+      1111,
+      378,
+      1.254975
+    ],
+    [
+      "gpt-oss-120b",
+      "commerce-booking-1",
+      1,
+      908,
+      2384,
+      3292,
+      2140,
+      5.528541
+    ],
+    [
+      "gpt-oss-120b",
+      "database-1",
+      1,
+      1076,
+      2401,
+      3477,
+      2085,
+      5.288405
+    ],
+    [
+      "gpt-oss-20b",
+      "database-1",
+      1,
+      1076,
+      3995,
+      5071,
+      3755,
+      4.500597
+    ],
+    [
+      "gpt-oss-120b",
+      "web-code-1",
+      1,
+      892,
+      1756,
+      2648,
+      1534,
+      4.06172
+    ],
+    [
+      "gpt-oss-20b",
+      "web-code-1",
+      1,
+      892,
+      2952,
+      3844,
+      2749,
+      3.445667
+    ]
+  ],
+  "status": "closed-contest-existing-statistics",
+  "responses_columns": [
+    "model",
+    "case_id",
+    "turn",
+    "prompt_tokens",
+    "completion_tokens",
+    "total_tokens",
+    "reasoning_tokens_subset_of_completion",
+    "broker_transport_round_trip_seconds"
+  ],
+  "known_total_tokens": 20498,
+  "unknown_conservative_reserved_tokens": 28384,
+  "conservative_lifetime_token_charge": 48882,
+  "remaining_daily_quota_verified": false,
+  "source_workflow_run": 46605140084,
+  "source_protocol": "read-only existing Oracle SQLite; no inference or Groq-key-content read",
+  "models_deployed": false,
+  "groq_key_content_reads": 0
+}

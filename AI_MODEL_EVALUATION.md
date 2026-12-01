@@ -1,5 +1,14 @@
 # AutoFix — evaluarea comparativă AI aprobată
 
+> **Decizie curentă — 1 decembrie 2026:** concursul extins este închis la11 apeluri,
+> fără inferențe suplimentare. Recomandarea pentru continuarea AutoFix este
+> **GPT-OSS120B principal;20B opțiune secundară,neactivată automat**. Există numai
+> o pereche comparabilă completă; nu declarăm un câștigător statistic pe30 de cazuri.
+> [Raport final și limitele dovezilor](reports/AI_COMPARISON_FINAL_20261201.md).
+> Automatizarea și workflow-ul de concurs sunt oprite; toate rezultatele și
+> îmbunătățirile rămân păstrate. Restul documentului consemnează protocolul istoric,
+> fără autorizație de a-l relansa. Prioritatea este finalizarea AutoFix.
+
 Scop: alegerea celui mai performant model fezabil, nu doar demonstrarea mecanismului. Candidați inițiali Qwen3.5 9B și Qwen2.5-Coder 14B; alte modele numai dacă resursele și aprobările permit. Verifică disponibilitatea, licența, versiunea, cuantizarea, spațiul liber, RAM și gratuitatea înaintea descărcării. Nu autorizează descărcări noi sau apeluri externe.
 
 ## Protocol
