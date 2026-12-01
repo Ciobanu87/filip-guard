@@ -1,4 +1,4 @@
-{"control":{"status":"incident","attempts_consumed":7,"eligible_after":null,"last_started_sequence":1,"github_run_id":"46596449627","controlled_policy_sha256":"ef3cb0595ced9638cc30464322de190abc2063204331b52c9d66740d67d16421","evaluated_model_cases":1},"data":{
+{"control":{"status":"starting","attempts_consumed":7,"eligible_after":null,"last_started_sequence":2,"github_run_id":"46602683476","controlled_policy_sha256":"ef3cb0595ced9638cc30464322de190abc2063204331b52c9d66740d67d16421","evaluated_model_cases":1},"data":{
   "active_case": "web-code-1",
   "attempts_consumed": 7,
   "attempts_consumed_upper_bound": 8,
@@ -219,8 +219,18 @@
   },
   "controlled_policy_sha256": "ef3cb0595ced9638cc30464322de190abc2063204331b52c9d66740d67d16421",
   "evaluation_calls_per_model": 89,
+  "execution_recovery_audit": [
+    {
+      "failed_run_id": "46596449627",
+      "history_reset": false,
+      "local_upper_bound": 8,
+      "reason": "execution-held-no-automatic-retry",
+      "resolution_sha256": "800a6f072d363a48a2e4c688b9d8d007a09d495afda1e1091f5f5b02e1997ff0",
+      "uncertain_request_repeated": false
+    }
+  ],
   "external_daily_balance_verified": false,
-  "github_run_id": "46596449627",
+  "github_run_id": "46602683476",
   "historical_v1_cases": [
     {
       "case_id": "commerce-booking-1",
@@ -450,7 +460,7 @@
     "status": "not-reserved-on-authority-after-quiescence",
     "turn": 1
   },
-  "last_started_sequence": 1,
+  "last_started_sequence": 2,
   "manifest_sha256": "faebe528e7cb76f47299eea39492c40dbc5e30f6c19606017a7e8bd4bd6633ec",
   "maximum_attempts": 182,
   "protocol": "filip-guard-controlled-comparison-v1",
@@ -472,6 +482,6 @@
       "turn": 1
     }
   ],
-  "status": "incident",
+  "status": "starting",
   "winner": null
 }}
