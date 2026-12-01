@@ -1,6 +1,6 @@
-{"control":{"status":"running","attempts_consumed":10,"eligible_after":null,"last_started_sequence":2,"github_run_id":"46602683476","controlled_policy_sha256":"ef3cb0595ced9638cc30464322de190abc2063204331b52c9d66740d67d16421","evaluated_model_cases":3},"data":{
+{"control":{"status":"incident","attempts_consumed":11,"eligible_after":null,"last_started_sequence":2,"github_run_id":"46602683476","controlled_policy_sha256":"ef3cb0595ced9638cc30464322de190abc2063204331b52c9d66740d67d16421","evaluated_model_cases":3},"data":{
   "active_case": "database-1",
-  "attempts_consumed": 10,
+  "attempts_consumed": 11,
   "attempts_consumed_upper_bound": 11,
   "budget_lei": 0,
   "cases": [
@@ -889,6 +889,13 @@
     "incident_diagnostic": null,
     "reason": "execution-held-no-automatic-retry"
   },
+  "incident_diagnostic": {
+    "code": "http_error",
+    "http_status": 400,
+    "provider_code": "json_validate_failed",
+    "provider_type": "invalid_request_error",
+    "stage": "http"
+  },
   "intent_8_resolution": {
     "authority_attempts": 7,
     "authority_evidence_run_id": 46597021631,
@@ -954,6 +961,6 @@
       "turn": 1
     }
   ],
-  "status": "running",
+  "status": "incident",
   "winner": null
 }}
