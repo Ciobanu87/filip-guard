@@ -1,0 +1,22 @@
+{
+  "intent_ordinal": 8,
+  "model": "openai/gpt-oss-120b",
+  "case_id": "web-code-1",
+  "turn": 1,
+  "packet_sha256": "355c1cf48cb58631af0f242dad0571dbb45363d37151a625b3c9395b0b87947a",
+  "status": "not-reserved-on-authority-after-quiescence",
+  "packet_digest_origin": "reconstructed-from-saved-peer-first-turn-and-frozen-builder",
+  "original_intent_digest_independently_retained": false,
+  "authority_attempts": 7,
+  "original_local_upper_bound": 8,
+  "original_intent_preserved": true,
+  "failed_job_completed_at": "2026-12-01T07:14:13Z",
+  "inspection_started_at": "2026-12-01T07:16:39Z",
+  "inference_repeated": false,
+  "automatic_retry_authorized": false,
+  "history_reset": false,
+  "resume_requires_separate_controlled_lease_recovery": true,
+  "authority_evidence_run_id": 46597021631,
+  "failed_execution_run_id": 46596449627,
+  "authority_evidence_url": "https://github.com/Ciobanu87/filip-guard/actions/runs/46597021631"
+}

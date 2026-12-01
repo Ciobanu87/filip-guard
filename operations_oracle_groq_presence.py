@@ -253,7 +253,8 @@ def process_comparison_request(runtime,data,*,expected_manifest_sha256,expected_
     common={'protocol','action','expected_reserved_calls','manifest','initial_envelopes'}
     action=data.get('action')
     extras={'initialize':set(),'status':set(),'offline-preflight':set(),'authorize-requalification':set(),
-        'controlled-authorize':set(),'controlled-snapshot':set(),'controlled-claim':{'nonce'},
+        'controlled-authorize':set(),'controlled-snapshot':set(),
+        'controlled-resume-unsubmitted':{'case_id','model','turn','nonce','packet_sha256','evidence_sha256','peer_evidence_sha256'},'controlled-claim':{'nonce'},
         'controlled-finish-model':{'case_id','nonce','model','result'},'controlled-halt':{'nonce'},
         'authorize-final-qualification':set(),'execute':{'packet','model','case_id','turn','token_receipt'},
         'recover':{'model','case_id','turn'},'diagnostic':{'model','case_id','turn'},'ack':{'model','case_id','turn','response_sha256'}}
@@ -291,6 +292,13 @@ def process_comparison_request(runtime,data,*,expected_manifest_sha256,expected_
         if action in ('controlled-authorize','controlled-snapshot'):
             return {'status':'controlled-authority-snapshot','snapshot':controlled.snapshot(ledger),
                 'inference_calls_this_operation':0,'key_exported':False}
+        if action=='controlled-resume-unsubmitted':
+            if (proof.get('owner_controller_recovery_approved') is not True
+                    or proof.get('intent_resolution_sha256')!=data['evidence_sha256']):
+                raise ValueError('Explicit current recovery evidence required')
+            return {**controlled.resume_unsubmitted(ledger,data['case_id'],data['model'],data['turn'],data['nonce'],
+                data['packet_sha256'],data['evidence_sha256'],data['peer_evidence_sha256'],owner_approved=True),
+                'key_exported':False,'inference_calls_this_operation':0}
         if action=='controlled-claim':return {**controlled.claim(ledger,data['nonce'],now=clock()),'key_exported':False}
         if action=='controlled-finish-model':
             controlled.finish_model(ledger,data['case_id'],data['nonce'],data['model'],data['result'])
@@ -468,8 +476,15 @@ def main():
     finally:
         if fd is not None:os.close(fd)
 try:main()
-except Exception:
-    print('{"status":"comparison-held","automatic_retry_allowed":false,"key_exported":false}')
+except Exception as error:
+    # Exact fixed messages raised BEFORE reservation; never serialize exceptions.
+    failures={'Global pacing or clock regression hold':'authority_pacing_hold',
+        'Authority history differs from controller anchor; stop':'authority_history_mismatch',
+        'Uncertain or failed attempt requires reconciliation':'authority_history_held',
+        'Fixed safe comparison profile required':'authority_packet_rejected'}
+    code=failures.get(str(error),'authority_unknown_hold')
+    print(json.dumps({'status':'comparison-held','automatic_retry_allowed':False,'key_exported':False,
+        'failure_code':code,'dispatch_state':'unknown' if code=='authority_unknown_hold' else 'not_reserved'}))
     raise SystemExit(1)
 '''
     compile(source,'<reviewed-comparison-launcher>','exec')

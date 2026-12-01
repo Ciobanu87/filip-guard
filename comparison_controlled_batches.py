@@ -157,6 +157,8 @@ def snapshot(ledger):
         if has_v2(db):
             result['schema_v2_authorization']=db.execute('SELECT * FROM controlled_schema_v2').fetchall()
             result['schema_v2_diagnostic']=db.execute('SELECT * FROM failure_diagnostics WHERE model=? AND case_id=? AND turn=1',('openai/gpt-oss-20b','commerce-booking-1')).fetchall()
+        if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='controller_intent_resolution'").fetchone():
+            result['intent_resolution_audit']=db.execute('SELECT * FROM controller_intent_resolution').fetchall()
     result['qualification_responses']=[ledger.recover_response('openai/gpt-oss-120b','calibration-final-qualification',1),
         ledger.recover_response('openai/gpt-oss-20b','calibration',1)]
     return result
@@ -183,6 +185,9 @@ def import_snapshot(ledger,data):
             db.execute('CREATE TABLE controlled_schema_v2 (policy TEXT PRIMARY KEY,failure TEXT,diagnostic TEXT,retained TEXT,pair_hash TEXT,initial TEXT)')
             db.executemany('INSERT INTO controlled_schema_v2 VALUES (?,?,?,?,?,?)',data['schema_v2_authorization'])
             db.executemany('INSERT INTO failure_diagnostics VALUES (?,?,?,?,?,?)',data['schema_v2_diagnostic'])
+        if 'intent_resolution_audit' in data:
+            db.execute('CREATE TABLE controller_intent_resolution (policy TEXT PRIMARY KEY,model TEXT,case_id TEXT,turn INTEGER,packet_sha256 TEXT,evidence_sha256 TEXT,history_sha256 TEXT,nonce_hash TEXT)')
+            db.executemany('INSERT INTO controller_intent_resolution VALUES (?,?,?,?,?,?,?,?)',data['intent_resolution_audit'])
         _authorized(db,ledger,ledger._validate(db))
     for receipt in data['qualification_responses']:ledger.retain_response(receipt)
 
@@ -237,3 +242,41 @@ def authorize_v2(ledger,*,owner_approved=False):
         db.execute('INSERT INTO controlled_schema_v2 VALUES (?,?,?,?,?,?)',
             (V2_POLICY,digest(failed[0]),diag[0],receipt[0],digest(pair),digest(sorted(rows))))
         v2_terminal(db,ledger,rows)
+
+INTENT_RECOVERY_POLICY='owner-20261201-confirmed-unsubmitted-eighth-intent'
+
+def resume_unsubmitted(ledger,case,model,turn,nonce,packet_sha256,evidence_sha256,peer_evidence_sha256,*,owner_approved=False):
+    """Adopt the existing lease only after checking the exact absent call slot.
+
+    Never deletes a call, overwrites an incident or executes/retries inference.
+    Atomic reservation's unique model/case/turn still arbitrates a late sender.
+    """
+    import re
+    if (owner_approved is not True or (case,model,turn)!=('web-code-1','openai/gpt-oss-120b',1)
+            or any(type(v) is not str or not re.fullmatch('[a-f0-9]{64}',v)
+                for v in (nonce,packet_sha256,evidence_sha256,peer_evidence_sha256))):
+        raise ValueError('Exact owner-approved eighth-intent reconciliation required')
+    with ledger._connection() as db:
+        db.execute('BEGIN IMMEDIATE');rows=ledger._validate(db);_authorized(db,ledger,rows)
+        if not has_v2(db) or len(rows)!=7:raise ValueError('Only seven confirmed authority calls may resume')
+        if db.execute('SELECT 1 FROM calls WHERE model=? AND case_id=? AND turn=?',(model,case,turn)).fetchone():
+            raise ValueError('Existing reservation/response requires recovery, never send')
+        terminal=ledger._terminal_failure_rows(db,rows)
+        if any(r[5]!='complete' and r not in terminal for r in rows):raise ValueError('Other uncertainty holds recovery')
+        pair=db.execute('SELECT nonce,state,results FROM controlled_pairs WHERE case_id=?',(case,)).fetchone()
+        if pair is None or pair[:2]!=(nonce,'running'):raise ValueError('Preserve exact running lease; never reset an incident')
+        results=json.loads(pair[2]);peer='openai/gpt-oss-20b'
+        if set(results)!={peer} or results[peer].get('evidence_sha256')!=peer_evidence_sha256:
+            raise ValueError('Saved peer evaluation must match independent checkpoint')
+        completed=[r for r in rows if r[:3]==(peer,case,1)]
+        if len(completed)!=1 or completed[0][5]!='complete':raise ValueError('Completed peer response required')
+        definition='policy TEXT PRIMARY KEY,model TEXT,case_id TEXT,turn INTEGER,packet_sha256 TEXT,evidence_sha256 TEXT,history_sha256 TEXT,nonce_hash TEXT'
+        expected=(INTENT_RECOVERY_POLICY,model,case,turn,packet_sha256,evidence_sha256,digest(sorted(rows)),digest(nonce))
+        if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='controller_intent_resolution'").fetchone():
+            db.execute('CREATE TABLE controller_intent_resolution ('+definition+')')
+            db.execute('INSERT INTO controller_intent_resolution VALUES (?,?,?,?,?,?,?,?)',expected)
+        elif db.execute('SELECT * FROM controller_intent_resolution').fetchall()!=[expected]:
+            raise ValueError('Earlier reconciliation cannot change')
+        return {'status':'controlled-existing-pair-resumed','case_id':case,'models':[model],
+            'maximum_calls_per_model':ledger.case_call_limit(case),'nonce':nonce,'attempts_consumed':7,
+            'history_sha256':expected[6],'evidence_sha256':evidence_sha256}

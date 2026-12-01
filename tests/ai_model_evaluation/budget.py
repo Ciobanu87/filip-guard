@@ -884,6 +884,12 @@ class ComparisonBroker:
                 or payload['messages'][0]!={'role':'system','content':system}
                 or set(payload['messages'][1])!={'role','content'} or payload['messages'][1]['role']!='user'):
             raise ValueError('Fixed safe comparison profile required')
+        with self.ledger._connection() as db:
+            if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='controller_intent_resolution'").fetchone():
+                recorded=db.execute('SELECT packet_sha256 FROM controller_intent_resolution WHERE model=? AND case_id=?',(model,case)).fetchone()
+                started=db.execute('SELECT 1 FROM calls WHERE model=? AND case_id=?',(model,case)).fetchone()
+                if recorded is not None and started is None and packet['request_sha256']!=recorded[0]:
+                    raise ValueError('Recovered intent exact packet commitment rejected')
         raw=strict_json(payload['messages'][1]['content'])
         if type(raw) is not dict or set(raw)!={'protocol','target_id','sources','observations','available_probes'}:
             raise ValueError('Reviewed request required')
@@ -1056,7 +1062,7 @@ class ComparisonController:
     pinned SSH. Local intent is reserved BEFORE dispatch; uncertain delivery can
     only recover/ACK the retained reply, never issue another completion.
     """
-    def __init__(self,ledger,*,manifest,initial_envelopes,counter,remote,authorize,clock,pause=None,persist_receipt=None):
+    def __init__(self,ledger,*,manifest,initial_envelopes,counter,remote,authorize,clock,pause=None,persist_receipt=None,monotonic=None,persist_intent=None):
         import copy
         if type(counter) not in (InputTokenCounter,ConservativeInputReservation) or not callable(remote) or (pause is not None and not callable(pause)):
             raise ValueError('Trusted CI counter and fixed authority dispatcher required')
@@ -1067,8 +1073,16 @@ class ComparisonController:
             counter=counter,key_provider=forbidden,exchange=forbidden,authorize=authorize,clock=clock)
         self.clock=clock
         self.pause=pause
+        if monotonic is not None and not callable(monotonic):raise ValueError('Trusted monotonic clock required')
+        self.monotonic=clock if monotonic is None else monotonic
+        # A fresh live controller may have only authority timestamps from another
+        # host. Wait locally once; never infer a shared clock from those rows.
+        self.next_dispatch_not_before=(self.monotonic()+MINIMUM_REQUEST_GAP_SECONDS
+            if monotonic is not None else None)
         if persist_receipt is not None and not callable(persist_receipt):raise ValueError('Trusted independent receipt persistence required')
         self.persist_receipt=persist_receipt
+        if persist_intent is not None and not callable(persist_intent):raise ValueError('Trusted intent persistence required')
+        self.persist_intent=persist_intent
 
     def _pace(self,model,case,remaining):
         with self.ledger._connection() as db:
@@ -1080,9 +1094,10 @@ class ComparisonController:
             now=self.clock()
             self.inspector._admit(model,now,remaining,case=case)
             if began is not None and now-began>=CASE_DEADLINE_SECONDS:raise ValueError('Case deadline consumed while pacing')
-            if now>=due:return
+            guard=0 if self.next_dispatch_not_before is None else max(0,self.next_dispatch_not_before-self.monotonic())
+            if now>=due and guard<=0:return
             if self.pause is None:raise ValueError('Controller pacing wait not configured; no dispatch')
-            self.pause(min(1,due-now))  # Revocation/deadline checked between bounded waits.
+            self.pause(min(1,max(due-now,guard)))  # Recheck revocation/deadline between waits.
         raise ValueError('Controller clock did not advance; no dispatch')
 
     def _base(self,action):
@@ -1189,6 +1204,10 @@ class ComparisonController:
                 or acknowledgment.get('key_exported') is not False):
             raise ValueError('Authority acknowledgment uncertain; recover without re-inference')
         self.ledger.acknowledge(model,case,turn,checked['response_sha256'])
+        # The authority's reservation and send precede receipt of its validated
+        # ACK. This local event is a safe lower bound regardless of variable SSH
+        # latency or host clock offsets; the original local intent was not.
+        self.next_dispatch_not_before=self.monotonic()+MINIMUM_REQUEST_GAP_SECONDS
         return checked
 
     def execute(self,packet,*,model,case,turn):
@@ -1200,6 +1219,13 @@ class ComparisonController:
         self._pace(model,case,remaining)
         wire=self._base('execute')
         self.ledger.reserve(model,case,turn,packet['request_sha256'],now=self.clock(),admitted=True,input_tokens=counted)
+        if self.persist_intent is not None:
+            intent={'model':model,'case_id':case,'turn':turn,'packet_sha256':packet['request_sha256'],
+                'investigation_sha256':packet['investigation_sha256'],
+                'authority_anchor_calls':wire['expected_reserved_calls'],
+                'local_intent_ordinal':self.ledger.summary()['reserved_calls']}
+            if self.persist_intent(copy.deepcopy(intent),self.ledger)!=packet['request_sha256']:
+                raise ValueError('Independent intent persistence unconfirmed; never dispatch')
         # Any exception after local reservation retains a global hold. Never
         # catch-and-resend; a failed SSH return is not proof of no inference.
         self.inspector._admit(model,self.clock(),remaining,case=case)

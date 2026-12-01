@@ -20,6 +20,31 @@ class HostSetupError(ConnectionError):
         super().__init__('Authorized host setup did not complete')
 
 
+COMPARISON_HOLD_CODES={'authority_pacing_hold','authority_history_mismatch',
+    'authority_history_held','authority_packet_rejected','authority_unknown_hold'}
+
+class ComparisonDispatchHeld(ConnectionError):
+    def __init__(self,code,dispatch_state='unknown'):
+        allowed=COMPARISON_HOLD_CODES|{'ssh_delivery_uncertain','ssh_delivery_timeout'}
+        self.failure_code=code if code in allowed else 'authority_unknown_hold'
+        self.dispatch_state=dispatch_state if dispatch_state in ('not_reserved','unknown') else 'unknown'
+        super().__init__('Comparison dispatch held: '+self.failure_code)
+
+
+def comparison_hold_report(raw):
+    """No arbitrary stderr, exception text, provider response or header export."""
+    try:
+        if len(raw)>4096:return None
+        data=json.loads(raw)
+        if (type(data) is not dict or set(data)!={'status','automatic_retry_allowed','key_exported','failure_code','dispatch_state'}
+                or data['status']!='comparison-held' or data['automatic_retry_allowed'] is not False
+                or data['key_exported'] is not False or data['failure_code'] not in COMPARISON_HOLD_CODES
+                or data['dispatch_state'] not in ('not_reserved','unknown')):return None
+        if data['dispatch_state']=='not_reserved' and data['failure_code']=='authority_unknown_hold':return None
+        return ComparisonDispatchHeld(data['failure_code'],data['dispatch_state'])
+    except Exception:return None
+
+
 REMOTE_COMMAND = """python3 - <<'PYREMOTE'
 import json,os,platform,subprocess
 settings={}
@@ -98,8 +123,14 @@ def run_pinned_command(remote_command,env=None,runner=None,*,operation="read-onl
             'opc@'+host,remote_command]
         options = dict(capture_output=True, text=input_data is None, timeout=timeout, check=False, env=child_env)
         if input_data is not None: options['input'] = input_data
-        result=runner(command, **options)
+        try:result=runner(command, **options)
+        except subprocess.TimeoutExpired:
+            if operation=='comparison-lab':raise ComparisonDispatchHeld('ssh_delivery_timeout') from None
+            raise
         if result.returncode != 0:
+            if operation=='comparison-lab':
+                safe=comparison_hold_report(result.stdout) if result.returncode==1 else None
+                raise safe if safe is not None else ComparisonDispatchHeld('ssh_delivery_uncertain')
             if operation == 'host-setup':
                 phase = 'unknown'
                 try:

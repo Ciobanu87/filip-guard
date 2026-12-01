@@ -66,6 +66,38 @@ def public_incident_diagnostic(value):
     return {k:safe[k] for k in ('code','stage','http_status','provider_code','provider_type') if k in safe}
 
 
+def reconcile_eighth_intent(progress,authority,*,packet_sha256,failed_job_completed_at,inspection_started_at):
+    """Append-only reconciliation evidence, never authority to resend or reset."""
+    import datetime,re
+    def timestamp(value):
+        parsed=datetime.datetime.fromisoformat(value.replace('Z','+00:00'))
+        if parsed.tzinfo is None:raise ValueError('Timezone-bound evidence required')
+        return parsed.timestamp()
+    control=progress['control'];data=progress['data']
+    if (control.get('status')!='incident' or control.get('attempts_consumed')!=7
+            or str(control.get('github_run_id'))!='46596449627' or control.get('last_started_sequence')!=1
+            or data.get('attempts_consumed')!=7 or data.get('attempts_consumed_upper_bound')!=8
+            or authority.get('status')!='existing-journal-read-only' or authority.get('attempts')!=7
+            or authority.get('reserved_eighth_state')!='absent' or authority.get('diagnostic_present') is not False
+            or authority.get('real_ai_calls')!=0 or authority.get('key_reads')!=0
+            or type(packet_sha256) is not str or not re.fullmatch('[a-f0-9]{64}',packet_sha256)
+            or timestamp(inspection_started_at)-timestamp(failed_job_completed_at)<120):
+        raise ValueError('Quiescent authenticated authority absence evidence required')
+    cases=data.get('cases',[]);historical=data.get('historical_v1_cases',[])
+    if (len(cases)!=1 or cases[0].get('model')!='openai/gpt-oss-20b'
+            or cases[0].get('case_id')!='web-code-1' or cases[0].get('independent_repair_verified') is not True
+            or len(historical)!=1 or historical[0].get('model')!='openai/gpt-oss-120b'):
+        raise ValueError('Both saved evaluations must remain present')
+    return {'intent_ordinal':8,'model':'openai/gpt-oss-120b','case_id':'web-code-1','turn':1,
+        'packet_sha256':packet_sha256,'status':'not-reserved-on-authority-after-quiescence',
+        'packet_digest_origin':'reconstructed-from-saved-peer-first-turn-and-frozen-builder',
+        'original_intent_digest_independently_retained':False,
+        'authority_attempts':7,'original_local_upper_bound':8,'original_intent_preserved':True,
+        'failed_job_completed_at':failed_job_completed_at,'inspection_started_at':inspection_started_at,
+        'inference_repeated':False,'automatic_retry_authorized':False,'history_reset':False,
+        'resume_requires_separate_controlled_lease_recovery':True}
+
+
 def load(name,path):
     spec=importlib.util.spec_from_file_location(name,ROOT/path)
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
@@ -147,6 +179,18 @@ class GitHubCheckpoint:
         print(json.dumps({'status':'controlled-response-checkpointed','model':key[0],'case_id':key[1],
             'turn':key[2],'attempts_consumed':self.data['attempts_consumed']}),flush=True)
         return report['response_sha256']
+
+    def retain_intent(self,intent,ledger):
+        expected={'model','case_id','turn','packet_sha256','investigation_sha256','authority_anchor_calls','local_intent_ordinal'}
+        if set(intent)!=expected or intent['local_intent_ordinal']!=ledger.summary()['reserved_calls']:
+            raise ValueError('Exact independent intent commitment required')
+        records=self.data.setdefault('controller_intents',[])
+        if any(r['local_intent_ordinal']==intent['local_intent_ordinal'] for r in records):
+            raise ValueError('Never replace or reuse an earlier committed intent')
+        records.append(dict(intent))
+        self.data['attempts_consumed_upper_bound']=intent['local_intent_ordinal']
+        self.commit()  # A failed write holds the local intent before any dispatch.
+        return intent['packet_sha256']
 
 
 def sandbox_preflight():
@@ -270,6 +314,26 @@ def run():
         store.data['cases']=[]
         for key in ('reason','incident_diagnostic','attempts_consumed_upper_bound'):store.data.pop(key,None)
         store.data.update(status='budget_wait',comparison_protocol='schema-v2',comparable_pairs=29)
+    resuming_intent=False
+    if store.data.get('status')=='incident':
+        resolution=store.data.get('intent_8_resolution')
+        if (marker.get('controller_recovery_owner_approved') is not True or marker['sequence']!=2
+                or not resolution or digest(resolution)!=marker.get('intent_resolution_sha256')
+                or store.data.get('attempts_consumed')!=7 or store.data.get('attempts_consumed_upper_bound')!=8
+                or store.data.get('last_started_sequence')!=1):
+            raise ValueError('Unreconciled incident forbids execution')
+        verified=reconcile_eighth_intent({'control':store.control(),'data':store.data},
+            {'status':'existing-journal-read-only','attempts':7,'reserved_eighth_state':'absent',
+             'diagnostic_present':False,'real_ai_calls':0,'key_reads':0},
+            packet_sha256=resolution['packet_sha256'],failed_job_completed_at=resolution['failed_job_completed_at'],
+            inspection_started_at=resolution['inspection_started_at'])
+        if any(resolution.get(k)!=v for k,v in verified.items()):raise ValueError('Reconciliation evidence changed')
+        store.data.setdefault('execution_recovery_audit',[]).append({
+            'failed_run_id':store.data.get('github_run_id'),'reason':store.data.get('reason'),
+            'local_upper_bound':8,'resolution_sha256':digest(resolution),
+            'history_reset':False,'uncertain_request_repeated':False})
+        store.data['status']='budget_wait'
+        resuming_intent=True
     if (store.data['manifest_sha256']!=digest(manifest) or store.data['controlled_policy_sha256']!=controlled.POLICY_SHA256
             or store.data['status'] in ('incident','complete') or marker['sequence']!=store.data['last_started_sequence']+1):
         raise ValueError('Persistent checkpoint forbids a new execution')
@@ -285,7 +349,9 @@ def run():
             'free_plan_confirmed':True,'oracle_inference_approved':True,'synthetic_only':True,
             'tokenizer_verified':True,'oracle_context_verified':True,'remaining_quotas_confirmed':False,
             'reservation_accounting_approved':True,'accounting_policy_sha256':runtime.RESERVATION_POLICY_SHA256,
-            'batch_nonce':nonce,'comparison_protocol':'schema-v2','owner_schema_v2_approved':True}
+            'batch_nonce':nonce,'comparison_protocol':'schema-v2','owner_schema_v2_approved':True,
+            'owner_controller_recovery_approved':marker.get('controller_recovery_owner_approved') is True,
+            'intent_resolution_sha256':marker.get('intent_resolution_sha256')}
     def base(action):
         return {'protocol':'filip-guard-comparison-dispatch-v1','action':action,
             'expected_reserved_calls':ledger.summary()['reserved_calls'] if ledger else store.data['attempts_consumed'],
@@ -312,24 +378,45 @@ def run():
                 raise ValueError('Independent receipt history mismatch')
         controller=runtime.ComparisonController(ledger,manifest=manifest,initial_envelopes=envelopes,
             counter=runtime.ConservativeInputReservation(owner_approved=True),remote=remote,authorize=proof,
-            clock=time.time,pause=time.sleep,persist_receipt=store.retain)
+            clock=time.time,pause=time.sleep,persist_receipt=store.retain,monotonic=time.monotonic,persist_intent=store.retain_intent)
         by_id={e['id']:e['fixture'] for e in public['cases']}
+        resumed=None
+        if resuming_intent:
+            resolution=store.data['intent_8_resolution']
+            existing=next(row for row in snapshot['pairs'] if row[0]=='web-code-1')
+            nonce=existing[1]
+            args={'case_id':'web-code-1','model':'openai/gpt-oss-120b','turn':1,'nonce':nonce,
+                'packet_sha256':resolution['packet_sha256'],'evidence_sha256':digest(resolution),
+                'peer_evidence_sha256':digest(store.data['cases'][0])}
+            resumed=remote({**base('controlled-resume-unsubmitted'),**args})
+            local=controlled.resume_unsubmitted(ledger,args['case_id'],args['model'],1,nonce,
+                args['packet_sha256'],args['evidence_sha256'],args['peer_evidence_sha256'],owner_approved=True)
+            if resumed!={**local,'key_exported':False,'inference_calls_this_operation':0}:
+                raise ValueError('Authority reconciliation was not confirmed')
+            print('{"status":"controlled-eighth-intent-reconciled-no-call-repeated"}',flush=True)
         while time.monotonic()-began<18000:
-            nonce=secrets.token_hex(32)
-            admitted=remote({**base('controlled-claim'),'nonce':nonce})
+            if resumed is not None:
+                admitted=resumed;resumed=None
+            else:
+                nonce=secrets.token_hex(32)
+                admitted=remote({**base('controlled-claim'),'nonce':nonce})
             if admitted['status']=='controlled-contest-complete':
                 store.data.update(status='complete',attempts_consumed=ledger.summary()['reserved_calls'])
                 store.commit();print(json.dumps({'status':'controlled-contest-complete','attempts_consumed':store.data['attempts_consumed']}),flush=True);return
             if admitted['status']=='controlled-budget-wait':
                 store.data.update(status='budget_wait',eligible_after=admitted['eligible_after'],attempts_consumed=ledger.summary()['reserved_calls'])
                 store.commit();print(json.dumps({'status':'controlled-budget-wait','eligible_after':admitted['eligible_after']}),flush=True);return
-            if admitted['status']!='controlled-pair-admitted':raise ValueError('Batch admission rejected')
+            if admitted['status'] not in ('controlled-pair-admitted','controlled-existing-pair-resumed'):raise ValueError('Batch admission rejected')
             case=admitted['case_id']
             print(json.dumps({'status':'controlled-pair-admitted','case_id':case,
-                'maximum_new_calls':2*admitted['maximum_calls_per_model']}),flush=True)
+                'maximum_new_calls':len(admitted['models'])*admitted['maximum_calls_per_model']}),flush=True)
             # Mirror the authority lease without changing its permanent history.
             with ledger._connection() as db:
-                db.execute('INSERT INTO controlled_pairs VALUES (?,?,?,?,?)',(case,nonce,'running',time.time(),'{}'))
+                existing=db.execute('SELECT nonce,state FROM controlled_pairs WHERE case_id=?',(case,)).fetchone()
+                if existing is None:
+                    db.execute('INSERT INTO controlled_pairs VALUES (?,?,?,?,?)',(case,nonce,'running',time.time(),'{}'))
+                elif admitted['status']!='controlled-existing-pair-resumed' or existing!=(nonce,'running'):
+                    raise ValueError('Never overwrite an existing batch lease')
             store.data.update(status='running',active_case=case);store.commit()
             for model in admitted['models']:
                 active_model=model
@@ -347,7 +434,10 @@ def run():
             case=None
         store.data.update(status='budget_wait',eligible_after=time.time()+3600)
         store.commit()
-    except Exception:
+    except Exception as error:
+        from operations_oracle_ssh_probe import ComparisonDispatchHeld
+        if type(error) is ComparisonDispatchHeld:
+            store.data['execution_failure']={'code':error.failure_code,'dispatch_state':error.dispatch_state}
         if case is not None and ledger is not None and active_model is not None:
             try:
                 with ledger._connection() as db:
