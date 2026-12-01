@@ -57,6 +57,15 @@ def digest(value):
     return hashlib.sha256(json.dumps(value,sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False).encode()).hexdigest()
 
 
+def public_incident_diagnostic(value):
+    """Fixed enums/status only; never export private quota or provider text."""
+    from advisor_diagnostics import AdvisorFailure
+    raw=value if type(value) is dict else {}
+    safe=AdvisorFailure(raw.get('code'),raw.get('stage'),http_status=raw.get('http_status'),
+        provider_code=raw.get('provider_code'),provider_type=raw.get('provider_type')).diagnostic
+    return {k:safe[k] for k in ('code','stage','http_status','provider_code','provider_type') if k in safe}
+
+
 def load(name,path):
     spec=importlib.util.spec_from_file_location(name,ROOT/path)
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
@@ -311,6 +320,16 @@ def run():
         store.data.update(status='budget_wait',eligible_after=time.time()+3600)
         store.commit()
     except Exception:
+        if case is not None and ledger is not None and active_model is not None:
+            try:
+                with ledger._connection() as db:
+                    turn=db.execute('SELECT max(turn) FROM calls WHERE model=? AND case_id=?',
+                        (active_model,case)).fetchone()[0]
+                if turn is not None:
+                    retained=remote({**base('diagnostic'),'model':active_model,'case_id':case,'turn':turn})
+                    store.data['incident_diagnostic']=public_incident_diagnostic(retained.get('diagnostic'))
+            except Exception:
+                pass  # Failed read never creates a retry, reset or new admission.
         if case is not None:
             try:
                 remote({**base('controlled-halt'),'nonce':nonce})
