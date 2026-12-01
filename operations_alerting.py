@@ -14,6 +14,10 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+class ObserverDeadlineExceeded(BaseException):
+    pass
+
+
 KINDS={'autofix','rollback','ai','backup','worker','service','observer'}
 
 
@@ -125,11 +129,10 @@ def model_check_config(config,*,other_urls=()):
 def emit_model_routes(journal,config,*,other_urls=(),send=ping):
     with journal.db() as db:
         latest=db.execute('SELECT state FROM ai_route_events ORDER BY observed DESC,rowid DESC LIMIT 1').fetchone()
-        queued=db.execute('SELECT event_id,state FROM ai_route_events WHERE delivered=0 ORDER BY rowid LIMIT 21').fetchall()
+        queued=db.execute('SELECT event_id,state FROM ai_route_events WHERE delivered=0 ORDER BY rowid LIMIT 5').fetchall()
     if latest is None:return True
     if config is None:return False  # Never silently claim a missing channel delivered.
     urls=model_check_config(config,other_urls=other_urls)
-    if len(queued)>20:return False  # Keep backlog/history; operator dead-man detects hold.
     def deliver(state):
         # Independent lanes catch reserve -> unavailable while primary is already DOWN.
         return send(urls[0],state!='primary') and send(urls[1],state=='unavailable')
@@ -142,7 +145,7 @@ def emit_model_routes(journal,config,*,other_urls=(),send=ping):
     return True if queued else bool(deliver(latest[0]))
 
 
-def emit(journal,host_url,incident_url,*,send=ping,ai_model_checks=None):
+def _emit(journal,host_url,incident_url,*,send=ping,ai_model_checks=None):
     # Aggregate incident success is impossible while ANY source remains active.
     if ai_model_checks is not None:model_check_config(ai_model_checks,other_urls=(host_url,incident_url))
     failed=bool(journal.active())
@@ -152,3 +155,35 @@ def emit(journal,host_url,incident_url,*,send=ping,ai_model_checks=None):
     host_ok=send(host_url,False) if incident_ok and routes_ok else False
     return dict(incident_delivery_confirmed=incident_ok,model_route_delivery_confirmed=routes_ok,
                 heartbeat_confirmed=host_ok,active_incidents=len(journal.active()))
+
+
+@__import__('contextlib').contextmanager
+def wall_deadline(seconds):
+    """Bound the Linux observer process, including DNS and slow-drip reads.
+
+    Durable acknowledgments precede the next item. SIGALRM never releases an
+    AI or repair reservation. systemd remains the independent outer backstop.
+    """
+    import signal
+    import threading
+    if threading.current_thread() is not threading.main_thread():
+        raise ValueError('Observer deadline requires its dedicated main process')
+    previous=signal.getsignal(signal.SIGALRM)
+    timer=signal.getitimer(signal.ITIMER_REAL)
+    started=time.monotonic()
+    def expired(*_):raise ObserverDeadlineExceeded('Bounded operator cycle exceeded')
+    signal.signal(signal.SIGALRM,expired)
+    signal.setitimer(signal.ITIMER_REAL,min(seconds,timer[0]) if timer[0]>0 else seconds)
+    try:yield
+    finally:
+        signal.setitimer(signal.ITIMER_REAL,0)
+        signal.signal(signal.SIGALRM,previous)
+        if timer[0]>0:signal.setitimer(signal.ITIMER_REAL,max(.001,timer[0]-(time.monotonic()-started)),timer[1])
+
+
+def emit(journal,host_url,incident_url,*,send=ping,ai_model_checks=None):
+    try:
+        with wall_deadline(20):
+            return _emit(journal,host_url,incident_url,send=send,ai_model_checks=ai_model_checks)
+    except ObserverDeadlineExceeded:
+        raise TimeoutError('Operator delivery deadline exceeded') from None

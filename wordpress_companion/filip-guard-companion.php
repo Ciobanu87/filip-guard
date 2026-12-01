@@ -304,6 +304,38 @@ final class Filip_Guard_Companion {
         return is_string($content) && !preg_match('~<!--\s*wp:|\[/?[A-Za-z][A-Za-z0-9_-]*(?:\s[^\]]*)?/?\]|data-(?:elementor|vc|fl)-|et_pb_|fl-builder~i', $content);
     }
 
+    private static function claim_resource($kind, $id, $operation, $digest) {
+        global $wpdb;
+        $name = 'fg_resource_' . hash('sha256', $kind . ':' . $id);
+        $next = array('operation' => $operation, 'digest' => $digest);
+        $held = get_option($name, false);
+        if ($held === false) {
+            return add_option($name, $next, '', false) ? $name : false;
+        }
+        if (!is_array($held) || !isset($held['operation'])
+            || !is_string($held['operation']) || !preg_match('/^fg_cas_[0-9a-f]{64}$/D', $held['operation'])) {
+            return false;
+        }
+        $previous = get_option($held['operation'], false);
+        // Handoff only after the authoritative server journal has a known result.
+        // Lost receipts/hooks/SQL failures leave pending and block every new ID,
+        // including clients using another Python workspace or WordPress account.
+        if (!is_array($previous) || ($previous['target'] ?? '') !== $name
+            || !in_array($previous['state'] ?? '', array('complete', 'not-applied'), true)) {
+            return false;
+        }
+        if (($previous['state'] ?? '') === 'complete'
+            && (!isset($previous['receipt']) || ($previous['receipt']['resource_type'] ?? '') !== $kind
+                || ($previous['receipt']['resource_id'] ?? 0) !== $id)) {
+            return false;
+        }
+        $changed = $wpdb->query($wpdb->prepare(
+            "UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND BINARY option_value = BINARY %s",
+            maybe_serialize($next), $name, maybe_serialize($held)));
+        wp_cache_delete($name, 'options');
+        return $changed === 1 ? $name : false;
+    }
+
     public static function update($request) {
         global $wpdb;
         $permission = self::permission($request);
@@ -345,6 +377,7 @@ final class Filip_Guard_Companion {
             if (!is_array($previous) || !isset($previous['digest']) || !hash_equals($previous['digest'], $digest)) {
                 return self::error('fg_operation_mismatch', 409);
             }
+            if (($previous['state'] ?? '') === 'not-applied') { return self::error('fg_conflict', 409); }
             if (($previous['state'] ?? '') === 'complete') {
                 return self::response($previous['receipt']);
             }
@@ -357,7 +390,9 @@ final class Filip_Guard_Companion {
         if ($row['post_content'] === $data['proposed_content']) {
             return self::error('fg_no_change', 400);
         }
-        if (!add_option($option, array('digest' => $digest, 'state' => 'pending'), '', false)) {
+        $resource_hold = self::claim_resource($kind, $id, $option, $digest);
+        if ($resource_hold === false) { return self::error('fg_outcome_unknown', 409); }
+        if (!add_option($option, array('digest' => $digest, 'state' => 'pending', 'target' => $resource_hold), '', false)) {
             return self::error('fg_outcome_unknown', 409);
         }
         $new_row = $row;
@@ -389,6 +424,9 @@ final class Filip_Guard_Companion {
             return self::error('fg_outcome_unknown', 503);
         }
         if ($affected !== 1) {
+            if (!update_option($option, array('digest' => $digest, 'state' => 'not-applied', 'target' => $resource_hold), false)) {
+                return self::error('fg_outcome_unknown', 503);
+            }
             return self::error('fg_conflict', 409);
         }
         clean_post_cache($id);
@@ -420,7 +458,7 @@ final class Filip_Guard_Companion {
         }
         $receipt = self::snapshot($after_hooks);
         if (is_wp_error($receipt) || !update_option($option,
-            array('digest' => $digest, 'state' => 'complete', 'receipt' => $receipt), false)) {
+            array('digest' => $digest, 'state' => 'complete', 'receipt' => $receipt, 'target' => $resource_hold), false)) {
             return self::error('fg_outcome_unknown', 503);
         }
         return self::response($receipt);

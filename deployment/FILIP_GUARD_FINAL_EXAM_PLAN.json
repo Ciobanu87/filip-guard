@@ -1,0 +1,39 @@
+{
+  "schema": "filip-guard-final-exam-gated-plan-v1",
+  "prepared_on": "2026-12-01",
+  "ready_to_execute": false,
+  "production_authorized": false,
+  "budget_lei": 0,
+  "new_real_ai_calls_authorized": false,
+  "contest_closed": true,
+  "models": {
+    "primary": "openai/gpt-oss-120b",
+    "reserve_only": "openai/gpt-oss-20b",
+    "simultaneous": false
+  },
+  "environment": "isolated-private-synthetic-data-only",
+  "acceptance": [
+    "unknown_defects_with_fresh_investigation_evidence",
+    "actual_conditional_repairs",
+    "independent_hidden_acceptance",
+    "commercial_transactions_preserved_after_backup",
+    "verified_encrypted_backup_and_readback",
+    "conditional_rollback",
+    "interruption_recovery_without_replay",
+    "tenant_session_credential_backup_isolation",
+    "incident_priority_and_bounded_concurrency",
+    "100_active_customers_distinct_from_parallel_repairs",
+    "operator_alerts_failover_recovery_both_unavailable"
+  ],
+  "blocked_by": [
+    "independent_audit_remaining_runtime_items_3_8_12_14_15",
+    "actual_oracle_capacity_measurements",
+    "private_healthchecks_channels_and_delivery",
+    "real_ai_inference_not_authorized",
+    "47_catalogue_scenarios_not_executed",
+    "separate_owner_final_launch_approval"
+  ],
+  "historical_qualifications_and_results_preserved": true,
+  "do_not_repeat_completed_cases": true,
+  "no_new_product_modules": true
+}

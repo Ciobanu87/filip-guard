@@ -46,7 +46,7 @@ def recover_worker(journal,*,now,properties,gate,runner=subprocess.run):
     return 'requested-not-yet-verified'
 
 
-def main(argv=None):
+def _main(argv=None):
     parser=argparse.ArgumentParser();parser.add_argument('--config',default='/etc/filip-guard/healthchecks.json');parser.add_argument('--once',action='store_true',required=True)
     args=parser.parse_args(argv)
     try:
@@ -97,6 +97,14 @@ def main(argv=None):
         print(json.dumps({'status':'observer-completed',**summary}));return 0 if summary['heartbeat_confirmed'] else 1
     except Exception:
         # The external dead-man detects absent heartbeat if collector/config hangs.
+        print('{"status":"observer-held-or-failed","secrets_logged":false}');return 1
+
+
+def main(argv=None):
+    from operations_alerting import wall_deadline,ObserverDeadlineExceeded
+    try:
+        with wall_deadline(35):return _main(argv)
+    except (Exception,ObserverDeadlineExceeded):
         print('{"status":"observer-held-or-failed","secrets_logged":false}');return 1
 
 

@@ -201,6 +201,10 @@ class AutoFixEngine:
         # Reserve before any external backup I/O, not only before the write.
         # A crashed preparation stays held across restarts; no duplicate upload.
         with self._db() as db:
+            db.execute('BEGIN IMMEDIATE')
+            from common_autofix import require_resource_available
+            require_resource_available(db,'repair_plans',plan_id,{
+                'origin':original.site_url,'kind':original.resource_type,'resource':str(original.resource_id)})
             cursor = db.execute("UPDATE repair_plans SET state='preparing_backup', result=? WHERE plan_id=? AND state='approved'",
                 (_json(dict(plan_id=plan_id, status='preparing_backup', backup_id=None,
                             changes_applied=False, requires_intervention=True)), plan_id))

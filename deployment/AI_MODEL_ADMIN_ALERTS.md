@@ -22,7 +22,7 @@ Routerul emite un eveniment allowlisted numai după răspunsul validat și confi
 
 `FG_OPERATOR_EVENTS=1` rămâne opțiunea existentă a runtime-ului, deja prevăzută în exemplul de configurare. Colectorul acceptă numai sursa fixă a routerului și păstrează tranzițiile într-o coadă în baza privată existentă `incidents.sqlite`. Nu salvează surse, patchuri, date client, chei sau Ping URL în eveniment. Cursorii recitiți, aceeași stare și evenimentele vechi nu regenerează notificări. Tranzițiile distincte dintre două tick-uri sunt păstrate, inclusiv după repornire; nu se pierde istoricul.
 
-Confirmarea ingestiei marchează evenimentul livrat; dacă un transport eșuează, coada rămâne păstrată și heartbeat-ul monitorului nu este confirmat. Retransmiterea aceluiași semnal este idempotentă ca stare, nu un semnal UP/DOWN artificial. Peste 20 tranziții restante, livrarea se blochează pentru controlul fluctuațiilor și incidentul monitorului devine detectabil; coada nu se șterge. Semnalele de heartbeat ale stării deja observate nu sunt probe de disponibilitate Groq și nu efectuează inferență.
+Confirmarea ingestiei marchează evenimentul livrat; dacă un transport eșuează, coada rămâne păstrată și heartbeat-ul monitorului nu este confirmat. Retransmiterea aceluiași semnal este idempotentă ca stare, nu un semnal UP/DOWN artificial. Restanțele sunt procesate incremental, maximum 5 tranziții per ciclu, cu confirmare individuală. Coada de minimum 21 de evenimente continuă după întrerupere și repornire; nu se șterge istoricul și nu se mai blochează la 20. Semnalele de heartbeat ale stării deja observate nu sunt probe de disponibilitate Groq și nu efectuează inferență.
 
 ## Configurare privată necesară înainte de activare
 
@@ -43,3 +43,6 @@ Implementarea și testele offline nu configurează contul extern și nu dovedesc
 Cele patru URL-uri trebuie să fie distincte și să respecte restricția HTTPS `hc-ping.com`, fără redirect, port sau query. Nu se trimit URL-urile în chat sau GitHub. Noile opțiuni nu schimbă aprobarea de lansare, flagurile expected-state, recuperarea workerului, protecțiile SSH sau custodia cheilor. Actualizarea monitorului instalat și introducerea celor două URL-uri sunt încă necesare; nu se pretinde că administratorul primește deja aceste e-mailuri.
 
 Validare locală: 14 teste noi de alerte, 96 teste țintite în total, toate reușite. Transportul extern este înlocuit cu un simulator de tranziții DOWN/UP. Testul integrat folosește modele simulate, trei schimburi validate și zero apeluri AI reale. Nu este dovadă de acceptare SMTP ori de livrare în inbox; dovada live generală precedentă rămâne păstrată.
+
+
+Rezultatul CI precedent, a cărui notă finală a rămas nesalvată la întrerupere: commit `4df8098d5da40f76b4a23409fa71ff9346c1e9ac`, [run 46615082611](https://github.com/Ciobanu87/filip-guard/actions/runs/46615082611), completed/success, toate cele 7 joburi reușite; 1362 teste în jobul principal, inclusiv 14 de alerte, toate `ok`. Actualizarea de audit este documentată separat; nu reprezintă instalare pe Oracle sau confirmare de e-mail live.

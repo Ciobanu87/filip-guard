@@ -1021,9 +1021,30 @@ class RealWordPressTests(unittest.TestCase):
         self.assertEqual(self.snapshot().content,original.content)
 
 
+    def test_real_resource_hold_blocks_new_workspace_after_server_receipt_loss(self):
+        plugin=self.fixture.wp/'wp-content/mu-plugins/fg-audit-pending-receipt.php'
+        plugin.write_text("<?php add_filter('pre_update_option',function($value,$name,$old){if(str_starts_with($name,'fg_cas_') && is_array($value) && ($value['state']??'')==='complete'){return $old;}return $value;},10,3);")
+        self.addCleanup(lambda:plugin.unlink(missing_ok=True))
+        first,token=self.approved()
+        result=self.engine.apply(first,token,**self.session)
+        self.assertEqual(result['status'],'outcome_unknown')
+        self.assertEqual(self.snapshot().content,'<p>Updated</p>')
+        plugin.unlink()
+        # Separate Python journal, fresh snapshot and independent operation ID.
+        other=AutoFixEngine(Path(self.temp.name)/'second-workspace.sqlite',self.engine.backups,self.gateway)
+        plan=other.propose(site_url='https://fgwp.test',resource_type='post',resource_id=self.post_id,
+            proposed_content='<p>Second intervention</p>',**self.session)['plan_id']
+        approval=other.approve(plan,confirmed=True,**self.session)
+        held=other.apply(plan,approval,**self.session)
+        self.assertEqual(held['status'],'outcome_unknown')
+        self.assertEqual(self.snapshot().content,'<p>Updated</p>')
+
+
+
 def main():
     suite=unittest.defaultTestLoader.loadTestsFromTestCase(RealWordPressTests)
     result=unittest.TextTestRunner(verbosity=2).run(suite)
     return 0 if result.wasSuccessful() else 1
+
 
 if __name__=='__main__': raise SystemExit(main())

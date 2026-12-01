@@ -37,8 +37,11 @@ class S3BackupConfig:
 
 
 class S3ObjectStore:
-    def __init__(self, client, bucket):
-        self.client, self.bucket = client, bucket
+    def __init__(self, client, bucket, *, transfer_timeout=30):
+        import math
+        if type(transfer_timeout) not in (int,float) or not math.isfinite(transfer_timeout) or not 0<transfer_timeout<=30:
+            raise ValueError('Bounded whole-transfer deadline required')
+        self.client,self.bucket,self.transfer_timeout=client,bucket,transfer_timeout
 
     @staticmethod
     def _key(key):
@@ -46,7 +49,7 @@ class S3ObjectStore:
             raise ValueError('Invalid backup object identifier')
         return key
 
-    def put(self, object_id, ciphertext):
+    def _put(self, object_id, ciphertext):
         key=self._key(object_id)
         if type(ciphertext) is not bytes or not 0<len(ciphertext)<=MAX_OBJECT_BYTES:
             raise ValueError('Invalid encrypted backup object')
@@ -55,7 +58,7 @@ class S3ObjectStore:
         except Exception:
             raise ObjectStoreError('Encrypted backup upload failed') from None
 
-    def get(self, object_id):
+    def _get(self, object_id):
         key=self._key(object_id); body=None
         try:
             response=self.client.get_object(Bucket=self.bucket,Key=key)
@@ -81,6 +84,27 @@ class S3ObjectStore:
                     body.close()
                 except Exception:
                     raise ObjectStoreError('Encrypted backup stream close failed') from None
+
+    def _bounded(self,method,*args):
+        # A Python deadline covers cooperative SDK headers/reads/stream close.
+        # Native C/DNS stalls additionally require the admitted worker OS deadline.
+        # Fail before any SDK call outside the dedicated Linux worker main thread;
+        # never leave an uncancellable background upload after a reported timeout.
+        from operations_alerting import wall_deadline,ObserverDeadlineExceeded
+        try:
+            with wall_deadline(self.transfer_timeout):return method(*args)
+        except ObserverDeadlineExceeded:
+            raise ObjectStoreError('Backup transfer deadline exceeded; outcome requires reconciliation') from None
+        except ValueError:
+            raise ObjectStoreError('Bounded backup worker context unavailable') from None
+
+    def put(self,object_id,ciphertext):
+        self._key(object_id)
+        if type(ciphertext) is not bytes or not 0<len(ciphertext)<=MAX_OBJECT_BYTES:raise ValueError('Invalid encrypted backup object')
+        return self._bounded(self._put,object_id,ciphertext)
+    def get(self,object_id):
+        self._key(object_id)
+        return self._bounded(self._get,object_id)
 
 
 def configured_s3_store(config, credential_provider):

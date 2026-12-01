@@ -112,10 +112,12 @@ class ModelOperatorAlertsTests(unittest.TestCase):
         with patch.dict(os.environ,{'FG_OPERATOR_EVENTS':'0'}),contextlib.redirect_stdout(output):
             record('ai-route','reserve','autofix-model-router-v1')
         self.assertEqual(output.getvalue(),'')
-    def test_excessive_flapping_is_held_without_notification_flood_or_history_loss(self):
+    def test_backlog_of_21_progresses_five_per_cycle_without_history_loss(self):
         ingest(self.journal,[self.event('primary' if n%2 else 'reserve',n) for n in range(1,22)])
-        result=self.tick();self.assertFalse(result['heartbeat_confirmed'])
-        self.assertEqual(len(self.pending()),21);self.assertEqual(self.calls,[(INCIDENT,False)])
+        for remaining in (16,11,6,1,0):
+            self.assertTrue(self.tick(Incidents(self.root))['heartbeat_confirmed'])
+            self.assertEqual(len(self.pending()),remaining)
+        with self.journal.db() as db:self.assertEqual(db.execute('SELECT count(*) FROM ai_route_events').fetchone()[0],21)
     def test_router_emits_confirmed_success_and_both_unavailable_without_extra_calls(self):
         import test_primary_reserve_investigation as fixtures
         from code_investigator import InvestigationHeld

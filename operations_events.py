@@ -10,9 +10,12 @@ def record(kind,state,reference='provider'):
     if not route and (kind not in ('autofix','rollback','ai','backup') or state not in ('failed','verified')):
         raise ValueError('Unsupported operator event')
     # stderr/stdout are captured by systemd; no new customer-state database.
-    try:print(json.dumps({'fg_operator_event':1,'kind':kind,'state':state,
-        'reference':hashlib.sha256(str(reference).encode()).hexdigest()},separators=(',',':')),flush=True)
+    event=json.dumps({'fg_operator_event':1,'kind':kind,'state':state,
+        'reference':hashlib.sha256(str(reference).encode()).hexdigest()},separators=(',',':'))
+    try:
+        print(event,flush=True);return True
     except (OSError,ValueError):
-        # Do not mask an original AutoFix failure or enable a replay. A broken
-        # service journal/observer is detected by the independent heartbeat.
-        return
+        # Preserve the original operation error; try the same trusted journal's
+        # stderr channel, never an exception/customer string or a new database.
+        try:os.write(2,(event+'\n').encode());return True
+        except OSError:return False

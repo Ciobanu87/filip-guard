@@ -19,7 +19,7 @@ MAX_PLANS=10000
 COMMON_COLUMNS={'plan_id','actor','session_digest','payload','expires_at','state',
                 'approval_digest','approval_metadata','result'}
 STATES={'proposed','approved','preparing_backup','applying','applied','rolled_back',
-        'conflict','outcome_unknown','rollback_conflict','rollback_unverified','backup_unverified'}
+        'aborted_before_apply','conflict','outcome_unknown','rollback_conflict','rollback_unverified','backup_unverified'}
 
 
 def repair_inventory(root):

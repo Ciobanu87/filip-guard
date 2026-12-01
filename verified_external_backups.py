@@ -43,7 +43,7 @@ class VerifiedExternalBackups:
         key=self.keys(self.key_id)
         backup_id=self.inner.create_backup(self.site_url,resource_id,content)
         snapshot=self.inner.get_backup(backup_id)
-        receipt=export_encrypted_copy(self.inner,self.store,key,key_id=self.key_id)
+        receipt=export_encrypted_copy(self.inner,self.store,key,key_id=self.key_id,backup_id=backup_id)
         with self.db() as db:
             db.execute('INSERT INTO external_backups VALUES (?, ?, ?, ?, ?, ?, ?)',
                 (backup_id,self.site_url,resource_id,snapshot['content_hash'],receipt.object_id,

@@ -37,7 +37,7 @@ class BackupManager:
         finally:
             db.close()
 
-    def export_verified_copy(self, destination):
+    def export_verified_copy(self, destination, *, backup_id=None):
         """Create an independent SQLite snapshot, including committed WAL data.
 
         Destination must not exist. The caller is responsible for secure,
@@ -52,7 +52,14 @@ class BackupManager:
             with self._connect() as source:
                 target = sqlite3.connect(destination)
                 try:
-                    source.backup(target)
+                    if backup_id is None:
+                        source.backup(target)
+                    else:
+                        row=source.execute('SELECT backup_id,site_url,resource_id,content,content_hash,created_at FROM backups WHERE backup_id=?',(backup_id,)).fetchone()
+                        if row is None:raise ValueError('Exact resource snapshot unavailable')
+                        BackupManager(destination)
+                        target.execute('INSERT INTO backups VALUES (?,?,?,?,?,?)',row)
+                        target.commit()
                     if target.execute('PRAGMA integrity_check').fetchall() != [('ok',)]:
                         raise ValueError('Backup database integrity check failed.')
                     identifiers = [row[0] for row in target.execute('SELECT backup_id FROM backups')]

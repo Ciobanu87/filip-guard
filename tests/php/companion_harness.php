@@ -38,6 +38,8 @@ function is_ssl() { return $GLOBALS['ssl']; }
 function get_current_user_id() { return 7; }
 function current_user_can($capability, $id = null) { return $GLOBALS['can_edit'] && $capability === 'edit_post' && $id === 10; }
 function clean_post_cache($id) {}
+function maybe_serialize($value) { return serialize($value); }
+function wp_cache_delete($name, $group) {}
 function wp_parse_url($value) { return parse_url($value); }
 function wp_json_encode($value) { return json_encode($value); }
 function current_time($format, $gmt = false) { return '2026-11-23 20:00:00'; }
@@ -68,6 +70,7 @@ function code($response, $expected) {
 }
 class FakeDB {
     public $posts = 'wp_posts';
+    public $options = 'wp_options';
     public $row;
     public $queries = 0;
     public $race = false;
@@ -85,6 +88,12 @@ class FakeDB {
     }
     public function get_row($prepared, $mode) { return $this->row; }
     public function query($prepared) {
+        if (str_starts_with($prepared[0], 'UPDATE wp_options SET option_value')) {
+            list($value, $name, $expected) = $prepared[1];
+            if (!isset($GLOBALS['options'][$name]) || serialize($GLOBALS['options'][$name]) !== $expected) { return 0; }
+            $GLOBALS['options'][$name] = unserialize($value);
+            return 1;
+        }
         $this->queries++;
         if ($this->fail) { return false; }
         if ($this->race) { $this->row['post_title'] = 'Concurrent title'; $this->race = false; }
@@ -216,6 +225,12 @@ if ($scenario === 'unsupported_profile') {
     $GLOBALS['fail_update_option'] = false;
     code(Filip_Guard_Companion::update(new Request($data)), 'fg_outcome_unknown');
     check($wpdb->queries === 1, 'pending operation never repeated');
+    $fresh = Filip_Guard_Companion::read(new Request());
+    // Another ID/workspace with a fresh current revision must not bypass unknown.
+    $next = array_merge($data, array('expected_version' => $fresh->data['version'],
+        'operation_id' => 'independent-workspace', 'proposed_content' => '<p>Another repair</p>'));
+    code(Filip_Guard_Companion::update(new Request($next)), 'fg_outcome_unknown');
+    check($wpdb->queries === 1, 'resource hold prevents new-ID bypass');
 } else {
     $written = Filip_Guard_Companion::update(new Request($data));
     check($written instanceof WP_REST_Response, 'successful write receipt');

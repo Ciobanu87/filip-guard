@@ -17,6 +17,32 @@ def read_db(path,query,args=()):
     finally:db.close()
 
 
+def collect_routing_evidence(path,journal):
+    """Independent persistent fallback if emitting stdout/stderr failed.
+
+    Read only allowlisted routing metadata; no prompt, source or credential.
+    Successful receipts never reconcile/clear an uncertain pending reservation.
+    """
+    with journal.db() as db:
+        row=db.execute("SELECT value FROM metadata WHERE name='ai_receipt_cursor'").fetchone()
+    cursor=int(row[0]) if row else 0
+    if cursor<0:raise ValueError('Invalid receipt observation cursor')
+    unavailable=read_db(path,"SELECT observed,diagnostic FROM advisor_provider_cooldown WHERE provider='autofix-model-unavailable'")
+    for observed,raw in unavailable:
+        if __import__('json').loads(raw)!={'state':'unavailable'}:raise ValueError('Invalid availability evidence')
+        journal.ai_route('unavailable',opaque('persistent-model-unavailable',observed),observed)
+    rows=read_db(path,"SELECT rowid,started,result FROM advisor_requests WHERE rowid>? AND state='autofix-routing-response-received' ORDER BY rowid LIMIT 500",(cursor,))
+    for rowid,started,raw in rows:
+        value=__import__('json').loads(raw)
+        if (type(value) is not dict or set(value)!={'model','request_sha256'}
+                or value['model'] not in ('openai/gpt-oss-120b','openai/gpt-oss-20b')
+                or type(value['request_sha256']) is not str or not __import__('re').fullmatch('[0-9a-f]{64}',value['request_sha256'])):
+            raise ValueError('Invalid retained routing receipt')
+        journal.ai_route('primary' if value['model']=='openai/gpt-oss-120b' else 'reserve',opaque('persistent-routing-receipt',rowid,value['request_sha256']),started)
+        with journal.db() as db:
+            db.execute('INSERT OR REPLACE INTO metadata VALUES (?,?)',('ai_receipt_cursor',str(rowid)))
+
+
 def collect(state,journal,*,now,expect_ai=False,expect_worker=False,backup_failed=None,
             common_journals=()):
     root=Path(state).absolute()
@@ -51,9 +77,11 @@ def collect(state,journal,*,now,expect_ai=False,expect_worker=False,backup_faile
             if kind:journal.fail(kind,opaque('repair',str(path.relative_to(root)),plan,status),min(now,expires))
             # No automatic resolution/replay of a repair, including uncertain results.
     if expect_ai:
-        rows=read_db(root/'advisor.sqlite',"SELECT state,max(started) FROM advisor_requests WHERE state IN ('failed','readiness-failure','transient','complete','pending') GROUP BY state")
+        tables={row[0] for row in read_db(root/'advisor.sqlite',"SELECT name FROM sqlite_master WHERE type='table'")}
+        if 'advisor_provider_cooldown' in tables:collect_routing_evidence(root/'advisor.sqlite',journal)
+        rows=read_db(root/'advisor.sqlite',"SELECT state,max(started) FROM advisor_requests WHERE state IN ('failed','readiness-failure','transient','complete','autofix-routing-response-received','pending') GROUP BY state")
         times=dict(rows);failed=max((times.get(k,0) for k in ('failed','readiness-failure','transient')),default=0)
-        success=times.get('complete',0)
+        success=max(times.get('complete',0),times.get('autofix-routing-response-received',0))
         source=opaque('provider','groq')
         if failed>success:journal.fail('ai',source,failed)
         # A cooldown expiring is not proof of provider recovery; only an actual
@@ -62,7 +90,7 @@ def collect(state,journal,*,now,expect_ai=False,expect_worker=False,backup_faile
             active={item[0] for item in journal.active()}
             if source in active:journal.confirm(source,opaque('verified-ai-success',success),success)
         if times.get('pending',now)>0:
-            stale=read_db(root/'advisor.sqlite',"SELECT min(expires) FROM advisor_requests WHERE state='pending'")[0][0]
+            stale=read_db(root/'advisor.sqlite',"SELECT min(started) FROM advisor_requests WHERE state='pending'")[0][0]
             if stale is not None and now>stale+600:journal.fail('ai',opaque('ai-stalled'),stale)
     if expect_worker:
         rows=read_db(root/'monitor.sqlite',"SELECT value FROM monitor_runtime WHERE name='heartbeat'")

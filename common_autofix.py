@@ -3,7 +3,7 @@
 Trusted adapters own access control and atomic compare-and-swap; trusted
 verifiers execute independent isolated acceptance checks. This module runs no
 code, inference, network requests or shell commands. A proposal is never approval.
-Existing WordPress execution remains unchanged.
+WordPress reuses the same resource-hold admission inside its claim transaction.
 """
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass, replace
@@ -77,6 +77,28 @@ def backup_resource_id(target):
     an integer is never used as authorization authority.
     """
     return int(sha256(canonical(target).encode()).hexdigest()[:15], 16) + 1
+
+
+def require_resource_available(db,table,plan_id,target):
+    if table not in ('common_repair_plans','repair_plans'):raise ValueError('Trusted repair journal required')
+    for (raw,) in db.execute("SELECT payload FROM "+table+" WHERE plan_id!=? AND state IN "
+                            "('preparing_backup','applying','outcome_unknown','rollback_unverified','rollback_conflict')",(plan_id,)):
+        previous=json.loads(raw)
+        if table=='common_repair_plans':
+            if type(previous.get('adapter')) is not str or not previous['adapter']:
+                raise PermissionError('Unresolved adapter binding invalid')
+            bound=previous.get('target')
+            if type(bound) is not dict or set(bound)!={'origin','kind','resource'}:
+                raise PermissionError('Unresolved resource binding invalid')
+        else:
+            original=previous.get('original',{})
+            if (type(original) is not dict or type(original.get('resource_id')) is not int
+                    or original['resource_id']<=0 or original.get('resource_type') not in ('post','page')):
+                raise PermissionError('Unresolved WordPress resource binding invalid')
+            bound={'origin':original.get('site_url'),'kind':original.get('resource_type'),'resource':str(original.get('resource_id'))}
+        if any(type(value) is not str or not value for value in bound.values()):
+            raise PermissionError('Unresolved resource binding invalid')
+        if bound==target:raise PermissionError('Resource has an active or unresolved repair')
 
 
 class CommonAutoFix:
@@ -256,21 +278,7 @@ class CommonAutoFix:
         self.approvals.verify_session_binding(approval, session)
         with self.db() as db:
             db.execute('BEGIN IMMEDIATE')
-            # A different plan must not bypass a retained active/uncertain write
-            # on the same resource, including adapter upgrades. Claim and check share one transaction.
-            held = db.execute("""SELECT payload FROM common_repair_plans
-                WHERE plan_id!=? AND state IN ('preparing_backup','applying',
-                    'outcome_unknown','rollback_unverified','rollback_conflict')""",
-                (plan_id,)).fetchall()
-            for previous in held:
-                binding = json.loads(previous['payload'])
-                if (type(binding) is not dict or type(binding.get('adapter')) is not str or not binding['adapter'] or
-                        type(binding.get('target')) is not dict or
-                        set(binding['target']) != {'origin','kind','resource'} or
-                        any(type(value) is not str or not value for value in binding['target'].values())):
-                    raise PermissionError('Stored unresolved resource binding is invalid')
-                if binding['target'] == payload['target']:
-                    raise PermissionError('Resource has an active or unresolved repair')
+            require_resource_available(db,'common_repair_plans',plan_id,payload['target'])
             claimed = db.execute("UPDATE common_repair_plans SET state='preparing_backup', "
                 "result=? WHERE plan_id=? AND state='approved'",
                 (canonical({'plan_id': plan_id, 'status': 'preparing_backup',
@@ -367,3 +375,36 @@ class CommonAutoFix:
                 'backup_id': result.get('backup_id'), 'backup_revalidation_required': True,
                 'operation_outcome_proven': False, 'automatic_retry_allowed': False,
                 'mutations_authorized': False, 'requires_intervention': True}
+
+
+    def reconcile_prewrite(self,plan_id,*,actor,session,confirmed=False):
+        """Close only a provable pre-apply hold; never re-upload, apply or replay.
+
+        ``preparing_backup`` cannot precede a remote mutation without an atomic
+        transition to ``applying``. Require the exact retained verified backup,
+        independent original readback and fresh owner authorization. The guarded
+        update also prevents a concurrent old worker from entering applying.
+        """
+        if confirmed is not True:raise PermissionError('Explicit recovery review required')
+        row,payload=self._load(plan_id,actor,session,history=True)
+        result=json.loads(row['result']) if row['result'] else {}
+        if row['state']!='preparing_backup' or not result.get('backup_id'):
+            raise PermissionError('Known completed prewrite backup required; uncertainty remains held')
+        original=validate_snapshot(Snapshot(**payload['original']))
+        backup=self.backups.get_backup(result['backup_id'])
+        if (not backup or backup.get('site_url')!=original.origin
+                or backup.get('resource_id')!=backup_resource_id(original.target)
+                or backup.get('content')!=original.content
+                or backup.get('content_hash')!=sha256(original.content.encode()).hexdigest()):
+            raise PermissionError('Retained backup could not be independently verified')
+        unchanged(original,self.adapter.read(payload['target']))
+        self._authorize(actor,session,payload['target'])
+        closed={**result,'status':'aborted_before_apply','changes_applied':False,
+                'requires_intervention':False,'automatic_retry_allowed':False}
+        with self.db() as db:
+            db.execute('BEGIN IMMEDIATE')
+            if db.execute("UPDATE common_repair_plans SET state='aborted_before_apply',result=? "
+                          "WHERE plan_id=? AND state='preparing_backup' AND result=?",
+                          (canonical(closed),plan_id,row['result'])).rowcount!=1:
+                raise PermissionError('Preparation advanced; outcome must remain held')
+        return closed

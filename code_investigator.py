@@ -493,13 +493,15 @@ class PrimaryReserveInvestigationExchange:
                      'data_consent', 'consumption_admitted'}
 
     def __init__(self, path, *, exchange, availability, safety, scope,
-                 daily_calls=8, clock=None):
+                 daily_calls=8, clock=None, recover=None):
         from advisor_ledger import require_existing_advisor_ledger
         import time
         if not all(callable(value) for value in (exchange, availability, safety, scope)):
             raise InvestigationHeld('Trusted admitted exchange and cached status required')
         if type(daily_calls) is not int or not 1 <= daily_calls <= 20:
             raise InvestigationHeld('Existing bounded shared call budget required')
+        if recover is not None and not callable(recover):raise InvestigationHeld('Trusted read-only recovery required')
+        self.recover = recover
         self.path = require_existing_advisor_ledger(path)
         self.exchange, self.availability, self.safety, self.scope = exchange, availability, safety, scope
         self.daily_calls, self.clock = daily_calls, clock or time.time
@@ -549,12 +551,23 @@ class PrimaryReserveInvestigationExchange:
 
     def __call__(self, request):
         import sqlite3
+        from contextlib import closing
         from advisor_ledger import require_existing_advisor_ledger, validate_budget_history
         import advisor_quota
         envelope = review_request(request)
         request_hash = envelope['request_sha256']
         scope, now = self._scope(), self._time()
-        model = self._select(now)
+        try:model = self._select(now)
+        except InvestigationHeld as error:
+            if str(error)=='Both models unavailable':
+                # Persist only a bounded status, not a fictional AI reservation.
+                import sqlite3
+                require_existing_advisor_ledger(self.path)
+                with closing(sqlite3.connect(Path(self.path).resolve().as_uri()+'?mode=rw',uri=True,timeout=5)) as db, db:
+                    db.execute('BEGIN IMMEDIATE');validate_budget_history(db)
+                    db.execute('INSERT OR REPLACE INTO advisor_provider_cooldown VALUES (?,?,?,?,?)',
+                        ('autofix-model-unavailable',now,now+300,'trusted-cached-model-status','{"state":"unavailable"}'))
+            raise
         self._safe(model, request_hash)
         # Purpose-specific, model-independent identity: failover cannot replay.
         digest = sha256(('autofix-primary-reserve-v1:' + request_hash).encode()).hexdigest()
@@ -623,3 +636,42 @@ class PrimaryReserveInvestigationExchange:
         from operations_events import record
         record('ai-route','primary' if model == self.PRIMARY else 'reserve','autofix-model-router-v1')
         return json.loads(json.dumps(result, allow_nan=False))
+
+
+    def recover_known_response(self,request):
+        """Reconcile only an already retained, consumption-known authority receipt.
+
+        The trusted server factory provides ``recover``; no caller/model proof,
+        inference, counter decrement, TTL release or alternate-model send exists.
+        Without a definitive Oracle receipt the global pending hold is retained.
+        """
+        import sqlite3
+        from contextlib import closing
+        from advisor_ledger import require_existing_advisor_ledger,validate_budget_history
+        envelope=review_request(request);request_hash=envelope['request_sha256'];scope=self._scope()
+        digest=sha256(('autofix-primary-reserve-v1:'+request_hash).encode()).hexdigest()
+        require_existing_advisor_ledger(self.path)
+        with closing(sqlite3.connect(Path(self.path).resolve().as_uri()+'?mode=ro',uri=True,timeout=5)) as db, db:
+            row=db.execute('SELECT state,result FROM advisor_requests WHERE scope=? AND request_hash=?',(scope,digest)).fetchone()
+        if row is None or row[0]!='pending' or not callable(self.recover):
+            raise InvestigationHeld('Retained pending intent and authority recovery required')
+        intent=json.loads(row[1]);model=intent.get('model')
+        if model not in (self.PRIMARY,self.RESERVE) or intent.get('request_sha256')!=request_hash:
+            raise InvestigationHeld('Pending intent binding rejected')
+        self._safe(model,request_hash)
+        proof=self.recover(model,request_hash)
+        if (type(proof) is not dict or set(proof)!={'model','request_sha256','response','consumption_known','authority_journal_verified'}
+                or proof['model']!=model or proof['request_sha256']!=request_hash
+                or proof['consumption_known'] is not True or proof['authority_journal_verified'] is not True):
+            raise InvestigationHeld('Provider consumption or authority result remains uncertain')
+        checked=validate_response(request,proof['response'],request_sha256=request_hash)
+        result={'request_sha256':request_hash,'response':{k:checked[k] for k in ('status','hypotheses','requested_probes','patches')}}
+        require_existing_advisor_ledger(self.path)
+        with closing(sqlite3.connect(Path(self.path).resolve().as_uri()+'?mode=rw',uri=True,timeout=5)) as db, db:
+            db.execute('BEGIN IMMEDIATE');validate_budget_history(db)
+            if self._scope()!=scope:raise PermissionError('Recovery owner changed')
+            self._safe(model,request_hash)
+            if db.execute("UPDATE advisor_requests SET state='autofix-routing-response-received' WHERE scope=? AND request_hash=? AND state='pending' AND result=?",
+                          (scope,digest,row[1])).rowcount!=1:
+                raise InvestigationHeld('Pending intent changed during reconciliation')
+        return result

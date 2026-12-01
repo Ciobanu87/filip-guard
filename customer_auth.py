@@ -16,6 +16,15 @@ import secrets
 import sqlite3
 import time
 import uuid
+import threading
+
+_SCRYPT_SLOTS=threading.BoundedSemaphore(2)
+
+def _derive_password(raw,salt):
+    if not _SCRYPT_SLOTS.acquire(timeout=.25):
+        raise AuthenticationError('Authentication temporarily busy')
+    try:return scrypt(raw,salt=salt,n=16384,r=8,p=1,dklen=64)
+    finally:_SCRYPT_SLOTS.release()
 
 
 class AuthenticationError(PermissionError):
@@ -107,7 +116,7 @@ class CustomerAuth:
         name = self._username(username)
         raw = self._password(password, registering=True)
         salt = secrets.token_bytes(16)
-        digest = scrypt(raw, salt=salt, n=16384, r=8, p=1, dklen=64)
+        digest = _derive_password(raw,salt)
         customer_id = uuid.uuid4().hex
         try:
             with self.db() as db:
@@ -117,32 +126,37 @@ class CustomerAuth:
         return CustomerPrincipal(customer_id, name)
 
     def login(self, username, password, *, now=None):
-        timestamp = instant(now)
-        name = self._username(username)
-        raw = self._password(password)
-        login_digest = sha256(name.encode()).hexdigest()
+        timestamp=instant(now);name=self._username(username);raw=self._password(password)
+        login_digest=sha256(name.encode()).hexdigest()
+        # Reserve the rate-limit attempt durably, then release the SQLite writer
+        # before scrypt. A process death consumes an attempt, never grants a session.
         with self.db() as db:
             db.execute('BEGIN IMMEDIATE')
-            attempt = db.execute('SELECT * FROM login_attempts WHERE login_digest=?', (login_digest,)).fetchone()
-            if attempt and timestamp < attempt['locked_until']:
+            attempt=db.execute('SELECT * FROM login_attempts WHERE login_digest=?',(login_digest,)).fetchone()
+            if attempt and timestamp<attempt['locked_until']:
                 raise AuthenticationError('Invalid account credentials or login temporarily unavailable')
-            row = db.execute('SELECT * FROM customers WHERE username=?', (name,)).fetchone()
-            # Equal-cost password derivation also for an unknown username.
-            actual = scrypt(raw, salt=bytes(row['salt']) if row else b'\x00' * 16,
-                            n=16384, r=8, p=1, dklen=64)
-            valid = row is not None and row['active'] == 1 and compare_digest(actual, bytes(row['password_hash']))
-            if not valid:
-                failures = (attempt['failures'] if attempt and timestamp < attempt['locked_until'] + 60 else 0) + 1
-                db.execute('INSERT OR REPLACE INTO login_attempts VALUES (?, ?, ?)',
-                           (login_digest, failures, timestamp + 60 if failures >= 5 else timestamp))
-            else:
-                db.execute('DELETE FROM login_attempts WHERE login_digest=?', (login_digest,))
-                token = secrets.token_urlsafe(32)
-                db.execute('INSERT INTO customer_sessions VALUES (?, ?, ?, ?, ?, 0)',
-                           (self.token_digest(token), row['customer_id'], timestamp,
-                            timestamp + self.session_ttl, timestamp))
-        if not valid:
-            raise AuthenticationError('Invalid account credentials or login temporarily unavailable')
+            row=db.execute('SELECT * FROM customers WHERE username=?',(name,)).fetchone()
+            failures=(attempt['failures'] if attempt and timestamp<attempt['locked_until']+60 else 0)+1
+            until=timestamp+60 if failures>=5 else timestamp
+            db.execute('INSERT OR REPLACE INTO login_attempts VALUES (?,?,?)',(login_digest,failures,until))
+        actual=_derive_password(raw,bytes(row['salt']) if row else b'\x00'*16)
+        with self.db() as db:
+            db.execute('BEGIN IMMEDIATE')
+            current=db.execute('SELECT * FROM customers WHERE username=?',(name,)).fetchone()
+            reserved=db.execute('SELECT * FROM login_attempts WHERE login_digest=?',(login_digest,)).fetchone()
+            valid=(row is not None and current is not None and current['active']==1
+                   and bytes(current['salt'])==bytes(row['salt'])
+                   and bytes(current['password_hash'])==bytes(row['password_hash'])
+                   and compare_digest(actual,bytes(current['password_hash']))
+                   and reserved is not None and (reserved['failures']<5 or
+                       reserved['failures']==failures and reserved['locked_until']==until))
+            if valid:
+                if reserved['failures']==failures:
+                    db.execute('DELETE FROM login_attempts WHERE login_digest=?',(login_digest,))
+                token=secrets.token_urlsafe(32)
+                db.execute('INSERT INTO customer_sessions VALUES (?,?,?,?,?,0)',
+                           (self.token_digest(token),current['customer_id'],timestamp,timestamp+self.session_ttl,timestamp))
+        if not valid:raise AuthenticationError('Invalid account credentials or login temporarily unavailable')
         return token
 
     def resolve(self, token, *, now=None, touch=True):
@@ -166,24 +180,26 @@ class CustomerAuth:
             db.execute('UPDATE customer_sessions SET revoked=1 WHERE token_digest=?', (digest,))
 
     def change_password(self, token, current_password, new_password, *, now=None):
-        timestamp = instant(now)
-        principal = self.resolve(token, now=timestamp)
-        current = self._password(current_password)
-        new = self._password(new_password, registering=True)
+        timestamp=instant(now);principal=self.resolve(token,now=timestamp)
+        current=self._password(current_password);new=self._password(new_password,registering=True)
+        with self.db() as db:
+            observed=db.execute('SELECT * FROM customers WHERE customer_id=?',(principal.customer_id,)).fetchone()
+        if observed is None:raise AuthenticationError('Invalid account credentials')
+        if not compare_digest(_derive_password(current,bytes(observed['salt'])),bytes(observed['password_hash'])):
+            raise AuthenticationError('Invalid account credentials')
+        salt=secrets.token_bytes(16);digest=_derive_password(new,salt)
+        # Revalidate both session and exact password revision under the final lock.
+        timestamp=instant(now)
         with self.db() as db:
             db.execute('BEGIN IMMEDIATE')
-            session = db.execute('SELECT * FROM customer_sessions WHERE token_digest=? AND customer_id=?',
-                                 (self.token_digest(token), principal.customer_id)).fetchone()
-            row = db.execute('SELECT * FROM customers WHERE customer_id=?', (principal.customer_id,)).fetchone()
-            if (row is None or row['active'] != 1 or session is None or session['revoked']
-                    or not session['created_at'] <= timestamp < session['expires_at']
-                    or not 0 <= timestamp - session['last_seen'] < self.idle_ttl):
-                raise AuthenticationError('Session invalid or expired')
-            if not compare_digest(scrypt(current, salt=bytes(row['salt']), n=16384, r=8, p=1, dklen=64),
-                                  bytes(row['password_hash'])):
-                raise AuthenticationError('Invalid account credentials')
-            salt = secrets.token_bytes(16)
-            digest = scrypt(new, salt=salt, n=16384, r=8, p=1, dklen=64)
-            db.execute('UPDATE customers SET salt=?, password_hash=? WHERE customer_id=?',
-                       (salt, digest, principal.customer_id))
-            db.execute('UPDATE customer_sessions SET revoked=1 WHERE customer_id=?', (principal.customer_id,))
+            session=db.execute('SELECT * FROM customer_sessions WHERE token_digest=? AND customer_id=?',
+                               (self.token_digest(token),principal.customer_id)).fetchone()
+            row=db.execute('SELECT * FROM customers WHERE customer_id=?',(principal.customer_id,)).fetchone()
+            if (row is None or row['active']!=1 or session is None or session['revoked']
+                    or not session['created_at']<=timestamp<session['expires_at']
+                    or not 0<=timestamp-session['last_seen']<self.idle_ttl
+                    or bytes(row['salt'])!=bytes(observed['salt'])
+                    or bytes(row['password_hash'])!=bytes(observed['password_hash'])):
+                raise AuthenticationError('Session or password changed during authentication')
+            db.execute('UPDATE customers SET salt=?,password_hash=? WHERE customer_id=?',(salt,digest,principal.customer_id))
+            db.execute('UPDATE customer_sessions SET revoked=1 WHERE customer_id=?',(principal.customer_id,))

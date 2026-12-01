@@ -87,7 +87,7 @@ def restore_encrypted_copy(ciphertext, key, destination, *, expected_sha256=None
     return {'backup_count': count, 'verified': True, 'scope': 'resource_content_only'}
 
 
-def export_encrypted_copy(manager, store, key, *, key_id):
+def export_encrypted_copy(manager, store, key, *, key_id, backup_id=None):
     """Upload ciphertext and independently download/decrypt/verify before success.
 
     The caller must retain the external key separately and persist the nonsecret
@@ -99,7 +99,7 @@ def export_encrypted_copy(manager, store, key, *, key_id):
     object_id = 'filip-guard-content-' + uuid.uuid4().hex + '.aesgcm'
     with tempfile.TemporaryDirectory(prefix='fg-backup-') as directory:
         path = Path(directory) / 'content.sqlite'
-        metadata = manager.export_verified_copy(path)
+        metadata = manager.export_verified_copy(path,backup_id=backup_id) if backup_id is not None else manager.export_verified_copy(path)
         if path.stat().st_size > _MAX_ARCHIVE:
             raise EncryptedBackupError('Content backup exceeds archive size limit')
         nonce = os.urandom(12)
