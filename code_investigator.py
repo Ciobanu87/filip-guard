@@ -476,3 +476,144 @@ def recent_change_evidence(previous,current,*,observed_paths=()):
     text=json.dumps({'changes':changes,'root_cause_proven':False,'tools_authorized':False,
         'provenance':'caller-supplied-reviewed-snapshots'},sort_keys=True)
     return Evidence('recent_change_1','untrusted-change-correlation',text)
+
+
+class PrimaryReserveInvestigationExchange:
+    """Sequential routing of already admitted exchanges, never credential access.
+
+    ``availability`` reads trusted cached status, not an inference/health probe.
+    ``safety`` is read-only. ``safety`` and ``exchange`` belong to the existing owner-controlled broker:
+    its account, token reservations and Oracle journal remain authoritative.
+    This additional shared-ledger intent prevents model switching from replaying
+    a request or overlapping an uncertain exchange. Nothing here activates it.
+    """
+    PRIMARY = 'openai/gpt-oss-120b'
+    RESERVE = 'openai/gpt-oss-20b'
+    SAFETY_FIELDS = {'authorized', 'free_plan_confirmed', 'no_billing_enabled',
+                     'data_consent', 'consumption_admitted'}
+
+    def __init__(self, path, *, exchange, availability, safety, scope,
+                 daily_calls=8, clock=None):
+        from advisor_ledger import require_existing_advisor_ledger
+        import time
+        if not all(callable(value) for value in (exchange, availability, safety, scope)):
+            raise InvestigationHeld('Trusted admitted exchange and cached status required')
+        if type(daily_calls) is not int or not 1 <= daily_calls <= 20:
+            raise InvestigationHeld('Existing bounded shared call budget required')
+        self.path = require_existing_advisor_ledger(path)
+        self.exchange, self.availability, self.safety, self.scope = exchange, availability, safety, scope
+        self.daily_calls, self.clock = daily_calls, clock or time.time
+
+    def _time(self):
+        import math
+        now = self.clock()
+        if type(now) not in (int, float) or not math.isfinite(now) or now < 0:
+            raise InvestigationHeld('Finite server clock required')
+        return now
+
+    def _scope(self):
+        scope = self.scope()
+        if type(scope) is not str or not re.fullmatch('[0-9a-f]{32}:[0-9a-f]{32}', scope):
+            raise PermissionError('Trusted investigation scope required')
+        return scope
+
+    def _status(self, model, now):
+        # Never interpret a timestamp/cooldown as proof of provider recovery.
+        status = self.availability(model)
+        if (type(status) is not dict or set(status) != {'model', 'status', 'observed_at', 'valid_until', 'source'}
+                or status['source'] != 'trusted-model-status' or status['model'] != model or status['status'] not in ('available', 'model-unavailable')
+                or any(type(status[key]) not in (int, float) for key in ('observed_at', 'valid_until'))):
+            raise InvestigationHeld('Verified model-specific cached status required')
+        import math
+        observed, until = status['observed_at'], status['valid_until']
+        if (not math.isfinite(observed) or not math.isfinite(until)
+                or not 0 <= observed <= now < until <= observed + 300):
+            raise InvestigationHeld('Cached availability expired or uncertain')
+        return status['status']
+
+    def _select(self, now):
+        if self._status(self.PRIMARY, now) == 'available':
+            return self.PRIMARY
+        if self._status(self.RESERVE, now) != 'available':
+            raise InvestigationHeld('Both models unavailable')
+        return self.RESERVE
+
+    def _safe(self, model, request_hash):
+        # Exact booleans; truthy status strings must not authorize inference.
+        guard = self.safety(model, request_hash)
+        if (type(guard) is not dict or set(guard) != self.SAFETY_FIELDS
+                or any(guard[key] is not True for key in self.SAFETY_FIELDS)):
+            raise PermissionError('Account, authorization or consumption held')
+
+    def __call__(self, request):
+        import sqlite3
+        from advisor_ledger import require_existing_advisor_ledger, validate_budget_history
+        import advisor_quota
+        envelope = review_request(request)
+        request_hash = envelope['request_sha256']
+        scope, now = self._scope(), self._time()
+        model = self._select(now)
+        self._safe(model, request_hash)
+        # Purpose-specific, model-independent identity: failover cannot replay.
+        digest = sha256(('autofix-primary-reserve-v1:' + request_hash).encode()).hexdigest()
+        from contextlib import contextmanager
+        @contextmanager
+        def database():
+            require_existing_advisor_ledger(self.path)
+            db = sqlite3.connect(Path(self.path).resolve().as_uri() + '?mode=rw', uri=True, timeout=5)
+            try:
+                with db:
+                    yield db
+            finally:
+                db.close()
+        with database() as db:
+            db.execute('BEGIN IMMEDIATE')
+            validate_budget_history(db)
+            if self._scope() != scope or self._select(self._time()) != model:
+                raise PermissionError('Scope or selected model changed')
+            self._safe(model, request_hash)
+            # No TTL releases an uncertain exchange, across either model or process.
+            if db.execute("SELECT 1 FROM advisor_requests WHERE state='pending' LIMIT 1").fetchone():
+                raise InvestigationHeld('An existing AI exchange is active or uncertain')
+            if db.execute('SELECT 1 FROM advisor_requests WHERE substr(scope,1,32)=? AND request_hash=?', (scope[:32], digest)).fetchone():
+                raise InvestigationHeld('Request already reserved; replay forbidden')
+            for provider in ('groq-free', 'groq-free:' + self.PRIMARY, 'groq-free:' + self.RESERVE):
+                if advisor_quota.active(db, provider, now):
+                    raise InvestigationHeld('Shared provider quota hold blocks both models')
+            # Retain conservative counts even when fewer request rows survive.
+            # Include the entire prior day; this local bound is NOT a Groq reset.
+            if db.execute('SELECT coalesce(sum(calls),0) FROM advisor_budget WHERE day>=?',
+                          (int((now-86400)//86400),)).fetchone()[0] >= self.daily_calls:
+                raise InvestigationHeld('Shared rolling call budget exhausted')
+            last = db.execute('SELECT max(started) FROM advisor_requests').fetchone()[0]
+            if last is not None and (last > now or now-last < 61):
+                raise InvestigationHeld('Shared inference pacing held')
+            day = int(now // 86400)
+            db.execute('INSERT OR IGNORE INTO advisor_budget VALUES(?,0)', (day,))
+            if db.execute('UPDATE advisor_budget SET calls=calls+1 WHERE day=? AND calls<?',
+                          (day, self.daily_calls)).rowcount != 1:
+                raise InvestigationHeld('Shared call budget exhausted')
+            metadata = json.dumps({'model': model, 'request_sha256': request_hash}, sort_keys=True)
+            db.execute('INSERT INTO advisor_requests VALUES(?,?,?,?,?,?,?)',
+                       (scope, digest, now, 1e100, day, 'pending', metadata))
+        # An interruption at any point retains intent/budget; there is no retry,
+        # fallback-on-exception, journal reset or automatic pending reconciliation.
+        if self._scope() != scope or self._select(self._time()) != model:
+            raise PermissionError('Scope or selected model changed after reservation')
+        self._safe(model, request_hash)
+        result = self.exchange(model, request)
+        if (type(result) is not dict or set(result) != {'request_sha256', 'response'}
+                or result['request_sha256'] != request_hash):
+            raise InvestigationHeld('Admitted exchange binding rejected')
+        validate_response(request, result['response'], request_sha256=request_hash)
+        with database() as db:
+            db.execute('BEGIN IMMEDIATE')
+            validate_budget_history(db)
+            if self._scope() != scope:
+                raise PermissionError('Investigation scope changed after response')
+            self._safe(model, request_hash)
+            if db.execute("UPDATE advisor_requests SET state='autofix-routing-response-received' "
+                          "WHERE scope=? AND request_hash=? AND state='pending' AND result=?",
+                          (scope, digest, metadata)).rowcount != 1:
+                raise InvestigationHeld('Retained exchange intent unavailable')
+        return json.loads(json.dumps(result, allow_nan=False))

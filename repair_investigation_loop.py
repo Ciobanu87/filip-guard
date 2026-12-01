@@ -13,7 +13,7 @@ import re
 import time
 
 from code_investigator import (CodeInvestigator, Evidence, InvestigationHeld,
-                               InvestigationRequest, review_request)
+                               InvestigationRequest, review_request, PrimaryReserveInvestigationExchange)
 
 
 def _reference(kind,record):
@@ -143,10 +143,13 @@ class InvestigationLoop:
             raise InvestigationHeld('Trusted lab profile callback required')
         self.lab_profile = lab_profile
         # A trusted controller may supply already reviewed response data from
-        # the separately admitted comparison broker. This never selects a model
+        # a separately admitted broker. This never obtains a model
         # provider, obtains a credential or grants network/write authority.
         self.reviewed_exchange = reviewed_exchange
         self.exchange_mode = reviewed_exchange is not None
+        self.routed_mode = type(reviewed_exchange) is PrimaryReserveInvestigationExchange
+        if self.routed_mode and not callable(lab_profile):
+            raise InvestigationHeld('Measured matching lab profile required before routed inference')
         self.local_mode = local_inference_authorized is True
         if self.local_mode and not callable(lab_profile):
             raise InvestigationHeld('Measured matching lab profile required before local inference')
@@ -198,7 +201,8 @@ class InvestigationLoop:
                   'references': [],
                   'changes_applied': False, 'writes_authorized': False,
                   'requires_explicit_approval': True, 'root_cause_verified': False,
-                  'inference_mode': ('reviewed-comparison-exchange' if self.exchange_mode else
+                  'inference_mode': ('guarded-primary-reserve-exchange' if self.routed_mode else
+                                     'reviewed-comparison-exchange' if self.exchange_mode else
                                      'authorized-local-model' if self.local_mode else 'local-simulation'),
                   'fresh_inference_performed': False,
                   'autonomous_repair_demonstrated': False,
