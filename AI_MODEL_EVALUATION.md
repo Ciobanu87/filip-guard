@@ -1,8 +1,9 @@
 # AutoFix — evaluarea comparativă AI aprobată
 
-> **Decizie curentă — 1 decembrie 2026:** concursul extins este închis la11 apeluri,
+> **Decizie aprobată de proprietar — 1 decembrie 2026:** concursul extins este închis la11 apeluri,
 > fără inferențe suplimentare. Recomandarea pentru continuarea AutoFix este
-> **GPT-OSS120B principal;20B opțiune secundară,neactivată automat**. Există numai
+> **GPT-OSS120B principal pentru întregul flux investigare/diagnostic/cod/corecturi;20B exclusiv rezervă la indisponibilitatea120B**, cu toate condițiile de siguranță și consum. Fără utilizare simultană sau apeluri inutile.
+> [Politica aprobată și reluarea AutoFix](AUTOFIX_AI_DECISION_20261201.md). Există numai
 > o pereche comparabilă completă; nu declarăm un câștigător statistic pe30 de cazuri.
 > [Raport final și limitele dovezilor](reports/AI_COMPARISON_FINAL_20261201.md).
 > Automatizarea și workflow-ul de concurs sunt oprite; toate rezultatele și

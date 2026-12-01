@@ -255,6 +255,22 @@ class CommonAutoFix:
         verify_prewrite(approval, **args, now=timestamp)
         self.approvals.verify_session_binding(approval, session)
         with self.db() as db:
+            db.execute('BEGIN IMMEDIATE')
+            # A different plan must not bypass a retained active/uncertain write
+            # on the same resource, including adapter upgrades. Claim and check share one transaction.
+            held = db.execute("""SELECT payload FROM common_repair_plans
+                WHERE plan_id!=? AND state IN ('preparing_backup','applying',
+                    'outcome_unknown','rollback_unverified','rollback_conflict')""",
+                (plan_id,)).fetchall()
+            for previous in held:
+                binding = json.loads(previous['payload'])
+                if (type(binding) is not dict or type(binding.get('adapter')) is not str or not binding['adapter'] or
+                        type(binding.get('target')) is not dict or
+                        set(binding['target']) != {'origin','kind','resource'} or
+                        any(type(value) is not str or not value for value in binding['target'].values())):
+                    raise PermissionError('Stored unresolved resource binding is invalid')
+                if binding['target'] == payload['target']:
+                    raise PermissionError('Resource has an active or unresolved repair')
             claimed = db.execute("UPDATE common_repair_plans SET state='preparing_backup', "
                 "result=? WHERE plan_id=? AND state='approved'",
                 (canonical({'plan_id': plan_id, 'status': 'preparing_backup',
