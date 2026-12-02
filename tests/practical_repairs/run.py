@@ -191,6 +191,11 @@ $wpdb->update($t,array('status'=>'done'),array('event'=>$key));return true;}"""
         retained_orders = []
         def setup(site):
             self.install(site)
+            # Keep WP_HTTP_BLOCK_EXTERNAL. Admit only this trusted ephemeral
+            # loopback service; the filter denies every other URL in this fixture.
+            allow = site.wp/'wp-content/mu-plugins/fg-local-fulfillment-only.php'
+            allow.write_text("<?php define('WP_ACCESSIBLE_HOSTS','127.0.0.1');add_filter('pre_http_request',function($pre,$args,$url){return preg_match('~^"+endpoint+"/(fulfill|status/[a-f0-9]{64})$~D',$url)?$pre:new WP_Error('fg_local_only','Only fixed local fixture service allowed');},-999,3);")
+            self.addCleanup(allow.unlink, missing_ok=True)
             site.wpcli('eval',"global $wpdb;$wpdb->query('CREATE TABLE IF NOT EXISTS '.$wpdb->prefix.'fg_local_fulfillment(event CHAR(64) PRIMARY KEY,status VARCHAR(16) NOT NULL)');")
         def probe(site):
             event = uuid.uuid4().hex
@@ -220,7 +225,9 @@ $wpdb->update($t,array('status'=>'done'),array('event'=>$key));return true;}"""
 if __name__ == '__main__':
     import io,time
     stream=io.StringIO();started=time.monotonic()
-    names=[name for name in PracticalRepairs.__dict__ if name.startswith('test_')]
+    selected=os.environ.get('FG_PRACTICAL_CASES','all')
+    if selected not in ('all','woo005','wp008'):raise ValueError('Fixed nonempty practical suite required')
+    names=[name for name in PracticalRepairs.__dict__ if name.startswith('test_') and (selected=='all' or name.startswith('test_'+selected+'_'))]
     result=unittest.TextTestRunner(stream=stream,verbosity=2).run(unittest.TestSuite(PracticalRepairs(n) for n in names))
     print(stream.getvalue())
     proof={'schema':'filip-guard-practical-wp-woo-v1','tests':result.testsRun,'failures':len(result.failures),'errors':len(result.errors),'passed':result.wasSuccessful(),'test_names':names,'seconds':round(time.monotonic()-started,3),'source_sha256':sha256(Path(__file__).read_bytes()).hexdigest(),'production_active':False,'real_ai_calls':0,'external_smtp_messages':0,'commercial_provider_calls':0,'scope':'Official two-file plugin source package and actual WooCommerce with contract-defined local HTTP service only; no vulnerability or commercial exactly-once claim.'}
