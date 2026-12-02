@@ -52,3 +52,13 @@ class PackageStreamTests(unittest.TestCase):
             target=Path(directory)/'restore'
             restore_package(io.BytesIO(raw),target,key,{'size':len(data),'sha256':hashlib.sha256(data).hexdigest()})
             self.assertEqual(target.read_bytes(),data)
+
+    def test_fragmented_input_has_bounded_ciphertext_overhead(self):
+        from package_stream_backup import MAGIC
+        class Fragmented(io.BytesIO):
+            def read(self,n):return super().read(min(n,7))
+        data=b'x'*(CHUNK+17);encrypted=io.BytesIO()
+        receipt=encrypt_package(Fragmented(data),encrypted,os.urandom(32))
+        self.assertEqual(receipt['size'],len(data))
+        # Header + two data frames + the authenticated end marker.
+        self.assertEqual(len(encrypted.getvalue()),len(MAGIC)+24+len(data)+3*24)

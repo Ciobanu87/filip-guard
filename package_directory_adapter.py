@@ -24,7 +24,8 @@ class PackageDirectoryAdapter:
         if not origin.startswith('https://') or not origin.endswith('.test'):
             raise PermissionError('Production package execution remains disabled')
         for p in (self.path,self.staging):
-            if any(x.is_symlink() for x in (p,*p.parents)) or not p.is_dir():
+            if (any(x.is_symlink() for x in (p,*p.parents)) or not p.is_dir()
+                    or p.stat().st_uid!=os.geteuid()):
                 raise PermissionError('Existing nonlinked package roots required')
         if self.staging.stat().st_mode & 0o077:raise PermissionError('Private package staging required')
         if self.path.stat().st_dev != self.staging.stat().st_dev:
@@ -36,7 +37,7 @@ class PackageDirectoryAdapter:
         data = {};total=0
         directories={'.':root.stat().st_mode & 0o777}
         for path in sorted(root.rglob('*')):
-            if path.is_symlink() or path.stat().st_mode & 0o7000:raise PermissionError('Package links or special modes forbidden')
+            if path.is_symlink() or path.stat().st_uid!=os.geteuid() or path.stat().st_mode & 0o7000:raise PermissionError('Package links or special modes forbidden')
             if path.is_dir():
                 directories[path.relative_to(root).as_posix()]=path.stat().st_mode & 0o777
                 if len(directories)>4096:raise ValueError('Package directory budget')

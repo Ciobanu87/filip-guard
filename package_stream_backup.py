@@ -40,6 +40,18 @@ def _read_exact(source, count):
         remaining -= len(data)
     return b''.join(chunks)
 
+def _read_block(source):
+    # Coalesce short reads: encryption overhead stays one tag/frame per MiB,
+    # rather than growing with the number of source read() calls.
+    buffer=bytearray()
+    while len(buffer)<CHUNK:
+        data=source.read(CHUNK-len(buffer))
+        if type(data) is not bytes or len(data)>CHUNK-len(buffer):
+            raise ValueError('Invalid package input stream')
+        if not data:break
+        buffer.extend(data)
+    return bytes(buffer)
+
 def _write_all(destination, data):
     view = memoryview(data)
     while view:
@@ -79,7 +91,7 @@ def encrypt_package(source, destination, key, *, limit=MAX_BYTES):
     total = index = 0
     _write_all(destination, header)
     while True:
-        block = source.read(CHUNK)
+        block = _read_block(source)
         if type(block) is not bytes or len(block) > CHUNK:
             raise ValueError('Invalid package input stream')
         if block == b'':
