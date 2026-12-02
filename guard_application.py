@@ -230,6 +230,14 @@ class GuardApplication:
         return dict(row)
 
     def approve_and_apply(self,session,site_id,plan_id,*,confirmed=False):
+        self._owned(session,site_id)
+        if confirmed is not True:raise PermissionError('Explicit approval required')
+        # Admission precedes approval creation/consumption, probes and backups.
+        # Busy proposals remain proposed and can be safely reconsidered later.
+        with self.sites.repair_capacity():
+            return self._approve_and_apply_admitted(session,site_id,plan_id,confirmed=confirmed)
+
+    def _approve_and_apply_admitted(self,session,site_id,plan_id,*,confirmed=False):
         flow=self._flow(session,site_id,plan_id)
         if confirmed is not True:raise PermissionError('Explicit approval required')
         # Reject stale-session/replayed plans before even the read-only URL probe.

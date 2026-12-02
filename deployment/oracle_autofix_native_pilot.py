@@ -21,6 +21,7 @@ import time
 
 SOURCE_SHA256='75dbf433f0859ca93d6d970bd08af27a5280fc06526aa4f202d9f54222320902'
 SOURCE_BYTES=2017280
+SOURCE_FILES=367
 TESTS=('test_autofix_failure_boundaries','test_autofix_recovery_review','test_recovery_state_integration',
        'test_wordpress_production.ProductionFlowTests')
 UNITS=('filip-guard-ui.service','filip-guard-worker.service','filip-guard-state-backup.service','filip-guard-state-backup.timer')
@@ -48,7 +49,7 @@ def archive_files(data):
             if member.isfile():
                 if member.size>2*1024**2:raise ValueError('Oversized candidate entry')
                 files.append((member.name,archive.extractfile(member).read()))
-    if len(files)!=367:raise ValueError('Candidate file count mismatch')
+    if len(files)!=SOURCE_FILES:raise ValueError('Candidate file count mismatch')
     return files
 
 
@@ -68,7 +69,7 @@ def child_limits():
     resource.setrlimit(resource.RLIMIT_FSIZE,(64*1024**2,64*1024**2))
 
 
-def run(data):
+def run(data,*,capacity_profile=False,candidate='ee593326f89b5db8a1f0700c6a9f18424a36e0e6'):
     global PHASE,TEMP_ROOT,BEFORE
     if os.geteuid()!=0:raise ValueError('Trusted temporary-directory controller required')
     identity=pwd.getpwnam('nobody')
@@ -125,6 +126,16 @@ result=unittest.TextTestRunner(verbosity=1).run(suite)
 with open(RESULT,'w') as output:json.dump(dict(tests=result.testsRun,failures=len(result.failures),errors=len(result.errors),skipped=len(result.skipped)),output)
 raise SystemExit(0 if result.wasSuccessful() else 1)
 """.replace('TESTS',repr(TESTS)).replace('RESULT',repr(str(result_path))).replace('HOST_NET',repr(os.readlink('/proc/self/ns/net')))
+        if capacity_profile:
+            harness=harness[:harness.index('suite=')]+'''from pathlib import Path
+from test_application_capacity import capacity_profile
+work=Path(os.environ['TMPDIR'])/'application-capacity';work.mkdir(mode=0o700)
+profile=capacity_profile(work)
+assert profile['customers']==100 and profile['verified_repairs_and_reviewed_restores']==185
+assert profile['monitoring_runs']==100 and profile['driver_peak_active_flows']<=4
+assert profile['real_ai_calls']==profile['external_smtp_messages']==profile['b2_calls']==0
+with open(RESULT,'w') as output:json.dump(dict(tests=1,failures=0,errors=0,skipped=0,capacity_profile=profile),output)
+'''.replace('RESULT',repr(str(result_path)))
         with open(log_path,'xb') as log:
             os.chmod(log_path,0o600)
             process=subprocess.Popen([unshare,'--net','--',runuser,'-u',identity.pw_name,'--',str(python),'-c',harness],
@@ -144,8 +155,9 @@ raise SystemExit(0 if result.wasSuccessful() else 1)
                     os.killpg(process.pid,signal.SIGKILL);process.wait(timeout=5)
                 raise
         measured=json.loads(result_path.read_text()) if result_path.is_file() else dict(tests=0,failures=0,errors=1,skipped=0)
-        report=dict(status='native-python-pilot-passed' if process.returncode==0 and measured['tests']==19 and not measured['skipped'] else 'native-python-pilot-failed',
-            scope='synthetic-python-sqlite-memory-store-only',candidate='ee593326f89b5db8a1f0700c6a9f18424a36e0e6',
+        passed=process.returncode==0 and measured['tests']==(1 if capacity_profile else 19) and not measured['skipped']
+        report=dict(status=(('native-application-capacity-passed' if passed else 'native-application-capacity-failed') if capacity_profile else ('native-python-pilot-passed' if passed else 'native-python-pilot-failed')),
+            scope='synthetic-application-controller-only' if capacity_profile else 'synthetic-python-sqlite-memory-store-only',candidate=candidate,
             measured=measured,arm64=__import__('platform').machine()=='aarch64',network_namespace_isolated=True,
             allocation_verified_before_run=True,non_application_uid=True,application_state_writable_by_child=False,peak_private_disk_bytes=peak_disk,
             elapsed_seconds=round(time.monotonic()-began,2),real_wordpress_php_executed=False,

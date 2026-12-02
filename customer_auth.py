@@ -164,6 +164,11 @@ class CustomerAuth:
         digest = self.token_digest(token)
         with self.db() as db:
             db.execute('BEGIN IMMEDIATE')
+            # Concurrent requests can acquire the SQLite lock in a different
+            # order from their arrival. Read the real clock after admission;
+            # never treat another valid touch as a backwards-clock session.
+            # Explicit test/operator timestamps retain strict monotonic checks.
+            if now is None:timestamp=instant()
             row = db.execute('''SELECT s.*, c.username, c.active FROM customer_sessions s
                 JOIN customers c ON c.customer_id=s.customer_id WHERE token_digest=?''', (digest,)).fetchone()
             if (row is None or row['revoked'] or row['active'] != 1

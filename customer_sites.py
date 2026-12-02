@@ -23,11 +23,17 @@ from wordpress_execution_gate import _origin
 from wordpress_autofix_engine import AutoFixEngine, LiveAutoFixDisabled
 
 
+class RepairCapacityBusy(PermissionError):
+    pass
+
+
 class CustomerSites:
     def __init__(self, auth, root, master_keys, *, active_key_id='development', object_store=None,
                  gateway_factory=None):
         self.auth,self.root,self.master_keys=auth,Path(root),master_keys
         self.key_id,self.object_store,self.gateway_factory=active_key_id,object_store,gateway_factory
+        import threading
+        self._repair_capacity_local=threading.local()
         if not re.fullmatch('[A-Za-z0-9_-]{1,64}',active_key_id):raise ValueError('Invalid key identifier')
         self.root.mkdir(parents=True,exist_ok=True,mode=0o700)
         if self.root.is_symlink() or not self.root.is_dir() or self.root.stat().st_mode & 0o077:
@@ -188,8 +194,36 @@ class CustomerSites:
         return engine.approve(plan_id,confirmed=confirmed,**identity)
 
     def apply(self,session,site_id,plan_id,approval_token,*,now=None):
-        engine,identity,_=self._context(session,site_id,now=now,require_external=True)
-        return engine.apply(plan_id,approval_token,**identity)
+        self._owned(session,site_id,now=now)
+        with self.repair_capacity():
+            engine,identity,_=self._context(session,site_id,now=now,require_external=True)
+            return engine.apply(plan_id,approval_token,**identity)
+
+    @contextmanager
+    def repair_capacity(self):
+        """One executing repair per existing local registry, across processes.
+
+        Advisory flock is independent of SQLite's record locks and changes no
+        database bytes. It releases on process death; uncertain resource plans
+        still retain their durable engine holds. No lease expiry permits overlap.
+        Nested application -> site calls in the same thread reuse this admission.
+        """
+        import fcntl,os,stat
+        if getattr(self._repair_capacity_local,'admitted',False):
+            yield;return
+        descriptor=os.open(self.registry,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC)
+        try:
+            info=os.fstat(descriptor);current=os.stat(self.registry,follow_symlinks=False)
+            if (not stat.S_ISREG(info.st_mode) or info.st_nlink!=1 or info.st_mode&0o077
+                    or info.st_uid!=os.geteuid() or (info.st_dev,info.st_ino)!=(current.st_dev,current.st_ino)):
+                raise PermissionError('Private repair registry admission required')
+            try:fcntl.flock(descriptor,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise RepairCapacityBusy('Repair capacity busy; proposal was not newly approved or executed') from None
+            self._repair_capacity_local.admitted=True
+            try:yield
+            finally:self._repair_capacity_local.admitted=False
+        finally:os.close(descriptor)
 
     def get_backup(self,session,site_id,backup_id,*,now=None):
         engine,_,_=self._context(session,site_id,now=now,require_external=True)
