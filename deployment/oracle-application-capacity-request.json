@@ -1,0 +1,8 @@
+{
+  "revision": 1,
+  "candidate": "2e29a0554ed42f4648203cf775c5ab1a4f0d9d6e",
+  "archive_sha256": "2ec74e0c9c485029bc365b0eedc1fdbd210d6ef41f6b45826e3196e8b5d578e4",
+  "archive_bytes": 4567040,
+  "files": 597,
+  "scope": "synthetic-100-customer-application-controller-only"
+}
