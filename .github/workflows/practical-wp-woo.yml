@@ -1,0 +1,70 @@
+name: Practical WP and Woo local repair drills
+on:
+  push:
+    branches: [filip-guard-development]
+    paths:
+      - tests/practical_repairs/**
+      - .github/workflows/practical-wp-woo.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  practical:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    services:
+      mysql:
+        image: mysql:8.0.36
+        env:
+          MYSQL_ROOT_PASSWORD: fg-disposable-ci-only
+          MYSQL_ROOT_HOST: '%'
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping --silent" --health-interval=5s
+          --health-timeout=5s --health-retries=30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: WordPress/hello-dolly
+          ref: ac5013cf6a46f29b789e53723992f48b236550c4
+          path: .ci-hello-old
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: WordPress/hello-dolly
+          ref: 65323b98f9f5f40a4288616823bb3d5a3d9679a7
+          path: .ci-hello-new
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mysqli, phar, iconv, ctype, tokenizer, mbstring
+          coverage: none
+      - name: Install existing Python dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Download existing pinned WP and Woo fixtures
+        run: python tests/real_wordpress/download.py "$RUNNER_TEMP/fg-wp-fixture" --woocommerce
+      - name: Execute only the four new actual platform drills
+        env:
+          FG_WP_CLI: ${{ runner.temp }}/fg-wp-fixture/wp-cli.phar
+          FG_WP_SOURCE: ${{ runner.temp }}/fg-wp-fixture/wordpress
+          FG_WP_DB_USER: root
+          FG_WP_DB_PASSWORD: fg-disposable-ci-only
+          FG_WP_DB_PORT: '3306'
+          FG_WOO_ARCHIVE: ${{ runner.temp }}/fg-wp-fixture/woocommerce.zip
+          FG_HELLO_OLD: ${{ github.workspace }}/.ci-hello-old
+          FG_HELLO_NEW: ${{ github.workspace }}/.ci-hello-new
+          FG_PRACTICAL_PROOF: ${{ runner.temp }}/practical-repair-proof.json
+        run: python tests/practical_repairs/run.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: practical-repair-proof
+          path: ${{ runner.temp }}/practical-repair-proof.json
+          if-no-files-found: warn
