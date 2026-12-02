@@ -34,7 +34,7 @@ class PackageDirectoryAdapter:
         data = {};total=0
         directories={'.':root.stat().st_mode & 0o777}
         for path in sorted(root.rglob('*')):
-            if path.is_symlink():raise PermissionError('Package links forbidden')
+            if path.is_symlink() or path.stat().st_mode & 0o7000:raise PermissionError('Package links or special modes forbidden')
             if path.is_dir():
                 directories[path.relative_to(root).as_posix()]=path.stat().st_mode & 0o777
                 if len(directories)>4096:raise ValueError('Package directory budget')
@@ -80,6 +80,11 @@ class PackageDirectoryAdapter:
         with tarfile.open(archive_path,'r|') as archive:
             for member in archive:
                 path=PurePosixPath(member.name)
+                mode=member.mode & 0o777
+                if member.mode & ~0o777 or mode & 0o022 or not mode & 0o400:
+                    raise PermissionError('Package member modes require review')
+                if member.isdir() and mode & 0o700 != 0o700:
+                    raise PermissionError('Package directories require owner access')
                 if member.name=='.' and member.isdir() and '.' not in names:
                     names.add('.');root.chmod(member.mode & 0o777);continue
                 if (path.is_absolute() or '..' in path.parts or not path.parts

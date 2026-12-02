@@ -105,6 +105,7 @@ class GuardApplication:
                 or context['identity']['session']!=session
                 or context['identity']['actor']!=row['wordpress_user_id']):
             raise PermissionError('Package context belongs to another authenticated site')
+        context['capacity']=self.sites.repair_capacity
         return context
 
     def _owned(self,session,site_id):

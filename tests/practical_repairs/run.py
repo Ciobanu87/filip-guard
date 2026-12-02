@@ -1,5 +1,4 @@
 """Four actual WP/Woo local integration drills, not commercial-provider validation."""
-import ctypes
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -19,50 +18,6 @@ sys.path[:0] = [str(ROOT), str(ROOT/'tests/real_wordpress')]
 from common_autofix import CommonAutoFix, Snapshot, canonical, unchanged
 from verified_external_backups import VerifiedExternalBackups
 from woo_run import WooRepairTests
-
-
-class FixedHelloPackage:
-    """Test-only complete two-file package; never exposed as a product adapter."""
-    name = 'trusted-hello-two-file-lab-v1'
-    def __init__(self, path, origin):
-        self.path, self.origin = path, origin
-        if not origin.endswith('.test') or path.name != 'hello-dolly':
-            raise PermissionError('Fixed disposable plugin only')
-    @property
-    def target(self):
-        return {'origin': self.origin, 'kind': 'lab-plugin-package', 'resource': 'hello-dolly'}
-    def read(self, target):
-        if target != self.target: raise PermissionError('Wrong package')
-        if self.path.is_symlink() or set(p.name for p in self.path.iterdir()) != {'hello.php','readme.txt'}:
-            raise PermissionError('Exact two-file package required')
-        data = {}
-        for p in self.path.iterdir():
-            if p.is_symlink() or not p.is_file(): raise PermissionError('Regular package files only')
-            data[p.name] = p.read_text()
-        content = canonical(data)
-        return Snapshot(self.origin, 'lab-plugin-package', 'hello-dolly', content, sha256(content.encode()).hexdigest())
-    def compare_and_swap(self, expected, content, *, operation_id):
-        data = json.loads(content)
-        if set(data) != {'hello.php','readme.txt'} or any(type(v) is not str for v in data.values()):
-            raise PermissionError('Fixed trusted package manifest only')
-        unchanged(expected, self.read(self.target))
-        stage = Path(tempfile.mkdtemp(prefix='fg-hello-stage-', dir=self.path.parent))
-        try:
-            for name, value in data.items():
-                (stage/name).write_text(value)
-                (stage/name).chmod(0o600)
-            # Both directories are on one filesystem. Linux RENAME_EXCHANGE
-            # exchanges the whole package in one syscall, never a mixed pair.
-            unchanged(expected, self.read(self.target))
-            libc = ctypes.CDLL(None, use_errno=True)
-            rename = libc.renameat2
-            rename.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
-            rename.restype = ctypes.c_int
-            if rename(-100, os.fsencode(stage), -100, os.fsencode(self.path), 2):
-                raise OSError(ctypes.get_errno(), 'Atomic lab package exchange failed')
-            return self.read(self.target)
-        finally:
-            shutil.rmtree(stage)
 
 
 class LocalFulfillment:

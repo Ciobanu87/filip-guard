@@ -8,8 +8,9 @@ Hello Dolly: two official git source revisions (1.6 and 1.7.2), complete two-fil
 package, real WordPress activation and CSS/header observation, separate preflight,
 explicit approval, verified encrypted full-manifest backup, Linux atomic directory
 exchange, independent verification and forced full-package rollback retaining a
-newer post. The fixed package adapter exists only in this test file and is not
-wired into any product workflow. This is a package update/recovery drill, not a
+newer post. The product PackageDirectoryAdapter and VerifiedPackageBackups are exercised
+through CommonAutoFix and the package approval UI function. Execution remains
+limited to authorized .test contexts; production activation is disabled. This is a package update/recovery drill, not a
 claim that Hello Dolly 1.6 has a vulnerability or that WP-008's vulnerability
 remediation is complete.
 

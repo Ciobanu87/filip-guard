@@ -238,4 +238,6 @@ jobs:
           python-version: '3.11'
       - run: python -m pip install -r requirements.txt
       - name: Verify actual 512 MiB encrypt and independent recovery under memory limit
-        run: python tests/package_integration/large_run.py
+        run: |
+          python tests/package_integration/large_run.py
+          python tests/package_integration/large_external.py

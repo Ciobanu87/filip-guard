@@ -1,6 +1,6 @@
 """Streaming package backups over the existing scoped ciphertext object store.
 
-One-MiB ciphertext objects reuse existing bounded worker transport. No provider
+Eight-MiB ciphertext objects reuse existing bounded worker transport. No provider
 is configured here, no new account/bucket is created, and no retry is automatic.
 """
 import io
@@ -19,6 +19,8 @@ from package_stream_backup import CHUNK, MAX_BYTES, encrypt_package, restore_pac
 from verified_external_backups import VerifiedExternalBackups
 
 
+PART_BYTES = 8 * CHUNK
+
 def object_id():
     return 'filip-guard-content-' + uuid.uuid4().hex + '.aesgcm'
 
@@ -32,9 +34,9 @@ class PartWriter:
         size = len(data)
         view = memoryview(data)
         while view:
-            take = min(CHUNK-len(self.buffer), len(view))
+            take = min(PART_BYTES-len(self.buffer), len(view))
             self.buffer.extend(view[:take]); view = view[take:]
-            if len(self.buffer) == CHUNK:self.flush()
+            if len(self.buffer) == PART_BYTES:self.flush()
         return size
     def flush(self):
         if not self.buffer:return
@@ -61,7 +63,7 @@ class PartReader:
             if part is None:break
             if time.monotonic() >= self.deadline:raise TimeoutError('Package recovery deadline')
             raw = self.store.get(part['id'])
-            if (type(raw) is not bytes or len(raw) != part['size'] or len(raw)>CHUNK
+            if (type(raw) is not bytes or len(raw) != part['size'] or len(raw)>PART_BYTES
                     or sha256(raw).hexdigest()!=part['sha256']):
                 raise ValueError('Package part integrity failed')
             self.buffer = io.BytesIO(raw)
