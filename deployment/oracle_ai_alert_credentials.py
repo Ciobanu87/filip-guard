@@ -256,6 +256,7 @@ def dispatch(data):
 def interactive_entry(data,prompt):
     """Hidden owner entry; each accepted slot survives a disconnected TTY encrypted."""
     import fcntl
+    sys.path.insert(0,str(BASE))
     from operations_alerting import endpoint,model_check_config
     # Resume or finish an already saved full entry without asking again.
     result=dispatch({**data,'action':'resume-encrypted-ai-checks'})
