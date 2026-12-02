@@ -1,6 +1,6 @@
 {
   "schema": "filip-guard-final-exam-gated-plan-v1",
-  "prepared_on": "2026-12-01",
+  "prepared_on": "2026-12-02",
   "ready_to_execute": false,
   "production_authorized": false,
   "budget_lei": 0,
@@ -26,21 +26,81 @@
     "operator_alerts_failover_recovery_both_unavailable"
   ],
   "blocked_by": [
-    "independent_audit_remaining_runtime_items_3_8_12_15",
-    "full_application_100_customer_capacity_not_observer_only",
-    "private_healthchecks_url_entry_and_delivery",
-    "real_ai_inference_not_authorized",
-    "44_catalogue_scenarios_not_executed",
-    "separate_owner_final_launch_approval"
+    "remaining-catalogue-capability-gates-see-report",
+    "private-healthchecks-model-urls-missing-and-new-channel-delivery-unconfirmed",
+    "real-ai-inference-not-authorized",
+    "separate-owner-final-launch-approval"
   ],
   "historical_qualifications_and_results_preserved": true,
   "do_not_repeat_completed_cases": true,
   "no_new_product_modules": true,
   "latest_development_evidence": {
-    "source_commit": "674cf7bcd3babfd7708b6378571003fe93cc560a",
-    "workflow_run": 46829681793,
-    "catalogue_repair_verified": 56,
-    "catalogue_not_executed": 44,
+    "source_commit": "ddc95f0336e348888919a916340eb184bc444fd4",
+    "workflow_run": 46876941245,
+    "catalogue_repair_verified": 68,
+    "catalogue_not_executed": 32,
     "final_exam_completed": false
-  }
+  },
+  "application_capacity_evidence": {
+    "report": "reports/oracle-application-capacity-20261202.json",
+    "native_oracle_synthetic_customers": 100,
+    "repair_restore_pairs": 185,
+    "peak_admitted_repairs": 1,
+    "watchdog_checks": 12,
+    "production_sla_claimed": false,
+    "cross_host_claimed": false,
+    "real_wordpress_requests": 0,
+    "storage_api": "simulated"
+  },
+  "unknown_defect_exam_protocol": {
+    "status": "prepared-not-executed-no-inference-authority",
+    "minimum_distinct_defects": 3,
+    "defect_author": "independent-evaluator-after-investigator-source-freeze",
+    "fresh_instances_required": true,
+    "exclude_existing_catalogue_and_comparison_lineages": true,
+    "investigator_receives": [
+      "public-symptom",
+      "admitted-source-and-runtime-fingerprint",
+      "bounded-read-only-diagnostics"
+    ],
+    "investigator_must_not_receive": [
+      "reference-fix",
+      "candidate-source",
+      "hidden-acceptance-assertions",
+      "defect-injection-recipe"
+    ],
+    "forbid_captured_candidate_replay_as_unknown_success": true,
+    "repair_authority": "existing-explicit-per-plan-disposable-approval-only",
+    "minimum_evidence_per_case": [
+      "before-source-sha256",
+      "failed-public-reproduction",
+      "independent-runtime-fingerprint",
+      "fresh-investigation-request-response-receipts",
+      "reviewed-plan-target-and-source-sha256",
+      "explicit-disposable-owner-approval",
+      "encrypted-backup-readback-receipt",
+      "conditional-apply-result",
+      "hidden-functional-and-side-effect-acceptance",
+      "new-order-payment-reservation-preservation-after-backup",
+      "forced-conditional-source-rollback",
+      "crash-recovery-without-replay",
+      "after-source-sha256"
+    ],
+    "failure_policy": "uncertain-write-or-model-consumption-held-no-retry-no-reservation-reset",
+    "stop_conditions": [
+      "budget-or-free-plan-not-guaranteed",
+      "authorization-revoked",
+      "tenant-boundary-failure",
+      "rollback-or-backup-proof-missing",
+      "unapproved-external-network-or-ai-call"
+    ],
+    "not_execution_authority": true
+  },
+  "capacity_limits_still_unproven": [
+    "real-remote-WordPress-and-commerce-provider-latency",
+    "real-B2-throughput-durability-and-retention",
+    "100-concurrent-Streamlit-browser-sessions",
+    "real-free-AI-quota-SLA",
+    "cross-host-registry-coordination"
+  ]
 }

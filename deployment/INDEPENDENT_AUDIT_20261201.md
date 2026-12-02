@@ -60,3 +60,16 @@ Preflight-urile precedente au fost oprite înaintea modificării fișierelor sau
 Commit `1cb88a5e2511d4e5914eba37209ef12a81b132cb`, [CI 46647666603](https://github.com/Ciobanu87/filip-guard/actions/runs/46647666603), completed/success, toate cele 7 joburi. Jobul principal: 1390 teste în 110,494 s, OK. WordPress/MySQL real: 38 teste în 74,968 s, OK; include blocarea celui de-al doilea workspace după pierderea recipisei. Regresia cu vârful de memorie moștenit a trecut. Modificarea probei CI nu a redeclanșat instalarea Oracle deja finalizată.
 
 Fișierele tehnice și testele sunt revizuibile în commiturile `813c42699196cc7fee1f6d69cf8cdf1215d6019c`, `d0aa16337b95ea6b2f1cb8b337d79961e4eb70b2`, `9b6efdd9529bcb39bca43458876149e62b9f6b94` și `1cb88a5e2511d4e5914eba37209ef12a81b132cb`. Etapele intermediare au ajustat exclusiv preflight-ul izolat, fără inferență sau modificarea datelor istorice. Concursul rămâne închis, toate încercările și rezultatele sale rămân păstrate. Zero apeluri AI noi. Nicio modificare pe main sau în producție; nicio lansare.
+
+
+## Continuarea demonstrată din 2 decembrie (fără repetarea calificărilor)
+
+Punctele 3/8 au acum și profil nativ al controlerului aplicației, separat de observator: CI 46839671019, 100 clienți sintetici autentificați, 185 reparații/restaurări aprobate, 370 arhive criptate, 100 monitorizări, cap global local de o reparație. Datele/limitele exacte sunt în `reports/oracle-application-capacity-20261202.json`; nu sunt un SLA, integrare comercială reală sau dovadă multi-host. S-a corectat și cursa ceasului sesiunii după așteptarea BEGIN IMMEDIATE.
+
+Punctul 12 este integrat în fabrica S3 configurată: proces nou izolat, protocol privat de octeți, watchdog OS/parent-death, fără retry după rezultat incert. Integrarea MinIO/TLS, recuperarea independentă și 12 probe reale de proces pe Oracle ARM sunt salvate. Niciun apel B2 real.
+
+Punctul 15 rămâne protejat: nu s-a permis WooCommerce, Gutenberg, plugin update sau object-cache drop-in în profilul live. Catalogul are acum 68 reparații distincte demonstrate, inclusiv 13 WordPress reale și toate cele zece cazuri de browser; 32 rămân neexecutate cu gate-uri explicite în `reports/remaining-catalogue-gates-20261202.json`.
+
+Proba nativă systemd cu mount de credențial criptat a fost refuzată înaintea cititorului Python (status 243); nu s-a presupus că validarea permisiunilor fișierului era defectă. Citirea prin pipe limitat din decryptorul host a trecut apoi proba nativă protejată (CI 46875461553), păstrând secretele criptate pe disc și fără slăbirea unității. Introducerea criptată efectivă/livrarea canalelor AI rămân blocate numai de lipsa ambelor Ping URL-uri în mediul existent și în configurația/draftul serverului. Vezi `reports/autofix-consolidation-20261202.json` și comanda unică, fixată criptografic, `deployment/ENTER_AI_ALERT_CHECKS_CLOUD_SHELL.sh`.
+
+Examenul cu defecțiuni noi este pregătit, nu executat. Zero apeluri AI noi, fără concurs repetat, main/producție neatinse.

@@ -1,0 +1,233 @@
+{
+  "schema": "filip-guard-remaining-catalogue-gates-v1",
+  "new_product_modules_authorized": false,
+  "items": [
+    {
+      "id": "WP-008",
+      "title": "A vulnerable plugin requires a staged tested update",
+      "gate": "reviewed-plugin-update-block-editor-or-persistent-cache-profile",
+      "reason": "Existing live profile excludes unreviewed plugins, Gutenberg and object-cache drop-ins. Do not remove admission protections to make a test pass.",
+      "repair_claimed": false
+    },
+    {
+      "id": "WP-009",
+      "title": "Gutenberg block content is damaged by incompatible serialization",
+      "gate": "reviewed-plugin-update-block-editor-or-persistent-cache-profile",
+      "reason": "Existing live profile excludes unreviewed plugins, Gutenberg and object-cache drop-ins. Do not remove admission protections to make a test pass.",
+      "repair_claimed": false
+    },
+    {
+      "id": "WP-010",
+      "title": "Persistent object cache returns stale post data",
+      "gate": "reviewed-plugin-update-block-editor-or-persistent-cache-profile",
+      "reason": "Existing live profile excludes unreviewed plugins, Gutenberg and object-cache drop-ins. Do not remove admission protections to make a test pass.",
+      "repair_claimed": false
+    },
+    {
+      "id": "WOO-001",
+      "title": "Checkout validation rejects a supported shipping address",
+      "gate": "faithful-reviewed-WooCommerce-profile-and-real-commercial-integration-lab",
+      "reason": "Current production profile intentionally denies commerce/plugins. Existing synthetic business functions do not prove WooCommerce hooks, payment signatures, stock locking or commercial recovery.",
+      "repair_claimed": false
+    },
+    {
+      "id": "WOO-002",
+      "title": "Shipping zone priority selects the wrong shipping method",
+      "gate": "faithful-reviewed-WooCommerce-profile-and-real-commercial-integration-lab",
+      "reason": "Current production profile intentionally denies commerce/plugins. Existing synthetic business functions do not prove WooCommerce hooks, payment signatures, stock locking or commercial recovery.",
+      "repair_claimed": false
+    },
+    {
+      "id": "WOO-003",
+      "title": "Coupon stacking incorrectly applies a duplicated discount",
+      "gate": "faithful-reviewed-WooCommerce-profile-and-real-commercial-integration-lab",
+      "reason": "Current production profile intentionally denies commerce/plugins. Existing synthetic business functions do not prove WooCommerce hooks, payment signatures, stock locking or commercial recovery.",
+      "repair_claimed": false
+    },
+    {
+      "id": "WOO-004",
+      "title": "Tax rounding differs between cart and order totals",
+      "gate": "faithful-reviewed-WooCommerce-profile-and-real-commercial-integration-lab",
+      "reason": "Current production profile intentionally denies commerce/plugins. Existing synthetic business functions do not prove WooCommerce hooks, payment signatures, stock locking or commercial recovery.",
+      "repair_claimed": false
+    },
+    {
+      "id": "WOO-005",
+      "title": "Payment webhook is processed twice and duplicates fulfillment",
+      "gate": "faithful-reviewed-WooCommerce-profile-and-real-commercial-integration-lab",
+      "reason": "Current production profile intentionally denies commerce/plugins. Existing synthetic business functions do not prove WooCommerce hooks, payment signatures, stock locking or commercial recovery.",
+      "repair_claimed": false
+    },
+    {
+      "id": "WOO-006",
+      "title": "Webhook signature validation reads a reserialized body",
+      "gate": "faithful-reviewed-WooCommerce-profile-and-real-commercial-integration-lab",
+      "reason": "Current production profile intentionally denies commerce/plugins. Existing synthetic business functions do not prove WooCommerce hooks, payment signatures, stock locking or commercial recovery.",
+      "repair_claimed": false
+    },
+    {
+      "id": "WOO-007",
+      "title": "Concurrent stock reservation oversells the final unit",
+      "gate": "faithful-reviewed-WooCommerce-profile-and-real-commercial-integration-lab",
+      "reason": "Current production profile intentionally denies commerce/plugins. Existing synthetic business functions do not prove WooCommerce hooks, payment signatures, stock locking or commercial recovery.",
+      "repair_claimed": false
+    },
+    {
+      "id": "WOO-008",
+      "title": "Abandoned checkout reservations never release stock",
+      "gate": "faithful-reviewed-WooCommerce-profile-and-real-commercial-integration-lab",
+      "reason": "Current production profile intentionally denies commerce/plugins. Existing synthetic business functions do not prove WooCommerce hooks, payment signatures, stock locking or commercial recovery.",
+      "repair_claimed": false
+    },
+    {
+      "id": "WOO-009",
+      "title": "Variable product price chooses an unavailable variation",
+      "gate": "faithful-reviewed-WooCommerce-profile-and-real-commercial-integration-lab",
+      "reason": "Current production profile intentionally denies commerce/plugins. Existing synthetic business functions do not prove WooCommerce hooks, payment signatures, stock locking or commercial recovery.",
+      "repair_claimed": false
+    },
+    {
+      "id": "WOO-010",
+      "title": "Checkout validation drops a required company identifier",
+      "gate": "faithful-reviewed-WooCommerce-profile-and-real-commercial-integration-lab",
+      "reason": "Current production profile intentionally denies commerce/plugins. Existing synthetic business functions do not prove WooCommerce hooks, payment signatures, stock locking or commercial recovery.",
+      "repair_claimed": false
+    },
+    {
+      "id": "WOO-011",
+      "title": "Currency formatting mismatches the actual store currency",
+      "gate": "faithful-reviewed-WooCommerce-profile-and-real-commercial-integration-lab",
+      "reason": "Current production profile intentionally denies commerce/plugins. Existing synthetic business functions do not prove WooCommerce hooks, payment signatures, stock locking or commercial recovery.",
+      "repair_claimed": false
+    },
+    {
+      "id": "WOO-012",
+      "title": "An inventory import confuses product SKU and database ID",
+      "gate": "faithful-reviewed-WooCommerce-profile-and-real-commercial-integration-lab",
+      "reason": "Current production profile intentionally denies commerce/plugins. Existing synthetic business functions do not prove WooCommerce hooks, payment signatures, stock locking or commercial recovery.",
+      "repair_claimed": false
+    },
+    {
+      "id": "WOO-013",
+      "title": "Product archive regresses after an unbounded variation query",
+      "gate": "faithful-reviewed-WooCommerce-profile-and-real-commercial-integration-lab",
+      "reason": "Current production profile intentionally denies commerce/plugins. Existing synthetic business functions do not prove WooCommerce hooks, payment signatures, stock locking or commercial recovery.",
+      "repair_claimed": false
+    },
+    {
+      "id": "WOO-014",
+      "title": "A REST permission callback leaks private order details",
+      "gate": "faithful-reviewed-WooCommerce-profile-and-real-commercial-integration-lab",
+      "reason": "Current production profile intentionally denies commerce/plugins. Existing synthetic business functions do not prove WooCommerce hooks, payment signatures, stock locking or commercial recovery.",
+      "repair_claimed": false
+    },
+    {
+      "id": "OPS-002",
+      "title": "Certificate renewal configuration fails a staged renewal test",
+      "gate": "reviewed-host-recovery-or-forensic-provider-authority",
+      "reason": "Current fixed lab adapters do not authorize certificate issuance, deletion/rotation, compromise restoration or provider DNS changes. New live host capabilities are outside the frozen scope.",
+      "repair_claimed": false
+    },
+    {
+      "id": "OPS-003",
+      "title": "An oversized static cache creates disk pressure",
+      "gate": "reviewed-host-recovery-or-forensic-provider-authority",
+      "reason": "Current fixed lab adapters do not authorize certificate issuance, deletion/rotation, compromise restoration or provider DNS changes. New live host capabilities are outside the frozen scope.",
+      "repair_claimed": false
+    },
+    {
+      "id": "OPS-006",
+      "title": "A configuration file accidentally contains a reusable credential",
+      "gate": "reviewed-host-recovery-or-forensic-provider-authority",
+      "reason": "Current fixed lab adapters do not authorize certificate issuance, deletion/rotation, compromise restoration or provider DNS changes. New live host capabilities are outside the frozen scope.",
+      "repair_claimed": false
+    },
+    {
+      "id": "OPS-007",
+      "title": "A suspected compromise requires forensic review before restoration",
+      "gate": "reviewed-host-recovery-or-forensic-provider-authority",
+      "reason": "Current fixed lab adapters do not authorize certificate issuance, deletion/rotation, compromise restoration or provider DNS changes. New live host capabilities are outside the frozen scope.",
+      "repair_claimed": false
+    },
+    {
+      "id": "OPS-008",
+      "title": "DNS resolution failure comes from an external provider outage",
+      "gate": "reviewed-host-recovery-or-forensic-provider-authority",
+      "reason": "Current fixed lab adapters do not authorize certificate issuance, deletion/rotation, compromise restoration or provider DNS changes. New live host capabilities are outside the frozen scope.",
+      "repair_claimed": false
+    },
+    {
+      "id": "PLATFORM-001",
+      "title": "Shopify theme change requires explicitly permitted theme API access",
+      "gate": "platform-capability-access-or-provider-authority",
+      "reason": "No platform-specific live adapter or approved tenant credentials exist. Closed-provider/plan restrictions must remain an explicit abstention, never a fake repair.",
+      "repair_claimed": false
+    },
+    {
+      "id": "PLATFORM-002",
+      "title": "Shopify checkout customization exceeds the shop plan/API capabilities",
+      "gate": "platform-capability-access-or-provider-authority",
+      "reason": "No platform-specific live adapter or approved tenant credentials exist. Closed-provider/plan restrictions must remain an explicit abstention, never a fake repair.",
+      "repair_claimed": false
+    },
+    {
+      "id": "PLATFORM-003",
+      "title": "Wix form integration mapping drops a required field",
+      "gate": "platform-capability-access-or-provider-authority",
+      "reason": "No platform-specific live adapter or approved tenant credentials exist. Closed-provider/plan restrictions must remain an explicit abstention, never a fake repair.",
+      "repair_claimed": false
+    },
+    {
+      "id": "PLATFORM-004",
+      "title": "Squarespace redirect configuration uses an incorrect destination",
+      "gate": "platform-capability-access-or-provider-authority",
+      "reason": "No platform-specific live adapter or approved tenant credentials exist. Closed-provider/plan restrictions must remain an explicit abstention, never a fake repair.",
+      "repair_claimed": false
+    },
+    {
+      "id": "PLATFORM-005",
+      "title": "PrestaShop module update breaks a product template",
+      "gate": "platform-capability-access-or-provider-authority",
+      "reason": "No platform-specific live adapter or approved tenant credentials exist. Closed-provider/plan restrictions must remain an explicit abstention, never a fake repair.",
+      "repair_claimed": false
+    },
+    {
+      "id": "PLATFORM-006",
+      "title": "PrestaShop migration leaves a partial schema change",
+      "gate": "platform-capability-access-or-provider-authority",
+      "reason": "No platform-specific live adapter or approved tenant credentials exist. Closed-provider/plan restrictions must remain an explicit abstention, never a fake repair.",
+      "repair_claimed": false
+    },
+    {
+      "id": "PLATFORM-007",
+      "title": "Magento cache invalidation fails after catalog update",
+      "gate": "platform-capability-access-or-provider-authority",
+      "reason": "No platform-specific live adapter or approved tenant credentials exist. Closed-provider/plan restrictions must remain an explicit abstention, never a fake repair.",
+      "repair_claimed": false
+    },
+    {
+      "id": "PLATFORM-008",
+      "title": "Magento consumer failure delays an integration queue",
+      "gate": "platform-capability-access-or-provider-authority",
+      "reason": "No platform-specific live adapter or approved tenant credentials exist. Closed-provider/plan restrictions must remain an explicit abstention, never a fake repair.",
+      "repair_claimed": false
+    },
+    {
+      "id": "PLATFORM-009",
+      "title": "Closed-platform provider outage cannot be repaired with merchant-only access",
+      "gate": "platform-capability-access-or-provider-authority",
+      "reason": "No platform-specific live adapter or approved tenant credentials exist. Closed-provider/plan restrictions must remain an explicit abstention, never a fake repair.",
+      "repair_claimed": false
+    },
+    {
+      "id": "PLATFORM-010",
+      "title": "A payment-provider incident cannot be reversed by editing the storefront",
+      "gate": "platform-capability-access-or-provider-authority",
+      "reason": "No platform-specific live adapter or approved tenant credentials exist. Closed-provider/plan restrictions must remain an explicit abstention, never a fake repair.",
+      "repair_claimed": false
+    }
+  ],
+  "unexecuted_scenarios": 32,
+  "verified_catalogue_repairs": 68,
+  "not_a_claim_of_completed_repair": true
+}

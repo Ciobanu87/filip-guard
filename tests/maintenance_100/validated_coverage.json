@@ -2,8 +2,8 @@
   "schema": 1,
   "measured_on": "2026-12-02",
   "catalogue_scenarios": 100,
-  "repair_verified": 56,
-  "not_executed": 44,
+  "repair_verified": 68,
+  "not_executed": 32,
   "fresh_autonomous_inference_verified": true,
   "external_model_calls": 0,
   "production_active": false,
@@ -172,6 +172,87 @@
         "WP-015"
       ],
       "scope": "Maintainer-authored disposable WordPress plugin-source repairs: rewrite-rule filter, cached contact-form nonce, SMTP port configuration. Separate same-version installation, explicit approval, encrypted source backup/readback, conditional source application/rollback and no replay. SMTP is a loopback synthetic protocol receiver, never external mail; no production profile expansion or autonomous inference."
+    },
+    {
+      "commit": "eca70bfef7867f60a697c0761c4a696be7ce26cf",
+      "workflow_run": 46833121924,
+      "verified_case_ids": [
+        "DB-001",
+        "DB-005"
+      ],
+      "verified_repairs": 2,
+      "scope": "Actual on-disk SQLite fixed unique/lookup index repairs; exact four-table profile, no generated SQL, no production adapter. Independent duplicate rejection/EXPLAIN, forced index-only rollback, new receipts/payment retained and actual mid-transaction process death/hot-journal recovery.",
+      "test_file": "test_sqlite_index_repair.py"
+    },
+    {
+      "commit": "a24b48577e16faeb87634c1f19e85fa3c1669f55",
+      "workflow_run": 46837129170,
+      "job_id": 143308246016,
+      "verified_case_ids": [
+        "DB-003",
+        "DB-004",
+        "DB-007",
+        "DB-008"
+      ],
+      "verified_repairs": 4,
+      "forced_recovery": [
+        "DB-003",
+        "DB-004",
+        "DB-007",
+        "DB-008"
+      ],
+      "scope": "Maintainer-authored namespace-isolated Python/SQLite function source repairs: migration default, binary exact update, version CAS and granular setting rollback. Internal disposable in-memory SQL only, no live database schema/data migration authority.",
+      "report": "reports/sqlite-source-rollback-20261202.json"
+    },
+    {
+      "commit": "a24b48577e16faeb87634c1f19e85fa3c1669f55",
+      "workflow_run": 46837129170,
+      "job_id": 143308245598,
+      "verified_case_ids": [
+        "WP-004"
+      ],
+      "verified_repairs": 1,
+      "forced_recovery": "WP-004",
+      "scope": "Actual WordPress/MySQL fixed upstream Host/home-host canonical redirect loop, repaired with reviewed JSON home_prefix. Not TLS/scheme repair or production profile expansion."
+    },
+    {
+      "commit": "e6c7d6ef7f2b875b1567d5e76d8686bc8558d5e5",
+      "workflow_run": 46841568394,
+      "job_id": 143323237328,
+      "verified_case_ids": [
+        "WP-005",
+        "WP-006",
+        "WP-011"
+      ],
+      "verified_repairs": 3,
+      "forced_recovery": [
+        "WP-005",
+        "WP-006",
+        "WP-011"
+      ],
+      "scope": "Actual WordPress/MySQL autoload flag, overdue core scheduled publication callback and missing fixed plugin table. Separate same-core installation, explicit disposable approval, encrypted source backup/readback and source-only rollback. Preserve newer option payload, legitimately published post, populated new table and newer orders/payments. Publication oracle dispatches due core event directly, not OS/HTTP cron spawn. No arbitrary migrations or live plugin support."
+    },
+    {
+      "commit": "cee9e7e94e905b3720c2016b0f448ca02f1c2644",
+      "workflow_run": 46874780578,
+      "job_id": 143437985690,
+      "verified_case_ids": [
+        "OPS-004"
+      ],
+      "verified_repairs": 1,
+      "forced_recovery": "OPS-004",
+      "scope": "Actual loopback-only trusted Python proxy fixture: deny exposed backup route/listing/encoded variants via existing reviewed JSON adapter. Encrypted synthetic backup bytes and newer reservation/payment retained through config-only forced rollback. Rollback deliberately restores unsafe baseline only in private synthetic lab; not live nginx/Apache/security restoration."
+    },
+    {
+      "commit": "ddc95f0336e348888919a916340eb184bc444fd4",
+      "workflow_run": 46876941245,
+      "job_id": 143445487287,
+      "verified_case_ids": [
+        "WEB-010"
+      ],
+      "verified_repairs": 1,
+      "forced_recovery": "WEB-010",
+      "scope": "Actual Chromium service-worker lifecycle in network-disabled, read-only, nonroot/capability-free container: stale cached bundle replaced, separate browser-context preflight, explicit disposable approval/encrypted source backup/readback and actual conditional source rollback. Existing same-origin cart, IndexedDB order/newer reservation and unrelated receipt cache retained. The trusted fixed worker alone allows workers; original arbitrary-document browser policy stays blocked. No live SW/customer profile or unknown autonomous repair claim."
     }
   ],
   "limitations": [
@@ -179,7 +260,7 @@
     "Synthetic Node transaction/upstream fixtures do not prove real pool/provider integration.",
     "Permission repair is additional evidence, not another catalogue scenario.",
     "Resource backups do not establish complete customer-database recovery.",
-    "44 catalogue scenarios remain unexecuted."
+    "32 catalogue scenarios remain unexecuted; precise capability gates are retained in reports/remaining-catalogue-gates-20261202.json."
   ],
   "real_local_inference_completed": true,
   "autonomous_repairs_verified": 0,

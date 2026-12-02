@@ -1,0 +1,89 @@
+{
+  "schema": "filip-guard-autofix-consolidation-20261202-v1",
+  "branch": "filip-guard-development",
+  "overall_project_complete": false,
+  "budget_lei": 0,
+  "new_real_ai_calls": 0,
+  "main_modified": false,
+  "production_activated": false,
+  "new_product_modules": false,
+  "catalogue": {
+    "verified": 68,
+    "unexecuted": 32,
+    "added_since_56_case_checkpoint": 12,
+    "evidence_file": "tests/maintenance_100/validated_coverage.json",
+    "remaining_gates_file": "reports/remaining-catalogue-gates-20261202.json",
+    "authored_fixtures_are_unknown_ai_exam": false
+  },
+  "capacity": {
+    "workflow_run": 46839671019,
+    "job_id": 143316897239,
+    "report": "reports/oracle-application-capacity-20261202.json",
+    "synthetic_customers": 100,
+    "repair_restore_pairs": 185,
+    "peak_rss_kib": 71968,
+    "application_seconds": 131.1606,
+    "peak_admitted_repairs": 1,
+    "scope": "existing-Oracle-native-single-local-registry-application-controller-profile-not-production-SLA"
+  },
+  "backup_watchdog": {
+    "source_commit": "53a13caea5352056fb751367bc599d87eca2a0c1",
+    "tls_infrastructure_workflow": 46832187770,
+    "native_arm_tests": 12,
+    "configured_worker_integration": true,
+    "real_b2_calls": 0,
+    "uncertain_transfers_automatically_retried": false
+  },
+  "healthchecks": {
+    "existing_host_incident_monitoring_preserved": true,
+    "new_model_channels_installed": false,
+    "new_email_delivery_confirmed": false,
+    "native_encrypted_pipe_proof": {
+      "workflow_run": 46875461553,
+      "job_id": 143440336952,
+      "source_commit": "ca5760d54d097dc85df943ec66dece5008110f95",
+      "status": "encrypted-ai-entry-preflight-passed",
+      "persistent_plaintext_created": false,
+      "service_unit_restrictions_weakened": false
+    },
+    "native_mount_failure": {
+      "status": 243,
+      "meaning": "systemd-credential-setup-before-Python",
+      "underlying_OS_reason": "not-proven",
+      "not_a_private_json_file_layout_diagnosis": true
+    },
+    "missing_private_input": {
+      "action_secret_attempt": 46875799683,
+      "server_saved_entry_attempt": 46876151463,
+      "missing_fields": [
+        "primary_url",
+        "availability_url"
+      ],
+      "secret_values_exported": false
+    },
+    "owner_entry": "deployment/ENTER_AI_ALERT_CHECKS_CLOUD_SHELL.sh",
+    "owner_entry_public_source_commit": "82c06902ac8fce19992068b1239ad5eab9d48505",
+    "owner_entry_validated_offline": true
+  },
+  "final_exam": {
+    "plan": "deployment/FILIP_GUARD_FINAL_EXAM_PLAN.json",
+    "fresh_inference_authorized": false,
+    "unknown_defect_exam_executed": false,
+    "preprogrammed_solutions_accepted": false,
+    "model_primary": "openai/gpt-oss-120b",
+    "model_reserve_only": "openai/gpt-oss-20b"
+  },
+  "latest_source_commit": "ddc95f0336e348888919a916340eb184bc444fd4",
+  "latest_ci_workflow": 46876941245,
+  "latest_ci_complete": true,
+  "latest_ci_conclusion": "success",
+  "latest_ci_jobs_success": 7,
+  "latest_ci_tests": {
+    "general": 1465,
+    "real_wordpress_mysql": 55,
+    "isolated_execution": 34,
+    "catalogue_function_repairs": 40,
+    "browser_repairs": 10,
+    "native_arm_watchdog": 12
+  }
+}
