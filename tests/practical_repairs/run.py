@@ -139,19 +139,30 @@ class PracticalRepairs(WooRepairTests):
             def capture(*args,**kwargs):
                 token=approve(*args,**kwargs);tokens.append(token);return token
             engine.approve=capture
-            class UI:
-                def expander(self,*args,**kwargs):return self
-                def __enter__(self):return self
-                def __exit__(self,*args):pass
-                def caption(self,*args):pass
-                def write(self,*args):pass
-                def json(self,*args):pass
-                def checkbox(self,*args,**kwargs):return True
-                def button(self,label,**kwargs):return label=='Apply approved plugin update'
+            from streamlit.testing.v1 import AppTest
+            from types import ModuleType
             context={'engine':engine,'identity':identity,'target':adapter.target,'candidate':candidate,
-                     'evidence':{'separate_wordpress_preflight':True},'plan':plan['plan_id'],
+                     'evidence':{'separate_wordpress_preflight':True},
                      'summary':'Hello Dolly 1.6 to 1.7.2, complete verified package'}
-            result=render_wordpress_package_ui(UI(),context=context);token=tokens[0]
+            module_name='fg_package_context_'+uuid.uuid4().hex
+            module=ModuleType(module_name);module.context=context;sys.modules[module_name]=module
+            try:
+                code=('import streamlit as st\nfrom '+module_name+' import context\n'
+                      'from wordpress_package_ui import render_wordpress_package_ui\n'
+                      'render_wordpress_package_ui(st,context=context)\n')
+                app=AppTest.from_string(code,default_timeout=90).run()
+                self.assertEqual(list(app.exception),[])
+                next(button for button in app.button if button.label=='Review plugin update').click().run()
+                self.assertEqual(list(app.exception),[])
+                self.assertTrue(next(button for button in app.button if button.label=='Apply approved plugin update').disabled)
+                self.assertEqual(adapter.read(adapter.target),original)
+                next(box for box in app.checkbox if box.label=='I approve this exact plugin package update').check().run()
+                next(button for button in app.button if button.label=='Apply approved plugin update').click().run()
+                self.assertEqual(list(app.exception),[])
+                result=context['result'];token=tokens[0];plan['plan_id']=context['plan']
+                app.run();self.assertEqual(list(app.exception),[])
+                self.assertEqual(len(tokens),1,'A UI rerender must not approve or apply again')
+            finally:sys.modules.pop(module_name,None)
         else:
             token = engine.approve(plan['plan_id'],confirmed=True,**identity)
             result = engine.apply(plan['plan_id'],token,**identity)
