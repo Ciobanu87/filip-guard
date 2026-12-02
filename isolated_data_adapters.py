@@ -100,7 +100,8 @@ class IsolatedSQLiteSettingsAdapter:
         rows=db.execute('SELECT name,value FROM site_settings ORDER BY name').fetchall()
         content=canonical({key:strict_json(value) for key,value in rows});settings(content)
         version=db.execute('SELECT version FROM lab_revision WHERE id=1').fetchone()
-        if version is None:raise PermissionError('Versioned settings required')
+        if version is None or type(version[0]) is not int or version[0] < 1:
+            raise PermissionError('Positive integer settings revision required')
         revision=sha256((str(version[0])+':'+content).encode()).hexdigest()
         return Snapshot(self.origin,'sqlite-settings','site_settings',content,revision)
 

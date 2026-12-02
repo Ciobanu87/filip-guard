@@ -41,3 +41,10 @@ OPS-008, PLATFORM-009 și PLATFORM-010 necesită dovezi/reconciliere/recuperare 
 ## Continuitate
 
 Testele noi consolidează lucrările aprobate privind rezultatul incert, izolarea recuperării și prevenirea intervențiilor duplicate. Corectura backup EOF din 252ec64 are deja CI 7/7 și nu a fost retestată local. Examenul AI rămâne neexecutat. Codul de produs este neschimbat; CI pentru testele noi se permite fără skip ci. Main, producția, Oracle și apelurile AI/B2/SMTP rămân neatinse; buget 0 lei.
+
+
+## Priorități WP-008 / WOO-005 și integritatea recuperării
+
+Cinci teste noi au trecut: pachete trunchiate/hash greșit respinse înainte de activare/extragere, 16 inserări concurente pentru aceeași recipisă locală (exact una acceptată), revizii invalide refuzate înainte de citire/CAS și revizie validă păstrată la redeschidere. S-a corectat punctual adaptorul SQLite settings: versiunile 0, negative, text și fracționare nu mai pot produce snapshot de încredere. Testul nou eșua anterior în patru subcazuri. Cinci regresii ale adaptorului modificat au trecut, inclusiv rollback cu păstrarea tranzacțiilor noi; această reluare punctuală este justificată de schimbarea codului.
+
+WP-008 folosește exclusiv poarta de integritate a installerului fixture WooCommerce existent și arhive invalide sintetice. Nu demonstrează actualizarea unui plugin vulnerabil. WOO-005 probează SQLite local, fără webhook WooCommerce sau fulfillment extern. Recuperarea privește setări SQLite, nu migrare PrestaShop. Nu există validare Magento nouă; proba anterioară de coadă simulată este păstrată fără repetare. Toate cele 15 cazuri rămân deschise, total 85/100. Dovezi și limite: reports/priority-local-validation-20261202.json. Fără costuri sau operațiuni Oracle/producție/AI/B2/SMTP.

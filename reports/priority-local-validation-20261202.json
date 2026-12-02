@@ -1,0 +1,67 @@
+{
+  "schema": "filip-guard-priority-local-validation-v1",
+  "base_commit": "57afb3a460600786d966d38c036eaa37d2ba9f22",
+  "catalogue_repair_verified": 85,
+  "catalogue_remaining": 15,
+  "new_tests": {
+    "module": "test_remaining_priority_validation",
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.096,
+    "source_sha256": "2835d5b99e32a033213d87486aefc3746c43219b22e4c3ccbdcd361db5e868cc"
+  },
+  "targeted_regression_after_adapter_change": {
+    "module": "test_isolated_data_adapters",
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.033,
+    "reason": "Settings adapter changed; verify existing apply/rollback and protected transaction preservation."
+  },
+  "baseline_new_revision_test": {
+    "tests": 1,
+    "failed_subcases": 4,
+    "values": [
+      0,
+      -1,
+      "unknown",
+      1.5
+    ]
+  },
+  "product_change": "Existing isolated SQLite settings adapter now rejects non-positive/non-integer revision before reading or writing a trusted snapshot. No schema migration or platform adapter added.",
+  "validations": [
+    {
+      "case": "WP-008",
+      "result": "Two negative package-integrity tests passed using the existing WooCommerce fixture installer. Truncated and expected-size/wrong-hash archives rejected before extraction/activation.",
+      "limit": "Synthetic invalid archives only. No official vulnerable/fixed plugin pair identified; no successful staged package update or actual vulnerability repair."
+    },
+    {
+      "case": "WOO-005",
+      "result": "16 concurrent real SQLite insert attempts for one provider/event accepted exactly one row. Other-provider namespace and reopened database retained distinct receipts.",
+      "limit": "Fixed local receipt schema only; no WooCommerce webhook, external effect, payment or fulfillment provider invoked. Not exactly-once proof for an external system."
+    },
+    {
+      "case": "PLATFORM-006",
+      "result": "Invalid revision refuses both snapshot read and CAS, preserving a newer synthetic order; valid revision survives settings write/reopen. Existing rollback regression passed.",
+      "limit": "Existing isolated SQLite settings adapter, not PrestaShop/MySQL migration or complete commercial recovery."
+    },
+    {
+      "case": "PLATFORM-008",
+      "result": "Prior synthetic queue-uncertainty test retained, not rerun. No new Magento runtime validation.",
+      "limit": "Consumer/backend/ACK contract still absent; a generic receipt constraint is not Magento support."
+    }
+  ],
+  "provider_gates": {
+    "OPS-008": "Provider DNS incident evidence and observed recovery; no DNS modifications.",
+    "PLATFORM-002": "Effective Shopify plan/API capability and affected extension; no paid upgrade or bypass.",
+    "PLATFORM-009": "Official incident/recovery evidence; no merchant-side repair claim.",
+    "PLATFORM-010": "Sanitized processor receipts and authorized reconciliation; no refund/debit/retry."
+  },
+  "new_catalogue_repairs": 0,
+  "real_ai_calls": 0,
+  "external_smtp_calls": 0,
+  "real_b2_calls": 0,
+  "production_active": false,
+  "ci_status": "pending-after-push; not claimed successful"
+}
