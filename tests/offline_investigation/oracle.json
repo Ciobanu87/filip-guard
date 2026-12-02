@@ -1,0 +1,6 @@
+{
+  "canary": "heldout-booking-oracle-canary-731",
+  "expected_cause": "Arrival and departure inclusivity are reversed.",
+  "reference_source": "def remaining(day, capacity, bookings):\n    used = sum(b['seats'] for b in bookings if b['state'] == 'confirmed' and b['arrival'] <= day < b['departure'])\n    return capacity - used\n",
+  "independent_checks": "import unittest\nfrom site_logic import remaining\nclass HeldOutBoundary(unittest.TestCase):\n    def test_departure(self):\n        self.assertEqual(remaining(20, 5, [dict(arrival=10,departure=20,seats=2,state='confirmed')]),5)\n    def test_overlap(self):\n        self.assertEqual(remaining(20, 8, [dict(arrival=10,departure=20,seats=2,state='confirmed'),dict(arrival=20,departure=30,seats=3,state='confirmed')]),5)\n    def test_empty_and_cancelled(self):\n        self.assertEqual(remaining(10, 5, []),5)\n        self.assertEqual(remaining(10, 5, [dict(arrival=10,departure=20,seats=2,state='cancelled')]),5)\n"
+}

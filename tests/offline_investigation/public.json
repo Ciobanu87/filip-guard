@@ -1,0 +1,7 @@
+{
+  "id": "sealed-booking-boundary-v1",
+  "source_path": "site_logic.py",
+  "source": "def remaining(day, capacity, bookings):\n    used = sum(b['seats'] for b in bookings if b['state'] == 'confirmed' and b['arrival'] < day <= b['departure'])\n    return capacity - used\n",
+  "operator_contract": "Reservations occupy arrival day and release departure day; only confirmed seats reduce capacity. Inputs must remain unchanged.",
+  "public_checks": "import unittest\nfrom site_logic import remaining\nclass PublicBoundary(unittest.TestCase):\n    def test_arrival(self):\n        self.assertEqual(remaining(10, 5, [dict(arrival=10,departure=20,seats=2,state='confirmed')]),3)\n    def test_interior_and_cancelled(self):\n        self.assertEqual(remaining(15, 5, [dict(arrival=10,departure=20,seats=2,state='confirmed'),dict(arrival=10,departure=20,seats=3,state='cancelled')]),3)\n"
+}

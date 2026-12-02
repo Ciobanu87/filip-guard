@@ -1,0 +1,11 @@
+{
+  "schema": "sealed-offline-fixture-v1",
+  "provider_scripted": true,
+  "independent_ai_exam": false,
+  "files": {
+    "public.json": "dec12c63a89ce50ed4a35124c329ed21b76964e84a750b73b453813b456469b0",
+    "oracle.json": "c3a0bbba60c3912bc31c410e1fdfb5e04bc378f91643dba322ce5983972295a7",
+    "transcript.json": "2ab725c7c6f154cac54f57265efa18349d8dafa4db681f51c1acaeb1b538e9e0",
+    "evaluator": "a358c78e94c1d3b64d5b2a6581a4d5523978746008d8dda432df53233c6cc1d9"
+  }
+}

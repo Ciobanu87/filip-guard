@@ -1,0 +1,21 @@
+{
+  "status": "proposed_patch",
+  "hypotheses": [
+    {
+      "summary": "The interval operators contradict the arrival-inclusive and departure-exclusive public contract.",
+      "evidence_ids": [
+        "source_0",
+        "contract_1",
+        "failure_1"
+      ]
+    }
+  ],
+  "requested_probes": [],
+  "patches": [
+    {
+      "path": "site_logic.py",
+      "original_sha256": "b44ffe60fc5b580e6f67a79f0e845e281ecabb7db635dc4967b2847c49af8a5f",
+      "replacement": "def remaining(day, capacity, bookings):\n    used = sum(b['seats'] for b in bookings if b['state'] == 'confirmed' and b['arrival'] <= day < b['departure'])\n    return capacity - used\n"
+    }
+  ]
+}

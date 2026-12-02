@@ -1,0 +1,124 @@
+{
+  "schema": "filip-guard-investigation-guard-local-v1",
+  "baseline": "3cd30fcf9dc027f5e3e0221efec8e64f7c40ed50",
+  "zero_execution_regressions_before": {
+    "tests": 3,
+    "failures": 3
+  },
+  "focused_after": {
+    "tests": 27,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.008
+  },
+  "sandbox_fixture": {
+    "baseline_failures": 1,
+    "baseline_tests": 2,
+    "catalogue_cases_closed": 0,
+    "evaluator_author_independent": false,
+    "external_provider_calls": 0,
+    "fixture_id": "sealed-booking-boundary-v1",
+    "fresh_inference_performed": false,
+    "intelligence_demonstrated": false,
+    "memory_scope": "Cumulative parent/children high-water RSS sampled after each phase; not isolated phase peaks or combined server RSS.",
+    "newer_reservations_preserved": true,
+    "outcomes": [
+      "applied",
+      "rolled_back"
+    ],
+    "passed": true,
+    "phases": [
+      {
+        "children_cumulative_peak_rss_kib": 20852,
+        "parent_cumulative_peak_rss_kib": 20852,
+        "phase": "baseline",
+        "scenario": "preflight",
+        "seconds": 0.182121
+      },
+      {
+        "children_cumulative_peak_rss_kib": 20980,
+        "parent_cumulative_peak_rss_kib": 20980,
+        "phase": "public-preflight",
+        "scenario": "preflight",
+        "seconds": 0.130745
+      },
+      {
+        "children_cumulative_peak_rss_kib": 20980,
+        "parent_cumulative_peak_rss_kib": 20980,
+        "phase": "hidden-preflight",
+        "scenario": "preflight",
+        "seconds": 0.361053
+      },
+      {
+        "children_cumulative_peak_rss_kib": 20980,
+        "parent_cumulative_peak_rss_kib": 20980,
+        "phase": "investigation-control",
+        "scenario": "preflight",
+        "seconds": 0.493402
+      },
+      {
+        "children_cumulative_peak_rss_kib": 20980,
+        "parent_cumulative_peak_rss_kib": 23028,
+        "phase": "encrypted-backup-readback",
+        "scenario": "apply",
+        "seconds": 0.004665
+      },
+      {
+        "children_cumulative_peak_rss_kib": 23028,
+        "parent_cumulative_peak_rss_kib": 23028,
+        "phase": "postwrite-independent",
+        "scenario": "apply",
+        "seconds": 0.260796
+      },
+      {
+        "children_cumulative_peak_rss_kib": 23028,
+        "parent_cumulative_peak_rss_kib": 23028,
+        "phase": "apply-and-verify-or-rollback",
+        "scenario": "apply",
+        "seconds": 0.268678
+      },
+      {
+        "children_cumulative_peak_rss_kib": 23028,
+        "parent_cumulative_peak_rss_kib": 23668,
+        "phase": "encrypted-backup-readback",
+        "scenario": "forced-rollback",
+        "seconds": 0.001986
+      },
+      {
+        "children_cumulative_peak_rss_kib": 23668,
+        "parent_cumulative_peak_rss_kib": 23668,
+        "phase": "postwrite-independent",
+        "scenario": "forced-rollback",
+        "seconds": 0.261413
+      },
+      {
+        "children_cumulative_peak_rss_kib": 23924,
+        "parent_cumulative_peak_rss_kib": 23924,
+        "phase": "rollback-reproduction",
+        "scenario": "forced-rollback",
+        "seconds": 0.132162
+      },
+      {
+        "children_cumulative_peak_rss_kib": 23924,
+        "parent_cumulative_peak_rss_kib": 23924,
+        "phase": "apply-and-verify-or-rollback",
+        "scenario": "forced-rollback",
+        "seconds": 0.399497
+      }
+    ],
+    "production_active": false,
+    "provider_input_blind_to_oracle": true,
+    "provider_scripted": true,
+    "sandbox_child_address_space_limit_mib": 256,
+    "schema": "filip-guard-sealed-offline-flow-v1",
+    "sealed_hashes": {
+      "evaluator": "a358c78e94c1d3b64d5b2a6581a4d5523978746008d8dda432df53233c6cc1d9",
+      "oracle.json": "c3a0bbba60c3912bc31c410e1fdfb5e04bc378f91643dba322ce5983972295a7",
+      "public.json": "dec12c63a89ce50ed4a35124c329ed21b76964e84a750b73b453813b456469b0",
+      "transcript.json": "2ab725c7c6f154cac54f57265efa18349d8dafa4db681f51c1acaeb1b538e9e0"
+    },
+    "simulated_provider_calls": 1
+  },
+  "ci_status": "pending-code-commit",
+  "scope": "Internal investigation evidence guard and one scripted-provider sealed flow; no real inference or original catalogue closure."
+}

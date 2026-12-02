@@ -80,7 +80,7 @@ def _identifier(value):
 
 def _evaluation(value):
     if (type(value) is not Evaluation or type(value.passed) is not bool
-            or type(value.tests) is not int or not 0 <= value.tests <= 10000
+            or type(value.tests) is not int or not 1 <= value.tests <= 10000
             or type(value.failed_checks) is not tuple or len(value.failed_checks) > 8
             or type(value.diagnostics) is not tuple or len(value.diagnostics) > 4
             or (value.passed and (not value.tests or value.failed_checks or value.diagnostics))):
