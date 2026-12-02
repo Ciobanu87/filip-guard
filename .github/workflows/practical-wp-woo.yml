@@ -65,7 +65,7 @@ jobs:
           FG_WOO_ARCHIVE: ${{ runner.temp }}/fg-wp-fixture/woocommerce.zip
           FG_HELLO_OLD: ${{ github.workspace }}/.ci-hello-old
           FG_HELLO_NEW: ${{ github.workspace }}/.ci-hello-new
-          FG_PRACTICAL_CASES: ${{ github.event.inputs.cases || 'woo005' }}
+          FG_PRACTICAL_CASES: ${{ github.event.inputs.cases || 'all' }}
           FG_PRACTICAL_PROOF: ${{ runner.temp }}/practical-repair-proof.json
         run: python tests/practical_repairs/run.py
       - uses: actions/upload-artifact@v4
