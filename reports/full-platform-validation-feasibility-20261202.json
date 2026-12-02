@@ -1,0 +1,109 @@
+{
+  "schema": "filip-guard-full-platform-validation-feasibility-v1",
+  "base_commit": "367d28437d3fc1bfb0f767e10f011b08121bcf3d",
+  "local_inventory": {
+    "commands": {
+      "php": null,
+      "wp": null,
+      "mysql": null,
+      "mariadbd": null,
+      "docker": null,
+      "podman": null,
+      "composer": null,
+      "redis-server": null,
+      "rabbitmq-server": null
+    },
+    "disk_free_gib_observed": 14.23,
+    "host_memory_kib_observed": 10206448,
+    "host_memory_is_not_guaranteed_job_limit": true
+  },
+  "official_sources": {
+    "WordPress": "https://wordpress.org/about/license/",
+    "WooCommerce": "https://woocommerce.com/document/installing-uninstalling-woocommerce/",
+    "PrestaShop source": "https://www.prestashop-project.org/download/",
+    "PrestaShop Docker": "https://devdocs.prestashop-project.org/9/basics/installation/environments/docker/",
+    "Magento source": "https://github.com/magento/magento2",
+    "Magento requirements": "https://experienceleague.adobe.com/en/docs/commerce-operations/installation-guide/system-requirements",
+    "Magento contributor install": "https://developer.adobe.com/commerce/contributor/guides/install/"
+  },
+  "resources": {
+    "WordPress": {
+      "available_in_existing_ci": true,
+      "pinned_version": "7.1.5",
+      "runtime": "PHP 8.3 / MySQL 8.0.36",
+      "installed_in_current_local_environment": false
+    },
+    "WooCommerce": {
+      "available_in_existing_ci": true,
+      "pinned_version": "11.3.1",
+      "installed_in_current_local_environment": false,
+      "external_gateway": "none"
+    },
+    "PrestaShop": {
+      "public_source_available": true,
+      "official_docker_lab_documented": true,
+      "installed": false,
+      "deployment_tested": false,
+      "source_release_metadata_observed": "9.2.1",
+      "source_metadata_is_not_verified_distribution": true,
+      "dependencies": "version-matched PHP/extensions, MySQL/MariaDB, source distribution build dependencies; alternatively official local Docker stack"
+    },
+    "Magento": {
+      "public_source_available": true,
+      "installed": false,
+      "deployment_tested": false,
+      "latest_release_metadata_observed": "2.4.10-alpha1",
+      "alpha_not_selected_for_validation": true,
+      "dependencies": "stable pinned release, Composer, supported PHP/extensions/SQL/OpenSearch; cache/broker matching specific scenarios",
+      "contributor_repository_is_for_nonproduction_lab_only": true
+    }
+  },
+  "complete_repair_requirements": {
+    "WP-008": [
+      "concrete identified vulnerable/fixed plugin packages and official remediation evidence",
+      "reviewed WordPress/PHP/dependency compatibility",
+      "package-level backup/readback and complete-file recovery contract; existing source adapter covers one file only",
+      "separate real WordPress preflight, conditional application, independent regression check, forced rollback preserving new data"
+    ],
+    "WOO-005": [
+      "actual identified webhook/fulfillment handler and event/signature contract",
+      "provider operation identity and idempotency/reconciliation protocol",
+      "authorized free isolated provider sandbox OR faithful contract-defined local side-effect service with explicit limits",
+      "duplicate/concurrent delivery, lost-response and restart evidence; no blind retry",
+      "approval, verified encrypted backup, independent acceptance and data-preserving recovery"
+    ],
+    "PLATFORM-005/006": [
+      "real isolated PrestaShop with identified module/template or migration",
+      "platform-version-specific independent checks and granular recovery",
+      "do not substitute SQLite settings proof for commercial MySQL recovery"
+    ],
+    "PLATFORM-007/008": [
+      "real isolated Magento with relevant catalog/cache/broker/consumer",
+      "cache tag/indexer or ACK/retry contract",
+      "prove preserved catalog/orders and no duplicate external side effects"
+    ]
+  },
+  "scope_limits": {
+    "new_product_adapters_authorized": false,
+    "new_real_ai_calls": 0,
+    "oracle_changes": false,
+    "production_changes": false,
+    "main_changes": false,
+    "new_cloud_resources": false,
+    "paid_services": false,
+    "new_full_repairs_demonstrated": 0,
+    "catalogue_verified": 85,
+    "catalogue_remaining": 15
+  },
+  "execution_status": "No new platform installation or complete repair executed. Existing CI monitored, not rerun. No extra unit-only evidence added.",
+  "ci_367d284_observed": {
+    "run_id": 46918853092,
+    "observed_utc": "2026-12-02T15:55:12Z",
+    "status": "in_progress",
+    "jobs_success": 6,
+    "remaining_job": "real-wordpress",
+    "remaining_step": "WooCommerce integration",
+    "general_tests_passed": 1487,
+    "not_rerun": true
+  }
+}
