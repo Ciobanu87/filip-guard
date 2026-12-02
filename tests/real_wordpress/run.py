@@ -663,6 +663,22 @@ class RealWordPressTests(unittest.TestCase):
     def test_catalogue_wp004_failed_postcheck_restores_original_configuration(self):
         self.home_host_configuration_case(force_rollback=True)
 
+    def block_serialization_case(self,*,force_rollback=False):
+        old="<?php function fg_serialize_block_fixture($attrs,$html){return '<!-- wp:paragraph '.stripslashes(wp_json_encode($attrs)).' -->'.$html.'<!-- /wp:paragraph -->';}"
+        new="<?php function fg_serialize_block_fixture($attrs,$html){return serialize_block(array('blockName'=>'core/paragraph','attrs'=>$attrs,'innerBlocks'=>array(),'innerHTML'=>$html,'innerContent'=>array($html)));}"
+        def check(site):
+            value=site.wpcli('eval',"$attrs=array('metadata'=>array('name'=>'Synthetic quote \"A\" and Unicode Ștefan 東京'));$html='<p>Retained &amp; Unicode Ștefan 東京</p>';$source=fg_serialize_block_fixture($attrs,$html);$blocks=parse_blocks($source);echo count($blocks)===1&&$blocks[0]['blockName']==='core/paragraph'&&$blocks[0]['attrs']===$attrs&&$blocks[0]['innerHTML']===$html&&serialize_blocks($blocks)===$source&&render_block($blocks[0])==='<p class=\"wp-block-paragraph\">Retained &amp; Unicode Ștefan 東京</p>'?'verified':'failed';")
+            # This tests the real core PHP parser/serializer/renderer. It does
+            # not admit live block-post writes or claim editor-JavaScript support.
+            unchanged=site.wpcli('post','get',str(site.fg_repair_post_id),'--field=post_content')
+            self.assertEqual(unchanged,'<p>Original</p>')
+            return value=='verified'
+        self.common_plugin_repair(old,new,check,force_rollback=force_rollback,probe_before_forced_rollback=True)
+    def test_catalogue_wp009_core_block_serialization_preserves_quoted_metadata(self):
+        self.block_serialization_case()
+    def test_catalogue_wp009_source_rollback_preserves_existing_post_content(self):
+        self.block_serialization_case(force_rollback=True)
+
     def autoload_configuration_case(self, *, force_rollback=False):
         from hashlib import sha256
         prefix="<?php add_filter('pre_wp_mail','__return_false');add_action('rest_api_init',function(){register_rest_route('fg-lab/v1','/autoload',array('methods'=>'GET','permission_callback'=>function(){return current_user_can('manage_options');},'callback'=>function($r){$id=(int)$r->get_param('post');$name='fg_autoload_'.$id;if($id<1||get_option($name,false)===false){return new WP_Error('fg_missing_option','Missing fixture',array('status'=>404));}wp_set_option_autoload_values(array($name=>"

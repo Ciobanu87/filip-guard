@@ -1,0 +1,20 @@
+{
+  "schema": "filip-guard-wp009-local-core-serialization-proof-v1",
+  "source_sha256": "c88902646012670c849c213470686e7382d1fa4bba4f15ce5b7255cd98ac7963",
+  "tests": 2,
+  "failures": 0,
+  "errors": 0,
+  "passed": true,
+  "test_names": [
+    "test_catalogue_wp009_core_block_serialization_preserves_quoted_metadata",
+    "test_catalogue_wp009_source_rollback_preserves_existing_post_content"
+  ],
+  "trace": "test_catalogue_wp009_core_block_serialization_preserves_quoted_metadata (run.RealWordPressTests.test_catalogue_wp009_core_block_serialization_preserves_quoted_metadata) ... ok\ntest_catalogue_wp009_source_rollback_preserves_existing_post_content (run.RealWordPressTests.test_catalogue_wp009_source_rollback_preserves_existing_post_content) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 16.745s\n\nOK\n",
+  "scope": "actual-PHP-core-WordPress-parser-serializer-renderer-and-source-repair-not-editor-JavaScript-or-live-block-content-writes",
+  "separate_wordpress_preflight": true,
+  "explicit_approval_encrypted_source_backup_readback_CAS_and_rollback_asserted": true,
+  "existing_post_content_preserved": true,
+  "oracle_requires_actual_core_paragraph_class": true,
+  "real_ai_calls": 0,
+  "production_active": false
+}
