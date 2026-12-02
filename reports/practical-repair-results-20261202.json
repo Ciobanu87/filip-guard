@@ -1,0 +1,66 @@
+{
+  "schema": "filip-guard-practical-repair-results-v1",
+  "latest_code_commit": "2b0ef9094632fb1660eaee050a9065e561750527",
+  "catalogue_verified_repairs": 85,
+  "original_cases_remaining": 15,
+  "wp_package": {
+    "commit": "d6680a11744a22ea12ee5f4bc006236a8c6de211",
+    "workflow_run": 46921886835,
+    "job_id": 143605427939,
+    "individual_tests_passed": 2,
+    "individual_test_log_lines": [
+      "2026-12-02T16:04:50.9570993Z test_wp008_official_package_update (__main__.PracticalRepairs.test_wp008_official_package_update) ... ok",
+      "2026-12-02T16:04:50.9572167Z test_wp008_complete_package_rollback_preserves_new_post (__main__.PracticalRepairs.test_wp008_complete_package_rollback_preserves_new_post) ... ok"
+    ],
+    "overall_run_passed": false,
+    "overall_run_failures": 2,
+    "package": "official WordPress/hello-dolly two-file source package",
+    "old_commit": "ac5013cf6a46f29b789e53723992f48b236550c4",
+    "old_version": "1.6",
+    "new_commit": "65323b98f9f5f40a4288616823bb3d5a3d9679a7",
+    "new_version": "1.7.2",
+    "demonstrated": "Separate actual WordPress preflight, explicit approval, encrypted entire two-file manifest backup/readback, atomic whole-directory exchange, actual core header/CSS verification and forced full-package rollback retaining a newer post.",
+    "limit": "No vulnerability attributed to the old plugin; original WP-008 vulnerable-package remediation is not completed. Test-only fixed package adapter is not product capability.",
+    "not_rerun_after_success": true,
+    "source_files_sha256": {
+      "ac5013cf6a46f29b789e53723992f48b236550c4": {
+        "hello.php": "7f5f821a848b2b70a6b516df5748edb3eb16d46fa00da23c71a71524ea16f49f",
+        "readme.txt": "67e604dded4484479306887ded752f7f3d29e3f378ac4554099574f9775823db"
+      },
+      "65323b98f9f5f40a4288616823bb3d5a3d9679a7": {
+        "hello.php": "9ea06ae4bede901030b22a7ac6112eafa8cec51892861abeb8a33364d807eeff",
+        "readme.txt": "ee261bec27111ca55a54d0c595eebd2489b7a1c88c62237ea97e64157fddbd62"
+      }
+    }
+  },
+  "woo_local": {
+    "commit": "2b0ef9094632fb1660eaee050a9065e561750527",
+    "workflow_run": 46922499666,
+    "job_id": 143607676451,
+    "proof": {
+      "commercial_provider_calls": 0,
+      "errors": 0,
+      "external_smtp_messages": 0,
+      "failures": 0,
+      "passed": true,
+      "production_active": false,
+      "real_ai_calls": 0,
+      "schema": "filip-guard-practical-wp-woo-v1",
+      "scope": "Official two-file plugin source package and actual WooCommerce with contract-defined local HTTP service only; no vulnerability or commercial exactly-once claim.",
+      "seconds": 57.444,
+      "source_sha256": "efcd3dc3d5757f7c63f4fca8a0888853aa85436ade123bac65357bb88d358a13",
+      "test_names": [
+        "test_woo005_local_lost_ack_restart_and_duplicate_repair",
+        "test_woo005_source_rollback_preserves_synthetic_orders"
+      ],
+      "tests": 2
+    },
+    "demonstrated": "Actual synthetic WooCommerce orders, real MySQL event journal and actual local HTTP/SQLite effects. Old handler duplicates effects; reviewed source repairs them. Lost ACK, service restart, status reconciliation and fresh PHP process repeats retain one effect. Independent preflight/approval/encrypted source backup/CAS/verification/source rollback preserve orders.",
+    "limit": "Handler invoked directly via WP-CLI; not a public authenticated payment-webhook endpoint. Local service contract only, not payment/fulfillment-provider validation or compensation of an external effect. No live Woo profile expansion.",
+    "initial_failure": "Run 46921886835 retained: both Woo preflight tests failed because WP_HTTP_BLOCK_EXTERNAL denied 127.0.0.1. Exact loopback service URL filter + WP_ACCESSIBLE_HOSTS in test-only MU-plugin corrected the fixture; external host blocking remains."
+  },
+  "real_ai_calls": 0,
+  "commercial_provider_calls": 0,
+  "external_smtp_messages": 0,
+  "production_active": false
+}

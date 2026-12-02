@@ -41,9 +41,7 @@
   "verified_catalogue_repairs": 85,
   "remaining_without_verified_repair": 15,
   "unexecuted_scenarios": 15,
-  "diagnostic_only_not_counted_as_repair": [
-    "WOO-005"
-  ],
+  "diagnostic_only_not_counted_as_repair": [],
   "items": [
     {
       "id": "WP-008",
@@ -51,11 +49,14 @@
       "previous_grouped_reason": "Existing live profile excludes unreviewed plugins, Gutenberg and object-cache drop-ins. Do not remove admission protections to make a test pass.",
       "previous_grouped_gate": "reviewed-plugin-update-block-editor-or-persistent-cache-profile",
       "repair_claimed": false,
-      "blocker": "Nu există un pachet de update al pluginului afectat, versiune vulnerabilă/țintă fixată și profil de compatibilitate revizuit. Profilul live respinge pluginuri neadmise; înlocuirea unui fișier PHP nu probează un update de pachet.",
+      "blocker": "Staged update and entire-package rollback are now proven for official Hello Dolly 1.6 -> 1.7.2. No vulnerability/fixed security pair is attributed to these versions; original vulnerable-plugin acceptance remains open. Test-only package adapter is not a live product adapter.",
       "component_reuse": "CommonAutoFix, adaptor PHP izolat, WordPress/MySQL și preflight separat există.",
       "zero_budget_action": "Se poate pregăti verificarea pachetului/compatibilității; nu se poate inventa un CVE sau un update sigur pentru un plugin neidentificat.",
       "indispensable_external_evidence_or_capability": "Pachet/versiuni și profil de plugin autorizat; nu acces la producție pentru un laborator.",
-      "status": "held-specific-evidence-or-authority-missing"
+      "status": "local-package-drill-passed-original-security-case-open",
+      "supplemental_practical_evidence": "reports/practical-repair-results-20261202.json",
+      "original_case_completed": false,
+      "local_package_update_and_rollback_passed": true
     },
     {
       "id": "WOO-005",
@@ -63,14 +64,17 @@
       "previous_grouped_reason": "Current production profile intentionally denies commerce/plugins. Existing synthetic business functions do not prove WooCommerce hooks, payment signatures, stock locking or commercial recovery.",
       "previous_grouped_gate": "faithful-reviewed-WooCommerce-profile-and-real-commercial-integration-lab",
       "repair_claimed": false,
-      "blocker": "Nu există procesorul webhook de plată/fulfillment și contractul de idempotency al furnizorului. Core WooCommerce singur nu demonstrează exact-once pentru o expediere externă sau un debit.",
+      "blocker": "Real local WooCommerce handler/source repair with persistent local HTTP effects, lost ACK and service restart now passed. Payment webhook authentication and actual provider idempotency/reconciliation contract remain absent; no commercial repair claim.",
       "component_reuse": "WooCommerce real poate rula acum pe WordPress/MySQL existente; claims/CAS/unknown-outcome există în motorul comun.",
       "zero_budget_action": "Se pot conserva blocajele și recipisele existente. O opțiune MySQL sau o notă de comandă simulată nu substituie tranzacția externă și recuperarea ei.",
       "indispensable_external_evidence_or_capability": "Handler/plugin și contract de eveniment/fulfillment, exemple sintetice și sandbox autorizat fără tranzacții reale.",
-      "status": "held-specific-evidence-or-authority-missing",
+      "status": "local-handler-repair-passed-commercial-integration-open",
       "diagnostic_test": "test_woo005_existing_core_stock_reduction_is_already_idempotent_not_fulfillment_proof",
       "local_diagnostic_passed": true,
-      "diagnostic_counts_as_repair": false
+      "diagnostic_counts_as_repair": false,
+      "supplemental_practical_evidence": "reports/practical-repair-results-20261202.json",
+      "original_case_completed": false,
+      "local_source_repair_and_service_recovery_passed": true
     },
     {
       "id": "OPS-006",
@@ -240,5 +244,9 @@
       "scope": "Representative reviewed synthetic abandonment handler on actual WooCommerce: aged pending checkout with decremented stock cancelled once; fresh and processing orders retain state/stock. Source-only rollback preserves unrelated newer orders. Not provider reservations, real payments or arbitrary merchant abandonment policies.",
       "report": "reports/cache-abandon-targeted-proof-20261202.json"
     }
+  ],
+  "supplemental_local_repairs_not_counted_as_original_completion": [
+    "WP-008",
+    "WOO-005"
   ]
 }
