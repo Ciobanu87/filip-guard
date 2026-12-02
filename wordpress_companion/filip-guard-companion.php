@@ -336,6 +336,26 @@ final class Filip_Guard_Companion {
         return $changed === 1 ? $name : false;
     }
 
+    private static function metadata_fingerprint($id) {
+        global $wpdb;
+        // Read raw rows, not a possibly stale object cache. Bound both the row
+        // count and SQL result sizes before copying untrusted site data to PHP.
+        // Only a digest stays in this request; metadata never enters a receipt.
+        $rows = $wpdb->get_results($wpdb->prepare(
+            "SELECT meta_id, CASE WHEN OCTET_LENGTH(meta_key) <= 255 THEN meta_key ELSE NULL END AS meta_key, "
+            . "CASE WHEN OCTET_LENGTH(meta_value) <= 4096 THEN meta_value ELSE NULL END AS meta_value "
+            . "FROM {$wpdb->postmeta} WHERE post_id = %d ORDER BY meta_id LIMIT 257", $id), ARRAY_A);
+        if ($wpdb->last_error !== '' || !is_array($rows) || count($rows) > 256) { return false; }
+        $bytes = 0;
+        foreach ($rows as $item) {
+            if (!isset($item['meta_id'], $item['meta_key'], $item['meta_value'])
+                || !is_string($item['meta_key']) || !is_string($item['meta_value'])) { return false; }
+            $bytes += strlen($item['meta_key']) + strlen($item['meta_value']);
+            if ($bytes > 1000000) { return false; }
+        }
+        return hash('sha256', serialize($rows));
+    }
+
     public static function update($request) {
         global $wpdb;
         $permission = self::permission($request);
@@ -390,6 +410,8 @@ final class Filip_Guard_Companion {
         if ($row['post_content'] === $data['proposed_content']) {
             return self::error('fg_no_change', 400);
         }
+        $metadata_before = self::metadata_fingerprint($id);
+        if ($metadata_before === false) { return self::error('fg_metadata_unverified', 409); }
         $resource_hold = self::claim_resource($kind, $id, $option, $digest);
         if ($resource_hold === false) { return self::error('fg_outcome_unknown', 409); }
         if (!add_option($option, array('digest' => $digest, 'state' => 'pending', 'target' => $resource_hold), '', false)) {
@@ -454,6 +476,12 @@ final class Filip_Guard_Companion {
         clean_post_cache($id);
         $after_hooks = self::row($kind, $id);
         if (is_wp_error($after_hooks) || self::version($after_hooks) !== self::version($new_row)) {
+            return self::error('fg_outcome_unknown', 409);
+        }
+        $metadata_after = self::metadata_fingerprint($id);
+        if ($metadata_after === false || !hash_equals($metadata_before, $metadata_after)) {
+            // Content rollback cannot undo arbitrary metadata side effects.
+            // Keep the durable pending resource hold; never replay or certify.
             return self::error('fg_outcome_unknown', 409);
         }
         $receipt = self::snapshot($after_hooks);

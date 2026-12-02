@@ -9,6 +9,17 @@ foreach (array('post_updated', 'save_post', 'wp_after_insert_post') as $hook) {
     }, 100, 1);
 }
 add_action('save_post', function($id) {
+    if ((int) get_option('fg_fixture_mutate_meta_post', 0) === (int) $id) {
+        delete_option('fg_fixture_mutate_meta_post');
+        update_post_meta($id, 'fg_fixture_side_effect', 'unapproved-hook-change');
+    }
+    if ((int) get_option('fg_fixture_recurse_post', 0) === (int) $id) {
+        $count = (int) get_post_meta($id, 'fg_fixture_recursions', true);
+        if ($count < 3) {
+            update_post_meta($id, 'fg_fixture_recursions', $count + 1);
+            wp_update_post(array('ID' => $id));
+        }
+    }
     if ((int) get_option('fg_fixture_mutate_post', 0) === (int) $id) {
         delete_option('fg_fixture_mutate_post');
         wp_update_post(array('ID' => $id, 'post_title' => 'Fixture plugin changed title'));

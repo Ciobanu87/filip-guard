@@ -16,7 +16,12 @@ class WP_Post {
     public function __construct($row) { $this->post_status = $row->post_status; }
 }
 function wp_transition_post_status($new, $old, $post) { $GLOBALS['save_hooks'][] = 'transition_post_status'; }
-function do_action($hook, ...$args) { $GLOBALS['save_hooks'][] = $hook; }
+function do_action($hook, ...$args) {
+    $GLOBALS['save_hooks'][] = $hook;
+    if ($hook === 'save_post' && $GLOBALS['scenario'] === 'metadata_change') {
+        $GLOBALS['wpdb']->metadata[0]['meta_value'] = 'unapproved-hook-change';
+    }
+}
 function wp_after_insert_post($post, $update, $before) { $GLOBALS['save_hooks'][] = 'wp_after_insert_post'; }
 class WP_Error {
     public function __construct(public $code, public $message, public $data) {}
@@ -70,6 +75,10 @@ function code($response, $expected) {
 }
 class FakeDB {
     public $posts = 'wp_posts';
+    public $postmeta = 'wp_postmeta';
+    public $last_error = '';
+    public $metadata = array(array('meta_id'=>'1','meta_key'=>'synthetic','meta_value'=>'original'));
+    public $metadata_reads = 0;
     public $options = 'wp_options';
     public $row;
     public $queries = 0;
@@ -87,6 +96,19 @@ class FakeDB {
         return array($sql, $args);
     }
     public function get_row($prepared, $mode) { return $this->row; }
+    public function get_results($prepared, $mode) {
+        check(str_contains($prepared[0], 'OCTET_LENGTH(meta_value) <= 4096'), 'bounded metadata values');
+        check(str_contains($prepared[0], 'ORDER BY meta_id LIMIT 257'), 'bounded ordered metadata rows');
+        check($prepared[1] === array(10), 'bound metadata resource');
+        $this->metadata_reads++;
+        if ($GLOBALS['scenario'] === 'metadata_error'
+            || ($GLOBALS['scenario'] === 'metadata_postread_error' && $this->metadata_reads > 1)) {
+            $this->last_error = 'synthetic read failure'; return null;
+        }
+        if ($GLOBALS['scenario'] === 'metadata_oversize') { return array(array('meta_id'=>'1','meta_key'=>'synthetic','meta_value'=>null)); }
+        if ($GLOBALS['scenario'] === 'metadata_many_rows') { return array_fill(0,257,$this->metadata[0]); }
+        return $this->metadata;
+    }
     public function query($prepared) {
         if (str_starts_with($prepared[0], 'UPDATE wp_options SET option_value')) {
             list($value, $name, $expected) = $prepared[1];
@@ -211,6 +233,20 @@ if ($scenario === 'unsupported_profile') {
     code(Filip_Guard_Companion::update(new Request($data)), 'fg_conflict');
     check($wpdb->row['post_title'] === 'Concurrent title', 'concurrent title preserved');
     check($wpdb->row['post_content'] === '<p>Original</p>', 'content not overwritten');
+} elseif (in_array($scenario, array('metadata_error','metadata_oversize','metadata_many_rows'), true)) {
+    code(Filip_Guard_Companion::update(new Request($data)), 'fg_metadata_unverified');
+    check($wpdb->queries === 0, 'unverified metadata blocks before write');
+    check($wpdb->row['post_content'] === '<p>Original</p>', 'original content preserved');
+} elseif (in_array($scenario, array('metadata_change','metadata_postread_error'), true)) {
+    code(Filip_Guard_Companion::update(new Request($data)), 'fg_outcome_unknown');
+    check($wpdb->row['post_content'] === '<p>Updated</p>', 'content write happened');
+    code(Filip_Guard_Companion::update(new Request($data)), 'fg_outcome_unknown');
+    $fresh = Filip_Guard_Companion::read(new Request());
+    $next = array_merge($data, array('expected_version'=>$fresh->data['version'],
+        'operation_id'=>'another-workspace','proposed_content'=>'<p>New repair</p>'));
+    code(Filip_Guard_Companion::update(new Request($next)),
+        $scenario === 'metadata_postread_error' ? 'fg_metadata_unverified' : 'fg_outcome_unknown');
+    check($wpdb->queries === 1, 'metadata uncertainty prevents all replay');
 } elseif ($scenario === 'database_error') {
     $wpdb->fail = true;
     code(Filip_Guard_Companion::update(new Request($data)), 'fg_outcome_unknown');

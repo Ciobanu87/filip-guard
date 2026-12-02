@@ -457,7 +457,7 @@ class RealWordPressTests(unittest.TestCase):
         self.assertFalse(check(preflight), 'Same defect must reproduce in preflight')
         self.assertFalse(check(self.fixture), 'Target defect must reproduce')
         paths[0].write_text(candidate)
-        self.assertTrue(check(preflight), 'Separate real WordPress preflight must pass')
+        self.assertTrue(check(preflight), 'Separate real WordPress preflight must pass: '+getattr(preflight,'fg_check_failure',''))
         adapter = IsolatedCodeAdapter(paths[1].parent, origin=self.fixture.site_url,
             resource_name=paths[1].name, resource_kind='php-source')
         class Store:
@@ -599,11 +599,14 @@ return array('accepted'=>true,'message'=>$message,'post'=>$id);}));});
 
         def check(site):
             identifier = site.fg_repair_post_id
+            def reject(stage):
+                site.fg_check_failure=stage
+                return False
             cached = site.wpcli('option','get','fg_cached_contact_'+str(identifier))
             status, body = self.lab_http(site,'/wp-json/fg-lab/v1/contact-form?post='+str(identifier))
-            if status != 200: return False
+            if status != 200: return reject('form-http-status')
             nonce = json.loads(body).get('nonce')
-            if not isinstance(nonce,str) or not nonce: return False
+            if not isinstance(nonce,str) or not nonce: return reject('form-nonce-type')
 
             def submit(value, message='Synthetic contact'):
                 connection=http.client.HTTPConnection('127.0.0.1',site.http_port,timeout=10)
@@ -620,11 +623,11 @@ return array('accepted'=>true,'message'=>$message,'post'=>$id);}));});
             # A patch which merely disables CSRF validation must fail preflight.
             for invalid in (None,'forged-synthetic-nonce',cached):
                 status, result=submit(invalid)
-                if status != 403 or result.get('code') != 'fg_nonce': return False
+                if status != 403 or result.get('code') != 'fg_nonce': return reject('invalid-nonce-admitted')
             status, result=submit(nonce)
-            if status != 200 or result != {'accepted':True,'message':'Synthetic contact','post':identifier}: return False
+            if status != 200 or result != {'accepted':True,'message':'Synthetic contact','post':identifier}: return reject('valid-contact-rejected-'+str(status))
             status, result=submit(nonce,'   ')
-            if status != 422 or result.get('code') != 'fg_message': return False
+            if status != 422 or result.get('code') != 'fg_message': return reject('empty-message-admitted')
             return (site.wpcli('option','get','fg_cached_contact_'+str(identifier))==cached
                 and site.wpcli('option','get','fg_contact_protected_'+str(identifier))=='synthetic-order-reservation-payment')
 
@@ -746,6 +749,35 @@ return array('accepted'=>true,'message'=>$message,'post'=>$id);}));});
         self.assertEqual(result['status'], 'outcome_unknown')
         title = self.fixture.wpcli('post', 'get', str(self.post_id), '--field=post_title')
         self.assertEqual(title, 'Fixture plugin changed title')
+
+    def test_real_metadata_hook_change_holds_resource_across_new_workspace(self):
+        self.fixture.wpcli('post','meta','update',str(self.post_id),'fg_fixture_side_effect','original')
+        plan,token=self.approved()
+        self.fixture.wpcli('option','update','fg_fixture_mutate_meta_post',str(self.post_id))
+        result=self.engine.apply(plan,token,**self.session)
+        self.assertEqual(result['status'],'outcome_unknown')
+        self.assertTrue(result['requires_intervention'])
+        self.assertEqual(self.snapshot().content,'<p>Updated</p>')
+        self.assertEqual(self.fixture.wpcli('post','meta','get',str(self.post_id),'fg_fixture_side_effect'),'unapproved-hook-change')
+        count=self.fixture.request_count
+        self.assertEqual(self.engine.apply(plan,token,**self.session),result)
+        self.assertEqual(self.fixture.request_count,count)
+        other=AutoFixEngine(Path(self.temp.name)/'metadata-second-workspace.sqlite',self.engine.backups,self.gateway)
+        second=other.propose(site_url=self.fixture.site_url,resource_type='post',resource_id=self.post_id,
+            proposed_content='<p>Another repair</p>',**self.session)['plan_id']
+        approval=other.approve(second,confirmed=True,**self.session)
+        self.assertEqual(other.apply(second,approval,**self.session)['status'],'outcome_unknown')
+        self.assertEqual(self.snapshot().content,'<p>Updated</p>')
+
+    def test_real_bounded_recursive_hook_cannot_certify_metadata_side_effects(self):
+        self.fixture.wpcli('post','meta','update',str(self.post_id),'fg_fixture_recursions','0')
+        plan,token=self.approved()
+        self.fixture.wpcli('option','update','fg_fixture_recurse_post',str(self.post_id))
+        self.addCleanup(self.fixture.wpcli,'option','delete','fg_fixture_recurse_post')
+        result=self.engine.apply(plan,token,**self.session)
+        self.assertEqual(result['status'],'outcome_unknown')
+        self.assertEqual(self.fixture.wpcli('post','meta','get',str(self.post_id),'fg_fixture_recursions'),'3')
+        self.assertEqual(self.snapshot().content,'<p>Updated</p>')
 
     def test_real_race_at_the_sql_condition(self):
         plan, token = self.approved()
