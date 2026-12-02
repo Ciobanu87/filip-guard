@@ -28,6 +28,8 @@ from cryptography.hazmat.primitives import serialization,hashes
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.x509.oid import NameOID
 from external_backup_store import S3BackupConfig,configured_s3_store,ObjectStoreError
+from external_backup_store import ProcessS3ObjectStore
+from test_backup_worker import spawn_loopback_tls_worker
 from operations_backup import probe_external_backup,export_recovery_manifest
 from application_state_backup import export_application_state, recover_application_state, REVIEW_MARKER
 from customer_auth import CustomerAuth
@@ -159,7 +161,7 @@ class Infrastructure(unittest.TestCase):
              'FG_GUARD_S3_CREDENTIALS_FILE':str(credentials),'FG_GUARD_MASTER_KEY_FILE':str(key),'FG_GUARD_KEY_ID':'test-key',
              'FG_FIXTURE_S3_PORT':str(self.s3_port)}
         # This child alone maps its fixture DNS; TLS still verifies object.test.
-        code="import socket,os,runpy; original=socket.getaddrinfo; socket.getaddrinfo=lambda host,port,*a,**k: original('127.0.0.1',int(os.environ['FG_FIXTURE_S3_PORT']),*a,**k) if host=='object.test' else original(host,port,*a,**k); runpy.run_path('operations_backup.py',run_name='__main__')"
+        code="import socket,os,runpy; from external_backup_store import ProcessS3ObjectStore; from test_backup_worker import spawn_loopback_tls_worker; ProcessS3ObjectStore._spawn=staticmethod(lambda fd,timeout:spawn_loopback_tls_worker(fd,timeout,int(os.environ['FG_FIXTURE_S3_PORT']),os.environ['AWS_CA_BUNDLE'])); runpy.run_path('operations_backup.py',run_name='__main__')"
         f.auth.logout(f.a)
         child=subprocess.run([sys.executable,'-c',code,'recover','--authorized-external-access','--manifest',str(manifest),'--destination',str(destination)],
                              cwd=ROOT,env=env,capture_output=True,text=True,timeout=40)
@@ -230,6 +232,29 @@ class Infrastructure(unittest.TestCase):
             (destination/REVIEW_MARKER).unlink()
             recovered=CustomerAuth(destination/'accounts.sqlite')
             self.assertEqual(recovered.resolve(recovered.login('recovery-proof','Synthetic-recovery-password')).username,'recovery-proof')
+
+    @unittest.skipIf('--smtp-only' in sys.argv,'S3 tests require CI-built official MinIO binary')
+    def test_09_threaded_backup_worker_uses_real_tls_s3_and_verified_encrypted_recovery(self):
+        from concurrent.futures import ThreadPoolExecutor
+        provisioned=self.new_store()
+        store=ProcessS3ObjectStore(S3BackupConfig('https://object.test',provisioned.bucket),lambda:(self.user,self.password))
+        store._spawn=lambda fd,timeout:spawn_loopback_tls_worker(fd,timeout,self.s3_port,self.cert)
+        with ThreadPoolExecutor(1) as pool:
+            result=pool.submit(probe_external_backup,store).result(timeout=35)
+            self.assertTrue(result['independent_recovery'])
+            ciphertext=pool.submit(store.get,result['object_id']).result(timeout=35)
+            self.assertNotIn(b'FILIP GUARD synthetic recovery probe',ciphertext)
+
+    @unittest.skipIf('--smtp-only' in sys.argv,'S3 tests require CI-built official MinIO binary')
+    def test_10_backup_worker_rejects_untrusted_tls_certificate(self):
+        provisioned=self.new_store()
+        store=ProcessS3ObjectStore(S3BackupConfig('https://object.test',provisioned.bucket),lambda:(self.user,self.password))
+        # A different valid certificate is not allowed to authenticate this sink.
+        with tempfile.TemporaryDirectory() as name:
+            ca,_=certificate(Path(name))
+            store._spawn=lambda fd,timeout:spawn_loopback_tls_worker(fd,timeout,self.s3_port,ca)
+            with self.assertRaises(ObjectStoreError):store.put('untrusted-worker',b'encrypted-synthetic')
+        with self.assertRaises(ObjectStoreError):provisioned.get('untrusted-worker')
 SMTP_ONLY='--smtp-only' in sys.argv
 if __name__=='__main__':
     suite=unittest.defaultTestLoader.loadTestsFromTestCase(Infrastructure)

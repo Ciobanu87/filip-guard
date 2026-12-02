@@ -6,7 +6,7 @@ explicit opt-in; credentials stay in memory and never become local JSON files.
 import json
 import os
 from operator_secrets import private_file
-from external_backup_store import S3BackupConfig,configured_s3_store
+from external_backup_store import S3BackupConfig,configured_s3_worker_store as configured_s3_store
 
 
 def configured_external_store(*, environ=None, managed_secrets=None):
