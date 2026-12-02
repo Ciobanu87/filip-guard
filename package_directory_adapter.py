@@ -98,8 +98,12 @@ class PackageDirectoryAdapter:
                 if len(header)!=512:raise ValueError('Truncated package TAR')
                 if header==b'\0'*512:
                     if stream.read(512)!=b'\0'*512:raise ValueError('Package TAR end marker')
-                    for block in iter(lambda:stream.read(CHUNK),b''):
-                        if any(block):raise ValueError('Trailing package TAR data')
+                    remaining=size-stream.tell()
+                    while remaining>0:
+                        block=stream.read(min(CHUNK,remaining))
+                        if not block or any(block):raise ValueError('Trailing package TAR data')
+                        remaining-=len(block)
+                    if stream.read(1):raise ValueError('Package TAR grew during validation')
                     return
                 entries+=1
                 if entries>8192 or header[156:157] not in (b'0',b'\0',b'5'):
@@ -148,30 +152,33 @@ class PackageDirectoryAdapter:
                 target.chmod(member.mode & 0o777)
         return self._manifest(root)
     def register_archive(self,archive_path):
-        with tempfile.TemporaryDirectory(dir=self.staging) as directory:
-            content=self._extract(archive_path,Path(directory))
-        digest=sha256(content.encode()).hexdigest()
-        destination=self.staging/(digest+'.tar')
-        if not destination.exists():
-            fd,temporary=tempfile.mkstemp(prefix='.fg-archive-',dir=self.staging)
-            try:
-                with os.fdopen(fd,'wb') as out, Path(archive_path).open('rb') as source:
-                    total=0
-                    while True:
-                        block=source.read(CHUNK)
-                        if not block:break
-                        total+=len(block)
-                        if total>MAX_BYTES:raise ValueError('Package archive grew beyond budget')
-                        out.write(block)
-                    out.flush();os.fsync(out.fileno())
-                try:os.link(temporary,destination)
-                except FileExistsError:pass  # independently validate the winning archive below
-            finally:os.unlink(temporary)
-        # Never trust a retained archive merely because its name matches.
-        with tempfile.TemporaryDirectory(dir=self.staging) as directory:
-            if self._extract(destination,Path(directory))!=content:raise ValueError('Retained package mismatch')
-        self.archives[digest]=destination
-        return content
+        source=Path(archive_path)
+        if source.is_symlink() or not source.is_file() or source.stat().st_size>MAX_BYTES:
+            raise PermissionError('Bounded regular package source required')
+        fd,temporary=tempfile.mkstemp(prefix='.fg-archive-',dir=self.staging)
+        try:
+            # Snapshot into private storage before parsing untrusted TAR metadata.
+            with os.fdopen(fd,'wb') as out, source.open('rb') as stream:
+                total=0
+                while True:
+                    block=stream.read(CHUNK)
+                    if not block:break
+                    total+=len(block)
+                    if total>MAX_BYTES:raise ValueError('Package archive grew beyond budget')
+                    out.write(block)
+                out.flush();os.fsync(out.fileno())
+            with tempfile.TemporaryDirectory(dir=self.staging) as directory:
+                content=self._extract(temporary,Path(directory))
+            digest=sha256(content.encode()).hexdigest()
+            destination=self.staging/(digest+'.tar')
+            try:os.link(temporary,destination)
+            except FileExistsError:pass
+            with tempfile.TemporaryDirectory(dir=self.staging) as directory:
+                if self._extract(destination,Path(directory))!=content:
+                    raise ValueError('Retained package mismatch')
+            self.archives[digest]=destination
+            return content
+        finally:os.unlink(temporary)
     @contextmanager
     def _locked(self):
         path=self.path.parent/('.fg-package-'+sha256(self.resource.encode()).hexdigest()+'.lock')
