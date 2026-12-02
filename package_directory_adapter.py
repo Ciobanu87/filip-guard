@@ -155,6 +155,8 @@ class PackageDirectoryAdapter:
         source=Path(archive_path)
         if source.is_symlink() or not source.is_file() or source.stat().st_size>MAX_BYTES:
             raise PermissionError('Bounded regular package source required')
+        if shutil.disk_usage(self.staging).free < 2*MAX_BYTES+128*CHUNK:
+            raise OSError('Insufficient private package admission headroom')
         fd,temporary=tempfile.mkstemp(prefix='.fg-archive-',dir=self.staging)
         try:
             # Snapshot into private storage before parsing untrusted TAR metadata.
