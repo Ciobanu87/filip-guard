@@ -80,3 +80,28 @@ class PackagePipelineTests(unittest.TestCase):
             identifier=old.create_backup('https://package.test',1,content)
             new=VerifiedPackageBackups(root,'https://package.test',store,keys.__getitem__,exporter=export,importer=recover,key_id='new')
             self.assertEqual(new.get_backup(identifier)['content'],content)
+
+    def test_file_growth_during_manifest_read_is_rejected(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);plugin=root/'plugin';plugin.mkdir();stage=root/'stage';stage.mkdir(mode=0o700)
+            source=plugin/'plugin.php';source.write_bytes(b'old')
+            adapter=PackageDirectoryAdapter(plugin,stage,origin='https://package.test',resource='plugin')
+            original_open=Path.open;grown=[False]
+            def opened(path,*args,**kwargs):
+                if path==source and args and args[0]=='rb' and not grown[0]:
+                    grown[0]=True;source.write_bytes(b'new and larger contents')
+                return original_open(path,*args,**kwargs)
+            with patch.object(Path,'open',opened):
+                with self.assertRaises(PermissionError):adapter.read(adapter.target)
+
+    def test_extended_tar_metadata_is_rejected_before_unpacking(self):
+        import tarfile
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);plugin=root/'plugin';plugin.mkdir();(plugin/'plugin.php').write_bytes(b'old')
+            stage=root/'stage';stage.mkdir(mode=0o700)
+            adapter=PackageDirectoryAdapter(plugin,stage,origin='https://package.test',resource='plugin')
+            info=tarfile.TarInfo('extended');info.type=tarfile.XHDTYPE;info.size=512*1024*1024
+            archive=root/'untrusted.tar';archive.write_bytes(info.tobuf(format=tarfile.USTAR_FORMAT))
+            with self.assertRaises(PermissionError):adapter.register_archive(archive)
+            self.assertEqual((plugin/'plugin.php').read_bytes(),b'old')

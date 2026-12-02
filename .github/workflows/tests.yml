@@ -241,3 +241,4 @@ jobs:
         run: |
           python tests/package_integration/large_run.py
           python tests/package_integration/large_external.py
+          python tests/package_integration/large_directory.py

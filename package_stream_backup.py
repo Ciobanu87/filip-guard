@@ -143,6 +143,9 @@ def restore_package(source, destination, key, receipt, *, limit=MAX_BYTES):
             output.flush()
             os.fsync(output.fileno())
         os.link(temporary, destination)
+        parent_fd=os.open(destination.parent,os.O_RDONLY|os.O_DIRECTORY)
+        try:os.fsync(parent_fd)
+        finally:os.close(parent_fd)
     finally:
         os.unlink(temporary)
     return {'size': total, 'sha256': digest.hexdigest()}

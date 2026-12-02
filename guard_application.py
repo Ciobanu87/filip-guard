@@ -105,6 +105,18 @@ class GuardApplication:
                 or context['identity']['session']!=session
                 or context['identity']['actor']!=row['wordpress_user_id']):
             raise PermissionError('Package context belongs to another authenticated site')
+        engine=context['engine']
+        previous=getattr(engine,'_package_guard_original_authorize',engine.authorize)
+        engine._package_guard_original_authorize=previous
+        target=dict(context['target'])
+        def authorize_package(actor,current_session,current_target):
+            owner,current=self._owned(session,site_id)
+            if (owner.customer_id!=principal.customer_id or actor!=current['wordpress_user_id']
+                    or current_session!=session or current_target!=target
+                    or current['origin']!=target['origin']):
+                return False
+            return previous(actor,current_session,current_target) is True
+        engine.authorize=authorize_package
         context['capacity']=self.sites.repair_capacity
         return context
 

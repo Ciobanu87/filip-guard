@@ -49,7 +49,12 @@ class PackageDirectoryAdapter:
             if total>MAX_BYTES:raise ValueError('Package byte budget')
             digest=sha256()
             with path.open('rb') as stream:
-                for block in iter(lambda:stream.read(CHUNK),b''):digest.update(block)
+                remaining=info.st_size
+                while remaining:
+                    block=stream.read(min(CHUNK,remaining))
+                    if not block:raise PermissionError('Package file changed while hashing')
+                    digest.update(block);remaining-=len(block)
+                if stream.read(1):raise PermissionError('Package file grew while hashing')
             data[name]={'size':info.st_size,'sha256':digest.hexdigest(),'mode':info.st_mode & 0o777}
         if not data:raise ValueError('Empty plugin package')
         if any(mode & 0o022 or mode & 0o700 != 0o700 for mode in directories.values()):
@@ -76,9 +81,34 @@ class PackageDirectoryAdapter:
                 with (self.path/name).open('rb') as stream:archive.addfile(info,stream)
         if Path(destination).stat().st_size>MAX_BYTES:raise ValueError('Package archive budget')
         unchanged(current,self.read(self.target))
+    def _validate_tar(self,archive_path):
+        # Reject extended metadata before tarfile can allocate a PAX/GNU
+        # payload. The supported package format is bounded regular USTAR.
+        size=Path(archive_path).stat().st_size
+        if size>MAX_BYTES:raise ValueError('Package archive budget')
+        with Path(archive_path).open('rb') as stream:
+            entries=0
+            while True:
+                header=stream.read(512)
+                if len(header)!=512:raise ValueError('Truncated package TAR')
+                if header==b'\0'*512:
+                    if stream.read(512)!=b'\0'*512:raise ValueError('Package TAR end marker')
+                    for block in iter(lambda:stream.read(CHUNK),b''):
+                        if any(block):raise ValueError('Trailing package TAR data')
+                    return
+                entries+=1
+                if entries>8192 or header[156:157] not in (b'0',b'\0',b'5'):
+                    raise PermissionError('Extended or linked TAR members are not admitted')
+                field=header[124:136].strip(b'\0 ')
+                if any(c not in b'01234567' for c in field):raise ValueError('Invalid TAR size')
+                length=int(field or b'0',8)
+                if length>MAX_BYTES or stream.tell()+((length+511)//512)*512>size:
+                    raise ValueError('TAR member exceeds archive budget')
+                stream.seek(((length+511)//512)*512,1)
+
     def _extract(self,archive_path,root):
         total=0;names=set()
-        if Path(archive_path).stat().st_size>MAX_BYTES:raise ValueError('Package archive budget')
+        self._validate_tar(archive_path)
         with tarfile.open(archive_path,'r|') as archive:
             for member in archive:
                 path=PurePosixPath(member.name)
@@ -112,9 +142,20 @@ class PackageDirectoryAdapter:
         digest=sha256(content.encode()).hexdigest()
         destination=self.staging/(digest+'.tar')
         if not destination.exists():
-            with Path(archive_path).open('rb') as source, destination.open('xb') as out:
-                shutil.copyfileobj(source,out,CHUNK)
-            destination.chmod(0o600)
+            fd,temporary=tempfile.mkstemp(prefix='.fg-archive-',dir=self.staging)
+            try:
+                with os.fdopen(fd,'wb') as out, Path(archive_path).open('rb') as source:
+                    total=0
+                    while True:
+                        block=source.read(CHUNK)
+                        if not block:break
+                        total+=len(block)
+                        if total>MAX_BYTES:raise ValueError('Package archive grew beyond budget')
+                        out.write(block)
+                    out.flush();os.fsync(out.fileno())
+                try:os.link(temporary,destination)
+                except FileExistsError:pass  # independently validate the winning archive below
+            finally:os.unlink(temporary)
         # Never trust a retained archive merely because its name matches.
         with tempfile.TemporaryDirectory(dir=self.staging) as directory:
             if self._extract(destination,Path(directory))!=content:raise ValueError('Retained package mismatch')

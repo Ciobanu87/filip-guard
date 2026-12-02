@@ -26,7 +26,11 @@ def render_wordpress_package_ui(st_module=None, *, context=None):
         ui.caption('Authorized isolated WordPress package update. Backup and independent checks are required.')
         if ui.button('Review plugin update',key='fg_package_review'):
             context['plan']=engine.propose(target,context['candidate'],context['evidence'],**identity)['plan_id']
-            if state is not None:state['plan']=context['plan']
+            context.pop('result',None)
+            if state is not None:
+                state['plan']=context['plan'];state.pop('result',None)
+        if context.get('result'):
+            ui.json(context['result']);return context['result']
         if not context.get('plan'):return {'available':True,'changes_applied':False}
         confirmed=ui.checkbox('I approve this exact plugin package update',key='fg_package_approve_'+context['plan'])
         if ui.button('Apply approved plugin update',key='fg_package_apply',disabled=not confirmed):
