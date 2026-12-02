@@ -7,6 +7,7 @@ acceptance failures hold instead of exposing hidden expectations to the model.
 Explicit local-model calls require trusted persistent admission; cloud calls remain disabled.
 """
 from dataclasses import dataclass
+from hashlib import sha256
 import json
 import math
 import re
@@ -26,7 +27,6 @@ def _reference(kind,record):
     elif kind=='knowledge':
         from maintenance_knowledge import FIELDS,OFFICIAL_HOSTS
         from urllib.parse import urlsplit
-        from hashlib import sha256
         if (set(record)!=FIELDS|{'retrieval_score','untrusted_reference','writes_authorized','tools_authorized'}
                 or record.get('untrusted_reference') is not True
                 or record.get('writes_authorized') is not False
@@ -210,6 +210,7 @@ class InvestigationLoop:
         began = self.clock()
         profile_digest = None
         probe_results = {}  # Per-run evidence only; never shared across tenants.
+        evaluated_candidates = set()
 
         def checkpoint():
             nonlocal profile_digest
@@ -312,6 +313,16 @@ class InvestigationLoop:
                     continue
                 report['schema_validated_candidates'] += 1
                 patches = _detached(proposal['patches'])
+                # Retry only on a different candidate or changed trusted probe results.
+                # Sources and baseline are fixed for the run; generated feedback
+                # changes the model request, not the evaluation inputs.
+                evaluation_identity = sha256(json.dumps({
+                    'patches': sorted(patches, key=lambda patch: patch['path']),
+                    'probes': probe_results,
+                }, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()).hexdigest()
+                if evaluation_identity in evaluated_candidates:
+                    return finish('held', 'candidate-already-evaluated')
+                evaluated_candidates.add(evaluation_identity)
                 report['candidate_evaluations'] += 1
                 evaluation = _evaluation(callback(self.evaluate, request, _detached(patches)))
                 step['candidate_evaluation'] = evaluation

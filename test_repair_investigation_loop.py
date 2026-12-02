@@ -95,7 +95,7 @@ class InvestigationLoopTests(unittest.TestCase):
         self.assertNotIn('proposal', result)
 
     def test_model_and_probe_budgets_stop_instead_of_unbounded_retry(self):
-        loop, provider = self.loop([candidate()] * 4, max_model_calls=2,
+        loop, provider = self.loop([candidate(), candidate('def compute(value):\n return value + 2\n')], max_model_calls=2,
             evaluate_candidate=lambda req, patches: Evaluation(False, 1, ('still-failing',)))
         self.assertEqual(loop.run(request())['reason'], 'model-call-budget')
         self.assertEqual(provider.calls, 2)
@@ -103,6 +103,42 @@ class InvestigationLoopTests(unittest.TestCase):
         result = loop.run(request())
         self.assertEqual(result['reason'], 'probe-budget')
         self.assertEqual(result['probe_calls'], 1)
+
+    def test_identical_candidate_holds_without_a_second_sandbox_evaluation(self):
+        evaluations = []
+        def evaluate(req, patches):
+            evaluations.append(patches)
+            return Evaluation(False, 1, ('public-boundary',))
+        repeated = candidate()
+        revised_hypothesis = copy.deepcopy(repeated)
+        revised_hypothesis['hypotheses'][0]['summary'] = 'The same patch with different wording.'
+        loop, provider = self.loop([repeated, revised_hypothesis], max_model_calls=2,
+            evaluate_candidate=evaluate)
+        result = loop.run(request())
+        self.assertEqual(result['candidate_evaluations'], 1)
+        self.assertEqual(result['reason'], 'candidate-already-evaluated')
+        self.assertEqual(result['schema_validated_candidates'], 2)
+        self.assertEqual(provider.calls, 2)
+        self.assertEqual(len(evaluations), 1)
+        self.assertNotEqual(result['attempts'][0]['request_sha256'], result['attempts'][1]['request_sha256'])
+        self.assertNotIn('proposal', result)
+        self.assertFalse(result['writes_authorized'])
+
+    def test_new_trusted_probe_allows_same_candidate_to_be_reevaluated(self):
+        results = iter([Evaluation(False, 1, ('public-boundary',)), Evaluation(True, 1)])
+        loop, _ = self.loop([candidate(), need_probe(), candidate()],
+            evaluate_candidate=lambda req, patches: next(results))
+        result = loop.run(request())
+        self.assertEqual(result['status'], 'accepted-proposal')
+        self.assertEqual(result['probe_calls'], 1)
+        self.assertEqual(result['candidate_evaluations'], 2)
+
+    def test_candidate_deduplication_does_not_cross_runs(self):
+        loop, _ = self.loop([candidate(), candidate()])
+        for _ in range(2):
+            result = loop.run(request())
+            self.assertEqual(result['status'], 'accepted-proposal')
+            self.assertEqual(result['candidate_evaluations'], 1)
 
     def test_identical_probe_result_stops_before_another_model_call(self):
         calls = []
