@@ -112,6 +112,33 @@ class EncryptedOperatorEntryTests(unittest.TestCase):
         data={**self.data,'action':'install-encrypted-ai-checks','checks':checks(),**changes}
         return entry.dispatch(data)
 
+    def test_hidden_entry_retains_first_encrypted_slot_after_disconnect(self):
+        entry.dispatch(self.data)
+        prompts=[]
+        def disconnected(slot):
+            prompts.append(slot)
+            if slot=='availability_url':raise EOFError('Disconnected TTY')
+            return url(3)
+        with self.assertRaises(EOFError):entry.interactive_entry(self.data,disconnected)
+        pending=entry.CONFIG.with_name('ai-model-checks.pending.cred')
+        self.assertNotIn(url(3).encode(),pending.read_bytes())
+        self.assertEqual(json.loads(entry.decrypt(pending.read_bytes()))['values'],{'primary_url':url(3)})
+        resumed=[]
+        result=entry.interactive_entry(self.data,lambda slot:resumed.append(slot) or url(4))
+        self.assertEqual(resumed,['availability_url'])
+        self.assertEqual(result['status'],'encrypted-ai-checks-installed-not-live-validated')
+        self.assertEqual(entry.CONFIG.read_bytes(),self.original)
+    def test_hidden_entry_refuses_bad_native_binding_before_prompt(self):
+        entry.dispatch(self.data)
+        (entry.OPS/'encrypted-ai-entry-ready.json').write_text('{}')
+        with self.assertRaises(ValueError):entry.interactive_entry(self.data,lambda _:self.fail('No private prompt allowed'))
+    def test_hidden_entry_rejects_duplicate_lane_without_overwriting_first(self):
+        entry.dispatch(self.data)
+        with self.assertRaises(ValueError):entry.interactive_entry(self.data,lambda _:url(3))
+        saved=json.loads(entry.decrypt(entry.CONFIG.with_name('ai-model-checks.pending.cred').read_bytes()))
+        self.assertEqual(saved['values'],{'primary_url':url(3)})
+        self.assertFalse(entry.CIPHER.exists())
+
     def test_saved_private_entry_resumes_without_secret_export(self):
         entry.dispatch(self.data)
         draft=entry.CONFIG.with_name('healthchecks.ai-entry.pending.json')

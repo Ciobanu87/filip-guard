@@ -253,6 +253,71 @@ def dispatch(data):
             'operator_timer_restored':was_active,'public_listeners_created':0}
 
 
+def interactive_entry(data,prompt):
+    """Hidden owner entry; each accepted slot survives a disconnected TTY encrypted."""
+    import fcntl
+    from operations_alerting import endpoint,model_check_config
+    # Resume or finish an already saved full entry without asking again.
+    result=dispatch({**data,'action':'resume-encrypted-ai-checks'})
+    if result['status']!='encrypted-ai-entry-awaiting-private-input':return result
+    fd=os.open(CONFIG.with_name('healthchecks.ai-entry.lock'),os.O_CREAT|os.O_RDWR|os.O_NOFOLLOW,0o600)
+    try:
+        info=os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or info.st_uid!=0 or info.st_nlink!=1 or info.st_mode&0o077:
+            raise ValueError('Private entry lock required')
+        fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        original=private_read(CONFIG);config=json.loads(original)
+        binding={'candidate_sha256':hashlib.sha256(data['monitor_source'].encode()).hexdigest(),
+                 'predecessor_sha256':data['expected_monitor_sha256'],
+                 'predecessor_unit_sha256':data['expected_unit_sha256']}
+        if json.loads(private_read(OPS/'encrypted-ai-entry-ready.json'))!=binding:
+            raise ValueError('Existing native proof required before private input')
+        def unchanged():
+            inactive()
+            if (private_read(CONFIG)!=original
+                    or hashlib.sha256(private_read(BASE/'operations_healthchecks.py')).hexdigest()!=binding['predecessor_sha256']
+                    or hashlib.sha256(private_read(UNIT)).hexdigest()!=binding['predecessor_unit_sha256']):
+                raise ValueError('Private entry predecessor changed')
+        unchanged()
+        base={'schema':1,'config_sha256':hashlib.sha256(original).hexdigest(),'binding':binding}
+        pending=CONFIG.with_name('ai-model-checks.pending.cred');values={}
+        if pending.exists() or pending.is_symlink():
+            saved=json.loads(decrypt(private_read(pending)))
+            if (type(saved) is not dict or set(saved)!=set(base)|{'values'}
+                    or any(saved[k]!=v for k,v in base.items()) or type(saved['values']) is not dict
+                    or not set(saved['values'])<={'primary_url','availability_url'}):
+                raise ValueError('Encrypted entry binding differs')
+            values=saved['values']
+        draft=CONFIG.with_name('healthchecks.ai-entry.pending.json')
+        if draft.exists() or draft.is_symlink():
+            saved=json.loads(private_read(draft))
+            if (set(saved)!={'schema','base_sha256','values'} or saved['schema']!=1
+                    or saved['base_sha256']!=base['config_sha256'] or type(saved['values']) is not dict
+                    or not set(saved['values'])<={'primary_url','availability_url'}):
+                raise ValueError('Legacy draft binding differs')
+            for k,v in saved['values'].items():
+                if k in values and values[k]!=v:raise ValueError('Saved private entries differ')
+                values[k]=v
+        others=(config['host_url'],config['incident_url'])
+        def validate():
+            for v in values.values():
+                endpoint(v)
+                if v in others:raise ValueError('Separate model lanes required')
+            if len(set(values.values()))!=len(values):raise ValueError('Separate model lanes required')
+        validate()
+        for slot in ('primary_url','availability_url'):
+            if slot in values:continue
+            values[slot]=endpoint(prompt(slot));validate();unchanged()
+            raw=json.dumps({**base,'values':values},sort_keys=True).encode()
+            cipher=encrypt(raw)
+            if raw in cipher or decrypt(cipher)!=raw:raise ValueError('Encrypted slot readback failed')
+            write(pending,cipher)
+        checks={**values,'free_plan_confirmed':True,'email_channel_confirmed':True,'reminders_disabled':True}
+        model_check_config(checks,other_urls=others);unchanged()
+        return dispatch({**data,'action':'install-encrypted-ai-checks','checks':checks})
+    finally:os.close(fd)
+
+
 if __name__=='__main__':
     try:
         import resource
