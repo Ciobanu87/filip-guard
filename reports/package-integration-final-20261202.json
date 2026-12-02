@@ -1,0 +1,191 @@
+{
+  "schema": "filip-guard-package-integration-evidence-v1",
+  "date": "2026-12-02",
+  "source_commit": "11c2e38841a56040752b6d381bfd7e2f6d842121",
+  "branch": "filip-guard-development",
+  "checks": [
+    {
+      "id": 143665372553,
+      "name": "functional-browser-repair",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Ciobanu87/filip-guard/actions/runs/46938220618/job/143665372553"
+    },
+    {
+      "id": 143665371841,
+      "name": "large-package-stream",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Ciobanu87/filip-guard/actions/runs/46938220618/job/143665371841"
+    },
+    {
+      "id": 143665370608,
+      "name": "real-wordpress",
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/Ciobanu87/filip-guard/actions/runs/46938220618/job/143665370608"
+    },
+    {
+      "id": 143665370549,
+      "name": "isolated-code-repair",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Ciobanu87/filip-guard/actions/runs/46938220618/job/143665370549"
+    },
+    {
+      "id": 143665370434,
+      "name": "container-persistence",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Ciobanu87/filip-guard/actions/runs/46938220618/job/143665370434"
+    },
+    {
+      "id": 143665370348,
+      "name": "test",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Ciobanu87/filip-guard/actions/runs/46938220618/job/143665370348"
+    },
+    {
+      "id": 143665370337,
+      "name": "isolated-host-operations",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Ciobanu87/filip-guard/actions/runs/46938220618/job/143665370337"
+    },
+    {
+      "id": 143665369970,
+      "name": "practical",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Ciobanu87/filip-guard/actions/runs/46938220712/job/143665369970"
+    },
+    {
+      "id": 143665369757,
+      "name": "real-infrastructure",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Ciobanu87/filip-guard/actions/runs/46938220618/job/143665369757"
+    }
+  ],
+  "practical": {
+    "commercial_provider_calls": 0,
+    "errors": 0,
+    "external_smtp_messages": 0,
+    "failures": 0,
+    "passed": true,
+    "production_active": false,
+    "real_ai_calls": 0,
+    "schema": "filip-guard-practical-wp-woo-v1",
+    "scope": "Official two-file plugin source package and actual WooCommerce with contract-defined local HTTP service only; no vulnerability or commercial exactly-once claim.",
+    "seconds": 136.486,
+    "source_sha256": "26f3d5ca080bb9b69a3fe42b1992f6e107bb744f440dc498f5de0f07f0891657",
+    "test_names": [
+      "test_wp008_official_package_update",
+      "test_wp008_complete_package_rollback_preserves_new_post",
+      "test_woo005_local_lost_ack_restart_and_duplicate_repair",
+      "test_woo005_retry_before_remote_commit",
+      "test_woo005_source_rollback_preserves_synthetic_orders"
+    ],
+    "tests": 5
+  },
+  "s3": {
+    "bytes": 536870912,
+    "passed": true,
+    "peak_rss_kib": 134944,
+    "seconds": 67.755
+  },
+  "large_proofs": [
+    {
+      "address_space_limit_mib": 384,
+      "bytes": 536870912,
+      "passed": true,
+      "peak_rss_kib": 32520,
+      "real_provider_calls": 0,
+      "seconds": 3.635,
+      "sha256": "9acca8e8c22201155389f65abbf6bc9723edc7384ead80503839f49dcc56d767"
+    },
+    {
+      "bytes": 536870912,
+      "passed": true,
+      "peak_rss_kib": 60652,
+      "seconds": 7.566,
+      "storage": "private local filesystem objects, not S3/B2"
+    },
+    {
+      "binary_asset_bytes": 536850432,
+      "package_budget_bytes": 536870912,
+      "passed": true,
+      "peak_rss_kib": 61588,
+      "scope": "generic directory package, not remote WordPress",
+      "seconds": 29.763,
+      "status": "rolled_back",
+      "storage": "private filesystem objects; no cloud API"
+    }
+  ],
+  "restrictions": {
+    "budget_lei": 0,
+    "production_active": false,
+    "main_changed": false,
+    "oracle_changed": false,
+    "real_ai_calls": 0,
+    "real_b2_calls": 0,
+    "commercial_provider_calls": 0
+  },
+  "catalogue": {
+    "closed": 85,
+    "total": 100,
+    "automatically_closed_by_this_work": 0
+  },
+  "general": {
+    "tests": 1503,
+    "passed": true,
+    "seconds": 304.223
+  },
+  "infrastructure": {
+    "tests": 12,
+    "passed": true,
+    "seconds": 74.969
+  },
+  "input_commits_in_ancestry": [
+    "def5eba",
+    "0663161",
+    "4a93171",
+    "390c1ad",
+    "1bc282c"
+  ],
+  "wordpress": {
+    "tests": 57,
+    "passed": true,
+    "seconds": 245.339,
+    "complete_job_step": {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 21
+    }
+  },
+  "woocommerce": {
+    "tests": 27,
+    "passed": true,
+    "seconds": 566.777
+  },
+  "runs": [
+    {
+      "id": 46938220618,
+      "head_sha": "11c2e38841a56040752b6d381bfd7e2f6d842121",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/Ciobanu87/filip-guard/actions/runs/46938220618"
+    },
+    {
+      "id": 46938220712,
+      "head_sha": "11c2e38841a56040752b6d381bfd7e2f6d842121",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/Ciobanu87/filip-guard/actions/runs/46938220712"
+    }
+  ],
+  "ci_all_success": true,
+  "job_status_note": "The real-wordpress job/check collection still returned in_progress after its Complete job step passed. Final workflow runs both report completed/success; decoded logs prove 57 WordPress and 27 WooCommerce tests passed."
+}
