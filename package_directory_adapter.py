@@ -23,6 +23,16 @@ class PackageDirectoryAdapter:
         self.path, self.staging = Path(path).absolute(), Path(staging).absolute()
         if not origin.startswith('https://') or not origin.endswith('.test'):
             raise PermissionError('Production package execution remains disabled')
+        if (self.path == self.staging or self.path in self.staging.parents
+                or self.staging in self.path.parents):
+            raise PermissionError('Package and private staging must be separate trees')
+        self._check_roots()
+        info = self.staging.stat()
+        self._staging_identity = (info.st_dev, info.st_ino)
+        self.origin,self.resource,self.archives = origin,resource,{}
+    def _check_roots(self):
+        # Recheck on each operation: initialization does not authorize a later
+        # substituted target or a newly created staging directory at that path.
         for p in (self.path,self.staging):
             if (any(x.is_symlink() for x in (p,*p.parents)) or not p.is_dir()
                     or p.stat().st_uid!=os.geteuid()):
@@ -30,7 +40,10 @@ class PackageDirectoryAdapter:
         if self.staging.stat().st_mode & 0o077:raise PermissionError('Private package staging required')
         if self.path.stat().st_dev != self.staging.stat().st_dev:
             raise PermissionError('Private package staging must share the package filesystem')
-        self.origin,self.resource,self.archives = origin,resource,{}
+        info = self.staging.stat()
+        if (hasattr(self, '_staging_identity')
+                and (info.st_dev, info.st_ino) != self._staging_identity):
+            raise PermissionError('Private package staging was replaced')
     @property
     def target(self):return {'origin':self.origin,'kind':'directory-package','resource':self.resource}
     def _manifest(self, root):
@@ -71,6 +84,7 @@ class PackageDirectoryAdapter:
         return result
     def read(self,target):
         if target!=self.target:raise PermissionError('Wrong package resource')
+        self._check_roots()
         content=self._manifest(self.path)
         return Snapshot(self.origin,'directory-package',self.resource,content,sha256(content.encode()).hexdigest())
     def export(self, content, destination):
@@ -152,6 +166,7 @@ class PackageDirectoryAdapter:
                 target.chmod(member.mode & 0o777)
         return self._manifest(root)
     def register_archive(self,archive_path):
+        self._check_roots()
         source=Path(archive_path)
         if source.is_symlink() or not source.is_file() or source.stat().st_size>MAX_BYTES:
             raise PermissionError('Bounded regular package source required')
@@ -191,6 +206,7 @@ class PackageDirectoryAdapter:
             yield
         finally:os.close(fd)
     def compare_and_swap(self,expected,content,*,operation_id):
+        self._check_roots()
         with self._locked():
             return self._exchange(expected,content)
     def _exchange(self,expected,content):

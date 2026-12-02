@@ -1,0 +1,19 @@
+{
+  "schema": "filip-guard-package-root-crash-local-v1",
+  "baseline": "d5d6d5b56a68042a8322a11bf758a16e19f31294",
+  "root_regressions_before_fix": {"tests": 3, "failures": 3, "errors": 0},
+  "focused_after_fix": {"tests": 11, "failures": 0, "errors": 0, "command": "python -m unittest test_package_root_integrity test_package_pipeline -v"},
+  "practical_command": "python tests/package_integration/crash_recovery.py",
+  "practical_cases": [
+    {"termination": "before_exchange", "observed": "original", "passed": true},
+    {"termination": "after_exchange", "observed": "proposed", "passed": true},
+    {"termination": "after_rollback", "observed": "original", "passed": true}
+  ],
+  "all_crash_cases": {"real_child_exit_without_cleanup": true, "fresh_engine_and_adapter": true, "encrypted_backup_independently_recovered": true, "newer_synthetic_order_preserved": true, "persisted_hold": true, "second_approved_plan_cannot_bypass_hold": true},
+  "limits": ["Generic directory packages on private filesystem objects; no PHP/platform or external provider is exercised by this new crash proof.", "The result remains applying/uncertain and requires recovery review; observing original/proposed files does not establish a safe automatic retry.", "Root checks detect replacements between operations; they are not a claim of immunity to a hostile same-UID process racing every filesystem syscall."],
+  "original_catalogue_cases_closed": 0,
+  "provider_calls": 0,
+  "real_ai_calls": 0,
+  "production_active": false,
+  "ci_status": "pending-new-code-commit"
+}

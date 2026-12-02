@@ -1,7 +1,7 @@
 # Practical WordPress / WooCommerce drills
 
 Run only on the existing disposable WordPress/PHP/MySQL fixtures. The focused
-workflow executes exactly four new tests and writes a sanitized JSON artifact.
+workflow defaults to all five selected tests and writes a sanitized JSON artifact.
 No Oracle, production site, real payment/fulfillment provider, SMTP or AI is used.
 
 Hello Dolly: two official git source revisions (1.6 and 1.7.2), complete two-file

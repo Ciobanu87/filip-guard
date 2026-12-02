@@ -49,14 +49,16 @@
       "previous_grouped_reason": "Existing live profile excludes unreviewed plugins, Gutenberg and object-cache drop-ins. Do not remove admission protections to make a test pass.",
       "previous_grouped_gate": "reviewed-plugin-update-block-editor-or-persistent-cache-profile",
       "repair_claimed": false,
-      "blocker": "Staged update and entire-package rollback are now proven for official Hello Dolly 1.6 -> 1.7.2. No vulnerability/fixed security pair is attributed to these versions; original vulnerable-plugin acceptance remains open. Test-only package adapter is not a live product adapter.",
+      "blocker": "Complete-package application and rollback are implemented in the shared product adapter/CommonAutoFix and actual Streamlit approval component, demonstrated on authorized .test WordPress. An identified vulnerable/fixed security pair and reviewed compatibility profile remain absent. Production and arbitrary database migrations are not admitted.",
       "component_reuse": "CommonAutoFix, adaptor PHP izolat, WordPress/MySQL și preflight separat există.",
       "zero_budget_action": "Se poate pregăti verificarea pachetului/compatibilității; nu se poate inventa un CVE sau un update sigur pentru un plugin neidentificat.",
       "indispensable_external_evidence_or_capability": "Pachet/versiuni și profil de plugin autorizat; nu acces la producție pentru un laborator.",
       "status": "local-package-drill-passed-original-security-case-open",
       "supplemental_practical_evidence": "reports/practical-repair-results-20261202.json",
       "original_case_completed": false,
-      "local_package_update_and_rollback_passed": true
+      "local_package_update_and_rollback_passed": true,
+      "supplemental_package_evidence": "reports/package-integration-final-20261202.json",
+      "product_test_context_integration_demonstrated": true
     },
     {
       "id": "WOO-005",
