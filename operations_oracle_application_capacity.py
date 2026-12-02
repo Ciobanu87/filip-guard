@@ -62,7 +62,8 @@ def main():
             and all(type(result.get(k)) is int and result[k]==0 for k in ('groq_calls','smtp_messages','b2_calls','global_installations','public_listeners_created'))
             and profile.get('customers')==100 and profile.get('verified_repairs_and_reviewed_restores')==185
             and profile.get('monitoring_runs')==100 and profile.get('application_global_repair_cap_demonstrated') is True
-            and profile.get('application_peak_admitted_repairs')==1)
+            and profile.get('application_peak_admitted_repairs')==1
+            and result.get('measured',{}).get('watchdog_checks')==12)
         if not valid:
             phase=result.get('phase')
             if phase not in ('admission','temporary-source','isolated-native-tests','cleanup'):phase='unverified'

@@ -134,7 +134,11 @@ profile=capacity_profile(work)
 assert profile['customers']==100 and profile['verified_repairs_and_reviewed_restores']==185
 assert profile['monitoring_runs']==100 and profile['driver_peak_active_flows']<=4
 assert profile['real_ai_calls']==profile['external_smtp_messages']==profile['b2_calls']==0
-with open(RESULT,'w') as output:json.dump(dict(tests=1,failures=0,errors=0,skipped=0,capacity_profile=profile),output)
+from test_backup_worker import BackupWorkerTests
+suite=unittest.defaultTestLoader.loadTestsFromTestCase(BackupWorkerTests)
+watchdog=unittest.TextTestRunner(verbosity=1).run(suite)
+assert watchdog.wasSuccessful() and watchdog.testsRun==12 and not watchdog.skipped
+with open(RESULT,'w') as output:json.dump(dict(tests=13,failures=0,errors=0,skipped=0,capacity_profile=profile,watchdog_checks=12),output)
 '''.replace('RESULT',repr(str(result_path)))
         with open(log_path,'xb') as log:
             os.chmod(log_path,0o600)
@@ -155,7 +159,7 @@ with open(RESULT,'w') as output:json.dump(dict(tests=1,failures=0,errors=0,skipp
                     os.killpg(process.pid,signal.SIGKILL);process.wait(timeout=5)
                 raise
         measured=json.loads(result_path.read_text()) if result_path.is_file() else dict(tests=0,failures=0,errors=1,skipped=0)
-        passed=process.returncode==0 and measured['tests']==(1 if capacity_profile else 19) and not measured['skipped']
+        passed=process.returncode==0 and measured['tests']==(13 if capacity_profile else 19) and not measured['skipped']
         report=dict(status=(('native-application-capacity-passed' if passed else 'native-application-capacity-failed') if capacity_profile else ('native-python-pilot-passed' if passed else 'native-python-pilot-failed')),
             scope='synthetic-application-controller-only' if capacity_profile else 'synthetic-python-sqlite-memory-store-only',candidate=candidate,
             measured=measured,arm64=__import__('platform').machine()=='aarch64',network_namespace_isolated=True,

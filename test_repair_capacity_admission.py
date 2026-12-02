@@ -76,6 +76,27 @@ class RepairCapacityAdmissionTests(unittest.TestCase):
             with f.sites.repair_capacity():pass
         process.stdin.write('\n');process.stdin.flush();self.assertEqual(process.wait(timeout=3),71)
         with f.sites.repair_capacity():pass
+    def test_forked_process_cannot_reuse_inherited_thread_admission(self):
+        import os,selectors
+        f=self.f;read,write=os.pipe()
+        try:
+            with f.sites.repair_capacity():
+                pid=os.fork()
+                if pid==0:
+                    os.close(read)
+                    try:
+                        with f.sites.repair_capacity():os.write(write,b'bypass')
+                    except RepairCapacityBusy:os.write(write,b'blocked')
+                    finally:os._exit(0)
+                os.close(write);write=None
+                with selectors.DefaultSelector() as ready:
+                    ready.register(read,selectors.EVENT_READ)
+                    self.assertTrue(ready.select(3));self.assertEqual(os.read(read,16),b'blocked')
+                self.assertEqual(os.waitpid(pid,0)[1],0)
+        finally:
+            os.close(read)
+            if write is not None:os.close(write)
+
     def test_exception_releases_capacity_and_non_owner_cannot_obtain_it_through_api(self):
         f=self.f;review=f.proposal()
         with self.assertRaises(PermissionError):f.application.approve_and_apply(f.b,f.site_a,review['plan_id'],confirmed=True)

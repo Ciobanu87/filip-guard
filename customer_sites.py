@@ -209,7 +209,7 @@ class CustomerSites:
         Nested application -> site calls in the same thread reuse this admission.
         """
         import fcntl,os,stat
-        if getattr(self._repair_capacity_local,'admitted',False):
+        if getattr(self._repair_capacity_local,'admitted_pid',None)==os.getpid():
             yield;return
         descriptor=os.open(self.registry,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC)
         try:
@@ -220,9 +220,9 @@ class CustomerSites:
             try:fcntl.flock(descriptor,fcntl.LOCK_EX|fcntl.LOCK_NB)
             except BlockingIOError:
                 raise RepairCapacityBusy('Repair capacity busy; proposal was not newly approved or executed') from None
-            self._repair_capacity_local.admitted=True
+            self._repair_capacity_local.admitted_pid=os.getpid()
             try:yield
-            finally:self._repair_capacity_local.admitted=False
+            finally:self._repair_capacity_local.admitted_pid=None
         finally:os.close(descriptor)
 
     def get_backup(self,session,site_id,backup_id,*,now=None):
