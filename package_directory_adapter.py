@@ -27,6 +27,8 @@ class PackageDirectoryAdapter:
             if any(x.is_symlink() for x in (p,*p.parents)) or not p.is_dir():
                 raise PermissionError('Existing nonlinked package roots required')
         if self.staging.stat().st_mode & 0o077:raise PermissionError('Private package staging required')
+        if self.path.stat().st_dev != self.staging.stat().st_dev:
+            raise PermissionError('Private package staging must share the package filesystem')
         self.origin,self.resource,self.archives = origin,resource,{}
     @property
     def target(self):return {'origin':self.origin,'kind':'directory-package','resource':self.resource}
@@ -135,7 +137,10 @@ class PackageDirectoryAdapter:
         archive=self.archives.get(digest,self.staging/(digest+'.tar'))
         if not archive.is_file() or archive.is_symlink():raise PermissionError('Trusted preflight package registration required')
         unchanged(expected,self.read(self.target))
-        stage=Path(tempfile.mkdtemp(prefix='.fg-package-',dir=self.path.parent))
+        required=sum(item['size'] for item in json.loads(content)['files'].values())
+        if shutil.disk_usage(self.staging).free < required+128*CHUNK:
+            raise OSError('Insufficient private package exchange headroom')
+        stage=Path(tempfile.mkdtemp(prefix='.fg-package-',dir=self.staging))
         try:
             if self._extract(archive,stage)!=content:raise ValueError('Registered package changed')
             unchanged(expected,self.read(self.target))
@@ -148,8 +153,9 @@ class PackageDirectoryAdapter:
                 finally:os.close(fd)
             if rename(-100,os.fsencode(stage),-100,os.fsencode(self.path),2):
                 raise OSError('Atomic package exchange unavailable')
-            fd=os.open(self.path.parent,os.O_RDONLY|os.O_DIRECTORY)
-            try:os.fsync(fd)
-            finally:os.close(fd)
+            for parent in (self.path.parent,self.staging):
+                fd=os.open(parent,os.O_RDONLY|os.O_DIRECTORY)
+                try:os.fsync(fd)
+                finally:os.close(fd)
             return self.read(self.target)
         finally:shutil.rmtree(stage)

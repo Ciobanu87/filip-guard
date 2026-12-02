@@ -16,8 +16,9 @@ from wordpress_rest_gateway import WordPressRESTGateway
 from runtime_state import require_existing_guard_state
 
 
-def configured_guard_application():
+def configured_guard_application(*,package_context_factory=None):
     if os.environ.get('FG_AUTOFIX_PRODUCTION_AUTHORIZED')=='1':
+        if package_context_factory is not None:raise PermissionError('Production package updates remain disabled')
         from wordpress_production import configured_production_application
         return configured_production_application()
     if os.environ.get('FG_GUARD_TEST_UI')!='1':return None
@@ -45,4 +46,4 @@ def configured_guard_application():
                         object_store=store,gateway_factory=WordPressRESTGateway)
     monitor=MonitoringService(GuardAssetDirectory(sites),os.environ['FG_MONITOR_DB'])
     return GuardApplication(sites,monitor,authorized_test_origins=origins,
-                            allow_registration=os.environ.get('FG_CUSTOMER_REGISTRATION')=='1')
+                            allow_registration=os.environ.get('FG_CUSTOMER_REGISTRATION')=='1',package_context_factory=package_context_factory)

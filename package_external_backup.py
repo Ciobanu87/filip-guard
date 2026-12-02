@@ -87,34 +87,39 @@ class VerifiedPackageBackups(VerifiedExternalBackups):
         self.root, self.exporter, self.importer, self.timeout = root, exporter, importer, timeout
         self.journal = private_database(root/'package-journal.sqlite')
         with sqlite3.connect(self.journal) as db:
-            db.execute('CREATE TABLE IF NOT EXISTS packages(id TEXT PRIMARY KEY, resource INTEGER, state TEXT, manifest TEXT)')
+            db.execute('CREATE TABLE IF NOT EXISTS packages(id TEXT PRIMARY KEY, resource INTEGER, state TEXT, manifest TEXT, key_id TEXT)')
+            if 'key_id' not in {row[1] for row in db.execute('PRAGMA table_info(packages)')}:
+                db.execute('ALTER TABLE packages ADD COLUMN key_id TEXT')
             db.execute('CREATE TABLE IF NOT EXISTS package_objects(backup TEXT, object_id TEXT)')
     def _register(self, backup, identifier):
         with sqlite3.connect(self.journal) as db:
             db.execute('INSERT INTO package_objects VALUES(?,?)',(backup,identifier))
     def _manifest(self, identifier):
         with sqlite3.connect(self.journal) as db:
-            row = db.execute("SELECT resource,state,manifest FROM packages WHERE id=?",(identifier,)).fetchone()
+            row = db.execute("SELECT resource,state,manifest,key_id FROM packages WHERE id=?",(identifier,)).fetchone()
         if row is None or row[1] not in ('uploaded','verified'):raise PermissionError('Package backup unverified')
         raw = self.store.get(row[2])
         if type(raw) is not bytes or not 28 <= len(raw) <= 2*CHUNK:
             raise ValueError('Bounded encrypted package manifest required')
-        key = self.keys(self.key_id)
+        key_id = row[3] or self.key_id
+        key = self.keys(key_id)
         data = json.loads(AESGCM(key).decrypt(raw[:12],raw[12:],self.site_url.encode()))
         if data['resource'] != row[0] or data['site'] != self.site_url:
             raise PermissionError('Package backup scope mismatch')
+        if data.get('key_id',key_id)!=key_id:raise PermissionError('Package key binding mismatch')
+        data['_key_id']=key_id
         return data
     def create_backup(self, site_url, resource_id, content):
         if site_url != self.site_url:raise PermissionError('Wrong package site')
         # Original archive + independent restored copy; keep headroom beyond both.
-        if shutil.disk_usage(self.root).free < 2*MAX_BYTES+256*CHUNK:
+        if shutil.disk_usage(self.root).free < 3*MAX_BYTES+256*CHUNK:
             raise OSError('Insufficient private package staging headroom')
         identifier = uuid.uuid4().hex
         with sqlite3.connect(self.journal) as db:
             db.execute('BEGIN IMMEDIATE')
             if db.execute("SELECT 1 FROM packages WHERE resource=? AND state IN ('preparing','uploaded','uncertain')",(resource_id,)).fetchone():
                 raise PermissionError('Previous package backup requires reconciliation')
-            db.execute('INSERT INTO packages VALUES(?,?,?,NULL)',(identifier,resource_id,'preparing'))
+            db.execute('INSERT INTO packages(id,resource,state,manifest,key_id) VALUES(?,?,?,NULL,?)',(identifier,resource_id,'preparing',self.key_id))
         deadline = time.monotonic()+self.timeout
         try:
             with tempfile.TemporaryDirectory(dir=self.root) as directory:
@@ -124,7 +129,7 @@ class VerifiedPackageBackups(VerifiedExternalBackups):
                 with archive.open('rb') as source:
                     receipt = encrypt_package(source,writer,self.keys(self.key_id))
                 writer.flush()
-                manifest = {'site':site_url,'resource':resource_id,'content':content,'receipt':receipt,'parts':writer.parts}
+                manifest = {'site':site_url,'resource':resource_id,'content':content,'receipt':receipt,'parts':writer.parts,'key_id':self.key_id}
                 nonce = os.urandom(12)
                 encrypted = nonce+AESGCM(self.keys(self.key_id)).encrypt(nonce,json.dumps(manifest,separators=(',',':')).encode(),site_url.encode())
                 if len(encrypted)>2*CHUNK:raise ValueError('Package manifest budget')
@@ -144,7 +149,7 @@ class VerifiedPackageBackups(VerifiedExternalBackups):
         data = self._manifest(identifier)
         with tempfile.TemporaryDirectory(dir=self.root) as directory:
             archive = Path(directory)/'recovered.tar'
-            restore_package(PartReader(self.store,data['parts'],time.monotonic()+self.timeout),archive,self.keys(self.key_id),data['receipt'])
+            restore_package(PartReader(self.store,data['parts'],time.monotonic()+self.timeout),archive,self.keys(data['_key_id']),data['receipt'])
             if self.importer(archive) != data['content']:
                 raise ValueError('Recovered package differs from reviewed snapshot')
         return {'site_url':data['site'],'resource_id':data['resource'],'content':data['content'],

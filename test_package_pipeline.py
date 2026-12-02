@@ -67,3 +67,16 @@ class PackagePipelineTests(unittest.TestCase):
                 self.assertEqual(db.execute('SELECT state FROM packages').fetchone()[0],'uncertain')
             with self.assertRaises(PermissionError):backups.create_backup('https://package.test',1,'manifest')
             self.assertEqual(len(store.objects),1)
+
+    def test_retained_key_id_recovers_backup_after_active_key_changes(self):
+        from hashlib import sha256
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);store=ObjectStore();keys={'old':os.urandom(32),'new':os.urandom(32)}
+            data=b'original binary package';content=sha256(data).hexdigest()
+            def export(metadata,path):
+                self.assertEqual(metadata,content);path.write_bytes(data)
+            def recover(path):return sha256(path.read_bytes()).hexdigest()
+            old=VerifiedPackageBackups(root,'https://package.test',store,keys.__getitem__,exporter=export,importer=recover,key_id='old')
+            identifier=old.create_backup('https://package.test',1,content)
+            new=VerifiedPackageBackups(root,'https://package.test',store,keys.__getitem__,exporter=export,importer=recover,key_id='new')
+            self.assertEqual(new.get_backup(identifier)['content'],content)
