@@ -1,0 +1,59 @@
+{
+  "schema": "filip-guard-remaining-three-categories-v1",
+  "base_commit": "defbf19a08a4896027b8291f2de9177139829afe",
+  "classification_basis": "Next permitted useful validation, not ability to close the original repair case. Categories are primary; category 1 still needs incident-specific artifacts for full acceptance.",
+  "categories": {
+    "1_local_partial_synthetic_validation": [
+      "WOO-005",
+      "OPS-007",
+      "PLATFORM-006",
+      "PLATFORM-008"
+    ],
+    "2_existing_artifacts_or_owner_scope_needed": [
+      "WP-008",
+      "OPS-006",
+      "PLATFORM-001",
+      "PLATFORM-003",
+      "PLATFORM-004",
+      "PLATFORM-005",
+      "PLATFORM-007"
+    ],
+    "3_provider_capability_or_recovery": [
+      "OPS-008",
+      "PLATFORM-002",
+      "PLATFORM-009",
+      "PLATFORM-010"
+    ]
+  },
+  "full_scenario_repairs_completed_this_run": 0,
+  "catalogue_verified_repairs": 85,
+  "catalogue_remaining": 15,
+  "local_validation": {
+    "module": "test_remaining_synthetic_contracts",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.026,
+    "source_sha256": "8b645dc4171a8999a598e4ebc72c1dd948352cc07eae2e4bd7d590805ac4df29",
+    "scope": "Existing CommonAutoFix with private disposable SQLite journals, encrypted in-memory object-store fixture and synthetic adapter/effects only. No platform runtime or provider called.",
+    "checks": [
+      "OPS-007: trusted clean-evidence flag withdrawn after backup blocks prewrite; restart review does not grant retry",
+      "PLATFORM-006: synthetic newer record invalidates recovery evidence after backup; no resource write or replay permission",
+      "WOO-005: synthetic side effect plus lost response remains unknown across restart; second approved plan cannot bypass resource hold",
+      "PLATFORM-008: synthetic queue effect plus lost response remains unknown across restart; second approved plan cannot bypass resource hold"
+    ],
+    "limitations": [
+      "OPS-007 assessor flag is injected; no forensic scanner or clean-backup certification is implemented.",
+      "PLATFORM-006 newer record is a Python list marker, not a PrestaShop transaction or schema migration.",
+      "WOO-005 effect is a Python list append, not real fulfillment, stock/payment processing or provider idempotency.",
+      "PLATFORM-008 effect is a Python list append, not Magento, broker delivery or ACK processing.",
+      "These tests establish existing common-engine safety contracts, not actual incident repair."
+    ],
+    "initial_harness_error": "Two initial tests used an unchanged second candidate and stopped at No change; corrected test input to a distinct second candidate. Product code unchanged."
+  },
+  "ci_status": "pending-after-push; not claimed green",
+  "real_ai_calls": 0,
+  "real_smtp_calls": 0,
+  "real_b2_calls": 0,
+  "production_active": false
+}
