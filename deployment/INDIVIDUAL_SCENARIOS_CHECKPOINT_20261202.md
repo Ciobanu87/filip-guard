@@ -62,3 +62,8 @@ Additional offline stability checks: four new unit tests passed (0 failures/erro
 All 15 specific evidence/access/provider gates remain open; no new catalogue repair is claimed (85/100). No package, merchant API access, provider authority or clean compromise baseline has been invented. Exact outstanding inputs are retained per case in `reports/remaining-maintenance-20261202.json`.
 
 A backup framing defect was reproduced: after the advertised bytes, None/empty str/empty bytearray/False/0 could be mistaken for EOF. The adapter now requires an exact empty bytes marker and keeps close/error sanitization/no-retry behavior. New regression failed in five subcases before the change; the six-test affected group passes after it, including a positive chunked bytes stream. This does not claim external backup recovery or solve OPS-006/007. No AI, Oracle, customer, SMTP or B2 operation occurred. Code commit intentionally allows existing CI; its observed outcome must be checked separately.
+
+
+## CI final și intrări exacte
+
+CI 46905745107 la 252ec64 este success, 7/7 joburi: 1478 generale, 57 WordPress/MySQL, 27 WooCommerce. WP-009 are acum confirmare CI, manifestul a fost actualizat; nu crește numărul de cazuri. Cele 15 cazuri rămase au intrări și limite individuale în REMAINING_15_EXACT_INPUTS_20261202.md și reports/precise-remaining-inputs-20261202.json. Nu s-au reluat teste sau executat reparații, acces Oracle, apeluri AI/B2/SMTP ori operațiuni de furnizor. Bilanț 85/100.

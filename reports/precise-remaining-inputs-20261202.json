@@ -1,0 +1,139 @@
+{
+  "schema": "filip-guard-precise-remaining-inputs-v1",
+  "base_commit": "252ec64641b038af1338b380349fbb74dc29e8c1",
+  "ci": {
+    "run_id": 46905745107,
+    "conclusion": "success",
+    "jobs_passed": 7,
+    "general_tests": 1478,
+    "wordpress_tests": 57,
+    "woocommerce_tests": 27,
+    "tests_rerun_in_this_followup": 0
+  },
+  "repair_verified": 85,
+  "without_verified_repair": 15,
+  "items": [
+    {
+      "id": "WP-008",
+      "missing_inputs": "Pachetul pluginului instalat și al versiunii corectate; nume, versiuni, SHA-256, referință oficială a remedierii și matrice WP/PHP.",
+      "permitted_next_step": "Verificare offline a pachetelor și compatibilității înainte de orice test de update.",
+      "why_not_resolved_now": "Nu există pachetele/versiunile țintă; adaptorul de fișier nu demonstrează update de pachet.",
+      "gate_type": "artefact",
+      "repair_executed": false
+    },
+    {
+      "id": "WOO-005",
+      "missing_inputs": "Sursa handlerului webhook/fulfillment, schema evenimentului, cheia idempotentă, contract ACK/retry și metoda de reconciliere a rezultatului incert; exemple sintetice.",
+      "permitted_next_step": "Analiză offline și test concurent/duplicat pe handlerul existent, dacă este furnizat.",
+      "why_not_resolved_now": "Idempotența stocului core există deja, dar nu probează expediere/debit extern exact o dată.",
+      "gate_type": "artefact",
+      "repair_executed": false
+    },
+    {
+      "id": "OPS-006",
+      "missing_inputs": "Numele furnizorului și identificatorul credențialului afectat, fără valoarea secretă; contract de revocare/rotație și referința sigură folosită de aplicație.",
+      "permitted_next_step": "Analiza traseului de referință și a dovezii revocării, fără copierea secretului în plan.",
+      "why_not_resolved_now": "Planul comun persistă snapshotul de conținut; nu există un traseu generic validat pentru înlocuirea/revocarea secretelor. Implementarea unui asemenea adaptor extinde capabilitățile actuale.",
+      "gate_type": "capabilitate",
+      "repair_executed": false
+    },
+    {
+      "id": "OPS-007",
+      "missing_inputs": "Cronologia incidentului, manifestul de integritate anterior și backup demonstrat anterior compromiterii; copie sanitizată izolată și autorizare de analiză.",
+      "permitted_next_step": "Comparație offline a hashurilor/cronologiei, fără executarea codului suspect.",
+      "why_not_resolved_now": "Un backup criptat/autentificat nu este automat curat. Nu există baseline de integritate sau incident concret în catalog.",
+      "gate_type": "artefact",
+      "repair_executed": false
+    },
+    {
+      "id": "OPS-008",
+      "missing_inputs": "Incidentul DNS identificat, domeniul afectat, observații DNS cu momente exacte și confirmarea revenirii furnizorului.",
+      "permitted_next_step": "Corelarea dovezilor furnizate și documentarea recuperării; resolverul/TLS rămân intacte.",
+      "why_not_resolved_now": "Defecțiunea infrastructurii furnizorului nu poate fi reparată printr-o modificare locală; nu se modifică DNS.",
+      "gate_type": "furnizor",
+      "repair_executed": false
+    },
+    {
+      "id": "PLATFORM-001",
+      "missing_inputs": "Bundle-ul temei Shopify afectate, versiunea API, fișierul/simptomul exact și dovada scopurilor API permise; fără tokenuri.",
+      "permitted_next_step": "Revizuire offline a bundle-ului și delimitarea accesului, fără publicare.",
+      "why_not_resolved_now": "Nu există bundle sau adaptor Shopify; eventualele scrieri API rămân în afara capabilităților actuale.",
+      "gate_type": "capabilitate",
+      "repair_executed": false
+    },
+    {
+      "id": "PLATFORM-002",
+      "missing_inputs": "Capabilitățile efective ale planului Shopify și sursa/extensia checkout afectată, cu simptom și versiune.",
+      "permitted_next_step": "Stabilirea offline a limitei platformei și a unei soluții permise, dacă există.",
+      "why_not_resolved_now": "Dacă planul nu permite personalizarea, permisiunea proprietarului nu creează capabilitatea; fără upgrade plătit sau ocolire.",
+      "gate_type": "furnizor",
+      "repair_executed": false
+    },
+    {
+      "id": "PLATFORM-003",
+      "missing_inputs": "Exportul schemei formularului Wix, mappingul integrării, payload sintetic defect și rezultatul așteptat, plus versiunea integrării.",
+      "permitted_next_step": "Compararea offline câmp cu câmp și pregătirea unui mapping corect pe artefactul furnizat.",
+      "why_not_resolved_now": "Niciun mapping/payload fidel nu există în sursa proiectului; un formular generic nu validează Wix.",
+      "gate_type": "artefact",
+      "repair_executed": false
+    },
+    {
+      "id": "PLATFORM-004",
+      "missing_inputs": "Exportul regulilor Squarespace, regula defectă, URL-ul destinație aprobat și exemple de cereri/rezultate așteptate.",
+      "permitted_next_step": "Analiză offline de rutare și bucle, fără acces la cont sau aplicare.",
+      "why_not_resolved_now": "Nu există export/destinație aprobată și nici adaptor de scriere Squarespace.",
+      "gate_type": "artefact",
+      "repair_executed": false
+    },
+    {
+      "id": "PLATFORM-005",
+      "missing_inputs": "Versiuni PrestaShop/PHP/MySQL, pachetele modulului înainte/după update, template-ul afectat și reproducerea sanitizată.",
+      "permitted_next_step": "Revizuire offline de compatibilitate și diferențe pe template/pachet.",
+      "why_not_resolved_now": "Runtime-ul PHP existent nu substituie instalarea fidelă PrestaShop; lipsesc pachetele și profilul.",
+      "gate_type": "capabilitate",
+      "repair_executed": false
+    },
+    {
+      "id": "PLATFORM-006",
+      "missing_inputs": "Schema înainte/după, migrarea exactă, punctul întreruperii și date sintetice cu comenzi adăugate după backup.",
+      "permitted_next_step": "Analiză offline a diferențelor și proiectarea recuperării granulare pe schema furnizată.",
+      "why_not_resolved_now": "Nu există migrarea/schema PrestaShop sau adaptor MySQL de migrare autorizat; nu se execută SQL generat.",
+      "gate_type": "capabilitate",
+      "repair_executed": false
+    },
+    {
+      "id": "PLATFORM-007",
+      "missing_inputs": "Versiunea Magento, configurația backendului cache, tagurile/cheile afectate și pașii actualizării catalogului.",
+      "permitted_next_step": "Analiză offline a invalidării pe configurația furnizată, fără flush global.",
+      "why_not_resolved_now": "Nu există profil Magento/cache în laborator; fixture-ul WordPress/MySQL nu îl validează.",
+      "gate_type": "capabilitate",
+      "repair_executed": false
+    },
+    {
+      "id": "PLATFORM-008",
+      "missing_inputs": "Versiunea Magento, configurația consumerului/cozii, mesaj sintetic, contract ACK/retry/idempotency și recipise pentru operațiuni incerte.",
+      "permitted_next_step": "Analiză offline a stării și a regulilor de reluare; fără repornirea consumerului.",
+      "why_not_resolved_now": "Nu există consumerul/backendul; reluarea fără reconciliere poate dubla integrarea.",
+      "gate_type": "capabilitate",
+      "repair_executed": false
+    },
+    {
+      "id": "PLATFORM-009",
+      "missing_inputs": "Identitatea platformei, incident oficial cu interval și dovada revenirii; observații sanitizate ale magazinului.",
+      "permitted_next_step": "Documentarea diagnosticului și revenirii, fără a contabiliza refuzul ca reparație.",
+      "why_not_resolved_now": "Accesul merchant nu oferă control asupra infrastructurii furnizorului.",
+      "gate_type": "furnizor",
+      "repair_executed": false
+    },
+    {
+      "id": "PLATFORM-010",
+      "missing_inputs": "Procesatorul, identificatori sanitizați de eveniment/tranzacție, stări/recipise și procedura oficială de reconciliere.",
+      "permitted_next_step": "Compararea offline a stărilor și pregătirea escaladării; fără debit/refund/retry.",
+      "why_not_resolved_now": "Editarea storefrontului nu poate reconcilia sau inversa operațiuni ale procesatorului.",
+      "gate_type": "furnizor",
+      "repair_executed": false
+    }
+  ],
+  "new_ai_calls": 0,
+  "production_active": false
+}
