@@ -112,6 +112,21 @@ class EncryptedOperatorEntryTests(unittest.TestCase):
         data={**self.data,'action':'install-encrypted-ai-checks','checks':checks(),**changes}
         return entry.dispatch(data)
 
+    def test_saved_private_entry_resumes_without_secret_export(self):
+        entry.dispatch(self.data)
+        draft=entry.CONFIG.with_name('healthchecks.ai-entry.pending.json')
+        resume={**self.data,'action':'resume-encrypted-ai-checks'}
+        result=entry.dispatch(resume)
+        self.assertEqual(result['missing_fields'],['primary_url','availability_url'])
+        for values,missing in (({'primary_url':url(3)},['availability_url']),
+                               ({'primary_url':url(3),'availability_url':url(4)},None)):
+            draft.write_text(json.dumps({'schema':1,'base_sha256':hashlib.sha256(self.original).hexdigest(),'values':values}))
+            result=entry.dispatch(resume)
+            if missing:self.assertEqual(result['missing_fields'],missing)
+            else:self.assertEqual(result['status'],'encrypted-ai-checks-installed-not-live-validated')
+            self.assertNotIn(url(3),json.dumps(result))
+        self.assertEqual(entry.CONFIG.read_bytes(),self.original)
+
     def test_prepare_proves_native_reader_without_config_or_unit_changes(self):
         result=entry.dispatch(self.data)
         self.assertEqual(result['status'],'encrypted-ai-entry-preflight-passed')

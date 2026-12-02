@@ -145,10 +145,10 @@ def dispatch(data):
     global PHASE
     PHASE='authorization'
     if os.geteuid()!=0:raise ValueError('Root operator required')
-    modes=('prepare-encrypted-ai-entry','install-encrypted-ai-checks')
+    modes=('prepare-encrypted-ai-entry','install-encrypted-ai-checks','resume-encrypted-ai-checks')
     fields={'action','monitor_source','expected_monitor_sha256','expected_unit_sha256'}
     mode=data.get('action')
-    if mode not in modes or set(data)!=(fields if mode==modes[0] else fields|{'checks'}):raise ValueError('Fixed one-off operator request required')
+    if mode not in modes or set(data)!=(fields|{'checks'} if mode==modes[1] else fields):raise ValueError('Fixed one-off operator request required')
     inactive();PHASE='private-config-reader'
     sys.path.insert(0,str(BASE))
     from operations_healthchecks import private_json
@@ -162,6 +162,27 @@ def dispatch(data):
     if config['authorized'] is not True:raise ValueError('Existing operator authorization required')
     PHASE='private-config-expected-state'
     if any(config[k] is not False for k in FLAGS):raise ValueError('Application expected-state flags must stay held')
+    if mode==modes[2]:
+        # Recover only a fully saved owner entry; no secret leaves the server.
+        checks=config.get('ai_model_checks')
+        if checks is None and (CIPHER.exists() or CIPHER.is_symlink()):
+            checks=json.loads(decrypt(private_read(CIPHER)))
+        if checks is None:
+            draft=CONFIG.with_name('healthchecks.ai-entry.pending.json')
+            values={}
+            if draft.exists() or draft.is_symlink():
+                saved=private_json(draft)
+                if (set(saved)!={'schema','base_sha256','values'} or saved['schema']!=1
+                        or saved['base_sha256']!=hashlib.sha256(private_read(CONFIG)).hexdigest()
+                        or type(saved['values']) is not dict
+                        or not set(saved['values'])<={'primary_url','availability_url'}):
+                    raise ValueError('Existing private draft binding differs')
+                values=saved['values']
+            missing=[name for name in ('primary_url','availability_url') if name not in values]
+            if missing:return {'status':'encrypted-ai-entry-awaiting-private-input','missing_fields':missing,
+                               'real_ai_calls':0,'production_active':False}
+            checks={**values,'free_plan_confirmed':True,'email_channel_confirmed':True,'reminders_disabled':True}
+        return dispatch({**data,'action':modes[1],'checks':checks})
     candidate=data['monitor_source'].encode()
     compile(candidate,'reviewed_monitor','exec')
     PHASE='reviewed-predecessor';old=private_read(BASE/'operations_healthchecks.py')

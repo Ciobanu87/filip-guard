@@ -14,7 +14,7 @@ def main():
         from deployment.oracle_operator_prepare import FILES
         request=json.loads((root/'deployment/oracle-operator-control-request.json').read_text())
         request.pop('revision',None)
-        if request.get('action') in ('prepare-encrypted-ai-entry','install-encrypted-ai-checks'):
+        if request.get('action') in ('prepare-encrypted-ai-entry','install-encrypted-ai-checks','resume-encrypted-ai-checks'):
             return encrypted_ai_entry(root,request)
         request['hashes']={name:hashlib.sha256((root/name).read_bytes()).hexdigest() for name in FILES}
         if request.get('action')=='upgrade-isolated':
@@ -57,6 +57,10 @@ def encrypted_ai_entry(root,request,environ=None):
         command='sudo -n /usr/bin/python3 -I -B -c '+shlex.quote('import base64;exec(compile(base64.b64decode('+repr(base64.b64encode(source).decode())+'),"<encrypted-operator-entry>","exec"))')
         raw=run_pinned_command(command,operation='host-setup',input_data=json.dumps(data).encode(),timeout=180)
         report=json.loads(raw)
+        if report.get('status')=='encrypted-ai-entry-awaiting-private-input':
+            missing=report.get('missing_fields')
+            if type(missing) is not list or not missing or len(set(missing))!=len(missing) or not set(missing)<={'primary_url','availability_url'}:raise ValueError('Fixed missing slots required')
+            print(json.dumps({'status':'encrypted-ai-entry-awaiting-private-input','missing_fields':missing,'real_ai_calls':0,'production_active':False}));return 1
         if report.get('status')=='encrypted-ai-entry-held':
             phases={'authorization','private-config','private-config-reader','private-config-read',
                     'private-config-schema','private-config-authorization','private-config-expected-state',
