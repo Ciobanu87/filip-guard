@@ -564,6 +564,83 @@ class RealWordPressTests(unittest.TestCase):
     def test_catalogue_wp012_failed_postcheck_restores_original_rule(self):
         self.blocked_rest_case(force_rollback=True)
 
+    def cached_form_nonce_case(self, *, force_rollback=False, bypass_validation=False):
+        # A cached fragment contains an editor's nonce. It cannot authorize a
+        # guest's contact request. Repair only the disposable plugin source;
+        # never alter the cached evidence, user sessions or saved submissions.
+        prefix = """<?php add_filter('pre_wp_mail','__return_false');
+add_action('rest_api_init',function(){
+register_rest_route('fg-lab/v1','/contact-form',array('methods'=>'GET',
+'permission_callback'=>'__return_true','callback'=>function($r){
+$id=(int)$r->get_param('post');$action='fg_contact_'.$id;
+$nonce=get_option('fg_cached_contact_'.$id,'');
+"""
+        suffix = """return array('nonce'=>$nonce);}));
+register_rest_route('fg-lab/v1','/contact-submit',array('methods'=>'POST',
+'permission_callback'=>'__return_true','callback'=>function($r){
+$id=(int)$r->get_param('post');
+if(!wp_verify_nonce((string)$r->get_param('nonce'),'fg_contact_'.$id)){
+return new WP_Error('fg_nonce','Invalid contact nonce',array('status'=>403));}
+$message=trim((string)$r->get_param('message'));
+if($message===''){return new WP_Error('fg_message','Message required',array('status'=>422));}
+return array('accepted'=>true,'message'=>$message,'post'=>$id);}));});
+"""
+        original = prefix + suffix
+        candidate = prefix + "if(!wp_verify_nonce($nonce,$action)){$nonce=wp_create_nonce($action);}" + suffix
+        if bypass_validation:
+            candidate = candidate.replace("if(!wp_verify_nonce((string)$r->get_param('nonce'),'fg_contact_'.$id))", "if(false)")
+
+        def prepare(site):
+            identifier = site.fg_repair_post_id
+            nonce = site.wpcli('eval', 'wp_set_current_user('+str(site.editor_id)+');echo wp_create_nonce('+php_quote('fg_contact_'+str(identifier))+');')
+            site.wpcli('option','update','fg_cached_contact_'+str(identifier),nonce)
+            # Existing synthetic commercial records are unrelated resources.
+            site.wpcli('option','update','fg_contact_protected_'+str(identifier),'synthetic-order-reservation-payment')
+
+        def check(site):
+            identifier = site.fg_repair_post_id
+            cached = site.wpcli('option','get','fg_cached_contact_'+str(identifier))
+            status, body = self.lab_http(site,'/wp-json/fg-lab/v1/contact-form?post='+str(identifier))
+            if status != 200: return False
+            nonce = json.loads(body).get('nonce')
+            if not isinstance(nonce,str) or not nonce: return False
+
+            def submit(value, message='Synthetic contact'):
+                connection=http.client.HTTPConnection('127.0.0.1',site.http_port,timeout=10)
+                try:
+                    payload={'post':identifier,'message':message}
+                    if value is not None: payload['nonce']=value
+                    connection.request('POST','/wp-json/fg-lab/v1/contact-submit',
+                        body=json.dumps(payload),headers={'Host':site.hostname,
+                        'Content-Type':'application/json','Connection':'close'})
+                    response=connection.getresponse()
+                    return response.status,json.loads(response.read())
+                finally: connection.close()
+
+            # A patch which merely disables CSRF validation must fail preflight.
+            for invalid in (None,'forged-synthetic-nonce',cached):
+                status, result=submit(invalid)
+                if status != 403 or result.get('code') != 'fg_nonce': return False
+            status, result=submit(nonce)
+            if status != 200 or result != {'accepted':True,'message':'Synthetic contact','post':identifier}: return False
+            status, result=submit(nonce,'   ')
+            if status != 422 or result.get('code') != 'fg_message': return False
+            return (site.wpcli('option','get','fg_cached_contact_'+str(identifier))==cached
+                and site.wpcli('option','get','fg_contact_protected_'+str(identifier))=='synthetic-order-reservation-payment')
+
+        self.common_plugin_repair(original,candidate,check,
+            force_rollback=force_rollback,prepare_site=prepare)
+
+    def test_catalogue_wp007_cached_form_nonce_repaired_without_disabling_validation(self):
+        self.cached_form_nonce_case()
+
+    def test_catalogue_wp007_failed_postcheck_restores_source_without_changing_cached_evidence(self):
+        self.cached_form_nonce_case(force_rollback=True)
+
+    def test_catalogue_wp007_nonce_bypass_candidate_rejected_before_target_write(self):
+        with self.assertRaisesRegex(AssertionError,'Separate real WordPress preflight must pass'):
+            self.cached_form_nonce_case(bypass_validation=True)
+
     def repeated_query_case(self, *, force_rollback=False, misleading_metric=False):
         prefix="<?php add_filter('pre_wp_mail','__return_false'); "
         before="add_action('rest_api_init',function(){register_rest_route('fg-lab/v1','/summary',array('methods'=>'GET','permission_callback'=>'__return_true','callback'=>function($request){global $wpdb;$n=max(1,min(5,(int)$request->get_param('repeats')));$start=$wpdb->num_queries;$counts=array();"
