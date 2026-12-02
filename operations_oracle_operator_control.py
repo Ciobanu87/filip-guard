@@ -66,8 +66,10 @@ def encrypted_ai_entry(root,request,environ=None):
             if failure not in {'not-entered','deadline','unknown','systemd-property','credential-load','credential-file-layout',
                                'dependency','permission','memory','assertion','syntax','type','invalid-argument',
                                'namespace','exec','unsupported-option','systemd-bus','transient-start',
-                               'credential-environment','credential-file-missing','python-name','python-value'}:failure='unknown'
+                               'credential-environment','credential-file-missing','python-name','python-value','credential-setup'}:failure='unknown'
             public={'status':'encrypted-ai-entry-held','phase':phase,'native_failure':failure,'real_ai_calls':0,'production_active':False}
+            reason=report.get('native_service_reason')
+            if reason in {'permission','operation-denied','missing-file','unsupported','read-only','bad-message','decrypt','load','insecure','space','unknown'}:public['native_service_reason']=reason
             exit_status=report.get('native_exit_status')
             if type(exit_status) is int and -255<=exit_status<=255:public['native_exit_status']=exit_status
             layout=report.get('credential_layout')

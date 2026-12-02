@@ -24,12 +24,13 @@ PHASE='authorization'
 NATIVE_FAILURE='not-entered'
 CREDENTIAL_LAYOUT={}
 NATIVE_EXIT=None
+NATIVE_SERVICE_REASON='unknown'
 FLAGS=('expected_ui','expected_worker','expected_ai','expected_backup','recover_worker')
 APP=('filip-guard-ui.service','filip-guard-worker.service','filip-guard-state-backup.service','filip-guard-state-backup.timer')
 
 
 def call(args,*,data=None,timeout=30):
-    global NATIVE_FAILURE,CREDENTIAL_LAYOUT,NATIVE_EXIT
+    global NATIVE_FAILURE,CREDENTIAL_LAYOUT,NATIVE_EXIT,NATIVE_SERVICE_REASON
     native=args[0]=='systemd-run' and PHASE=='native-credential-mount'
     try:result=subprocess.run(args,input=data,capture_output=True,timeout=timeout)
     except subprocess.TimeoutExpired:
@@ -45,7 +46,13 @@ def call(args,*,data=None,timeout=30):
                     and all(type(layout[k]) is bool for k in ('root_owned','regular','private','read_only'))
                     and type(layout['links']) is int and 0<=layout['links']<=16):CREDENTIAL_LAYOUT=layout
         if result.returncode:
-            NATIVE_FAILURE='unknown'
+            NATIVE_FAILURE='credential-setup' if result.returncode==243 else 'unknown'
+            unit=next((x.split('=',1)[1] for x in args if x.startswith('--unit=fg-encrypted-ai-proof-')),None)
+            if unit is not None:
+                journal=subprocess.run(['journalctl','--unit='+unit,'--no-pager','--lines=30','--output=cat'],capture_output=True,timeout=5)
+                detail=journal.stdout.decode('utf-8','replace')
+                for signature,reason in (('Permission denied','permission'),('Operation not permitted','operation-denied'),('No such file or directory','missing-file'),('not supported','unsupported'),('Read-only file system','read-only'),('Bad message','bad-message'),('Failed to decrypt','decrypt'),('Failed to load credential','load'),('insecure','insecure'),('No space left','space')):
+                    if signature in detail:NATIVE_SERVICE_REASON=reason;break
             text=result.stderr.decode('utf-8','replace')
             for signature,code in (('KeyError','credential-environment'),('FileNotFoundError','credential-file-missing'),('NameError','python-name'),('ImportError','dependency'),('ValueError','python-value'),('Invalid argument','invalid-argument'),('Failed to set up mount namespacing','namespace'),('Failed at step NAMESPACE','namespace'),('Failed at step EXEC','exec'),('unrecognized option','unsupported-option'),('Failed to connect to bus','systemd-bus'),('Failed to start transient service','transient-start'),('Unknown assignment','systemd-property'),('Unknown property','systemd-property'),
                     ('Failed to load credential','credential-load'),('Failed to decrypt credential','credential-load'),
@@ -241,5 +248,5 @@ if __name__=='__main__':
         report=dispatch(json.loads(raw))
     except Exception:
         report={'status':'encrypted-ai-entry-held','phase':PHASE,'native_failure':NATIVE_FAILURE,
-                'credential_layout':CREDENTIAL_LAYOUT,'native_exit_status':NATIVE_EXIT,'real_ai_calls':0,'production_active':False}
+                'credential_layout':CREDENTIAL_LAYOUT,'native_exit_status':NATIVE_EXIT,'native_service_reason':NATIVE_SERVICE_REASON,'real_ai_calls':0,'production_active':False}
     print(json.dumps(report,sort_keys=True))
