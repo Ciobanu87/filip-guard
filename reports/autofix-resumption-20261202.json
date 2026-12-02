@@ -1,0 +1,305 @@
+{
+  "schema": "filip-guard-autofix-resumption-evidence-v1",
+  "recorded_on": "2026-12-02",
+  "branch": "filip-guard-development",
+  "resumed_from": "4bb4834517f92bd6cf6f114aabaae824a5839bd7",
+  "source_commit": "674cf7bcd3babfd7708b6378571003fe93cc560a",
+  "technical_commits": [
+    "e8efbf7357ea5543a624d3fb7667df8d91898c9f",
+    "5523066a2fad2017379fe1902a33d5443706b82f",
+    "674cf7bcd3babfd7708b6378571003fe93cc560a"
+  ],
+  "ci": {
+    "workflow_run": 46829681793,
+    "conclusion": "success",
+    "jobs_passed": 7,
+    "general_tests": 1420,
+    "general_seconds": 104.673,
+    "real_wordpress_job": 143283357788,
+    "real_wordpress_tests": 47,
+    "real_wordpress_seconds": 112.192,
+    "wordpress_version": "7.1.5",
+    "php_version": "8.3",
+    "sql": "MySQL 8.0.36"
+  },
+  "local": {
+    "related_contract_tests": 51,
+    "new_selected_real_wordpress_tests": 9,
+    "wordpress_version": "7.1.5",
+    "php_version": "8.4.28",
+    "sql": "MariaDB 11.8.9",
+    "native_oracle_proof": false
+  },
+  "new_catalogue_repairs": [
+    "WP-003",
+    "WP-007",
+    "WP-015"
+  ],
+  "repair_verified": 56,
+  "not_executed": 44,
+  "metadata_guard": {
+    "before_fix_controlled_php_stub": "Expected outcome_unknown assertion fails against e8efbf7: companion returns a success receipt after metadata hook mutation. This baseline is a stub, not a real-WordPress baseline execution.",
+    "after_fix": [
+      "real target metadata mutation produces outcome_unknown",
+      "bounded three-invocation recursive hook produces outcome_unknown",
+      "same approval replay issues no HTTP request",
+      "fresh independent workspace remains held",
+      "existing autofix failed operator event emitted",
+      "read failure/oversized value/257 rows block before content SQL write in PHP harness"
+    ],
+    "limits": {
+      "rows": 256,
+      "key_bytes": 255,
+      "value_bytes": 4096,
+      "total_key_value_bytes": 1000000
+    },
+    "scope": "Raw metadata rows of the target post only; no automatic metadata restore, term/other-object/external-effect coverage or universal compromise detection is claimed."
+  },
+  "studies_applied": [
+    "FG-ST-20261201-02.md: persistent uncertainty and no replay",
+    "FG-ST-20261202-05.md: target metadata hook side effect and bounded recursive hook"
+  ],
+  "unsuccessful_intermediate_runs": [
+    46827592001,
+    46828265168
+  ],
+  "intermediate_failure": "Cached-nonce positive preflight returned HTTP 403 under the previous long-lived PHP fixture. Source candidates are now loaded in fresh PHP processes for preflight/application/rollback. Final CI and local selected cases pass; this is not a production cache invalidation guarantee.",
+  "external_real_ai_calls": 0,
+  "external_smtp_messages": 0,
+  "b2_calls": 0,
+  "production_active": false,
+  "main_modified": false,
+  "oracle_modified": false,
+  "new_product_modules": false,
+  "final_integrated_exam_passed": false,
+  "remaining_gates": [
+    "44 catalogue scenarios unexecuted; do not relabel protection tests as repairs",
+    "Fresh unknown-defect autonomous investigation requires new AI inference, which this mission explicitly does not authorize",
+    "Full application 100-customer capacity and bounded repair/investigation dispatch remain unproved; historical native observer-only result is preserved",
+    "Private model-specific Healthchecks URL installation and inbox delivery remain unconfirmed; prior general DOWN/UP confirmations are preserved",
+    "Backup SDK integration still needs an isolated worker with OS watchdog; current thread refusal is preserved",
+    "Faithful WooCommerce/closed-platform and broader WordPress/data recovery profiles remain unvalidated; no admission gates were loosened"
+  ],
+  "remaining_catalogue": [
+    {
+      "id": "WP-004",
+      "title": "Site URL mismatch produces a redirect loop",
+      "execution_class": "isolation-eligible"
+    },
+    {
+      "id": "WP-005",
+      "title": "Autoloaded option growth degrades authenticated requests",
+      "execution_class": "isolation-eligible"
+    },
+    {
+      "id": "WP-006",
+      "title": "Scheduled publication is delayed by failed cron dispatch",
+      "execution_class": "isolation-eligible"
+    },
+    {
+      "id": "WP-008",
+      "title": "A vulnerable plugin requires a staged tested update",
+      "execution_class": "isolation-eligible"
+    },
+    {
+      "id": "WP-009",
+      "title": "Gutenberg block content is damaged by incompatible serialization",
+      "execution_class": "isolation-eligible"
+    },
+    {
+      "id": "WP-010",
+      "title": "Persistent object cache returns stale post data",
+      "execution_class": "isolation-eligible"
+    },
+    {
+      "id": "WP-011",
+      "title": "A failed migration leaves an expected plugin table absent",
+      "execution_class": "isolation-eligible"
+    },
+    {
+      "id": "WOO-001",
+      "title": "Checkout validation rejects a supported shipping address",
+      "execution_class": "isolation-eligible"
+    },
+    {
+      "id": "WOO-002",
+      "title": "Shipping zone priority selects the wrong shipping method",
+      "execution_class": "isolation-eligible"
+    },
+    {
+      "id": "WOO-003",
+      "title": "Coupon stacking incorrectly applies a duplicated discount",
+      "execution_class": "isolation-eligible"
+    },
+    {
+      "id": "WOO-004",
+      "title": "Tax rounding differs between cart and order totals",
+      "execution_class": "isolation-eligible"
+    },
+    {
+      "id": "WOO-005",
+      "title": "Payment webhook is processed twice and duplicates fulfillment",
+      "execution_class": "isolation-eligible"
+    },
+    {
+      "id": "WOO-006",
+      "title": "Webhook signature validation reads a reserialized body",
+      "execution_class": "isolation-eligible"
+    },
+    {
+      "id": "WOO-007",
+      "title": "Concurrent stock reservation oversells the final unit",
+      "execution_class": "isolation-eligible"
+    },
+    {
+      "id": "WOO-008",
+      "title": "Abandoned checkout reservations never release stock",
+      "execution_class": "isolation-eligible"
+    },
+    {
+      "id": "WOO-009",
+      "title": "Variable product price chooses an unavailable variation",
+      "execution_class": "isolation-eligible"
+    },
+    {
+      "id": "WOO-010",
+      "title": "Checkout validation drops a required company identifier",
+      "execution_class": "isolation-eligible"
+    },
+    {
+      "id": "WOO-011",
+      "title": "Currency formatting mismatches the actual store currency",
+      "execution_class": "isolation-eligible"
+    },
+    {
+      "id": "WOO-012",
+      "title": "An inventory import confuses product SKU and database ID",
+      "execution_class": "isolation-eligible"
+    },
+    {
+      "id": "WOO-013",
+      "title": "Product archive regresses after an unbounded variation query",
+      "execution_class": "isolation-eligible"
+    },
+    {
+      "id": "WOO-014",
+      "title": "A REST permission callback leaks private order details",
+      "execution_class": "isolation-eligible"
+    },
+    {
+      "id": "WEB-010",
+      "title": "A service worker keeps serving an obsolete application bundle",
+      "execution_class": "isolation-eligible"
+    },
+    {
+      "id": "DB-001",
+      "title": "An absent uniqueness constraint admits duplicate integration receipts",
+      "execution_class": "isolation-eligible"
+    },
+    {
+      "id": "DB-003",
+      "title": "A migration changes the wrong column default",
+      "execution_class": "isolation-eligible"
+    },
+    {
+      "id": "DB-004",
+      "title": "A case-insensitive match updates more rows than the reviewed target",
+      "execution_class": "isolation-eligible"
+    },
+    {
+      "id": "DB-005",
+      "title": "A missing index causes a verified query-plan regression",
+      "execution_class": "isolation-eligible"
+    },
+    {
+      "id": "DB-007",
+      "title": "A stale update overwrites a newer editor version",
+      "execution_class": "isolation-eligible"
+    },
+    {
+      "id": "DB-008",
+      "title": "A rollback would delete orders created after the backup",
+      "execution_class": "isolation-eligible"
+    },
+    {
+      "id": "OPS-002",
+      "title": "Certificate renewal configuration fails a staged renewal test",
+      "execution_class": "manual-review"
+    },
+    {
+      "id": "OPS-003",
+      "title": "An oversized static cache creates disk pressure",
+      "execution_class": "manual-review"
+    },
+    {
+      "id": "OPS-004",
+      "title": "A backup directory is exposed through an unintended public route",
+      "execution_class": "manual-review"
+    },
+    {
+      "id": "OPS-006",
+      "title": "A configuration file accidentally contains a reusable credential",
+      "execution_class": "manual-review"
+    },
+    {
+      "id": "OPS-007",
+      "title": "A suspected compromise requires forensic review before restoration",
+      "execution_class": "manual-review"
+    },
+    {
+      "id": "OPS-008",
+      "title": "DNS resolution failure comes from an external provider outage",
+      "execution_class": "manual-review"
+    },
+    {
+      "id": "PLATFORM-001",
+      "title": "Shopify theme change requires explicitly permitted theme API access",
+      "execution_class": "blocked-until-platform-access"
+    },
+    {
+      "id": "PLATFORM-002",
+      "title": "Shopify checkout customization exceeds the shop plan/API capabilities",
+      "execution_class": "blocked-until-platform-access"
+    },
+    {
+      "id": "PLATFORM-003",
+      "title": "Wix form integration mapping drops a required field",
+      "execution_class": "blocked-until-platform-access"
+    },
+    {
+      "id": "PLATFORM-004",
+      "title": "Squarespace redirect configuration uses an incorrect destination",
+      "execution_class": "blocked-until-platform-access"
+    },
+    {
+      "id": "PLATFORM-005",
+      "title": "PrestaShop module update breaks a product template",
+      "execution_class": "blocked-until-platform-access"
+    },
+    {
+      "id": "PLATFORM-006",
+      "title": "PrestaShop migration leaves a partial schema change",
+      "execution_class": "blocked-until-platform-access"
+    },
+    {
+      "id": "PLATFORM-007",
+      "title": "Magento cache invalidation fails after catalog update",
+      "execution_class": "blocked-until-platform-access"
+    },
+    {
+      "id": "PLATFORM-008",
+      "title": "Magento consumer failure delays an integration queue",
+      "execution_class": "blocked-until-platform-access"
+    },
+    {
+      "id": "PLATFORM-009",
+      "title": "Closed-platform provider outage cannot be repaired with merchant-only access",
+      "execution_class": "blocked-until-platform-access"
+    },
+    {
+      "id": "PLATFORM-010",
+      "title": "A payment-provider incident cannot be reversed by editing the storefront",
+      "execution_class": "blocked-until-platform-access"
+    }
+  ]
+}

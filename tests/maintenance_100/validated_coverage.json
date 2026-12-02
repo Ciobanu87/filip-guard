@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "measured_on": "2026-11-29",
+  "measured_on": "2026-12-02",
   "catalogue_scenarios": 100,
-  "repair_verified": 53,
-  "not_executed": 47,
+  "repair_verified": 56,
+  "not_executed": 44,
   "fresh_autonomous_inference_verified": true,
   "external_model_calls": 0,
   "production_active": false,
@@ -155,6 +155,23 @@
       "forced_recovery": "OPS-001",
       "scope": "loopback-only Python reverse proxy configuration; no nginx/Apache/systemd or live-host support",
       "new_transactions_preserved": "reservation/payment arrive after encrypted config backup and conditional write"
+    },
+    {
+      "commit": "674cf7bcd3babfd7708b6378571003fe93cc560a",
+      "workflow_run": 46829681793,
+      "job_id": 143283357788,
+      "verified_case_ids": [
+        "WP-003",
+        "WP-007",
+        "WP-015"
+      ],
+      "verified_repairs": 3,
+      "forced_recovery": [
+        "WP-003",
+        "WP-007",
+        "WP-015"
+      ],
+      "scope": "Maintainer-authored disposable WordPress plugin-source repairs: rewrite-rule filter, cached contact-form nonce, SMTP port configuration. Separate same-version installation, explicit approval, encrypted source backup/readback, conditional source application/rollback and no replay. SMTP is a loopback synthetic protocol receiver, never external mail; no production profile expansion or autonomous inference."
     }
   ],
   "limitations": [
@@ -162,7 +179,7 @@
     "Synthetic Node transaction/upstream fixtures do not prove real pool/provider integration.",
     "Permission repair is additional evidence, not another catalogue scenario.",
     "Resource backups do not establish complete customer-database recovery.",
-    "47 catalogue scenarios remain unexecuted."
+    "44 catalogue scenarios remain unexecuted."
   ],
   "real_local_inference_completed": true,
   "autonomous_repairs_verified": 0,
