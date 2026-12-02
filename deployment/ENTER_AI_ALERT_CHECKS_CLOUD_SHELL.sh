@@ -9,8 +9,8 @@ key=pathlib.Path('~/ssh-key-2026-11-26.key.txt').expanduser()
 if key.is_symlink() or not key.is_file() or key.stat().st_uid!=os.getuid():raise SystemExit('Existing owner SSH key required')
 key.chmod(0o600)
 # Download public sources only, pinned to the reviewed commit and byte hashes.
-commit='82c06902ac8fce19992068b1239ad5eab9d48505'
-expected_sources={'deployment/oracle_ai_alert_credentials.py': '98dbfdd1efb1b3758747664eac1cb5e1a1272f2ee975ceddd35896af244e06dc', 'operations_healthchecks.py': 'e3db23846fdd165f1cf5025938aac9bc086caaa886daaa1da83a2edf9b8adec5'}
+commit='27d1f52fdc1d75bd2febf8e465e71c9d30dca709'
+expected_sources={'deployment/oracle_ai_alert_credentials.py': '501da8ec068ffbf07307acd3b31d443f9d00d8e4976c97d41f2e1abe605af99c', 'operations_healthchecks.py': 'e3db23846fdd165f1cf5025938aac9bc086caaa886daaa1da83a2edf9b8adec5'}
 sources={}
 for relative,digest in expected_sources.items():
     url='https://raw.githubusercontent.com/Ciobanu87/filip-guard/'+commit+'/'+relative
@@ -21,15 +21,13 @@ for relative,digest in expected_sources.items():
 request={'action':'install-encrypted-ai-checks','monitor_source':sources['operations_healthchecks.py'],
          'expected_monitor_sha256':'dbdca516904e152211ec66885a18a33ff335905bddd9344c7e05cdc10959c932',
          'expected_unit_sha256':'784923e8a3d0dbf6f986b9a67bf33cde0b69bc3f98c78f4d07747a8160930155'}
-source=('import getpass,json,resource\nresource.setrlimit(resource.RLIMIT_CORE,(0,0))\n'
+source=('import getpass,json,resource,warnings\nresource.setrlimit(resource.RLIMIT_CORE,(0,0))\n'
+        'warnings.simplefilter("error",getpass.GetPassWarning)\n'
         'namespace={"__name__":"private_encrypted_entry"}\nexec('+repr(sources['deployment/oracle_ai_alert_credentials.py'])+',namespace)\n'
         'request='+repr(request)+'\n'
-        'checks={"primary_url":getpass.getpass("120B principal Ping URL (hidden): "),'
-        '"availability_url":getpass.getpass("AI availability Ping URL (hidden): "),'
-        '"free_plan_confirmed":True,"email_channel_confirmed":True,"reminders_disabled":True}\n'
-        'request["checks"]=checks\n'
-        'try:\n result=namespace["dispatch"](request)\n print(json.dumps({k:result[k] for k in ("status","real_ai_calls","production_active")}))\n'
-        'except Exception:\n print("Encrypted entry held; values not logged.");raise SystemExit(1)\n')
+        'try:\n result=namespace["interactive_entry"](request,lambda slot:getpass.getpass({"primary_url":"120B principal Ping URL (hidden): ","availability_url":"AI availability Ping URL (hidden): "}[slot]))\n'
+        ' print(json.dumps({k:result[k] for k in ("status","real_ai_calls","production_active")}))\n'
+        'except Exception:\n print("Encrypted entry held; accepted slots retained encrypted, values not logged.");raise SystemExit(1)\n')
 
 with tempfile.TemporaryDirectory(prefix='fg-known-host-') as name:
     hosts=pathlib.Path(name)/'known_hosts';hosts.write_text(host+' ssh-ed25519 '+public+'\n');hosts.chmod(0o600)
