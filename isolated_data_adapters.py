@@ -1,7 +1,7 @@
 """Configuration and SQLite settings repairs in explicit disposable labs only.
 
 Generated SQL is NEVER executed. Database candidates are canonical data snapshots;
-fixed parameterized SQL changes only already-existing whitelisted settings rows.
+fixed SQL changes only existing whitelisted settings or two reviewed lab indexes.
 No customer database, server credentials, migration or deployment factory exists.
 """
 from contextlib import contextmanager
@@ -116,6 +116,71 @@ class IsolatedSQLiteSettingsAdapter:
             if set(data)!=set(settings(before.content)):
                 raise PermissionError('Cannot add or delete database settings')
             db.executemany('UPDATE site_settings SET value=? WHERE name=?',[(canonical(v),k) for k,v in data.items()])
+            db.execute('UPDATE lab_revision SET version=version+1 WHERE id=1')
+            return self._snapshot(db)
+
+
+class IsolatedSQLiteIndexAdapter(IsolatedSQLiteSettingsAdapter):
+    """Two fixed index repairs in the existing private synthetic database lab.
+
+    Candidates are boolean capabilities, never SQL. Only these reviewed indexes
+    may be created/dropped; no receipt/order row is rewritten or restored.
+    No production constructor or arbitrary database discovery is supplied.
+    """
+    name='isolated-sqlite-index-schema-v1'
+    indexes={
+        'unique_receipts':('fg_receipts_event','CREATE UNIQUE INDEX fg_receipts_event ON integration_receipts(provider,event_id)'),
+        'transaction_lookup':('fg_transactions_kind','CREATE INDEX fg_transactions_kind ON protected_transactions(kind)')}
+    tables={
+        'site_settings':'CREATE TABLE site_settings(name TEXT PRIMARY KEY,value TEXT NOT NULL)',
+        'lab_revision':'CREATE TABLE lab_revision(id INTEGER PRIMARY KEY CHECK(id=1),version INTEGER NOT NULL)',
+        'protected_transactions':'CREATE TABLE protected_transactions(id INTEGER PRIMARY KEY,kind TEXT NOT NULL,payload TEXT NOT NULL)',
+        'integration_receipts':'CREATE TABLE integration_receipts(id INTEGER PRIMARY KEY,provider TEXT NOT NULL,event_id TEXT NOT NULL,payload TEXT NOT NULL)'}
+
+    @classmethod
+    def create_fixture(cls,root,**kwargs):
+        base=IsolatedSQLiteSettingsAdapter.create_fixture(root,{key:False for key in cls.indexes},**kwargs)
+        with sqlite3.connect(base.path) as db:db.execute(cls.tables['integration_receipts'])
+        return cls(root,**kwargs)
+
+    @property
+    def target(self):return {'origin':self.origin,'kind':'sqlite-index-schema','resource':'reviewed_lab_indexes'}
+
+    def _snapshot(self,db):
+        if dict(db.execute("SELECT name,sql FROM sqlite_master WHERE type='table'"))!=self.tables:
+            raise PermissionError('Exact reviewed database table profile required')
+        if db.execute("SELECT 1 FROM sqlite_master WHERE type IN ('trigger','view') LIMIT 1").fetchone():
+            raise PermissionError('Unexpected executable database objects')
+        indexes=dict(db.execute("SELECT name,sql FROM sqlite_master WHERE type='index'"))
+        if indexes.pop('sqlite_autoindex_site_settings_1',False) is not None:
+            raise PermissionError('Versioned settings schema required')
+        data={key:strict_json(value) for key,value in db.execute('SELECT name,value FROM site_settings')}
+        if set(data)!=set(self.indexes) or any(type(value) is not bool for value in data.values()):
+            raise PermissionError('Fixed boolean index capabilities required')
+        expected={name:sql for key,(name,sql) in self.indexes.items() if data[key]}
+        if indexes!=expected:raise PermissionError('Index schema drift requires review')
+        versions=db.execute('SELECT id,version FROM lab_revision').fetchall()
+        if len(versions)!=1 or versions[0][0]!=1 or type(versions[0][1]) is not int or versions[0][1]<1:
+            raise PermissionError('Single versioned index resource required')
+        content=canonical(data)
+        revision=sha256(canonical([versions[0][1],content,self.tables,expected]).encode()).hexdigest()
+        return Snapshot(self.origin,'sqlite-index-schema','reviewed_lab_indexes',content,revision)
+
+    def compare_and_swap(self,expected,content,*,operation_id):
+        if expected.target!=self.target:raise PermissionError('Wrong index resource')
+        data=settings(content)
+        if set(data)!=set(self.indexes) or any(type(value) is not bool for value in data.values()):
+            raise PermissionError('Only reviewed index capabilities may change')
+        with self.db(write=True) as db:
+            before=self._snapshot(db);unchanged(expected,before)
+            previous=settings(before.content)
+            for key,(name,sql) in self.indexes.items():
+                if data[key]!=previous[key]:
+                    # Every statement/name is a fixed trusted constant, never a
+                    # model-provided SQL fragment, field or database path.
+                    db.execute(sql if data[key] else 'DROP INDEX '+name)
+            db.executemany('UPDATE site_settings SET value=? WHERE name=?',
+                [(canonical(value),key) for key,value in data.items()])
             db.execute('UPDATE lab_revision SET version=version+1 WHERE id=1')
             return self._snapshot(db)
 
