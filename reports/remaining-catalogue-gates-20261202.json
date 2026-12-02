@@ -38,12 +38,11 @@
   "all_original_32_retained_in": "reports/individual-32-analysis-20261202.json",
   "catalogue_cases_removed": 0,
   "new_product_modules_authorized": false,
-  "verified_catalogue_repairs": 83,
-  "remaining_without_verified_repair": 17,
-  "unexecuted_scenarios": 17,
+  "verified_catalogue_repairs": 85,
+  "remaining_without_verified_repair": 15,
+  "unexecuted_scenarios": 15,
   "diagnostic_only_not_counted_as_repair": [
-    "WOO-005",
-    "WOO-008"
+    "WOO-005"
   ],
   "items": [
     {
@@ -59,18 +58,6 @@
       "status": "held-specific-evidence-or-authority-missing"
     },
     {
-      "id": "WP-010",
-      "title": "Persistent object cache returns stale post data",
-      "previous_grouped_reason": "Existing live profile excludes unreviewed plugins, Gutenberg and object-cache drop-ins. Do not remove admission protections to make a test pass.",
-      "previous_grouped_gate": "reviewed-plugin-update-block-editor-or-persistent-cache-profile",
-      "repair_claimed": false,
-      "blocker": "Laboratorul existent are cache WordPress pe cerere, fără drop-in persistent și backend al incidentului. Un transient MySQL nu dovedește invalidarea Redis/Memcached.",
-      "component_reuse": "WordPress wp_cache APIs și verificarea read-only există; nu există adaptor live pentru invalidare persistentă.",
-      "zero_budget_action": "Se păstrează refuzul flush-ului global și izolarea site-ului; nu se pornește un backend nou sau se pretinde persistență dintr-un cache pe cerere.",
-      "indispensable_external_evidence_or_capability": "Profil/drop-in/backend existent ori snapshot fidel al cache-ului și cheilor site-ului afectat.",
-      "status": "held-specific-evidence-or-authority-missing"
-    },
-    {
       "id": "WOO-005",
       "title": "Payment webhook is processed twice and duplicates fulfillment",
       "previous_grouped_reason": "Current production profile intentionally denies commerce/plugins. Existing synthetic business functions do not prove WooCommerce hooks, payment signatures, stock locking or commercial recovery.",
@@ -82,21 +69,6 @@
       "indispensable_external_evidence_or_capability": "Handler/plugin și contract de eveniment/fulfillment, exemple sintetice și sandbox autorizat fără tranzacții reale.",
       "status": "held-specific-evidence-or-authority-missing",
       "diagnostic_test": "test_woo005_existing_core_stock_reduction_is_already_idempotent_not_fulfillment_proof",
-      "local_diagnostic_passed": true,
-      "diagnostic_counts_as_repair": false
-    },
-    {
-      "id": "WOO-008",
-      "title": "Abandoned checkout reservations never release stock",
-      "previous_grouped_reason": "Current production profile intentionally denies commerce/plugins. Existing synthetic business functions do not prove WooCommerce hooks, payment signatures, stock locking or commercial recovery.",
-      "previous_grouped_gate": "faithful-reviewed-WooCommerce-profile-and-real-commercial-integration-lab",
-      "repair_claimed": false,
-      "blocker": "Strategia rezervării abandonate nu este identificată. Core WooCommerce 11.3.1 ignoră deja rezervările expirate la SUM(expires > NOW()); lipsa ștergerii rândului nu demonstrează stoc blocat.",
-      "component_reuse": "WC stock reservation/release API și MySQL există în laborator; se inspectează codul oficial, fără golirea rezervărilor.",
-      "zero_budget_action": "Nu se șterg rezervări active și nu se anulează comenzi plătite. Este necesară reproducerea retenției greșite a stocului, nu un no-op inventat.",
-      "indispensable_external_evidence_or_capability": "Politica/handlerul real de abandon, starea comenzii și dovada stocului blocat după expirare.",
-      "status": "held-specific-evidence-or-authority-missing",
-      "diagnostic_test": "test_woo008_existing_core_expired_hold_is_not_a_stock_block_not_repair_proof",
       "local_diagnostic_passed": true,
       "diagnostic_counts_as_repair": false
     },
@@ -255,6 +227,18 @@
       "zero_budget_action": "Fără plăți de test reale, refund/retry automat sau modificarea dovezilor. Confirmarea/reconcilierea necesită autoritatea furnizorului.",
       "indispensable_external_evidence_or_capability": "Stare/recipise ale procesatorului și flux de reconciliere autorizat; niciun cost sau debit nou.",
       "status": "held-specific-evidence-or-authority-missing"
+    }
+  ],
+  "reconciled_supplemental_cases": [
+    {
+      "id": "WP-010",
+      "scope": "Representative MySQL-backed persistent fg_posts cache namespace across independent PHP processes; targeted invalidation after post update and source-only rollback preserving newer posts. Not Redis/Memcached, arbitrary drop-ins or production cache admission.",
+      "report": "reports/cache-abandon-targeted-proof-20261202.json"
+    },
+    {
+      "id": "WOO-008",
+      "scope": "Representative reviewed synthetic abandonment handler on actual WooCommerce: aged pending checkout with decremented stock cancelled once; fresh and processing orders retain state/stock. Source-only rollback preserves unrelated newer orders. Not provider reservations, real payments or arbitrary merchant abandonment policies.",
+      "report": "reports/cache-abandon-targeted-proof-20261202.json"
     }
   ]
 }

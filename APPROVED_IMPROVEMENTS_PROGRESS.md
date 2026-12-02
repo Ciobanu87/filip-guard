@@ -136,3 +136,10 @@ Supplemental `78064b5` adds WP-009: actual core block parser/serializer/renderer
 Operator entry now stores each accepted Ping URL immediately in a host-encrypted bound pending record. A disconnected phone resumes with only the missing slot. Concurrent/private configuration drift, duplicates and mismatched native proof are held; no unsafe echo fallback is permitted. Twenty operator-entry tests and an offline execution of the pinned launcher/prompt wrapper passed. The root monitor source/native proof remain unchanged, and no new URL or alert delivery is invented. The one-command procedure is in `deployment/HEALTHCHECKS_AI_MINIMAL_SECURE_SETUP.md`; the two private URLs and later email delivery confirmation remain the indispensable inputs.
 
 Budget zero, no new real AI/Groq/SMTP/B2 calls, no production activation, no main modifications, no model contest. The unknown-defect final exam is still prepared and unexecuted under the separate real-inference gate.
+
+
+## Evidence reconciliation — 2026-12-02
+
+Supersedes earlier 83/17 totals only: **85/100 representative lab repairs; 15 without verified repair**. Saved four-test proof at `5a4e688` matches the runner SHA-256 and records zero errors/failures. No historical repair suite was rerun. WP-010 uses a MySQL-backed persistent fixture namespace, not Redis/Memcached. WOO-008 uses a reviewed synthetic abandonment handler for already-decremented stock, not an external reservation/payment provider. Both have application and source rollback tests; neither expands live admission. See `reports/catalogue-reconciliation-20261202.json` and the manifest for exact limits.
+
+The misleading `fresh_autonomous_inference_verified` flag is false. Historical local inference remains recorded separately, with zero verified autonomous repairs; the unknown-defect final exam remains unexecuted. Latest full CI remains 46887566094 at 27d1f52 (7/7); supplemental local results are not part of that CI. Private AI-alert inputs/delivery and all external/provider gates remain open. No new model calls, main/production changes or paid operations.

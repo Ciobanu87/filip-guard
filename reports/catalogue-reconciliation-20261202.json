@@ -1,0 +1,43 @@
+{
+  "schema": "filip-guard-evidence-reconciliation-v1",
+  "source_commit": "5a4e6883c9eba610cf28c0d0de1d73713f4c0bdd",
+  "saved_source_hash_verified": true,
+  "previous_verified": 83,
+  "verified": 85,
+  "without_verified_repair": 15,
+  "remaining_case_ids": [
+    "OPS-006",
+    "OPS-007",
+    "OPS-008",
+    "PLATFORM-001",
+    "PLATFORM-002",
+    "PLATFORM-003",
+    "PLATFORM-004",
+    "PLATFORM-005",
+    "PLATFORM-006",
+    "PLATFORM-007",
+    "PLATFORM-008",
+    "PLATFORM-009",
+    "PLATFORM-010",
+    "WOO-005",
+    "WP-008"
+  ],
+  "supplemental_local_only": {
+    "WP-010": "Representative MySQL-backed persistent fg_posts cache namespace across independent PHP processes; targeted invalidation after post update and source-only rollback preserving newer posts. Not Redis/Memcached, arbitrary drop-ins or production cache admission.",
+    "WOO-008": "Representative reviewed synthetic abandonment handler on actual WooCommerce: aged pending checkout with decremented stock cancelled once; fresh and processing orders retain state/stock. Source-only rollback preserves unrelated newer orders. Not provider reservations, real payments or arbitrary merchant abandonment policies."
+  },
+  "existing_tests_rerun": 0,
+  "new_real_ai_calls": 0,
+  "final_exam_completed": false,
+  "production_active": false,
+  "new_offline_unit_tests": {
+    "module": "test_backup_error_reconciliation",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 0.003,
+    "network_calls": 0,
+    "source_sha256": "859fc9ed43ffd7d150dd271659afc802751ad2b78e6c3cba24f60a3406d48c60",
+    "scope": "partial-read failure, failed close after complete read, invalid length types and nonbytes chunks; mocked SDK only"
+  }
+}

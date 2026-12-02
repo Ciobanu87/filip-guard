@@ -26,7 +26,7 @@
     "operator_alerts_failover_recovery_both_unavailable"
   ],
   "blocked_by": [
-    "17-specific-unverified-catalogue-cases-see-individual-analysis",
+    "15-specific-unverified-catalogue-cases-see-individual-analysis",
     "private-healthchecks-model-urls-missing-and-new-channel-delivery-unconfirmed",
     "real-ai-inference-not-authorized",
     "separate-owner-final-launch-approval"
@@ -37,11 +37,13 @@
   "latest_development_evidence": {
     "source_commit": "27d1f52fdc1d75bd2febf8e465e71c9d30dca709",
     "workflow_run": 46887566094,
-    "catalogue_repair_verified": 83,
-    "catalogue_not_executed": 17,
+    "catalogue_repair_verified": 85,
+    "catalogue_not_executed": 15,
     "supplemental_source_commit": "78064b5b9108b7a91341ce5652bd34b9d39952eb",
     "supplemental_local_wordpress_tests": 2,
-    "final_exam_completed": false
+    "final_exam_completed": false,
+    "additional_local_proof_commit": "5a4e6883c9eba610cf28c0d0de1d73713f4c0bdd",
+    "additional_local_tests": 4
   },
   "application_capacity_evidence": {
     "report": "reports/oracle-application-capacity-20261202.json",

@@ -46,3 +46,12 @@ Pachetul oficial WooCommerce 11.3.1 a fost verificat prin SHA-256 și folosit nu
 Procedura completă, fixată prin commit și SHA-256, este în [HEALTHCHECKS_AI_MINIMAL_SECURE_SETUP.md](HEALTHCHECKS_AI_MINIMAL_SECURE_SETUP.md). Necesită o comandă în Cloud Shell existent și doar cele două URL-uri private lipsă. Fiecare câmp se păstrează criptat imediat, iar după deconectare se reia numai câmpul rămas. Nu se recreează canale/chei, nu sunt necesare GitHub Secrets și nu se repetă proba nativă. Canalele AI și e-mailurile noi nu sunt declarate validate înaintea introducerii/livrării reale.
 
 Commituri: `58eb6b1` (TLS/cache și intrare criptată reluabilă), `27d1f52` (laborator real WooCommerce), `c347052` (launcher fixat și refuzul echo), `78064b5` (serializare core WordPress și dovadă locală). Manifestele sunt păstrate în Git; main și producția sunt neatinse. Zero apeluri AI reale noi și zero servicii plătite. GPT-OSS 120B rămâne principal, 20B exclusiv rezervă.
+
+
+## Evidence reconciliation — 2026-12-02
+
+Supersedes earlier 83/17 totals only: **85/100 representative lab repairs; 15 without verified repair**. Saved four-test proof at `5a4e688` matches the runner SHA-256 and records zero errors/failures. No historical repair suite was rerun. WP-010 uses a MySQL-backed persistent fixture namespace, not Redis/Memcached. WOO-008 uses a reviewed synthetic abandonment handler for already-decremented stock, not an external reservation/payment provider. Both have application and source rollback tests; neither expands live admission. See `reports/catalogue-reconciliation-20261202.json` and the manifest for exact limits.
+
+The misleading `fresh_autonomous_inference_verified` flag is false. Historical local inference remains recorded separately, with zero verified autonomous repairs; the unknown-defect final exam remains unexecuted. Latest full CI remains 46887566094 at 27d1f52 (7/7); supplemental local results are not part of that CI. Private AI-alert inputs/delivery and all external/provider gates remain open. No new model calls, main/production changes or paid operations.
+
+Additional offline stability checks: four new unit tests passed (0 failures/errors). Partial reads, invalid framing types, nonbytes chunks and stream-close failure return no success, close the stream and do not retry the SDK. No historical repair suite was rerun. Production code is unchanged.
