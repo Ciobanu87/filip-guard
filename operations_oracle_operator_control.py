@@ -64,7 +64,8 @@ def encrypted_ai_entry(root,request,environ=None):
             phase=report.get('phase') if report.get('phase') in phases else 'unknown'
             failure=report.get('native_failure')
             if failure not in {'not-entered','deadline','unknown','systemd-property','credential-load','credential-file-layout',
-                               'dependency','permission','memory','assertion','syntax','type'}:failure='unknown'
+                               'dependency','permission','memory','assertion','syntax','type','invalid-argument',
+                               'namespace','exec','unsupported-option','systemd-bus','transient-start'}:failure='unknown'
             public={'status':'encrypted-ai-entry-held','phase':phase,'native_failure':failure,'real_ai_calls':0,'production_active':False}
             layout=report.get('credential_layout')
             if (type(layout) is dict and set(layout)=={'root_owned','regular','private','links','read_only'}

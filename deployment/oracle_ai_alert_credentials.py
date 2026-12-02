@@ -45,7 +45,7 @@ def call(args,*,data=None,timeout=30):
         if result.returncode:
             NATIVE_FAILURE='unknown'
             text=result.stderr.decode('utf-8','replace')
-            for signature,code in (('Unknown assignment','systemd-property'),('Unknown property','systemd-property'),
+            for signature,code in (('Invalid argument','invalid-argument'),('Failed to set up mount namespacing','namespace'),('Failed at step NAMESPACE','namespace'),('Failed at step EXEC','exec'),('unrecognized option','unsupported-option'),('Failed to connect to bus','systemd-bus'),('Failed to start transient service','transient-start'),('Unknown assignment','systemd-property'),('Unknown property','systemd-property'),
                     ('Failed to load credential','credential-load'),('Failed to decrypt credential','credential-load'),
                     ('Root-controlled private configuration required','credential-file-layout'),
                     ('ModuleNotFoundError','dependency'),('PermissionError','permission'),
@@ -108,12 +108,13 @@ def native_proof(source):
         path=Path(name)/'ai-model-checks';write(path,cipher)
         # Source is public. No original configuration or actual customer state read.
         code=('import sys,os,json,stat\nsys.path.insert(0,'+repr(str(BASE))+')\n'
-              'namespace={"__name__":"offline_credential_reader"}\nexec('+repr(source)+',namespace)\n'
+              'namespace={"__name__":"offline_credential_reader"}\n'
               'config={"host_url":"https://hc-ping.com/00000000-0000-0000-0000-000000000001",'
               '"incident_url":"https://hc-ping.com/00000000-0000-0000-0000-000000000002"}\n'
               'directory=os.environ["CREDENTIALS_DIRECTORY"];info=os.stat(os.path.join(directory,"ai-model-checks"),follow_symlinks=False)\n'
               'layout={"root_owned":info.st_uid==0,"regular":stat.S_ISREG(info.st_mode),"private":not bool(info.st_mode&0o077),"links":info.st_nlink,"read_only":bool(os.statvfs(directory).f_flag&os.ST_RDONLY)}\n'
               'print(json.dumps({"credential_layout":layout}),flush=True)\n'
+              'exec('+repr(source)+',namespace)\n'
               'received=namespace["with_model_credentials"](config)\n'
               'assert received["ai_model_checks"]=='+repr(payload)+'\n'
               # Verify the credential mount is memory-backed (tmpfs or ramfs).
