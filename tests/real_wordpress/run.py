@@ -15,6 +15,7 @@ import secrets
 import re
 import shutil
 import socket
+import socketserver
 import ssl
 import subprocess
 import sys
@@ -457,6 +458,9 @@ class RealWordPressTests(unittest.TestCase):
         self.assertFalse(check(preflight), 'Same defect must reproduce in preflight')
         self.assertFalse(check(self.fixture), 'Target defect must reproduce')
         paths[0].write_text(candidate)
+        # A separate installation must also observe the newly loaded code, not
+        # a long-lived PHP worker's cached source/opcode state.
+        preflight.restart_php_server()
         self.assertTrue(check(preflight), 'Separate real WordPress preflight must pass: '+getattr(preflight,'fg_check_failure',''))
         adapter = IsolatedCodeAdapter(paths[1].parent, origin=self.fixture.site_url,
             resource_name=paths[1].name, resource_kind='php-source')
@@ -469,6 +473,7 @@ class RealWordPressTests(unittest.TestCase):
         backups = VerifiedExternalBackups(root/'common-backups.sqlite',root/'common-receipts.sqlite',
             adapter.origin,Store(),lambda key_id:key,key_id='ephemeral-real-wp-code')
         def verify(before,written,phase):
+            self.fixture.restart_php_server()
             if phase == 'rollback':
                 return written.content == original and not check(self.fixture)
             return not force_rollback and check(self.fixture)
@@ -563,6 +568,101 @@ class RealWordPressTests(unittest.TestCase):
 
     def test_catalogue_wp012_failed_postcheck_restores_original_rule(self):
         self.blocked_rest_case(force_rollback=True)
+
+    def permalink_rules_case(self, *, force_rollback=False):
+        # A plugin incorrectly prepends a catch-all 404 rule to the persisted
+        # WordPress rules. Fix the source filter, without rewriting URL/options
+        # or flushing customer rules as an unapproved application side effect.
+        prefix="<?php add_filter('pre_wp_mail','__return_false'); "
+        original=prefix+"add_filter('option_rewrite_rules',function($rules){return array('^(.+?)/?$'=>'index.php?error=404')+(is_array($rules)?$rules:array());});"
+        candidate=prefix+"add_filter('option_rewrite_rules',function($rules){return $rules;});"
+
+        def prepare(site):
+            page=int(site.wpcli('post','create','--post_type=page','--post_status=publish',
+                '--post_title=Synthetic preserved page','--post_content=<p>Synthetic preserved page</p>','--porcelain'))
+            site.fg_preserved_page_path=site.wpcli('eval','echo wp_parse_url(get_permalink('+str(page)+'),PHP_URL_PATH);')
+            site.wpcli('rewrite','flush')
+            site.fg_original_rewrite_rules=site.wpcli('eval','global $wpdb;echo hash("sha256",$wpdb->get_var("SELECT option_value FROM {$wpdb->options} WHERE option_name=\'rewrite_rules\'"));')
+
+        def check(site):
+            status,body=self.lab_http(site,site.fg_repair_path)
+            if status!=200 or b'Original' not in body:return False
+            status,body=self.lab_http(site,site.fg_preserved_page_path)
+            if status!=200 or b'Synthetic preserved page' not in body:return False
+            status,_=self.lab_http(site,'/fg-definitely-missing-route-'+str(site.fg_repair_post_id)+'/')
+            if status!=404:return False
+            digest=site.wpcli('eval','global $wpdb;echo hash("sha256",$wpdb->get_var("SELECT option_value FROM {$wpdb->options} WHERE option_name=\'rewrite_rules\'"));')
+            return digest==site.fg_original_rewrite_rules
+
+        self.common_plugin_repair(original,candidate,check,
+            force_rollback=force_rollback,prepare_site=prepare)
+
+    def test_catalogue_wp003_permalink_rule_repair_preserves_pages_and_persisted_rules(self):
+        self.permalink_rules_case()
+
+    def test_catalogue_wp003_failed_postcheck_restores_plugin_without_rewriting_options(self):
+        self.permalink_rules_case(force_rollback=True)
+
+    def smtp_configuration_case(self, *, force_rollback=False):
+        # A local SMTP protocol receiver, never an external mail provider. The
+        # refused port stays bound so the defective configuration cannot reach
+        # another local service. All recipients and payloads are synthetic.
+        class Receiver(socketserver.StreamRequestHandler):
+            def handle(handler):
+                handler.connection.settimeout(5)
+                handler.wfile.write(b'220 fg-synthetic.local ESMTP\r\n')
+                while True:
+                    line=handler.rfile.readline(2048)
+                    if not line:return
+                    command=line.split(b' ',1)[0].strip().upper()
+                    if command in (b'EHLO',b'HELO'):
+                        handler.wfile.write(b'250-fg-synthetic.local\r\n250 SIZE 65536\r\n')
+                    elif command==b'RCPT':
+                        handler.wfile.write(b'250 OK\r\n' if b'<fixture@example.invalid>' in line.lower() else b'550 Synthetic recipient only\r\n')
+                    elif command in (b'MAIL',b'RSET',b'NOOP'):
+                        handler.wfile.write(b'250 OK\r\n')
+                    elif command==b'DATA':
+                        handler.wfile.write(b'354 End with dot\r\n')
+                        message=bytearray()
+                        while True:
+                            part=handler.rfile.readline(2048)
+                            if not part or len(message)+len(part)>65536:return
+                            if part==b'.\r\n':break
+                            message.extend(part)
+                        handler.server.messages.append(bytes(message))
+                        handler.wfile.write(b'250 Stored synthetic message\r\n')
+                    elif command==b'QUIT':
+                        handler.wfile.write(b'221 Bye\r\n');return
+                    else:handler.wfile.write(b'502 Unsupported\r\n')
+
+        receiver=socketserver.ThreadingTCPServer(('127.0.0.1',0),Receiver)
+        receiver.messages=[]
+        self.addCleanup(receiver.server_close)
+        threading.Thread(target=receiver.serve_forever,daemon=True).start()
+        self.addCleanup(receiver.shutdown)
+        refused=socket.socket();refused.bind(('127.0.0.1',0));self.addCleanup(refused.close)
+        prefix="<?php add_action('phpmailer_init',function($m){$m->isSMTP();$m->Host='127.0.0.1';$m->SMTPAuth=false;$m->SMTPAutoTLS=false;$m->SMTPSecure='';$m->Timeout=2;$m->Port="
+        suffix=";});add_action('rest_api_init',function(){register_rest_route('fg-lab/v1','/mail',array('methods'=>'GET','permission_callback'=>'__return_true','callback'=>function(){return array('delivered'=>wp_mail('fixture@example.invalid','FG synthetic SMTP acceptance','Synthetic contact only.'));}));});"
+        original=prefix+str(refused.getsockname()[1])+suffix
+        candidate=prefix+str(receiver.server_address[1])+suffix
+
+        def check(site):
+            count=len(receiver.messages)
+            status,body=self.lab_http(site,'/wp-json/fg-lab/v1/mail')
+            if status!=200 or json.loads(body)!={'delivered':True}:return False
+            if len(receiver.messages)!=count+1:return False
+            message=receiver.messages[-1]
+            return (b'To: fixture@example.invalid' in message
+                and b'Subject: FG synthetic SMTP acceptance' in message
+                and b'Synthetic contact only.' in message)
+
+        self.common_plugin_repair(original,candidate,check,force_rollback=force_rollback)
+
+    def test_catalogue_wp015_smtp_configuration_repaired_with_local_delivery_receipt(self):
+        self.smtp_configuration_case()
+
+    def test_catalogue_wp015_failed_postcheck_restores_original_smtp_configuration(self):
+        self.smtp_configuration_case(force_rollback=True)
 
     def cached_form_nonce_case(self, *, force_rollback=False, bypass_validation=False):
         # A cached fragment contains an editor's nonce. It cannot authorize a
@@ -754,7 +854,9 @@ return array('accepted'=>true,'message'=>$message,'post'=>$id);}));});
         self.fixture.wpcli('post','meta','update',str(self.post_id),'fg_fixture_side_effect','original')
         plan,token=self.approved()
         self.fixture.wpcli('option','update','fg_fixture_mutate_meta_post',str(self.post_id))
-        result=self.engine.apply(plan,token,**self.session)
+        with patch('operations_events.record') as alert:
+            result=self.engine.apply(plan,token,**self.session)
+            alert.assert_called_once_with('autofix','failed',plan)
         self.assertEqual(result['status'],'outcome_unknown')
         self.assertTrue(result['requires_intervention'])
         self.assertEqual(self.snapshot().content,'<p>Updated</p>')
