@@ -1,0 +1,76 @@
+{
+  "schema": "filip-guard-wp008-security-package-proof-v1",
+  "source_commit": "92ec14f0c3a50e8211e4b34e5be92d6a30461948",
+  "source_sha256": "7c39ffb6e715d5fc58d34c8b28dbe8125b3342cf02e05086b7372886d7812cb0",
+  "workflow_run": 46964781989,
+  "job_id": 143762533006,
+  "url": "https://github.com/Ciobanu87/filip-guard/actions/runs/46964781989/job/143762533006",
+  "practical": {
+    "commercial_provider_calls": 0,
+    "errors": 0,
+    "external_smtp_messages": 0,
+    "failures": 0,
+    "passed": true,
+    "production_active": false,
+    "real_ai_calls": 0,
+    "schema": "filip-guard-practical-wp-woo-v1",
+    "scope": "Official Hello Dolly and Contact Form 7 source packages; benign filename sanitization security regression only, no executable upload; actual WooCommerce with contract-defined local HTTP service, no commercial exactly-once claim.",
+    "seconds": 146.29,
+    "source_sha256": "7c39ffb6e715d5fc58d34c8b28dbe8125b3342cf02e05086b7372886d7812cb0",
+    "test_names": [
+      "test_wp008_official_package_update",
+      "test_wp008_complete_package_rollback_preserves_new_post",
+      "test_wp008_security_package_update_with_benign_filename_check",
+      "test_wp008_security_package_rollback_preserves_new_post",
+      "test_woo005_local_lost_ack_restart_and_duplicate_repair",
+      "test_woo005_retry_before_remote_commit",
+      "test_woo005_source_rollback_preserves_synthetic_orders"
+    ],
+    "tests": 7
+  },
+  "case": "WP-008",
+  "accepted_scope": "Representative isolated complete security package update and recovery, not arbitrary plugins or customer production.",
+  "official_advisory": "https://contactform7.com/2020/12/17/contact-form-7-532/",
+  "packages": [
+    {
+      "version": "5.3.1",
+      "revision": "c15e2199d7199a311a2ae7039a317dcf64de336b",
+      "files": 96,
+      "source_bytes": 2044489
+    },
+    {
+      "version": "5.3.2",
+      "revision": "ab6e1a2c7fd4b4c2e351d43b9dc4faa8c1bc8bf9",
+      "files": 96,
+      "source_bytes": 2044888
+    }
+  ],
+  "environment": {
+    "wordpress": "7.1.5",
+    "php": "8.3",
+    "mysql": "8.0.36",
+    "origin": ".test"
+  },
+  "acceptance": {
+    "old_sanitizer_preserves_benign_tab": true,
+    "fixed_sanitizer_removes_benign_tab": true,
+    "separate_real_wordpress_preflight": true,
+    "actual_streamlit_explicit_approval": true,
+    "full_source_package_backup_encrypted_and_recovered": true,
+    "full_directory_apply": true,
+    "independent_wordpress_readback": true,
+    "forced_rollback_preserves_new_post": true,
+    "replay_prevented": true,
+    "shared_engine_crash_hold_proof": "reports/package-root-crash-local-20261202.json"
+  },
+  "limits": [
+    "No upload or executable payload was submitted; this verifies the advisory's filename-sanitization fix and complete package lifecycle, not an exploit chain.",
+    "Historical source versions are laboratory fixtures, not a recommendation for deployment.",
+    "No arbitrary plugin DB migration, commercial integration, production update or fresh autonomous AI diagnosis is demonstrated.",
+    "Root checks detect replacement between operations; no immunity to a hostile same-UID syscall race is claimed."
+  ],
+  "production_active": false,
+  "real_ai_calls": 0,
+  "commercial_provider_calls": 0,
+  "budget_lei": 0
+}

@@ -38,9 +38,9 @@
   "all_original_32_retained_in": "reports/individual-32-analysis-20261202.json",
   "catalogue_cases_removed": 0,
   "new_product_modules_authorized": false,
-  "verified_catalogue_repairs": 85,
-  "remaining_without_verified_repair": 15,
-  "unexecuted_scenarios": 15,
+  "verified_catalogue_repairs": 86,
+  "remaining_without_verified_repair": 14,
+  "unexecuted_scenarios": 14,
   "diagnostic_only_not_counted_as_repair": [],
   "items": [
     {
@@ -48,17 +48,18 @@
       "title": "A vulnerable plugin requires a staged tested update",
       "previous_grouped_reason": "Existing live profile excludes unreviewed plugins, Gutenberg and object-cache drop-ins. Do not remove admission protections to make a test pass.",
       "previous_grouped_gate": "reviewed-plugin-update-block-editor-or-persistent-cache-profile",
-      "repair_claimed": false,
-      "blocker": "Complete-package application and rollback are implemented in the shared product adapter/CommonAutoFix and actual Streamlit approval component, demonstrated on authorized .test WordPress. An identified vulnerable/fixed security pair and reviewed compatibility profile remain absent. Production and arbitrary database migrations are not admitted.",
+      "repair_claimed": true,
+      "blocker": "None for the accepted pinned isolated profile. No arbitrary live plugin, upload exploit-chain or plugin database migration claim.",
       "component_reuse": "CommonAutoFix, adaptor PHP izolat, WordPress/MySQL și preflight separat există.",
       "zero_budget_action": "Se poate pregăti verificarea pachetului/compatibilității; nu se poate inventa un CVE sau un update sigur pentru un plugin neidentificat.",
       "indispensable_external_evidence_or_capability": "Pachet/versiuni și profil de plugin autorizat; nu acces la producție pentru un laborator.",
-      "status": "local-package-drill-passed-original-security-case-open",
-      "supplemental_practical_evidence": "reports/practical-repair-results-20261202.json",
-      "original_case_completed": false,
+      "status": "representative-security-package-repair-verified-in-ci",
+      "supplemental_practical_evidence": "reports/wp008-security-package-proof-20261202.json",
+      "original_case_completed": true,
       "local_package_update_and_rollback_passed": true,
       "supplemental_package_evidence": "reports/package-integration-final-20261202.json",
-      "product_test_context_integration_demonstrated": true
+      "product_test_context_integration_demonstrated": true,
+      "security_pair_validation_passed": true
     },
     {
       "id": "WOO-005",
@@ -248,7 +249,22 @@
     }
   ],
   "supplemental_local_repairs_not_counted_as_original_completion": [
-    "WP-008",
+    "WOO-005"
+  ],
+  "remaining_case_ids": [
+    "OPS-006",
+    "OPS-007",
+    "OPS-008",
+    "PLATFORM-001",
+    "PLATFORM-002",
+    "PLATFORM-003",
+    "PLATFORM-004",
+    "PLATFORM-005",
+    "PLATFORM-006",
+    "PLATFORM-007",
+    "PLATFORM-008",
+    "PLATFORM-009",
+    "PLATFORM-010",
     "WOO-005"
   ]
 }

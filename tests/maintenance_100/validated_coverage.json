@@ -2,8 +2,8 @@
   "schema": 1,
   "measured_on": "2026-12-02",
   "catalogue_scenarios": 100,
-  "repair_verified": 85,
-  "not_executed": 15,
+  "repair_verified": 86,
+  "not_executed": 14,
   "fresh_autonomous_inference_verified": false,
   "external_model_calls": 0,
   "production_active": false,
@@ -355,6 +355,22 @@
       "source_sha256": "d92dac8a4a413fbbd6331459da20d8955308ac60478d5c037bf90c93de712f68",
       "scope": "Representative reviewed synthetic abandonment handler on actual WooCommerce: aged pending checkout with decremented stock cancelled once; fresh and processing orders retain state/stock. Source-only rollback preserves unrelated newer orders. Not provider reservations, real payments or arbitrary merchant abandonment policies.",
       "production_profile_expanded": false
+    },
+    {
+      "commit": "92ec14f0c3a50e8211e4b34e5be92d6a30461948",
+      "workflow_run": 46964781989,
+      "job_id": 143762533006,
+      "verified_case_ids": [
+        "WP-008"
+      ],
+      "verified_repairs": 1,
+      "forced_recovery": "WP-008",
+      "report": "reports/wp008-security-package-proof-20261202.json",
+      "verification_environment": "isolated actual WordPress/PHP/MySQL in CI; actual Streamlit approval component",
+      "tests": 2,
+      "source_sha256": "7c39ffb6e715d5fc58d34c8b28dbe8125b3342cf02e05086b7372886d7812cb0",
+      "scope": "Representative isolated complete security package update and recovery, not arbitrary plugins or customer production.",
+      "production_profile_expanded": false
     }
   ],
   "limitations": [
@@ -363,7 +379,8 @@
     "Permission repair is additional evidence, not another catalogue scenario.",
     "Resource backups do not establish complete customer-database recovery.",
     "WP-009 was local-only after the earlier 55-test CI; CI 46905745107 now confirms it in the 57-test WordPress run. WP-010/WOO-008 supplemental four-test proof remains local-only.",
-    "15 catalogue cases have no verified repair. WOO-005 now has a local handler/service repair proof, but not original payment-webhook/provider acceptance. WP-010/WOO-008 have supplemental representative local proofs only; original provider/backend-specific gaps remain outside those proofs. Legacy not_executed means no accepted repair evidence."
+    "15 catalogue cases have no verified repair. WOO-005 now has a local handler/service repair proof, but not original payment-webhook/provider acceptance. WP-010/WOO-008 have supplemental representative local proofs only; original provider/backend-specific gaps remain outside those proofs. Legacy not_executed means no accepted repair evidence.",
+    "2026-12-02: WP-008 now accepted for the pinned Contact Form 7 security update profile with benign sanitizer regression and full package rollback; no uploaded exploit or arbitrary production plugin claim. Fourteen original cases remain open. Earlier 85/15 notes are historical checkpoints."
   ],
   "real_local_inference_completed": true,
   "autonomous_repairs_verified": 0,
@@ -377,7 +394,7 @@
     "candidates_evaluated": 0
   },
   "fresh_autonomous_repair_verified": false,
-  "repair_not_verified": 15,
+  "repair_not_verified": 14,
   "fresh_autonomous_inference_status": "final-unknown-defect-exam-not-executed; historical local inference retained separately",
   "remaining_case_ids": [
     "OPS-006",
@@ -393,14 +410,14 @@
     "PLATFORM-008",
     "PLATFORM-009",
     "PLATFORM-010",
-    "WOO-005",
-    "WP-008"
+    "WOO-005"
   ],
   "supplemental_practical_results": {
     "report": "reports/practical-repair-results-20261202.json",
     "wp008_package_drill_passed": true,
     "woo005_local_handler_repair_passed": true,
     "counts_toward_original_catalogue": false,
-    "reason": "No vulnerable/fixed security package validation for WP-008; no authenticated payment-webhook/provider acceptance for WOO-005."
+    "reason": "Historical Hello Dolly and local Woo proofs retained; WP-008 now has separate accepted Contact Form 7 security evidence. WOO-005 still lacks authenticated real-provider webhook/fulfillment acceptance.",
+    "wp008_security_evidence": "reports/wp008-security-package-proof-20261202.json"
   }
 }

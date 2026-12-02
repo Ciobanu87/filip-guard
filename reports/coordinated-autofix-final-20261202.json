@@ -1,0 +1,165 @@
+{
+  "schema": "filip-guard-coordinated-autofix-final-v1",
+  "date": "2026-12-02",
+  "branch": "filip-guard-development",
+  "source_commit": "92ec14f0c3a50e8211e4b34e5be92d6a30461948",
+  "product_fix_commit": "515a28bd2f22f33f53337616bb19bcf6c980aa66",
+  "pilot_acknowledgement_commit": "d5d6d5b56a68042a8322a11bf758a16e19f31294",
+  "runs": [
+    {
+      "id": 46964782003,
+      "head_sha": "92ec14f0c3a50e8211e4b34e5be92d6a30461948",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Ciobanu87/filip-guard/actions/runs/46964782003"
+    },
+    {
+      "id": 46964781989,
+      "head_sha": "92ec14f0c3a50e8211e4b34e5be92d6a30461948",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Ciobanu87/filip-guard/actions/runs/46964781989"
+    }
+  ],
+  "general": {
+    "tests": 1507,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 141.168,
+    "job_id": 143762534245
+  },
+  "wordpress": {
+    "tests": 57,
+    "passed": true,
+    "seconds": 235.411,
+    "job_id": 143762534221
+  },
+  "woocommerce": {
+    "tests": 27,
+    "passed": true,
+    "seconds": 547.41,
+    "job_id": 143762534221
+  },
+  "infrastructure": {
+    "tests": 12,
+    "passed": true,
+    "seconds": 88.03,
+    "job_id": 143762534502
+  },
+  "practical": {
+    "commercial_provider_calls": 0,
+    "errors": 0,
+    "external_smtp_messages": 0,
+    "failures": 0,
+    "passed": true,
+    "production_active": false,
+    "real_ai_calls": 0,
+    "schema": "filip-guard-practical-wp-woo-v1",
+    "scope": "Official Hello Dolly and Contact Form 7 source packages; benign filename sanitization security regression only, no executable upload; actual WooCommerce with contract-defined local HTTP service, no commercial exactly-once claim.",
+    "seconds": 146.29,
+    "source_sha256": "7c39ffb6e715d5fc58d34c8b28dbe8125b3342cf02e05086b7372886d7812cb0",
+    "test_names": [
+      "test_wp008_official_package_update",
+      "test_wp008_complete_package_rollback_preserves_new_post",
+      "test_wp008_security_package_update_with_benign_filename_check",
+      "test_wp008_security_package_rollback_preserves_new_post",
+      "test_woo005_local_lost_ack_restart_and_duplicate_repair",
+      "test_woo005_retry_before_remote_commit",
+      "test_woo005_source_rollback_preserves_synthetic_orders"
+    ],
+    "tests": 7
+  },
+  "crash_process_proof": {
+    "cases": [
+      {
+        "automatic_repair_claimed": false,
+        "backup_revalidated": true,
+        "crash": "before_exchange",
+        "observed_content": "original",
+        "passed": true,
+        "replay_blocked": true,
+        "status": "applying"
+      },
+      {
+        "automatic_repair_claimed": false,
+        "backup_revalidated": true,
+        "crash": "after_exchange",
+        "observed_content": "proposed",
+        "passed": true,
+        "replay_blocked": true,
+        "status": "applying"
+      },
+      {
+        "automatic_repair_claimed": false,
+        "backup_revalidated": true,
+        "crash": "after_rollback",
+        "observed_content": "original",
+        "passed": true,
+        "replay_blocked": true,
+        "status": "applying"
+      }
+    ],
+    "passed": true,
+    "production_active": false,
+    "provider_calls": 0,
+    "scope": "generic local directory packages; no remote platform or commercial provider"
+  },
+  "s3_512_mib": {
+    "bytes": 536870912,
+    "passed": true,
+    "peak_rss_kib": 134388,
+    "seconds": 79.5
+  },
+  "large_proofs": [
+    {
+      "address_space_limit_mib": 384,
+      "bytes": 536870912,
+      "passed": true,
+      "peak_rss_kib": 32620,
+      "real_provider_calls": 0,
+      "seconds": 3.5,
+      "sha256": "9acca8e8c22201155389f65abbf6bc9723edc7384ead80503839f49dcc56d767"
+    },
+    {
+      "bytes": 536870912,
+      "passed": true,
+      "peak_rss_kib": 60704,
+      "seconds": 7.322,
+      "storage": "private local filesystem objects, not S3/B2"
+    },
+    {
+      "binary_asset_bytes": 536850432,
+      "package_budget_bytes": 536870912,
+      "passed": true,
+      "peak_rss_kib": 61728,
+      "scope": "generic directory package, not remote WordPress",
+      "seconds": 29.576,
+      "status": "rolled_back",
+      "storage": "private filesystem objects; no cloud API"
+    }
+  ],
+  "catalogue": {
+    "before_verified": 85,
+    "verified": 86,
+    "remaining": 14,
+    "new_accepted_case": "WP-008",
+    "scope": "Pinned isolated Contact Form 7 security package update profile; no arbitrary production or exploit-chain acceptance."
+  },
+  "limitations": [
+    "RSS measurements concern the measured process, not combined total server memory.",
+    "MinIO/S3/TLS lab; no B2 account operation or Oracle capacity claim.",
+    "Interrupted package operations remain held even after original/proposed files are observed. No automatic crash repair is claimed.",
+    "The blind unknown-defect AI exam was not run and no new inference was performed.",
+    "Historical coordination rows retain their original 85/15 checkpoint; the final checkpoint is 86/14."
+  ],
+  "protections": {
+    "budget_lei": 0,
+    "main_changed": false,
+    "production_active": false,
+    "oracle_changed": false,
+    "real_ai_calls": 0,
+    "real_b2_calls": 0,
+    "commercial_provider_calls": 0,
+    "ci_configuration_changed": false
+  }
+}

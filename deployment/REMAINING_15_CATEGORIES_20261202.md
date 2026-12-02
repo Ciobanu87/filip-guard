@@ -1,3 +1,5 @@
+> Checkpoint actual ulterior: **86/100, 14 rămase**, după validarea WP-008 în CI. Vezi `deployment/REMAINING_14_20261202.md`. Clasificarea și rezultatele de mai jos păstrează istoricul anterior.
+
 # Cele 15 scenarii — trei categorii de continuare
 
 **85/100 reparații demonstrate; 15 deschise.** Clasificarea privește următoarea validare permisă. Categoria 1 permite validări parțiale ale protecțiilor cu date sintetice, nu finalizarea scenariilor originale. Pentru acceptarea integrală sunt necesare ulterior artefactele incidentului.

@@ -2,9 +2,9 @@
   "schema": "filip-guard-evidence-reconciliation-v1",
   "source_commit": "5a4e6883c9eba610cf28c0d0de1d73713f4c0bdd",
   "saved_source_hash_verified": true,
-  "previous_verified": 83,
-  "verified": 85,
-  "without_verified_repair": 15,
+  "previous_verified": 85,
+  "verified": 86,
+  "without_verified_repair": 14,
   "remaining_case_ids": [
     "OPS-006",
     "OPS-007",
@@ -19,8 +19,7 @@
     "PLATFORM-008",
     "PLATFORM-009",
     "PLATFORM-010",
-    "WOO-005",
-    "WP-008"
+    "WOO-005"
   ],
   "supplemental_local_only": {
     "WP-010": "Representative MySQL-backed persistent fg_posts cache namespace across independent PHP processes; targeted invalidation after post update and source-only rollback preserving newer posts. Not Redis/Memcached, arbitrary drop-ins or production cache admission.",
@@ -39,5 +38,22 @@
     "network_calls": 0,
     "source_sha256": "859fc9ed43ffd7d150dd271659afc802751ad2b78e6c3cba24f60a3406d48c60",
     "scope": "partial-read failure, failed close after complete read, invalid length types and nonbytes chunks; mocked SDK only"
+  },
+  "latest_acceptance": {
+    "case": "WP-008",
+    "commit": "92ec14f0c3a50e8211e4b34e5be92d6a30461948",
+    "workflow_run": 46964781989,
+    "job_id": 143762533006,
+    "verified_case_ids": [
+      "WP-008"
+    ],
+    "verified_repairs": 1,
+    "forced_recovery": "WP-008",
+    "report": "reports/wp008-security-package-proof-20261202.json",
+    "verification_environment": "isolated actual WordPress/PHP/MySQL in CI; actual Streamlit approval component",
+    "tests": 2,
+    "source_sha256": "7c39ffb6e715d5fc58d34c8b28dbe8125b3342cf02e05086b7372886d7812cb0",
+    "scope": "Representative isolated complete security package update and recovery, not arbitrary plugins or customer production.",
+    "production_profile_expanded": false
   }
 }
