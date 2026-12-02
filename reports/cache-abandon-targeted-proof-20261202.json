@@ -1,0 +1,21 @@
+{
+  "schema": "filip-guard-new-remaining-only-proof-v1",
+  "tests": 4,
+  "failures": 0,
+  "errors": 0,
+  "passed": true,
+  "test_names": [
+    "test_new_woo008_abandoned_decremented_stock_recovers_once",
+    "test_new_woo008_source_rollback_preserves_new_orders",
+    "test_new_wp010_persistent_cache_invalidation",
+    "test_new_wp010_source_rollback_preserves_newer_posts"
+  ],
+  "trace": "test_new_woo008_abandoned_decremented_stock_recovers_once (__main__.RemainingRepairTests.test_new_woo008_abandoned_decremented_stock_recovers_once) ... ok\ntest_new_woo008_source_rollback_preserves_new_orders (__main__.RemainingRepairTests.test_new_woo008_source_rollback_preserves_new_orders) ... ok\ntest_new_wp010_persistent_cache_invalidation (__main__.RemainingRepairTests.test_new_wp010_persistent_cache_invalidation) ... ok\ntest_new_wp010_source_rollback_preserves_newer_posts (__main__.RemainingRepairTests.test_new_wp010_source_rollback_preserves_newer_posts) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 114.638s\n\nOK\n",
+  "seconds": 114.638,
+  "source_sha256": "d92dac8a4a413fbbd6331459da20d8955308ac60478d5c037bf90c93de712f68",
+  "previous_83_case_tests_executed": 0,
+  "production_active": false,
+  "real_ai_calls": 0,
+  "real_gateway_calls": 0,
+  "external_smtp_messages": 0
+}
