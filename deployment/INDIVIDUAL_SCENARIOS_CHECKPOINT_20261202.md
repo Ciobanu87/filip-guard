@@ -55,3 +55,10 @@ Supersedes earlier 83/17 totals only: **85/100 representative lab repairs; 15 wi
 The misleading `fresh_autonomous_inference_verified` flag is false. Historical local inference remains recorded separately, with zero verified autonomous repairs; the unknown-defect final exam remains unexecuted. Latest full CI remains 46887566094 at 27d1f52 (7/7); supplemental local results are not part of that CI. Private AI-alert inputs/delivery and all external/provider gates remain open. No new model calls, main/production changes or paid operations.
 
 Additional offline stability checks: four new unit tests passed (0 failures/errors). Partial reads, invalid framing types, nonbytes chunks and stream-close failure return no success, close the stream and do not retry the SDK. No historical repair suite was rerun. Production code is unchanged.
+
+
+## Remaining-case maintenance follow-up — 2026-12-02
+
+All 15 specific evidence/access/provider gates remain open; no new catalogue repair is claimed (85/100). No package, merchant API access, provider authority or clean compromise baseline has been invented. Exact outstanding inputs are retained per case in `reports/remaining-maintenance-20261202.json`.
+
+A backup framing defect was reproduced: after the advertised bytes, None/empty str/empty bytearray/False/0 could be mistaken for EOF. The adapter now requires an exact empty bytes marker and keeps close/error sanitization/no-retry behavior. New regression failed in five subcases before the change; the six-test affected group passes after it, including a positive chunked bytes stream. This does not claim external backup recovery or solve OPS-006/007. No AI, Oracle, customer, SMTP or B2 operation occurred. Code commit intentionally allows existing CI; its observed outcome must be checked separately.

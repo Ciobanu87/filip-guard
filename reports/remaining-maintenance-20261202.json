@@ -1,0 +1,119 @@
+{
+  "schema": "filip-guard-remaining-maintenance-v1",
+  "base_commit": "97cde52dc78b99759b68c59955e8ace06f18014b",
+  "catalogue_repair_verified": 85,
+  "remaining_without_verified_repair": 15,
+  "case_review": [
+    {
+      "id": "WP-008",
+      "status": "held-specific-evidence-or-authority-missing",
+      "repair_executed": false,
+      "required_evidence": "Pachet/versiuni și profil de plugin autorizat; nu acces la producție pentru un laborator."
+    },
+    {
+      "id": "WOO-005",
+      "status": "held-specific-evidence-or-authority-missing",
+      "repair_executed": false,
+      "required_evidence": "Handler/plugin și contract de eveniment/fulfillment, exemple sintetice și sandbox autorizat fără tranzacții reale."
+    },
+    {
+      "id": "OPS-006",
+      "status": "held-specific-evidence-or-authority-missing",
+      "repair_executed": false,
+      "required_evidence": "Identificarea furnizorului și rotație/revocare autorizată, plus traseu de plan care nu copiază secretul reutilizabil."
+    },
+    {
+      "id": "OPS-007",
+      "status": "held-specific-evidence-or-authority-missing",
+      "repair_executed": false,
+      "required_evidence": "Dovezi de incident/cronologie, copie izolată și baseline curat; autorizare criminalistică pe resursele afectate."
+    },
+    {
+      "id": "OPS-008",
+      "status": "held-specific-evidence-or-authority-missing",
+      "repair_executed": false,
+      "required_evidence": "Dovada incidentului furnizorului și confirmarea recuperării ori schimbare DNS autorizată distinct."
+    },
+    {
+      "id": "PLATFORM-001",
+      "status": "held-specific-evidence-or-authority-missing",
+      "repair_executed": false,
+      "required_evidence": "Theme bundle/scopuri și magazin de dezvoltare autorizat; niciun acces production implicit."
+    },
+    {
+      "id": "PLATFORM-002",
+      "status": "held-specific-evidence-or-authority-missing",
+      "repair_executed": false,
+      "required_evidence": "Dovadă de capabilitate efectivă și extensie/sandbox autorizată; dacă nu există, limită nereparabilă în buget zero."
+    },
+    {
+      "id": "PLATFORM-003",
+      "status": "held-specific-evidence-or-authority-missing",
+      "repair_executed": false,
+      "required_evidence": "Export/mapping și payloaduri sintetice cu câmpul cerut, acces staging autorizat."
+    },
+    {
+      "id": "PLATFORM-004",
+      "status": "held-specific-evidence-or-authority-missing",
+      "repair_executed": false,
+      "required_evidence": "Regula/exportul și destinația autorizată; staging sau metodă de aplicare admisă."
+    },
+    {
+      "id": "PLATFORM-005",
+      "status": "held-specific-evidence-or-authority-missing",
+      "repair_executed": false,
+      "required_evidence": "Snapshot/pachet revizuit și matricea de compatibilitate a modulului în laborator."
+    },
+    {
+      "id": "PLATFORM-006",
+      "status": "held-specific-evidence-or-authority-missing",
+      "repair_executed": false,
+      "required_evidence": "Schema înainte/după, migrare revizuită, date sintetice și contract de recuperare granulară."
+    },
+    {
+      "id": "PLATFORM-007",
+      "status": "held-specific-evidence-or-authority-missing",
+      "repair_executed": false,
+      "required_evidence": "Profil Magento/cache și chei/tags autorizate, catalog sintetic compatibil."
+    },
+    {
+      "id": "PLATFORM-008",
+      "status": "held-specific-evidence-or-authority-missing",
+      "repair_executed": false,
+      "required_evidence": "Config consumer/coadă și contract de idempotency/ACK; fixture fidel ori staging existent."
+    },
+    {
+      "id": "PLATFORM-009",
+      "status": "held-specific-evidence-or-authority-missing",
+      "repair_executed": false,
+      "required_evidence": "Recuperare confirmată de furnizor; nu se cere proprietarului o permisiune care nu poate crea acea capabilitate."
+    },
+    {
+      "id": "PLATFORM-010",
+      "status": "held-specific-evidence-or-authority-missing",
+      "repair_executed": false,
+      "required_evidence": "Stare/recipise ale procesatorului și flux de reconciliere autorizat; niciun cost sau debit nou."
+    }
+  ],
+  "maintenance_fix": {
+    "component": "external_backup_store.S3ObjectStore._get",
+    "defect": "Falsy non-bytes terminal read was accepted as EOF after complete payload",
+    "baseline_new_test": {
+      "tests": 1,
+      "failed_subcases": 5
+    },
+    "after_fix": {
+      "module": "test_backup_error_reconciliation",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 0.005
+    },
+    "source_sha256": "607607ca0678be48ccdd226676d78a6e4a965e6c3b9bcd235ec2981d76f9cf4b",
+    "scope": "Mocked SDK unit tests; no provider constructed; no new catalogue repair claimed"
+  },
+  "ci_status": "pending-after-push; use GitHub Actions for final status",
+  "new_real_ai_calls": 0,
+  "external_backup_calls": 0,
+  "production_active": false
+}

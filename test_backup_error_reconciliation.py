@@ -55,3 +55,24 @@ class BackupErrorReconciliationTests(unittest.TestCase):
                 body.close.assert_called_once_with()
                 body.read.assert_called_once()
                 client.get_object.assert_called_once()
+
+    def test_invalid_falsy_eof_marker_cannot_certify_complete_payload(self):
+        for marker in (None, '', bytearray(), False, 0):
+            with self.subTest(marker=marker):
+                body = Mock()
+                body.read.side_effect = [b'ab', marker]
+                client = Mock()
+                client.get_object.return_value = {'Body': body, 'ContentLength': 2}
+                with self.assertRaises(ObjectStoreError):
+                    S3ObjectStore(client, 'fixture-bucket')._get('fixture')
+                body.close.assert_called_once_with()
+                client.get_object.assert_called_once()
+
+    def test_exact_bytes_eof_accepts_chunked_complete_payload(self):
+        body = Mock()
+        body.read.side_effect = [b'a', b'b', b'']
+        client = Mock()
+        client.get_object.return_value = {'Body': body, 'ContentLength': 2}
+        self.assertEqual(S3ObjectStore(client, 'fixture-bucket')._get('fixture'), b'ab')
+        body.close.assert_called_once_with()
+        client.get_object.assert_called_once()

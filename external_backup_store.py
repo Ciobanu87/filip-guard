@@ -74,7 +74,8 @@ class S3ObjectStore:
                 total+=len(chunk)
                 if total>length: raise ValueError()
                 chunks.append(chunk)
-            if body.read(1): raise ValueError()
+            end = body.read(1)
+            if type(end) is not bytes or end != b'': raise ValueError()
             return b''.join(chunks)
         except Exception:
             raise ObjectStoreError('Encrypted backup download or framing verification failed') from None
