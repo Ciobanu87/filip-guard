@@ -159,6 +159,7 @@ def execute_service_worker(browser,*,rollback=False):
             if update:target.evaluate('async()=>{let r=await navigator.serviceWorker.ready;await r.update();}')
             else:target.goto(origin+'/');target.evaluate('window.ready')
             target.wait_for_function(version,arg=expected)
+            target.wait_for_function('async()=>{let r=await navigator.serviceWorker.ready;return r.active && r.active.state==="activated" && !r.installing;}')
             target.reload();target.wait_for_function('document.querySelector("output").textContent==='+json.dumps('current' if expected==2 else 'obsolete'))
         try:
             ready(page,1)
@@ -179,8 +180,8 @@ def execute_service_worker(browser,*,rollback=False):
             key=os.urandom(32)
             backups=VerifiedExternalBackups(root/'backups.sqlite',root/'receipts.sqlite',adapter.origin,
                 Store(),lambda key_id:key,key_id='ephemeral-service-worker')
-            phases=[]
-            def verify(before,written,phase):
+            phases=[];verification_errors=[]
+            def acceptance(before,written,phase):
                 phases.append(phase)
                 if phase!='rollback':
                     # Arrives after the source backup; never rolled back with code.
@@ -193,6 +194,12 @@ def execute_service_worker(browser,*,rollback=False):
                   let rows=await new Promise(resolve=>{let r=d.transaction('transactions').objectStore('transactions').getAll();r.onsuccess=()=>resolve(r.result);});d.close();return rows;}""")
                 assert rows==[{'id':1,'kind':'order'},{'id':2,'kind':'reservation'}]
                 return phase=='rollback' or not rollback
+            def verify(before,written,phase):
+                try:return acceptance(before,written,phase)
+                except Exception as error:
+                    verification_errors.append({'phase':phase,'error':type(error).__name__,
+                        'message':str(error)[:1000]})
+                    raise
             engine=CommonAutoFix(root/'repairs.sqlite',backups,adapter,verify,
                 authorize=lambda a,s,t:a==7 and s=='s'*43 and t==adapter.target)
             plan=engine.propose(adapter.target,candidate,{'cause':'Worker cache install pins an obsolete bundle',
@@ -202,7 +209,7 @@ def execute_service_worker(browser,*,rollback=False):
             else:raise AssertionError('Explicit approval missing')
             token=engine.approve(plan['plan_id'],confirmed=True,**identity)
             result=engine.apply(plan['plan_id'],token,**identity)
-            assert result['status']==('rolled_back' if rollback else 'applied'),result
+            assert result['status']==('rolled_back' if rollback else 'applied'),{'result':result,'fixed_fixture_verification_errors':verification_errors}
             assert backups.get_backup(result['backup_id'])['content']==original
             assert engine.apply(plan['plan_id'],token,**identity)==result
             return {'id':'WEB-010','status':result['status'],'encrypted_backup_verified':True,
