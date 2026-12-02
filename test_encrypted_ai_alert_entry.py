@@ -149,11 +149,21 @@ class EncryptedOperatorEntryTests(unittest.TestCase):
 
 class EncryptedEntryBridgeTests(unittest.TestCase):
     def marker(self):return dict(action='install-encrypted-ai-checks',expected_monitor_sha256='a'*64,expected_unit_sha256='b'*64)
+    def test_native_failure_exposes_only_fixed_code_and_credential_metadata(self):
+        layout={'root_owned':True,'regular':True,'private':True,'links':0,'read_only':True}
+        result=subprocess.CompletedProcess([],1,json.dumps({'credential_layout':layout}).encode(),
+            b'Root-controlled private configuration required: synthetic-secret-must-not-leak')
+        with patch.object(entry,'PHASE','native-credential-mount'),patch.object(entry,'NATIVE_FAILURE','not-entered'),patch.object(entry,'CREDENTIAL_LAYOUT',{}),patch.object(entry.subprocess,'run',return_value=result):
+            with self.assertRaises(ValueError) as caught:entry.call(['systemd-run'])
+            self.assertEqual(entry.NATIVE_FAILURE,'credential-file-layout')
+            self.assertEqual(entry.CREDENTIAL_LAYOUT,layout)
+            self.assertNotIn('synthetic-secret-must-not-leak',str(caught.exception))
     def test_missing_secret_fails_before_ssh_and_never_prints_payload(self):
         output=io.StringIO()
         with patch.object(bridge,'run_pinned_command') as ssh,redirect_stdout(output):
             self.assertEqual(bridge.encrypted_ai_entry(Path(__file__).parent,self.marker(),{'FG_HC_PRIMARY_URL':url(3)}),1)
         ssh.assert_not_called();self.assertNotIn(url(3),output.getvalue())
+        self.assertEqual(json.loads(output.getvalue())['missing_fields'],['availability_url'])
     def test_secret_only_enters_stdin_and_remote_output_is_allowlisted(self):
         output=io.StringIO();report={'status':'encrypted-ai-checks-installed-not-live-validated','real_ai_calls':0,'production_active':False,'unexpected_secret':url(3)}
         with patch.object(bridge,'run_pinned_command',return_value=json.dumps(report)) as ssh,redirect_stdout(output):

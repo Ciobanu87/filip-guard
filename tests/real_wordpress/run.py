@@ -418,7 +418,7 @@ class RealWordPressTests(unittest.TestCase):
         with self.assertRaises(PermissionError):
             self.fixture.gateway(subscriber=True).read_authorized('https://fgwp.test','post',self.post_id,self.fixture.subscriber_id)
 
-    def common_plugin_repair(self, original, candidate, check, *, force_rollback=False, theme_source=False, prepare_site=None, json_configuration=False):
+    def common_plugin_repair(self, original, candidate, check, *, force_rollback=False, theme_source=False, prepare_site=None, json_configuration=False, after_backup=None, rollback_check=None, probe_before_forced_rollback=False):
         """Two actual disposable WordPress sites: preflight and repair target."""
         from common_autofix import CommonAutoFix
         from isolated_code_adapter import IsolatedCodeAdapter
@@ -477,11 +477,18 @@ class RealWordPressTests(unittest.TestCase):
         root = Path(self.temp.name)
         backups = VerifiedExternalBackups(root/'common-backups.sqlite',root/'common-receipts.sqlite',
             adapter.origin,Store(),lambda key_id:key,key_id='ephemeral-real-wp-code')
+        if after_backup is not None:
+            save=backups.create_backup
+            def save_then_legitimate_change(*args):
+                identifier=save(*args);after_backup(self.fixture);return identifier
+            backups.create_backup=save_then_legitimate_change
         def verify(before,written,phase):
             self.fixture.restart_php_server()
             if phase == 'rollback':
-                return written.content == original and not check(self.fixture)
-            return not force_rollback and check(self.fixture)
+                accepted=rollback_check(self.fixture) if rollback_check is not None else not check(self.fixture)
+                return written.content == original and accepted
+            accepted=check(self.fixture) if not force_rollback or probe_before_forced_rollback else False
+            return not force_rollback and accepted
         engine = CommonAutoFix(root/'common-repairs.sqlite',backups,adapter,verify,
             authorize=lambda a,s,t:a==7 and s=='s'*43 and t==adapter.target)
         identity={'actor':7,'session':'s'*43}
@@ -493,8 +500,16 @@ class RealWordPressTests(unittest.TestCase):
         self.assertEqual(outcome['status'],'rolled_back' if force_rollback else 'applied')
         self.assertEqual(backups.get_backup(outcome['backup_id'])['content'],original)
         self.assertEqual(paths[1].read_text(),original if force_rollback else candidate)
-        self.assertEqual(check(self.fixture),not force_rollback)
+        if force_rollback and rollback_check is not None:self.assertTrue(rollback_check(self.fixture))
+        else:self.assertEqual(check(self.fixture),not force_rollback)
         self.assertEqual(engine.apply(plan['plan_id'],token,**identity),outcome)
+
+    @staticmethod
+    def lab_owner_request(site,path):
+        # Select this separate installation's pinned fixture certificate/socket;
+        # the ordinary class-wide connector belongs to the primary test site.
+        with patch('wordpress_secure_https.create_verified_connection',side_effect=site.connector):
+            return site.gateway(owner=True)._request(path)
 
     @staticmethod
     def lab_http(site,path):
@@ -647,6 +662,105 @@ class RealWordPressTests(unittest.TestCase):
 
     def test_catalogue_wp004_failed_postcheck_restores_original_configuration(self):
         self.home_host_configuration_case(force_rollback=True)
+
+    def autoload_configuration_case(self, *, force_rollback=False):
+        from hashlib import sha256
+        prefix="<?php add_filter('pre_wp_mail','__return_false');add_action('rest_api_init',function(){register_rest_route('fg-lab/v1','/autoload',array('methods'=>'GET','permission_callback'=>function(){return current_user_can('manage_options');},'callback'=>function($r){$id=(int)$r->get_param('post');$name='fg_autoload_'.$id;if($id<1||get_option($name,false)===false){return new WP_Error('fg_missing_option','Missing fixture',array('status'=>404));}wp_set_option_autoload_values(array($name=>"
+        suffix="));return array('updated'=>true);}));});"
+        original=prefix+'true'+suffix;candidate=prefix+'false'+suffix
+        def prepare(site):
+            name='fg_autoload_'+str(site.fg_repair_post_id);payload='synthetic-option-payload-'*2048
+            site.wpcli('option','add',name,payload,'--autoload=yes')
+            site.fg_autoload_expected=sha256(payload.encode()).hexdigest()
+            self.addCleanup(site.wpcli,'option','delete',name)
+        def after_backup(site):
+            payload='legitimate-new-value-after-backup-'*1024
+            site.wpcli('option','update','fg_autoload_'+str(site.fg_repair_post_id),payload)
+            site.fg_autoload_expected=sha256(payload.encode()).hexdigest()
+        def state(site):
+            name='fg_autoload_'+str(site.fg_repair_post_id)
+            actual=site.wpcli('eval','echo hash("sha256",get_option('+php_quote(name)+'));')
+            loaded=site.wpcli('eval','$all=wp_load_alloptions();echo array_key_exists('+php_quote(name)+',$all)?"loaded":"excluded";')
+            return actual==site.fg_autoload_expected,loaded
+        def check(site):
+            _,result=self.lab_owner_request(site,'/wp-json/fg-lab/v1/autoload?post='+str(site.fg_repair_post_id))
+            return result=={'updated':True} and state(site)==(True,'excluded')
+        def rollback(site):
+            self.lab_owner_request(site,'/wp-json/fg-lab/v1/autoload?post='+str(site.fg_repair_post_id))
+            return state(site)==(True,'loaded')
+        self.common_plugin_repair(original,candidate,check,force_rollback=force_rollback,
+            prepare_site=prepare,after_backup=after_backup,rollback_check=rollback,probe_before_forced_rollback=True)
+
+    def test_catalogue_wp005_autoload_growth_repair_preserves_option_payload(self):
+        self.autoload_configuration_case()
+
+    def test_catalogue_wp005_rollback_preserves_option_value_changed_after_backup(self):
+        self.autoload_configuration_case(force_rollback=True)
+
+    def scheduled_publication_case(self, *, force_rollback=False):
+        prefix="<?php add_filter('pre_wp_mail','__return_false');"
+        original=prefix+"add_action('init',function(){remove_action('publish_future_post','check_and_publish_future_post',10);},99);"
+        candidate=prefix+"add_action('init',function(){$id=(int)get_option('fg_fixture_cron_target',0);if($id>0&&get_post_status($id)==='future'&&get_post_time('U',true,$id)<=time()&&!wp_next_scheduled('publish_future_post',array($id))){wp_schedule_single_event(time()-1,'publish_future_post',array($id));}},99);"
+        def prepare(site):
+            due=int(site.wpcli('post','create','--post_type=post','--post_status=future','--post_date=2099-12-01 10:00:00',
+                '--post_title=Synthetic scheduled publication','--post_content=<p>Synthetic scheduled content</p>','--porcelain'))
+            later=int(site.wpcli('post','create','--post_type=post','--post_status=future','--post_date=2099-12-02 10:00:00',
+                '--post_title=Synthetic future control','--post_content=<p>Keep scheduled</p>','--porcelain'))
+            site.fg_due_post=due;site.fg_later_post=later
+            site.wpcli('option','update','fg_fixture_cron_target',str(due))
+            site.wpcli('eval',"global $wpdb;$wpdb->update($wpdb->posts,array('post_date'=>'2001-01-01 10:00:00','post_date_gmt'=>'2001-01-01 10:00:00'),array('ID'=>"+str(due)+"));clean_post_cache("+str(due)+");wp_clear_scheduled_hook('publish_future_post',array("+str(due)+"));wp_schedule_single_event(time()-5,'publish_future_post',array("+str(due)+"));")
+            self.addCleanup(site.wpcli,'post','delete',str(due),str(later),'--force')
+            self.addCleanup(site.wpcli,'option','delete','fg_fixture_cron_target')
+        def check(site):
+            # Execute only this due hook using core dispatch semantics. The lab
+            # has DISABLE_WP_CRON; no HTTP cron spawn or operating-system cron.
+            value=site.wpcli('eval',"$id="+str(site.fg_due_post)+";$args=array($id);$at=wp_next_scheduled('publish_future_post',$args);if($at!==false&&$at<=time()){wp_unschedule_event($at,'publish_future_post',$args);do_action_ref_array('publish_future_post',$args);}echo get_post_status($id);")
+            if value!='publish':return False
+            status,body=self.lab_http(site,'/wp-json/wp/v2/posts/'+str(site.fg_due_post))
+            if status!=200 or b'Synthetic scheduled content' not in body:return False
+            if site.wpcli('post','get',str(site.fg_later_post),'--field=post_status')!='future':return False
+            return site.wpcli('eval',"echo wp_next_scheduled('publish_future_post',array("+str(site.fg_later_post)+"))>time()?'scheduled':'missing';")=='scheduled'
+        self.common_plugin_repair(original,candidate,check,force_rollback=force_rollback,
+            prepare_site=prepare,rollback_check=check,probe_before_forced_rollback=True)
+
+    def test_catalogue_wp006_due_publication_repaired_without_publishing_future_control(self):
+        self.scheduled_publication_case()
+
+    def test_catalogue_wp006_source_rollback_preserves_legitimate_published_content(self):
+        self.scheduled_publication_case(force_rollback=True)
+
+    def missing_plugin_table_case(self, *, force_rollback=False):
+        prefix="<?php add_filter('pre_wp_mail','__return_false');add_action('rest_api_init',function(){register_rest_route('fg-lab/v1','/events',array('methods'=>'GET','permission_callback'=>function(){return current_user_can('manage_options');},'callback'=>function($r){global $wpdb;$id=(int)$r->get_param('post');if($id<1||!get_post($id)){return new WP_Error('fg_missing_post','Missing fixture',array('status'=>404));}$table=$wpdb->prefix.'fg_events_'.$id;"
+        detect="$wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s',$wpdb->esc_like($table)))!==$table"
+        old="if("+detect+"){return new WP_Error('fg_missing_migration','Missing plugin table',array('status'=>500));}"
+        new="if("+detect+"){$wpdb->query(\"CREATE TABLE IF NOT EXISTS {$table} (id BIGINT PRIMARY KEY,kind VARCHAR(32) NOT NULL,payload TEXT NOT NULL)\");}"
+        suffix="$rows=$wpdb->get_results(\"SELECT id,kind,payload FROM {$table} ORDER BY id\",ARRAY_A);if(!is_array($rows)||$wpdb->last_error){return new WP_Error('fg_table_error','Unverified plugin table',array('status'=>500));}return array('events'=>$rows);}));});"
+        def prepare(site):
+            table='wp_fg_events_'+str(site.fg_repair_post_id)
+            self.addCleanup(site.wpcli,'eval','global $wpdb;$wpdb->query("DROP TABLE IF EXISTS '+table+'");')
+            site.fg_events_inserted=False
+        def check(site):
+            path='/wp-json/fg-lab/v1/events?post='+str(site.fg_repair_post_id)
+            try:_,result=self.lab_owner_request(site,path)
+            except WordPressRESTError:return False
+            if not site.fg_events_inserted:
+                if result!={'events':[]}:return False
+                table='wp_fg_events_'+str(site.fg_repair_post_id)
+                site.wpcli('eval','global $wpdb;$wpdb->query("INSERT INTO '+table+' VALUES(1,\'order\',\'synthetic existing\'),(2,\'payment\',\'legitimate after source backup\')");')
+                site.fg_events_inserted=True
+                _,result=self.lab_owner_request(site,path)
+            return result=={'events':[{'id':'1','kind':'order','payload':'synthetic existing'},
+                                     {'id':'2','kind':'payment','payload':'legitimate after source backup'}]}
+        # Source-only rollback must retain the now-populated table. Dropping it
+        # would erase newer legitimate events and is deliberately never attempted.
+        self.common_plugin_repair(prefix+old+suffix,prefix+new+suffix,check,force_rollback=force_rollback,
+            prepare_site=prepare,rollback_check=check,probe_before_forced_rollback=True)
+
+    def test_catalogue_wp011_missing_plugin_table_repaired_preserving_new_events(self):
+        self.missing_plugin_table_case()
+
+    def test_catalogue_wp011_source_rollback_never_drops_table_with_new_transactions(self):
+        self.missing_plugin_table_case(force_rollback=True)
 
     def smtp_configuration_case(self, *, force_rollback=False):
         # A local SMTP protocol receiver, never an external mail provider. The

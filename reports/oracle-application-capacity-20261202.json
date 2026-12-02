@@ -1,0 +1,95 @@
+{
+  "schema": "filip-guard-native-application-capacity-evidence-v1",
+  "workflow_run": 46839671019,
+  "job_id": 143316897239,
+  "execution_commit": "31af4b30827460a534846297cba325c8a3f62d87",
+  "evidence": {
+    "actual_customer_or_master_keys_used": false,
+    "allocation_verified_before_run": true,
+    "application_state_writable_by_child": false,
+    "arm64": true,
+    "b2_calls": 0,
+    "candidate": "2e29a0554ed42f4648203cf775c5ab1a4f0d9d6e",
+    "elapsed_seconds": 136.32,
+    "global_installations": 0,
+    "groq_calls": 0,
+    "guard_unit_states_unchanged": true,
+    "measured": {
+      "capacity_profile": {
+        "application_global_repair_cap_demonstrated": true,
+        "application_peak_admitted_repairs": 1,
+        "authenticated_sessions": 100,
+        "b2_calls": 0,
+        "cross_tenant_reviews_blocked": 185,
+        "customers": 100,
+        "driver_max_active_flows": 4,
+        "driver_peak_active_flows": 4,
+        "encrypted_archives": 370,
+        "external_smtp_messages": 0,
+        "incident_priority_verified": true,
+        "monitor_clock": "virtual-request-spacing",
+        "monitoring_live_lease_cap": 1,
+        "monitoring_runs": 100,
+        "peak_rss_kib": 71968,
+        "production_active": false,
+        "profiles": [
+          {
+            "driver_max_workers": 4,
+            "repaired_and_restored": 10,
+            "seconds": 6.3719,
+            "submitted_sites": 10
+          },
+          {
+            "driver_max_workers": 4,
+            "repaired_and_restored": 25,
+            "seconds": 13.5363,
+            "submitted_sites": 25
+          },
+          {
+            "driver_max_workers": 4,
+            "repaired_and_restored": 50,
+            "seconds": 32.2541,
+            "submitted_sites": 50
+          },
+          {
+            "driver_max_workers": 4,
+            "repaired_and_restored": 100,
+            "seconds": 62.8505,
+            "submitted_sites": 100
+          }
+        ],
+        "real_ai_calls": 0,
+        "real_wordpress_requests": 0,
+        "repair_cap_scope": "shared-local-registry-not-cross-host",
+        "scope": "synthetic-100-customer-application-controller-profile-not-production-sla",
+        "setup_seconds": 13.5377,
+        "sites": 100,
+        "state_disk_bytes": 11046912,
+        "storage_api": "simulated",
+        "total_seconds": 131.1606,
+        "verified_repairs_and_reviewed_restores": 185
+      },
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 13,
+      "watchdog_checks": 12
+    },
+    "network_namespace_isolated": true,
+    "non_application_uid": true,
+    "peak_private_disk_bytes": 15249526,
+    "production_autofix_activated": false,
+    "public_listeners_created": 0,
+    "real_wordpress_php_executed": false,
+    "scope": "synthetic-application-controller-only",
+    "smtp_messages": 0,
+    "status": "native-application-capacity-passed",
+    "temporary_files_removed": true
+  },
+  "limits": [
+    "Synthetic controller profile with actual auth/vault/SQLite/scanner/approval/backup/repair/restore code; WordPress and storage APIs are simulated.",
+    "No real Groq quota, remote WordPress latency, external B2 durability, SMTP inbox delivery, 100 simultaneous repairs or Streamlit rendering SLA is established.",
+    "One admitted repair per shared local registry; not a cross-host dispatcher. Monitoring request spacing uses an explicit virtual clock.",
+    "All twelve process-watchdog checks passed on ARM; real S3/TLS worker integration was separately verified in CI."
+  ]
+}

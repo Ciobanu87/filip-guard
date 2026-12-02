@@ -21,12 +21,37 @@ MONITOR='filip-guard-operator-monitor.service'
 TIMER='filip-guard-operator-monitor.timer'
 CREDENTIAL='ai-model-checks'
 PHASE='authorization'
+NATIVE_FAILURE='not-entered'
+CREDENTIAL_LAYOUT={}
 FLAGS=('expected_ui','expected_worker','expected_ai','expected_backup','recover_worker')
 APP=('filip-guard-ui.service','filip-guard-worker.service','filip-guard-state-backup.service','filip-guard-state-backup.timer')
 
 
 def call(args,*,data=None,timeout=30):
-    result=subprocess.run(args,input=data,capture_output=True,timeout=timeout)
+    global NATIVE_FAILURE,CREDENTIAL_LAYOUT
+    native=args[0]=='systemd-run' and PHASE=='native-credential-mount'
+    try:result=subprocess.run(args,input=data,capture_output=True,timeout=timeout)
+    except subprocess.TimeoutExpired:
+        if native:NATIVE_FAILURE='deadline'
+        raise ValueError('Encrypted operator operation deadline') from None
+    if native:
+        for line in result.stdout.splitlines():
+            try:record=json.loads(line)
+            except (ValueError,UnicodeError):continue
+            layout=record.get('credential_layout') if type(record) is dict else None
+            if (type(layout) is dict and set(layout)=={'root_owned','regular','private','links','read_only'}
+                    and all(type(layout[k]) is bool for k in ('root_owned','regular','private','read_only'))
+                    and type(layout['links']) is int and 0<=layout['links']<=16):CREDENTIAL_LAYOUT=layout
+        if result.returncode:
+            NATIVE_FAILURE='unknown'
+            text=result.stderr.decode('utf-8','replace')
+            for signature,code in (('Unknown assignment','systemd-property'),('Unknown property','systemd-property'),
+                    ('Failed to load credential','credential-load'),('Failed to decrypt credential','credential-load'),
+                    ('Root-controlled private configuration required','credential-file-layout'),
+                    ('ModuleNotFoundError','dependency'),('PermissionError','permission'),
+                    ('MemoryError','memory'),('Cannot allocate memory','memory'),('AssertionError','assertion'),
+                    ('SyntaxError','syntax'),('TypeError','type')):
+                if signature in text:NATIVE_FAILURE=code;break
     if result.returncode:raise ValueError('Encrypted operator operation held')
     return result.stdout
 
@@ -82,10 +107,13 @@ def native_proof(source):
     with tempfile.TemporaryDirectory(prefix='fg-ai-credential-proof-') as name:
         path=Path(name)/'ai-model-checks';write(path,cipher)
         # Source is public. No original configuration or actual customer state read.
-        code=('import sys,os,json\nsys.path.insert(0,'+repr(str(BASE))+')\n'
+        code=('import sys,os,json,stat\nsys.path.insert(0,'+repr(str(BASE))+')\n'
               'namespace={"__name__":"offline_credential_reader"}\nexec('+repr(source)+',namespace)\n'
               'config={"host_url":"https://hc-ping.com/00000000-0000-0000-0000-000000000001",'
               '"incident_url":"https://hc-ping.com/00000000-0000-0000-0000-000000000002"}\n'
+              'directory=os.environ["CREDENTIALS_DIRECTORY"];info=os.stat(os.path.join(directory,"ai-model-checks"),follow_symlinks=False)\n'
+              'layout={"root_owned":info.st_uid==0,"regular":stat.S_ISREG(info.st_mode),"private":not bool(info.st_mode&0o077),"links":info.st_nlink,"read_only":bool(os.statvfs(directory).f_flag&os.ST_RDONLY)}\n'
+              'print(json.dumps({"credential_layout":layout}),flush=True)\n'
               'received=namespace["with_model_credentials"](config)\n'
               'assert received["ai_model_checks"]=='+repr(payload)+'\n'
               # Verify the credential mount is memory-backed (tmpfs or ramfs).
@@ -103,7 +131,7 @@ def native_proof(source):
                      '--property=RuntimeMaxSec=20','--property=TimeoutStopSec=5',
                      '--property=InaccessiblePaths=-/etc/filip-guard/secrets -/srv/filip-guard/state',
                      '/usr/bin/python3','-I','-B','-c',code],timeout=35)
-        proof=json.loads(result)
+        proof=json.loads(result.splitlines()[-1])
         if proof!={'credential_read':True,'memory_backed':True,'real_ai_calls':0}:raise ValueError('Native credential proof failed')
     return proof
 
@@ -150,6 +178,7 @@ def dispatch(data):
     receipt=OPS/'encrypted-ai-entry-ready.json'
     if mode==modes[0]:
         proof=native_proof(data['monitor_source'])
+        PHASE='proof-receipt'
         write(receipt,json.dumps(binding,sort_keys=True).encode())
         return {'status':'encrypted-ai-entry-preflight-passed','proof':proof,'real_ai_calls':0,
                 'production_active':False,'public_listeners_created':0,'config_unchanged':True}
@@ -207,5 +236,6 @@ if __name__=='__main__':
         if len(raw)>262144:raise ValueError('Bounded request required')
         report=dispatch(json.loads(raw))
     except Exception:
-        report={'status':'encrypted-ai-entry-held','phase':PHASE,'real_ai_calls':0,'production_active':False}
+        report={'status':'encrypted-ai-entry-held','phase':PHASE,'native_failure':NATIVE_FAILURE,
+                'credential_layout':CREDENTIAL_LAYOUT,'real_ai_calls':0,'production_active':False}
     print(json.dumps(report,sort_keys=True))

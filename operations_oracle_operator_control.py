@@ -43,6 +43,11 @@ def encrypted_ai_entry(root,request,environ=None):
         data={**request,'monitor_source':(root/'operations_healthchecks.py').read_text()}
         if request['action']=='install-encrypted-ai-checks':
             from operations_alerting import model_check_config
+            missing=[name for name,key in (('primary_url','FG_HC_PRIMARY_URL'),('availability_url','FG_HC_AVAILABILITY_URL'))
+                     if type(env.get(key)) is not str or not env[key].strip()]
+            if missing:
+                print(json.dumps({'status':'encrypted-ai-entry-awaiting-private-input','missing_fields':missing,
+                                  'real_ai_calls':0,'production_active':False}));return 1
             checks={'primary_url':env.get('FG_HC_PRIMARY_URL',''),
                     'availability_url':env.get('FG_HC_AVAILABILITY_URL',''),
                     'free_plan_confirmed':True,'email_channel_confirmed':True,'reminders_disabled':True}
@@ -55,9 +60,17 @@ def encrypted_ai_entry(root,request,environ=None):
         if report.get('status')=='encrypted-ai-entry-held':
             phases={'authorization','private-config','private-config-reader','private-config-read',
                     'private-config-schema','private-config-authorization','private-config-expected-state',
-                    'reviewed-predecessor','native-encrypt','native-decrypt','native-credential-mount'}
+                    'reviewed-predecessor','native-encrypt','native-decrypt','native-credential-mount','proof-receipt'}
             phase=report.get('phase') if report.get('phase') in phases else 'unknown'
-            print(json.dumps({'status':'encrypted-ai-entry-held','phase':phase,'real_ai_calls':0,'production_active':False}));return 1
+            failure=report.get('native_failure')
+            if failure not in {'not-entered','deadline','unknown','systemd-property','credential-load','credential-file-layout',
+                               'dependency','permission','memory','assertion','syntax','type'}:failure='unknown'
+            public={'status':'encrypted-ai-entry-held','phase':phase,'native_failure':failure,'real_ai_calls':0,'production_active':False}
+            layout=report.get('credential_layout')
+            if (type(layout) is dict and set(layout)=={'root_owned','regular','private','links','read_only'}
+                    and all(type(layout[k]) is bool for k in ('root_owned','regular','private','read_only'))
+                    and type(layout['links']) is int and 0<=layout['links']<=16):public['credential_layout']=layout
+            print(json.dumps(public));return 1
         allowed={'encrypted-ai-entry-preflight-passed','encrypted-ai-checks-installed-not-live-validated',
                  'encrypted-ai-checks-already-installed-not-live-validated'}
         if (report.get('status') not in allowed or report.get('real_ai_calls')!=0
