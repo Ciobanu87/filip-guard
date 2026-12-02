@@ -105,3 +105,12 @@ class PackagePipelineTests(unittest.TestCase):
             archive=root/'untrusted.tar';archive.write_bytes(info.tobuf(format=tarfile.USTAR_FORMAT))
             with self.assertRaises(PermissionError):adapter.register_archive(archive)
             self.assertEqual((plugin/'plugin.php').read_bytes(),b'old')
+
+    def test_inventory_budget_precedes_source_file_reads(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);plugin=root/'plugin';plugin.mkdir();stage=root/'stage';stage.mkdir(mode=0o700)
+            for index in range(8193):(plugin/str(index)).touch()
+            adapter=PackageDirectoryAdapter(plugin,stage,origin='https://package.test',resource='plugin')
+            with patch.object(Path,'open',side_effect=AssertionError('Source file read before inventory admission')):
+                with self.assertRaises(ValueError):adapter.read(adapter.target)

@@ -36,7 +36,11 @@ class PackageDirectoryAdapter:
     def _manifest(self, root):
         data = {};total=0
         directories={'.':root.stat().st_mode & 0o777}
-        for path in sorted(root.rglob('*')):
+        paths=[]
+        for path in root.rglob('*'):
+            paths.append(path)
+            if len(paths)>8192:raise ValueError('Package inventory budget')
+        for path in sorted(paths):
             if path.is_symlink() or path.stat().st_uid!=os.geteuid() or path.stat().st_mode & 0o7000:raise PermissionError('Package links or special modes forbidden')
             if path.is_dir():
                 directories[path.relative_to(root).as_posix()]=path.stat().st_mode & 0o777
@@ -108,7 +112,11 @@ class PackageDirectoryAdapter:
                 stream.seek(((length+511)//512)*512,1)
 
     def _extract(self,archive_path,root):
-        total=0;names=set()
+        total=0;names=set();directories={'.'}
+        def admit_directories(parts):
+            prefixes={'/'.join(parts[:index]) for index in range(1,len(parts)+1)}
+            if len(directories | prefixes)>4096:raise ValueError('Expanded directory budget')
+            directories.update(prefixes)
         self._validate_tar(archive_path)
         with tarfile.open(archive_path,'r|') as archive:
             for member in archive:
@@ -127,10 +135,12 @@ class PackageDirectoryAdapter:
                     raise PermissionError('Unsafe package member')
                 names.add(member.name)
                 if member.isdir():
+                    admit_directories(path.parts)
                     target=root.joinpath(*path.parts);target.mkdir(parents=True,exist_ok=True)
                     target.chmod(member.mode & 0o777);continue
                 total+=member.size
                 if total>MAX_BYTES:raise ValueError('Expanded package budget')
+                admit_directories(path.parts[:-1])
                 target=root.joinpath(*path.parts);target.parent.mkdir(parents=True,exist_ok=True)
                 with archive.extractfile(member) as source, target.open('xb') as output:
                     shutil.copyfileobj(source,output,CHUNK)
