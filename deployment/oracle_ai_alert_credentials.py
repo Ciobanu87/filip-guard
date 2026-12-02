@@ -23,18 +23,20 @@ CREDENTIAL='ai-model-checks'
 PHASE='authorization'
 NATIVE_FAILURE='not-entered'
 CREDENTIAL_LAYOUT={}
+NATIVE_EXIT=None
 FLAGS=('expected_ui','expected_worker','expected_ai','expected_backup','recover_worker')
 APP=('filip-guard-ui.service','filip-guard-worker.service','filip-guard-state-backup.service','filip-guard-state-backup.timer')
 
 
 def call(args,*,data=None,timeout=30):
-    global NATIVE_FAILURE,CREDENTIAL_LAYOUT
+    global NATIVE_FAILURE,CREDENTIAL_LAYOUT,NATIVE_EXIT
     native=args[0]=='systemd-run' and PHASE=='native-credential-mount'
     try:result=subprocess.run(args,input=data,capture_output=True,timeout=timeout)
     except subprocess.TimeoutExpired:
         if native:NATIVE_FAILURE='deadline'
         raise ValueError('Encrypted operator operation deadline') from None
     if native:
+        NATIVE_EXIT=result.returncode
         for line in result.stdout.splitlines():
             try:record=json.loads(line)
             except (ValueError,UnicodeError):continue
@@ -45,7 +47,7 @@ def call(args,*,data=None,timeout=30):
         if result.returncode:
             NATIVE_FAILURE='unknown'
             text=result.stderr.decode('utf-8','replace')
-            for signature,code in (('Invalid argument','invalid-argument'),('Failed to set up mount namespacing','namespace'),('Failed at step NAMESPACE','namespace'),('Failed at step EXEC','exec'),('unrecognized option','unsupported-option'),('Failed to connect to bus','systemd-bus'),('Failed to start transient service','transient-start'),('Unknown assignment','systemd-property'),('Unknown property','systemd-property'),
+            for signature,code in (('KeyError','credential-environment'),('FileNotFoundError','credential-file-missing'),('NameError','python-name'),('ImportError','dependency'),('ValueError','python-value'),('Invalid argument','invalid-argument'),('Failed to set up mount namespacing','namespace'),('Failed at step NAMESPACE','namespace'),('Failed at step EXEC','exec'),('unrecognized option','unsupported-option'),('Failed to connect to bus','systemd-bus'),('Failed to start transient service','transient-start'),('Unknown assignment','systemd-property'),('Unknown property','systemd-property'),
                     ('Failed to load credential','credential-load'),('Failed to decrypt credential','credential-load'),
                     ('Root-controlled private configuration required','credential-file-layout'),
                     ('ModuleNotFoundError','dependency'),('PermissionError','permission'),
@@ -122,6 +124,7 @@ def native_proof(source):
               'fs=FS();assert ctypes.CDLL(None).statfs(os.environ["CREDENTIALS_DIRECTORY"].encode(),ctypes.byref(fs))==0\n'
               'assert fs.kind in (0x01021994,0x858458f6)\n'
               'print(json.dumps({"credential_read":True,"memory_backed":True,"real_ai_calls":0}))\n')
+        script=Path(name)/'proof.py';write(script,code.encode())
         PHASE='native-credential-mount'
         result=call(['systemd-run','--quiet','--wait','--pipe','--collect',
                      '--unit=fg-encrypted-ai-proof-'+os.urandom(5).hex(),
@@ -131,7 +134,7 @@ def native_proof(source):
                      '--property=ProtectHome=yes','--property=MemoryMax=128M',
                      '--property=RuntimeMaxSec=20','--property=TimeoutStopSec=5',
                      '--property=InaccessiblePaths=-/etc/filip-guard/secrets -/srv/filip-guard/state',
-                     '/usr/bin/python3','-I','-B','-c',code],timeout=35)
+                     '/usr/bin/python3','-I','-B',str(script)],timeout=35)
         proof=json.loads(result.splitlines()[-1])
         if proof!={'credential_read':True,'memory_backed':True,'real_ai_calls':0}:raise ValueError('Native credential proof failed')
     return proof
@@ -238,5 +241,5 @@ if __name__=='__main__':
         report=dispatch(json.loads(raw))
     except Exception:
         report={'status':'encrypted-ai-entry-held','phase':PHASE,'native_failure':NATIVE_FAILURE,
-                'credential_layout':CREDENTIAL_LAYOUT,'real_ai_calls':0,'production_active':False}
+                'credential_layout':CREDENTIAL_LAYOUT,'native_exit_status':NATIVE_EXIT,'real_ai_calls':0,'production_active':False}
     print(json.dumps(report,sort_keys=True))

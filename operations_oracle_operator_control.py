@@ -65,8 +65,11 @@ def encrypted_ai_entry(root,request,environ=None):
             failure=report.get('native_failure')
             if failure not in {'not-entered','deadline','unknown','systemd-property','credential-load','credential-file-layout',
                                'dependency','permission','memory','assertion','syntax','type','invalid-argument',
-                               'namespace','exec','unsupported-option','systemd-bus','transient-start'}:failure='unknown'
+                               'namespace','exec','unsupported-option','systemd-bus','transient-start',
+                               'credential-environment','credential-file-missing','python-name','python-value'}:failure='unknown'
             public={'status':'encrypted-ai-entry-held','phase':phase,'native_failure':failure,'real_ai_calls':0,'production_active':False}
+            exit_status=report.get('native_exit_status')
+            if type(exit_status) is int and -255<=exit_status<=255:public['native_exit_status']=exit_status
             layout=report.get('credential_layout')
             if (type(layout) is dict and set(layout)=={'root_owned','regular','private','links','read_only'}
                     and all(type(layout[k]) is bool for k in ('root_owned','regular','private','read_only'))
