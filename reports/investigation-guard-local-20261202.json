@@ -119,6 +119,6 @@
     },
     "simulated_provider_calls": 1
   },
-  "ci_status": "pending-code-commit",
+  "ci_status": "initial-isolated-and-general-passed; stronger-decoded-oracle-check-pending-ci",
   "scope": "Internal investigation evidence guard and one scripted-provider sealed flow; no real inference or original catalogue closure."
 }

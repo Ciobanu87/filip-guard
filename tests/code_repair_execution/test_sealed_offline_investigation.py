@@ -62,9 +62,25 @@ class SealedOfflineInvestigationTests(unittest.TestCase):
         self.assertFalse(result['fresh_inference_performed'])
         self.assertFalse(result['root_cause_verified'])
         self.assertFalse(result['autonomous_repair_demonstrated'])
-        sent = json.dumps(provider.requests)
+        def decoded_strings(value):
+            # Compare decoded text too: JSON escaping must not hide a leaked
+            # multiline acceptance program from the separation assertion.
+            pending = [value]; texts = []
+            while pending:
+                item = pending.pop()
+                if type(item) is dict: pending.extend(item.values())
+                elif type(item) is list: pending.extend(item)
+                elif type(item) is str:
+                    texts.append(item)
+                    try: decoded = json.loads(item)
+                    except (ValueError, TypeError): continue
+                    if type(decoded) in (dict, list): pending.append(decoded)
+            return texts
+        sent = decoded_strings(provider.requests)
+        negative_control = [{'content': json.dumps({'nested': oracle['independent_checks']})}]
+        self.assertIn(oracle['independent_checks'], decoded_strings(negative_control))
         for secret in (oracle['canary'], oracle['independent_checks'], oracle['reference_source']):
-            self.assertNotIn(secret, sent)
+            for text in sent: self.assertNotIn(secret, text)
         candidate = result['proposal']['patches'][0]['replacement']
         self.assertEqual(candidate, oracle['reference_source'])
         self.assertEqual(sum(a != b for a,b in zip(case['source'].splitlines(), candidate.splitlines())), 1)
