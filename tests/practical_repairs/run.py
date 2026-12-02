@@ -70,6 +70,7 @@ class LocalFulfillment:
     def __init__(self, path):
         self.path = path
         self.drop_next = False
+        self.reject_next = False
         self.posts = 0
         with sqlite3.connect(path) as db:
             db.execute('CREATE TABLE IF NOT EXISTS effects(event TEXT PRIMARY KEY, payload TEXT NOT NULL)')
@@ -82,6 +83,9 @@ class LocalFulfillment:
                 raw = self.rfile.read(int(self.headers['Content-Length'])).decode()
                 key = self.headers.get('Idempotency-Key') or uuid.uuid4().hex
                 service.posts += 1
+                if service.reject_next:
+                    service.reject_next = False
+                    self.send_response(503); self.end_headers(); return
                 with sqlite3.connect(service.path) as db:
                     old = db.execute('SELECT payload FROM effects WHERE event=?', (key,)).fetchone()
                     if old and old[0] != raw:
@@ -174,7 +178,7 @@ class PracticalRepairs(WooRepairTests):
     def test_wp008_official_package_update(self): self.package_case()
     def test_wp008_complete_package_rollback_preserves_new_post(self): self.package_case(True)
 
-    def fulfillment_case(self, force=False):
+    def fulfillment_case(self, force=False, before_commit=False):
         service = LocalFulfillment(Path(self.temp.name)/('effects-'+uuid.uuid4().hex+'.sqlite'))
         self.addCleanup(service.stop)
         endpoint = 'http://127.0.0.1:'+str(service.port)
@@ -182,12 +186,15 @@ class PracticalRepairs(WooRepairTests):
         old = "function fg_fulfill($event,$id){"+common+"$r=wp_remote_post($url.'/fulfill',array('body'=>$body,'timeout'=>2));return !is_wp_error($r)&&wp_remote_retrieve_response_code($r)===200;}"
         new = """function fg_fulfill($event,$id){global $wpdb;$t=$wpdb->prefix.'fg_local_fulfillment';"""+common+"""
 $key=hash('sha256',$event);$insert=$wpdb->query($wpdb->prepare("INSERT IGNORE INTO $t(event,status) VALUES(%s,'sending')",$key));
+if($insert===false){return false;}
 if($insert!==1){$state=$wpdb->get_var($wpdb->prepare("SELECT status FROM $t WHERE event=%s",$key));if($state==='done'){return true;}
-$r=wp_remote_get($url.'/status/'.$key,array('timeout'=>2));if(is_wp_error($r)||wp_remote_retrieve_response_code($r)!==200){return false;}
-$wpdb->update($t,array('status'=>'done'),array('event'=>$key));return true;}
+$r=wp_remote_get($url.'/status/'.$key,array('timeout'=>2));if(is_wp_error($r)){return false;}
+$code=wp_remote_retrieve_response_code($r);
+if($code===200){return $wpdb->update($t,array('status'=>'done'),array('event'=>$key))!==false;}
+if($code!==404||$state!=='sending'){return false;}}
 $r=wp_remote_post($url.'/fulfill',array('body'=>$body,'headers'=>array('Idempotency-Key'=>$key),'timeout'=>2));
 if(is_wp_error($r)||wp_remote_retrieve_response_code($r)!==200){return false;}
-$wpdb->update($t,array('status'=>'done'),array('event'=>$key));return true;}"""
+return $wpdb->update($t,array('status'=>'done'),array('event'=>$key))!==false;}"""
         retained_orders = []
         def setup(site):
             self.install(site)
@@ -204,21 +211,25 @@ $wpdb->update($t,array('status'=>'done'),array('event'=>$key));return true;}"""
             retained_orders.append((site, id))
             call = "echo fg_fulfill('"+event+"',"+id+")?'yes':'no';"
             if not force:
-                service.drop_next = True
+                if before_commit:
+                    service.reject_next = True
+                else:
+                    service.drop_next = True
             first = site.wpcli('eval',call)
             if not force:
                 service.restart()  # committed side effect survives lost ACK + service death
-            site.wpcli('eval',call)
-            site.wpcli('eval',call)  # fresh PHP processes; no in-memory-only dedup
+            second = site.wpcli('eval',call)
+            third = site.wpcli('eval',call)  # fresh PHP processes; no in-memory-only dedup
             delta = service.count()-before
             self.assertEqual(site.wpcli('eval',"echo (int)wc_get_order("+id+")->get_total();"),'17')
-            return delta == 1 and (force or first == 'no')
+            return delta == 1 and second == 'yes' and third == 'yes' and (force or first == 'no')
         self.common_plugin_repair('<?php '+old,'<?php '+new,probe,prepare_site=setup,
                                   force_rollback=force,probe_before_forced_rollback=True)
         for site, order_id in retained_orders:
             self.assertEqual(site.wpcli('eval',"echo (int)wc_get_order("+order_id+")->get_total();"),'17')
 
     def test_woo005_local_lost_ack_restart_and_duplicate_repair(self): self.fulfillment_case()
+    def test_woo005_retry_before_remote_commit(self): self.fulfillment_case(before_commit=True)
     def test_woo005_source_rollback_preserves_synthetic_orders(self): self.fulfillment_case(True)
 
 
