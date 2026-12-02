@@ -4,6 +4,12 @@ on:
     branches: [filip-guard-development]
     paths:
       - tests/practical_repairs/**
+      - package_*.py
+      - wordpress_package_ui.py
+      - common_autofix.py
+      - guard_application*.py
+      - external_backup_store.py
+      - verified_external_backups.py
       - .github/workflows/practical-wp-woo.yml
   workflow_dispatch:
     inputs:

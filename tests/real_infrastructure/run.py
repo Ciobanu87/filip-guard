@@ -184,8 +184,13 @@ class Infrastructure(unittest.TestCase):
     def test_package_pipeline_over_real_s3_tls(self):
         from external_backup_store import ScopedObjectStore
         from test_package_pipeline import PackagePipelineTests
-        store=ScopedObjectStore(self.new_store(),'a'*32,'b'*32)
-        PackagePipelineTests().exercise(store=store)
+        from concurrent.futures import ThreadPoolExecutor
+        provisioned=self.new_store()
+        worker=ProcessS3ObjectStore(S3BackupConfig('https://object.test',provisioned.bucket),lambda:(self.user,self.password))
+        worker._spawn=lambda fd,timeout:spawn_loopback_tls_worker(fd,timeout,self.s3_port,self.cert)
+        store=ScopedObjectStore(worker,'a'*32,'b'*32)
+        with ThreadPoolExecutor(1) as pool:
+            pool.submit(PackagePipelineTests().exercise,store=store).result(timeout=120)
 
     @unittest.skipIf('--smtp-only' in sys.argv,'S3 tests require CI-built official MinIO binary')
     def test_package_512_mib_over_real_s3_tls(self):
@@ -193,7 +198,12 @@ class Infrastructure(unittest.TestCase):
         from external_backup_store import ScopedObjectStore
         spec=importlib.util.spec_from_file_location('fg_large_external',ROOT/'tests/package_integration/large_external.py')
         module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
-        report=module.exercise(ScopedObjectStore(self.new_store(),'c'*32,'d'*32))
+        from concurrent.futures import ThreadPoolExecutor
+        provisioned=self.new_store()
+        worker=ProcessS3ObjectStore(S3BackupConfig('https://object.test',provisioned.bucket),lambda:(self.user,self.password))
+        worker._spawn=lambda fd,timeout:spawn_loopback_tls_worker(fd,timeout,self.s3_port,self.cert)
+        with ThreadPoolExecutor(1) as pool:
+            report=pool.submit(module.exercise,ScopedObjectStore(worker,'c'*32,'d'*32)).result(timeout=300)
         print('FG_S3_PACKAGE_PROOF='+json.dumps(report,sort_keys=True))
         self.assertTrue(report['passed'])
 
