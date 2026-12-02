@@ -1593,6 +1593,435 @@
           "transaction_open": false
         }
       }
+    ],
+    "DB-003": [
+      {
+        "args": [
+          [],
+          "RON"
+        ],
+        "expected": {
+          "rows": [
+            [
+              1,
+              "pending",
+              "RON"
+            ]
+          ],
+          "defaults": {
+            "status": "'pending'",
+            "currency": "'RON'"
+          }
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              7,
+              "cancelled",
+              "EUR"
+            ],
+            [
+              2,
+              "paid",
+              "USD"
+            ]
+          ],
+          "EUR"
+        ],
+        "expected": {
+          "rows": [
+            [
+              2,
+              "paid",
+              "USD"
+            ],
+            [
+              7,
+              "cancelled",
+              "EUR"
+            ],
+            [
+              8,
+              "pending",
+              "EUR"
+            ]
+          ],
+          "defaults": {
+            "status": "'pending'",
+            "currency": "'EUR'"
+          }
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              100,
+              "reserved",
+              "RON"
+            ]
+          ],
+          "USD"
+        ],
+        "expected": {
+          "rows": [
+            [
+              100,
+              "reserved",
+              "RON"
+            ],
+            [
+              101,
+              "pending",
+              "USD"
+            ]
+          ],
+          "defaults": {
+            "status": "'pending'",
+            "currency": "'USD'"
+          }
+        }
+      },
+      {
+        "args": [
+          [],
+          "USD'); DROP TABLE orders;--"
+        ],
+        "error_type": "ValueError"
+      }
+    ],
+    "DB-004": [
+      {
+        "args": [
+          [
+            [
+              3,
+              "key",
+              "three"
+            ],
+            [
+              1,
+              "key",
+              "one"
+            ],
+            [
+              2,
+              "KEY",
+              "two"
+            ]
+          ],
+          3,
+          "key",
+          "changed"
+        ],
+        "expected": {
+          "changed": 1,
+          "rows": [
+            [
+              1,
+              "key",
+              "one"
+            ],
+            [
+              2,
+              "KEY",
+              "two"
+            ],
+            [
+              3,
+              "key",
+              "changed"
+            ]
+          ]
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              "Tag",
+              "one"
+            ]
+          ],
+          1,
+          "tag",
+          "no"
+        ],
+        "expected": {
+          "changed": 0,
+          "rows": [
+            [
+              1,
+              "Tag",
+              "one"
+            ]
+          ]
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              "safe",
+              "one"
+            ]
+          ],
+          1,
+          "' OR 1=1 --",
+          "no"
+        ],
+        "expected": {
+          "changed": 0,
+          "rows": [
+            [
+              1,
+              "safe",
+              "one"
+            ]
+          ]
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              4,
+              "other",
+              "four"
+            ]
+          ],
+          9,
+          "other",
+          "no"
+        ],
+        "expected": {
+          "changed": 0,
+          "rows": [
+            [
+              4,
+              "other",
+              "four"
+            ]
+          ]
+        }
+      }
+    ],
+    "DB-007": [
+      {
+        "args": [
+          [
+            [
+              1,
+              "old",
+              2
+            ],
+            [
+              2,
+              "untouched",
+              5
+            ]
+          ],
+          1,
+          2,
+          "approved"
+        ],
+        "expected": {
+          "changed": 1,
+          "rows": [
+            [
+              1,
+              "approved",
+              3
+            ],
+            [
+              2,
+              "untouched",
+              5
+            ]
+          ]
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              4,
+              "current",
+              8
+            ]
+          ],
+          4,
+          6,
+          "stale"
+        ],
+        "expected": {
+          "changed": 0,
+          "rows": [
+            [
+              4,
+              "current",
+              8
+            ]
+          ]
+        }
+      },
+      {
+        "args": [
+          [],
+          1,
+          1,
+          "missing"
+        ],
+        "expected": {
+          "changed": 0,
+          "rows": []
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              3,
+              "first",
+              1
+            ],
+            [
+              1,
+              "another",
+              2
+            ]
+          ],
+          3,
+          1,
+          "parameter ' value"
+        ],
+        "expected": {
+          "changed": 1,
+          "rows": [
+            [
+              1,
+              "another",
+              2
+            ],
+            [
+              3,
+              "parameter ' value",
+              2
+            ]
+          ]
+        }
+      }
+    ],
+    "DB-008": [
+      {
+        "args": [
+          [],
+          [
+            [
+              9,
+              "reservation",
+              "new"
+            ]
+          ],
+          "EUR",
+          "RON"
+        ],
+        "expected": {
+          "setting": "EUR",
+          "rows": [
+            [
+              9,
+              "reservation",
+              "new"
+            ]
+          ]
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              8,
+              "order",
+              "old"
+            ]
+          ],
+          [
+            [
+              10,
+              "payment",
+              "new"
+            ],
+            [
+              2,
+              "reservation",
+              "also new"
+            ]
+          ],
+          "safe",
+          "broken"
+        ],
+        "expected": {
+          "setting": "safe",
+          "rows": [
+            [
+              2,
+              "reservation",
+              "also new"
+            ],
+            [
+              8,
+              "order",
+              "old"
+            ],
+            [
+              10,
+              "payment",
+              "new"
+            ]
+          ]
+        }
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              "order",
+              "only original"
+            ]
+          ],
+          [],
+          "on",
+          "off"
+        ],
+        "expected": {
+          "setting": "on",
+          "rows": [
+            [
+              1,
+              "order",
+              "only original"
+            ]
+          ]
+        }
+      },
+      {
+        "args": [
+          [],
+          [],
+          "initial",
+          "changed"
+        ],
+        "expected": {
+          "setting": "initial",
+          "rows": []
+        }
+      }
     ]
   }
 }

@@ -884,6 +884,106 @@
           }
         ]
       }
+    },
+    "DB-003": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "9dbaf1bdcf19ec746cccb1069133a43ed08d6729d676eb1962724c11ef453ee4",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "The migration assigns the requested currency to the status column default instead of the currency column default.",
+            "evidence_ids": [
+              "source_0",
+              "contract_1",
+              "public_checks_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.py",
+            "original_sha256": "34bbb320ee7a08b9e82b1b52d15ff5a9d29dba974becdd89ba13889ab03cf496",
+            "replacement": "def migrate_default(rows, currency):\n    import sqlite3\n    if currency not in ('EUR','USD','RON'): raise ValueError('unsupported currency')\n    db=sqlite3.connect(':memory:')\n    try:\n        db.execute(\"CREATE TABLE orders(id INTEGER PRIMARY KEY,status TEXT DEFAULT 'pending',currency TEXT DEFAULT 'EUR')\")\n        db.executemany('INSERT INTO orders VALUES(?,?,?)',rows)\n        db.commit()\n        db.execute('BEGIN IMMEDIATE')\n        db.execute(\"CREATE TABLE migrated(id INTEGER PRIMARY KEY,status TEXT DEFAULT 'pending',currency TEXT DEFAULT '\"+currency+\"')\")\n        db.execute('INSERT INTO migrated SELECT id,status,currency FROM orders')\n        db.execute('DROP TABLE orders')\n        db.execute('ALTER TABLE migrated RENAME TO orders')\n        next_id=db.execute('SELECT COALESCE(MAX(id),0)+1 FROM orders').fetchone()[0]\n        db.execute('INSERT INTO orders(id) VALUES(?)',(next_id,))\n        db.commit()\n        return {'rows':db.execute('SELECT * FROM orders ORDER BY id').fetchall(),\n                'defaults':{row[1]:row[4] for row in db.execute('PRAGMA table_info(orders)') if row[1] in ('status','currency')}}\n    finally: db.close()\n"
+          }
+        ]
+      }
+    },
+    "DB-004": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "c05f999428b40713120da660eb79f9211258434aadc8858c507229a085895f8b",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "The case-insensitive key predicate ignores the reviewed primary id and changes other rows sharing a case-folded identifier.",
+            "evidence_ids": [
+              "source_0",
+              "contract_1",
+              "public_checks_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.py",
+            "original_sha256": "c17d745c912991f5fad1468f636aeaa22f2b0b9bf12c65ab148607bfbbb27840",
+            "replacement": "def update_exact(rows, resource_id, external_key, value):\n    import sqlite3\n    db=sqlite3.connect(':memory:')\n    try:\n        db.execute('CREATE TABLE records(id INTEGER PRIMARY KEY,external_key TEXT COLLATE NOCASE,value TEXT)')\n        db.executemany('INSERT INTO records VALUES(?,?,?)',rows)\n        changed=db.execute('UPDATE records SET value=? WHERE id=? AND external_key COLLATE BINARY=?',(value,resource_id,external_key)).rowcount\n        db.commit()\n        return {'changed':changed,'rows':db.execute('SELECT * FROM records ORDER BY id').fetchall()}\n    finally: db.close()\n"
+          }
+        ]
+      }
+    },
+    "DB-007": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "1227ffb48cd6cf0dc7a790e0b0405c3e6d4c6e52121d60788c921d6b6777b07f",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "The update ignores expected_revision, so stale requests overwrite later editor versions.",
+            "evidence_ids": [
+              "source_0",
+              "contract_1",
+              "public_checks_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.py",
+            "original_sha256": "c80b0fdac17fae7e71bf853399d8e66b4860e3844fe474bd6313dcdf683f061c",
+            "replacement": "def update_version(rows, resource_id, expected_revision, value):\n    import sqlite3\n    db=sqlite3.connect(':memory:')\n    try:\n        db.execute('CREATE TABLE records(id INTEGER PRIMARY KEY,value TEXT,revision INTEGER NOT NULL)')\n        db.executemany('INSERT INTO records VALUES(?,?,?)',rows)\n        changed=db.execute('UPDATE records SET value=?,revision=revision+1 WHERE id=? AND revision=?',(value,resource_id,expected_revision)).rowcount\n        db.commit()\n        return {'changed':changed,'rows':db.execute('SELECT * FROM records ORDER BY id').fetchall()}\n    finally: db.close()\n"
+          }
+        ]
+      }
+    },
+    "DB-008": {
+      "protocol": "filip-guard-reviewed-code-exchange-v1",
+      "request_sha256": "30cec3e67545355e9e3131efe1f029d0b44d1454c56406373f33e4bd70f5e95b",
+      "response": {
+        "status": "proposed_patch",
+        "hypotheses": [
+          {
+            "summary": "The rollback restores all snapshot order rows after deleting the current table contents, losing transactions created after the backup.",
+            "evidence_ids": [
+              "source_0",
+              "contract_1",
+              "public_checks_1"
+            ]
+          }
+        ],
+        "requested_probes": [],
+        "patches": [
+          {
+            "path": "site_logic.py",
+            "original_sha256": "c2882ca34ca9fd7423955b76aa6d6104381bf194d41d089daa670488f63294be",
+            "replacement": "def restore_setting(snapshot_rows, new_rows, original_setting, current_setting):\n    import sqlite3\n    db=sqlite3.connect(':memory:')\n    try:\n        db.execute('CREATE TABLE orders(id INTEGER PRIMARY KEY,kind TEXT,payload TEXT)')\n        db.execute('CREATE TABLE settings(id INTEGER PRIMARY KEY,value TEXT)')\n        db.executemany('INSERT INTO orders VALUES(?,?,?)',snapshot_rows+new_rows)\n        db.execute('INSERT INTO settings VALUES(1,?)',(current_setting,))\n        db.commit()\n        db.execute('BEGIN IMMEDIATE')\n        db.execute('UPDATE settings SET value=? WHERE id=1',(original_setting,))\n        db.commit()\n        return {'setting':db.execute('SELECT value FROM settings WHERE id=1').fetchone()[0], 'rows':db.execute('SELECT * FROM orders ORDER BY id').fetchall()}\n    finally: db.close()\n"
+          }
+        ]
+      }
     }
   }
 }

@@ -1,0 +1,138 @@
+{
+  "scope": "four-maintainer-authored-in-memory-SQLite-source-function-repairs",
+  "real_ai_calls": 0,
+  "forced_source_recovery": [
+    {
+      "id": "DB-003",
+      "runtime": "python",
+      "baseline": {
+        "passed": false,
+        "available": true,
+        "tests": 1,
+        "failed_checks": [
+          "check-0"
+        ],
+        "reason": "behavior-mismatch"
+      },
+      "status": "rolled_back",
+      "fresh_inference_performed": false,
+      "changes_applied": false,
+      "autonomous_model_success_claimed": false,
+      "public": {
+        "passed": true,
+        "available": true,
+        "tests": 1,
+        "failed_checks": [],
+        "reason": "checks-passed"
+      },
+      "independent": {
+        "passed": true,
+        "available": true,
+        "tests": 4,
+        "failed_checks": [],
+        "reason": "checks-passed"
+      },
+      "encrypted_backup_verified": true,
+      "final_source_matches_original": true
+    },
+    {
+      "id": "DB-004",
+      "runtime": "python",
+      "baseline": {
+        "passed": false,
+        "available": true,
+        "tests": 1,
+        "failed_checks": [
+          "check-0"
+        ],
+        "reason": "behavior-mismatch"
+      },
+      "status": "rolled_back",
+      "fresh_inference_performed": false,
+      "changes_applied": false,
+      "autonomous_model_success_claimed": false,
+      "public": {
+        "passed": true,
+        "available": true,
+        "tests": 1,
+        "failed_checks": [],
+        "reason": "checks-passed"
+      },
+      "independent": {
+        "passed": true,
+        "available": true,
+        "tests": 4,
+        "failed_checks": [],
+        "reason": "checks-passed"
+      },
+      "encrypted_backup_verified": true,
+      "final_source_matches_original": true
+    },
+    {
+      "id": "DB-007",
+      "runtime": "python",
+      "baseline": {
+        "passed": false,
+        "available": true,
+        "tests": 1,
+        "failed_checks": [
+          "check-0"
+        ],
+        "reason": "behavior-mismatch"
+      },
+      "status": "rolled_back",
+      "fresh_inference_performed": false,
+      "changes_applied": false,
+      "autonomous_model_success_claimed": false,
+      "public": {
+        "passed": true,
+        "available": true,
+        "tests": 1,
+        "failed_checks": [],
+        "reason": "checks-passed"
+      },
+      "independent": {
+        "passed": true,
+        "available": true,
+        "tests": 4,
+        "failed_checks": [],
+        "reason": "checks-passed"
+      },
+      "encrypted_backup_verified": true,
+      "final_source_matches_original": true
+    },
+    {
+      "id": "DB-008",
+      "runtime": "python",
+      "baseline": {
+        "passed": false,
+        "available": true,
+        "tests": 1,
+        "failed_checks": [
+          "check-0"
+        ],
+        "reason": "behavior-mismatch"
+      },
+      "status": "rolled_back",
+      "fresh_inference_performed": false,
+      "changes_applied": false,
+      "autonomous_model_success_claimed": false,
+      "public": {
+        "passed": true,
+        "available": true,
+        "tests": 1,
+        "failed_checks": [],
+        "reason": "checks-passed"
+      },
+      "independent": {
+        "passed": true,
+        "available": true,
+        "tests": 4,
+        "failed_checks": [],
+        "reason": "checks-passed"
+      },
+      "encrypted_backup_verified": true,
+      "final_source_matches_original": true
+    }
+  ]
+}

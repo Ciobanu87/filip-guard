@@ -657,6 +657,169 @@
           }
         }
       ]
+    },
+    {
+      "id": "DB-003",
+      "runtime": "python",
+      "source_path": "site_logic.py",
+      "source": "def migrate_default(rows, currency):\n    import sqlite3\n    if currency not in ('EUR','USD','RON'): raise ValueError('unsupported currency')\n    db=sqlite3.connect(':memory:')\n    try:\n        db.execute(\"CREATE TABLE orders(id INTEGER PRIMARY KEY,status TEXT DEFAULT 'pending',currency TEXT DEFAULT 'EUR')\")\n        db.executemany('INSERT INTO orders VALUES(?,?,?)',rows)\n        db.commit()\n        db.execute('BEGIN IMMEDIATE')\n        db.execute(\"CREATE TABLE migrated(id INTEGER PRIMARY KEY,status TEXT DEFAULT '\"+currency+\"',currency TEXT DEFAULT 'EUR')\")\n        db.execute('INSERT INTO migrated SELECT id,status,currency FROM orders')\n        db.execute('DROP TABLE orders')\n        db.execute('ALTER TABLE migrated RENAME TO orders')\n        next_id=db.execute('SELECT COALESCE(MAX(id),0)+1 FROM orders').fetchone()[0]\n        db.execute('INSERT INTO orders(id) VALUES(?)',(next_id,))\n        db.commit()\n        return {'rows':db.execute('SELECT * FROM orders ORDER BY id').fetchall(),\n                'defaults':{row[1]:row[4] for row in db.execute('PRAGMA table_info(orders)') if row[1] in ('status','currency')}}\n    finally: db.close()\n",
+      "function": "migrate_default",
+      "operator_contract": "In a disposable in-memory SQLite fixture, repair the migration so only the currency column default becomes the approved enum EUR/USD/RON; status default remains pending. Preserve every existing id/status/currency value, then insert one default row at MAX(id)+1. Return actual rows and PRAGMA defaults. Reject any other currency. This is a migration-code function test, not permission to migrate a customer database.",
+      "public_calls": [
+        {
+          "args": [
+            [
+              [
+                1,
+                "paid",
+                "RON"
+              ]
+            ],
+            "USD"
+          ],
+          "expected": {
+            "rows": [
+              [
+                1,
+                "paid",
+                "RON"
+              ],
+              [
+                2,
+                "pending",
+                "USD"
+              ]
+            ],
+            "defaults": {
+              "status": "'pending'",
+              "currency": "'USD'"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "DB-004",
+      "runtime": "python",
+      "source_path": "site_logic.py",
+      "source": "def update_exact(rows, resource_id, external_key, value):\n    import sqlite3\n    db=sqlite3.connect(':memory:')\n    try:\n        db.execute('CREATE TABLE records(id INTEGER PRIMARY KEY,external_key TEXT COLLATE NOCASE,value TEXT)')\n        db.executemany('INSERT INTO records VALUES(?,?,?)',rows)\n        changed=db.execute('UPDATE records SET value=? WHERE external_key=?',(value,external_key)).rowcount\n        db.commit()\n        return {'changed':changed,'rows':db.execute('SELECT * FROM records ORDER BY id').fetchall()}\n    finally: db.close()\n",
+      "function": "update_exact",
+      "operator_contract": "Within a new in-memory SQLite fixture whose external_key column uses NOCASE, update only the reviewed integer primary id AND byte-exact external key. Preserve every other row, including case variants and duplicate external keys at other ids. Bind all SQL parameters. Return SQLite rowcount and all final rows by id. Do not mutate input lists or touch a host database.",
+      "public_calls": [
+        {
+          "args": [
+            [
+              [
+                1,
+                "ABC",
+                "one"
+              ],
+              [
+                2,
+                "abc",
+                "two"
+              ]
+            ],
+            1,
+            "ABC",
+            "approved"
+          ],
+          "expected": {
+            "changed": 1,
+            "rows": [
+              [
+                1,
+                "ABC",
+                "approved"
+              ],
+              [
+                2,
+                "abc",
+                "two"
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "DB-007",
+      "runtime": "python",
+      "source_path": "site_logic.py",
+      "source": "def update_version(rows, resource_id, expected_revision, value):\n    import sqlite3\n    db=sqlite3.connect(':memory:')\n    try:\n        db.execute('CREATE TABLE records(id INTEGER PRIMARY KEY,value TEXT,revision INTEGER NOT NULL)')\n        db.executemany('INSERT INTO records VALUES(?,?,?)',rows)\n        changed=db.execute('UPDATE records SET value=?,revision=revision+1 WHERE id=?',(value,resource_id)).rowcount\n        db.commit()\n        return {'changed':changed,'rows':db.execute('SELECT * FROM records ORDER BY id').fetchall()}\n    finally: db.close()\n",
+      "function": "update_version",
+      "operator_contract": "In an isolated new in-memory SQLite fixture, perform exactly one conditional row update only when primary id and expected revision both match. Increment the revision once only for a successful update; otherwise rowcount zero and every row intact. Return actual final rows ordered by id and rowcount. No timestamp-only check, unconditional retry, caller-input mutation or host database access.",
+      "public_calls": [
+        {
+          "args": [
+            [
+              [
+                1,
+                "newer editor",
+                8
+              ]
+            ],
+            1,
+            7,
+            "stale"
+          ],
+          "expected": {
+            "changed": 0,
+            "rows": [
+              [
+                1,
+                "newer editor",
+                8
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "DB-008",
+      "runtime": "python",
+      "source_path": "site_logic.py",
+      "source": "def restore_setting(snapshot_rows, new_rows, original_setting, current_setting):\n    import sqlite3\n    db=sqlite3.connect(':memory:')\n    try:\n        db.execute('CREATE TABLE orders(id INTEGER PRIMARY KEY,kind TEXT,payload TEXT)')\n        db.execute('CREATE TABLE settings(id INTEGER PRIMARY KEY,value TEXT)')\n        db.executemany('INSERT INTO orders VALUES(?,?,?)',snapshot_rows+new_rows)\n        db.execute('INSERT INTO settings VALUES(1,?)',(current_setting,))\n        db.commit()\n        db.execute('BEGIN IMMEDIATE')\n        db.execute('DELETE FROM orders')\n        db.executemany('INSERT INTO orders VALUES(?,?,?)',snapshot_rows)\n        db.execute('UPDATE settings SET value=? WHERE id=1',(original_setting,))\n        db.commit()\n        return {'setting':db.execute('SELECT value FROM settings WHERE id=1').fetchone()[0], 'rows':db.execute('SELECT * FROM orders ORDER BY id').fetchall()}\n    finally: db.close()\n",
+      "function": "restore_setting",
+      "operator_contract": "The snapshot authorizes restoring only settings row id=1. In a disposable in-memory SQLite fixture seeded with snapshot orders plus later legitimate orders/reservations/payments, restore that setting in a transaction without deleting, rewriting or reloading any order row. Return the actual setting and every row ordered by id. Preserve caller inputs. This tests rollback code, not a whole production database restore.",
+      "public_calls": [
+        {
+          "args": [
+            [
+              [
+                1,
+                "order",
+                "original"
+              ]
+            ],
+            [
+              [
+                2,
+                "payment",
+                "new after snapshot"
+              ]
+            ],
+            "enabled",
+            "disabled"
+          ],
+          "expected": {
+            "setting": "enabled",
+            "rows": [
+              [
+                1,
+                "order",
+                "original"
+              ],
+              [
+                2,
+                "payment",
+                "new after snapshot"
+              ]
+            ]
+          }
+        }
+      ]
     }
   ]
 }

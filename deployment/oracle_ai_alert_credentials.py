@@ -116,15 +116,19 @@ def dispatch(data):
     fields={'action','monitor_source','expected_monitor_sha256','expected_unit_sha256'}
     mode=data.get('action')
     if mode not in modes or set(data)!=(fields if mode==modes[0] else fields|{'checks'}):raise ValueError('Fixed one-off operator request required')
-    inactive();PHASE='private-config'
+    inactive();PHASE='private-config-reader'
     sys.path.insert(0,str(BASE))
     from operations_healthchecks import private_json
     from operations_alerting import model_check_config
-    config=private_json(CONFIG)
+    PHASE='private-config-read';config=private_json(CONFIG)
     required={'schema','authorized','host_url','incident_url',*FLAGS}
-    if (set(config) not in (required,required|{'ai_model_checks'}) or config['schema']!=1
-            or config['authorized'] is not True or any(config[k] is not False for k in FLAGS)):
-        raise ValueError('Existing held operator configuration required')
+    PHASE='private-config-schema'
+    if set(config) not in (required,required|{'ai_model_checks'}) or config['schema']!=1:
+        raise ValueError('Existing operator configuration schema required')
+    PHASE='private-config-authorization'
+    if config['authorized'] is not True:raise ValueError('Existing operator authorization required')
+    PHASE='private-config-expected-state'
+    if any(config[k] is not False for k in FLAGS):raise ValueError('Application expected-state flags must stay held')
     candidate=data['monitor_source'].encode()
     compile(candidate,'reviewed_monitor','exec')
     PHASE='reviewed-predecessor';old=private_read(BASE/'operations_healthchecks.py')

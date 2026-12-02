@@ -17,13 +17,16 @@ def main():
     fixtures=read('fixtures.json')['fixtures']
     holdouts=read('holdout_calls.json')['checks']
     replies=read('generated_candidates.json')['responses']
-    if len(fixtures)!=36 or len({f['id'] for f in fixtures})!=36:
-        raise ValueError('Exactly thirty-six distinct executable fixtures required')
+    if len(fixtures)!=40 or len({f['id'] for f in fixtures})!=40:
+        raise ValueError('Exactly forty distinct executable fixtures required')
     reports=[execute_fixture(f,holdouts[f['id']],replies[f['id']],approve_disposable=True) for f in fixtures]
     recovery=[]
     for runtime in ('python','javascript','php'):
         f=next(f for f in fixtures if f['runtime']==runtime)
         recovery.append(execute_fixture(f,holdouts[f['id']],replies[f['id']],approve_disposable=True,force_rollback=True))
+    for identifier in ('DB-003','DB-004','DB-007','DB-008'):
+        f=next(f for f in fixtures if f['id']==identifier)
+        recovery.append(execute_fixture(f,holdouts[identifier],replies[identifier],approve_disposable=True,force_rollback=True))
     summary=summarize(read('cases.json')['cases'],reports)
     print(json.dumps({'summary':summary,'reports':reports,'forced_recovery':recovery,
         'production_active':False,'external_model_calls':0},sort_keys=True))

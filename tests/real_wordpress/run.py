@@ -418,10 +418,11 @@ class RealWordPressTests(unittest.TestCase):
         with self.assertRaises(PermissionError):
             self.fixture.gateway(subscriber=True).read_authorized('https://fgwp.test','post',self.post_id,self.fixture.subscriber_id)
 
-    def common_plugin_repair(self, original, candidate, check, *, force_rollback=False, theme_source=False, prepare_site=None):
+    def common_plugin_repair(self, original, candidate, check, *, force_rollback=False, theme_source=False, prepare_site=None, json_configuration=False):
         """Two actual disposable WordPress sites: preflight and repair target."""
         from common_autofix import CommonAutoFix
         from isolated_code_adapter import IsolatedCodeAdapter
+        from isolated_data_adapters import IsolatedJSONConfigurationAdapter
         from verified_external_backups import VerifiedExternalBackups
         if not hasattr(type(self), 'code_preflight'):
             type(self).code_preflight = RealWordPress('fg-preflight.test', shared_database_port=self.fixture.db_port)
@@ -451,10 +452,13 @@ class RealWordPressTests(unittest.TestCase):
             old_mode = root.stat().st_mode & 0o777
             root.chmod(0o700)
             self.addCleanup(root.chmod, old_mode)
-            path = root/('functions.php' if theme_source else 'fg-generated-code.php')
+            path = root/('site_config.json' if json_configuration else 'functions.php' if theme_source else 'fg-generated-code.php')
             self.addCleanup(lambda path=path: path.unlink(missing_ok=True))
             path.write_text(original); path.chmod(0o600)
             paths.append(path)
+        # Reused servers must load the defective source afresh too. Otherwise
+        # a previous candidate can make the baseline spuriously look repaired.
+        for site in (preflight,self.fixture):site.restart_php_server()
         self.assertFalse(check(preflight), 'Same defect must reproduce in preflight')
         self.assertFalse(check(self.fixture), 'Target defect must reproduce')
         paths[0].write_text(candidate)
@@ -462,8 +466,9 @@ class RealWordPressTests(unittest.TestCase):
         # a long-lived PHP worker's cached source/opcode state.
         preflight.restart_php_server()
         self.assertTrue(check(preflight), 'Separate real WordPress preflight must pass: '+getattr(preflight,'fg_check_failure',''))
-        adapter = IsolatedCodeAdapter(paths[1].parent, origin=self.fixture.site_url,
-            resource_name=paths[1].name, resource_kind='php-source')
+        adapter = (IsolatedJSONConfigurationAdapter(paths[1].parent,origin=self.fixture.site_url)
+            if json_configuration else IsolatedCodeAdapter(paths[1].parent, origin=self.fixture.site_url,
+                resource_name=paths[1].name, resource_kind='php-source'))
         class Store:
             def __init__(self): self.objects={}
             def put(self,k,v): self.objects[k]=v
@@ -602,6 +607,46 @@ class RealWordPressTests(unittest.TestCase):
 
     def test_catalogue_wp003_failed_postcheck_restores_plugin_without_rewriting_options(self):
         self.permalink_rules_case(force_rollback=True)
+
+    def home_host_configuration_case(self, *, force_rollback=False):
+        # Actual canonical redirect loop caused by a mismatched configured home
+        # host behind the fixture proxy, which forwards a fixed upstream Host. Never follow external URLs.
+        from urllib.parse import urlsplit
+        original=json.dumps({'home_prefix':'www'},sort_keys=True)
+        candidate=json.dumps({'home_prefix':'none'},sort_keys=True)
+        def prepare(site):
+            path=site.wp/'wp-content/mu-plugins/fg-home-host-profile.php'
+            path.write_text("<?php add_filter('option_home',function($value){$settings=json_decode(file_get_contents(__DIR__.'/site_config.json'),true);if(!in_array($settings['home_prefix'],array('www','none'),true)){status_header(503);exit;}return $settings['home_prefix']==='www'?preg_replace('~://~','://www.',WP_HOME,1):WP_HOME;},99);")
+            path.chmod(0o600);self.addCleanup(lambda:path.unlink(missing_ok=True))
+        def check(site):
+            path=site.fg_repair_path;locations=[]
+            for attempt in range(3):
+                connection=http.client.HTTPConnection('127.0.0.1',site.http_port,timeout=10)
+                try:
+                    connection.request('GET',path,headers={'Host':site.hostname,'Connection':'close'})
+                    response=connection.getresponse();status=response.status
+                    location=response.getheader('Location');body=response.read()
+                finally:connection.close()
+                if status==200:return not locations and b'Original' in body
+                if status not in (301,302,307,308) or type(location) is not str:return False
+                target=urlsplit(location)
+                if target.scheme not in ('http','https') or target.hostname not in (site.hostname,'www.'+site.hostname) or len(location)>2048:
+                    raise AssertionError('Fixture redirect escaped admitted origin')
+                locations.append(location);path=target.path+('?' +target.query if target.query else '')
+            self.assertEqual(len(set(locations)),1,'Defect must reproduce an actual bounded redirect cycle')
+            self.assertEqual(urlsplit(locations[0]).hostname,'www.'+site.hostname)
+            site.fg_home_loop_reproduced=True
+            return False
+        self.common_plugin_repair(original,candidate,check,force_rollback=force_rollback,
+            prepare_site=prepare,json_configuration=True)
+        self.assertTrue(self.fixture.fg_home_loop_reproduced)
+        self.assertTrue(type(self).code_preflight.fg_home_loop_reproduced)
+
+    def test_catalogue_wp004_home_host_redirect_loop_repaired_without_changing_content(self):
+        self.home_host_configuration_case()
+
+    def test_catalogue_wp004_failed_postcheck_restores_original_configuration(self):
+        self.home_host_configuration_case(force_rollback=True)
 
     def smtp_configuration_case(self, *, force_rollback=False):
         # A local SMTP protocol receiver, never an external mail provider. The

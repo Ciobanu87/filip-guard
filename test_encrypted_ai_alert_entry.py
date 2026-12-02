@@ -90,6 +90,17 @@ class EncryptedOperatorEntryTests(unittest.TestCase):
         self.assertEqual(entry.UNIT.read_bytes(),self.unit)
         self.assertFalse(entry.CIPHER.exists())
 
+    def test_private_configuration_failures_have_precise_nonsecret_phases(self):
+        for change,phase in (({'unknown':'synthetic-private-value'},'private-config-schema'),
+                             ({'authorized':False},'private-config-authorization'),
+                             ({'expected_ai':True},'private-config-expected-state')):
+            value=json.loads(self.original);value.update(change)
+            entry.CONFIG.write_text(json.dumps(value))
+            with self.assertRaises(ValueError) as caught:entry.dispatch(self.data)
+            self.assertEqual(entry.PHASE,phase)
+            self.assertNotIn('synthetic-private-value',str(caught.exception))
+            self.assertFalse(entry.CIPHER.exists());self.assertEqual(self.calls,[])
+
     def test_install_requires_matching_prior_native_proof(self):
         with self.assertRaises(FileNotFoundError):self.install()
         self.assertFalse(entry.CIPHER.exists())

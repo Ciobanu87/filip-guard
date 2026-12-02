@@ -53,7 +53,9 @@ def encrypted_ai_entry(root,request,environ=None):
         raw=run_pinned_command(command,operation='host-setup',input_data=json.dumps(data).encode(),timeout=180)
         report=json.loads(raw)
         if report.get('status')=='encrypted-ai-entry-held':
-            phases={'authorization','private-config','reviewed-predecessor','native-encrypt','native-decrypt','native-credential-mount'}
+            phases={'authorization','private-config','private-config-reader','private-config-read',
+                    'private-config-schema','private-config-authorization','private-config-expected-state',
+                    'reviewed-predecessor','native-encrypt','native-decrypt','native-credential-mount'}
             phase=report.get('phase') if report.get('phase') in phases else 'unknown'
             print(json.dumps({'status':'encrypted-ai-entry-held','phase':phase,'real_ai_calls':0,'production_active':False}));return 1
         allowed={'encrypted-ai-entry-preflight-passed','encrypted-ai-checks-installed-not-live-validated',
