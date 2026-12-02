@@ -122,7 +122,7 @@ def execute_service_worker(browser,*,rollback=False):
         return ("const VERSION="+str(version)+";const CACHE='fg-bundle-v'+VERSION;"
             "self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>"+install+").then(()=>self.skipWaiting())));"
             "self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('fg-bundle-v')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));"
-            "self.addEventListener('fetch',e=>{if(new URL(e.request.url).pathname==='/bundle.js')e.respondWith(caches.open(CACHE).then(c=>c.match('/bundle.js'))));});"
+            "self.addEventListener('fetch',e=>{if(new URL(e.request.url).pathname==='/bundle.js')e.respondWith(caches.open(CACHE).then(c=>c.match('/bundle.js')));});"
             "self.addEventListener('message',e=>e.ports[0].postMessage(VERSION));")
     original,candidate=worker(1),worker(2)
     html='<output></output><script src="/bundle.js"></script><script>window.ready=navigator.serviceWorker.register("/worker.js",{updateViaCache:"none"}).then(()=>navigator.serviceWorker.ready);</script>'
