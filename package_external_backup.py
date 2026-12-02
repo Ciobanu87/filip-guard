@@ -111,8 +111,9 @@ class VerifiedPackageBackups(VerifiedExternalBackups):
         return data
     def create_backup(self, site_url, resource_id, content):
         if site_url != self.site_url:raise PermissionError('Wrong package site')
-        # Original archive + independent restored copy; keep headroom beyond both.
-        if shutil.disk_usage(self.root).free < 3*MAX_BYTES+256*CHUNK:
+        # Bound source, recovery, private snapshot, unpacking and a cohosted
+        # object-store fixture, retaining an additional 256 MiB headroom.
+        if shutil.disk_usage(self.root).free < 5*MAX_BYTES+256*CHUNK:
             raise OSError('Insufficient private package staging headroom')
         identifier = uuid.uuid4().hex
         with sqlite3.connect(self.journal) as db:
