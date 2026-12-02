@@ -8,6 +8,7 @@ on:
       - deployment/controlled-contest-request.json
       - reports/ai-comparison-live-progress.json
       - deployment/oracle-operator-control-request.json
+      - deployment/oracle-application-capacity-request.json
   pull_request:
     branches:
       - main
