@@ -19,18 +19,33 @@ def private_json(path):
     return json.loads(path.read_text())
 
 
-def with_model_credentials(config,environ=None):
-    """Read an optional systemd-decrypted credential from its private RAM mount.
+def encrypted_model_checks(path):
+    """Host-encrypted bytes enter the trusted decryptor via stdin only."""
+    fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW)
+    with os.fdopen(fd,'rb') as stream:
+        info=os.fstat(stream.fileno())
+        if (not stat.S_ISREG(info.st_mode) or info.st_nlink!=1 or info.st_uid!=0
+                or info.st_mode&0o077 or not 1<=info.st_size<=16384):
+            raise ValueError('Root-controlled encrypted checks required')
+        cipher=stream.read(16385)
+    result=subprocess.run(['/usr/bin/systemd-creds','--name=ai-model-checks','decrypt','-','-'],
+        input=cipher,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=10,
+        env={'PATH':'/usr/bin:/bin'},close_fds=True)
+    if result.returncode or len(result.stdout)>8192:raise ValueError('Encrypted checks unavailable')
+    return json.loads(result.stdout)
+
+
+def with_model_credentials(config,environ=None,*,encrypted_path=Path('/etc/filip-guard/ai-model-checks.cred')):
+    """Read optional host-encrypted checks without persistent plaintext.
 
     No credential is copied into persistent JSON, logs, arguments or environment.
     Existing plain configurations are preserved and cannot be silently replaced.
     """
     env=os.environ if environ is None else environ
     directory=env.get('CREDENTIALS_DIRECTORY')
-    if directory is None:return config
+    if directory is None and not encrypted_path.exists() and not encrypted_path.is_symlink():return config
     from operations_alerting import model_check_config
-    path=Path(directory)/'ai-model-checks'
-    checks=private_json(path)
+    checks=private_json(Path(directory)/'ai-model-checks') if directory is not None else encrypted_model_checks(encrypted_path)
     model_check_config(checks,other_urls=(config['host_url'],config['incident_url']))
     if 'ai_model_checks' in config and config['ai_model_checks']!=checks:
         raise ValueError('Existing model check configuration differs')

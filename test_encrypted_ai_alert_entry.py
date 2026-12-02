@@ -39,6 +39,35 @@ class EncryptedCredentialReaderTests(unittest.TestCase):
         with patch('operations_healthchecks.private_json',return_value={**checks(),'primary_url':url(1)}):
             with self.assertRaises(ValueError):with_model_credentials(value,{'CREDENTIALS_DIRECTORY':'/private'})
 
+    def test_encrypted_pipe_is_bounded_and_never_uses_plaintext_arguments(self):
+        import operations_healthchecks as monitor
+        with tempfile.TemporaryDirectory() as name:
+            path=Path(name)/'cipher';path.write_bytes(b'host-encrypted-synthetic');path.chmod(0o600)
+            original=os.fstat
+            def owned(fd):
+                values=list(original(fd));values[4]=0;return os.stat_result(values)
+            result=subprocess.CompletedProcess([],0,json.dumps(checks()).encode(),b'')
+            with patch.object(monitor.os,'fstat',side_effect=owned),patch.object(monitor.subprocess,'run',return_value=result) as decrypt:
+                self.assertEqual(monitor.encrypted_model_checks(path),checks())
+                self.assertEqual(decrypt.call_args.kwargs['input'],b'host-encrypted-synthetic')
+                self.assertNotIn(url(3),str(decrypt.call_args.args))
+                self.assertEqual(decrypt.call_args.kwargs['stderr'],subprocess.DEVNULL)
+                path.chmod(0o644)
+                with self.assertRaises(ValueError):monitor.encrypted_model_checks(path)
+                self.assertEqual(decrypt.call_count,1)
+    def test_decrypt_failure_and_oversize_plaintext_never_become_checks(self):
+        import operations_healthchecks as monitor
+        with tempfile.TemporaryDirectory() as name:
+            path=Path(name)/'cipher';path.write_bytes(b'cipher');path.chmod(0o600)
+            original=os.fstat
+            def owned(fd):
+                values=list(original(fd));values[4]=0;return os.stat_result(values)
+            with patch.object(monitor.os,'fstat',side_effect=owned):
+                for result in (subprocess.CompletedProcess([],1,b'secret',b''),subprocess.CompletedProcess([],0,b'x'*8193,b'')):
+                    with patch.object(monitor.subprocess,'run',return_value=result):
+                        with self.assertRaises(ValueError) as caught:monitor.encrypted_model_checks(path)
+                        self.assertNotIn('secret',str(caught.exception))
+
 
 class EncryptedOperatorEntryTests(unittest.TestCase):
     def setUp(self):
@@ -113,8 +142,8 @@ class EncryptedOperatorEntryTests(unittest.TestCase):
         self.assertEqual(entry.CONFIG.read_bytes(),self.original)
         self.assertEqual(json.loads(entry.decrypt(entry.CIPHER.read_bytes())),checks())
         self.assertNotIn(url(3).encode(),entry.CIPHER.read_bytes())
-        self.assertIn(b'LoadCredentialEncrypted=ai-model-checks:',entry.UNIT.read_bytes())
-        self.assertEqual(entry.UNIT.read_bytes().replace(('LoadCredentialEncrypted=ai-model-checks:'+str(entry.CIPHER)+'\n').encode(),b''),self.unit)
+        self.assertNotIn(b'LoadCredentialEncrypted=',entry.UNIT.read_bytes())
+        self.assertEqual(entry.UNIT.read_bytes(),self.unit)
         self.assertIn('already-installed',self.install()['status'])
         self.assertFalse(any('start' in args and any(unit in args for unit in entry.APP) for args,_ in self.calls))
 

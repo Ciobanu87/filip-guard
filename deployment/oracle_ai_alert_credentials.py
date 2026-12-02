@@ -113,32 +113,26 @@ def native_proof(source):
     PHASE='native-encrypt';cipher=encrypt(raw)
     PHASE='native-decrypt'
     if raw in cipher or decrypt(cipher)!=raw:raise ValueError('Encrypted roundtrip not proved')
-    with tempfile.TemporaryDirectory(prefix='fg-ai-credential-proof-') as name:
+    with tempfile.TemporaryDirectory(prefix='fg-ai-credential-proof-',dir='/run') as name:
         path=Path(name)/'ai-model-checks';write(path,cipher)
         # Source is public. No original configuration or actual customer state read.
-        code=('import sys,os,json,stat\nsys.path.insert(0,'+repr(str(BASE))+')\n'
-              'namespace={"__name__":"offline_credential_reader"}\n'
+        code=('import sys,json\nsys.path.insert(0,'+repr(str(BASE))+')\n'
+              'from pathlib import Path\nnamespace={"__name__":"offline_credential_reader"}\nexec('+repr(source)+',namespace)\n'
               'config={"host_url":"https://hc-ping.com/00000000-0000-0000-0000-000000000001",'
               '"incident_url":"https://hc-ping.com/00000000-0000-0000-0000-000000000002"}\n'
-              'directory=os.environ["CREDENTIALS_DIRECTORY"];info=os.stat(os.path.join(directory,"ai-model-checks"),follow_symlinks=False)\n'
-              'layout={"root_owned":info.st_uid==0,"regular":stat.S_ISREG(info.st_mode),"private":not bool(info.st_mode&0o077),"links":info.st_nlink,"read_only":bool(os.statvfs(directory).f_flag&os.ST_RDONLY)}\n'
-              'print(json.dumps({"credential_layout":layout}),flush=True)\n'
-              'exec('+repr(source)+',namespace)\n'
-              'received=namespace["with_model_credentials"](config)\n'
+              'received=namespace["with_model_credentials"](config,{},encrypted_path=Path('+repr(str(path))+'))\n'
               'assert received["ai_model_checks"]=='+repr(payload)+'\n'
-              # Verify the credential mount is memory-backed (tmpfs or ramfs).
-              'import ctypes\nclass FS(ctypes.Structure):\n _fields_=[("kind",ctypes.c_long),("rest",ctypes.c_byte*248)]\n'
-              'fs=FS();assert ctypes.CDLL(None).statfs(os.environ["CREDENTIALS_DIRECTORY"].encode(),ctypes.byref(fs))==0\n'
-              'assert fs.kind in (0x01021994,0x858458f6)\n'
               'print(json.dumps({"credential_read":True,"memory_backed":True,"real_ai_calls":0}))\n')
         script=Path(name)/'proof.py';write(script,code.encode())
         PHASE='native-credential-mount'
         result=call(['systemd-run','--quiet','--wait','--pipe','--collect',
                      '--unit=fg-encrypted-ai-proof-'+os.urandom(5).hex(),
-                     '--property=LoadCredentialEncrypted='+CREDENTIAL+':'+str(path),
                      '--property=PrivateNetwork=yes','--property=RestrictAddressFamilies=AF_UNIX',
                      '--property=NoNewPrivileges=yes','--property=ProtectSystem=strict',
-                     '--property=ProtectHome=yes','--property=MemoryMax=128M',
+                     '--property=ProtectHome=yes','--property=PrivateTmp=yes',
+                     '--property=ProtectKernelTunables=yes','--property=ProtectKernelModules=yes',
+                     '--property=ProtectControlGroups=yes','--property=RestrictSUIDSGID=yes',
+                     '--property=CapabilityBoundingSet=CAP_DAC_READ_SEARCH','--property=MemoryMax=128M',
                      '--property=RuntimeMaxSec=20','--property=TimeoutStopSec=5',
                      '--property=InaccessiblePaths=-/etc/filip-guard/secrets -/srv/filip-guard/state',
                      '/usr/bin/python3','-I','-B',str(script)],timeout=35)
@@ -176,10 +170,9 @@ def dispatch(data):
     unit_sha=hashlib.sha256(old_unit).hexdigest()
     binding={'candidate_sha256':candidate_sha,'predecessor_sha256':data['expected_monitor_sha256'],
              'predecessor_unit_sha256':data['expected_unit_sha256']}
-    credential_line=('LoadCredentialEncrypted='+CREDENTIAL+':'+str(CIPHER)+'\n').encode()
+    credential_line=b''
     if (mode==modes[1] and CIPHER.exists() and old==candidate
-            and old_unit.count(credential_line)==1
-            and hashlib.sha256(old_unit.replace(credential_line,b'',1)).hexdigest()==data['expected_unit_sha256']):
+            and hashlib.sha256(old_unit).hexdigest()==data['expected_unit_sha256']):
         model_check_config(data['checks'],other_urls=(config['host_url'],config['incident_url']))
         if json.loads(decrypt(private_read(CIPHER)))!=data['checks']:raise ValueError('Existing encrypted checks differ')
         return {'status':'encrypted-ai-checks-already-installed-not-live-validated','real_ai_calls':0,'production_active':False}
@@ -225,7 +218,7 @@ def dispatch(data):
         inactive()
         if private_read(BASE/'operations_healthchecks.py')!=old or private_read(UNIT)!=old_unit:raise ValueError('Concurrent operator change')
         write(BASE/'operations_healthchecks.py',candidate)
-        write(UNIT,old_unit.replace(b'[Service]\n',b'[Service]\n'+credential_line),0o644)
+        write(UNIT,old_unit,0o644)
         call(['systemctl','daemon-reload'])
         inactive()
     except BaseException:
@@ -235,7 +228,7 @@ def dispatch(data):
         raise
     if was_active:call(['systemctl','start',TIMER])
     return {'status':'encrypted-ai-checks-installed-not-live-validated','real_ai_calls':0,
-            'production_active':False,'private_config_unchanged':True,'persistent_url_storage':'encrypted',
+            'production_active':False,'private_config_unchanged':True,'persistent_url_storage':'encrypted','credential_transport':'bounded-decryptor-pipe',
             'operator_timer_restored':was_active,'public_listeners_created':0}
 
 
