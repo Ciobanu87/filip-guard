@@ -146,11 +146,21 @@ class PracticalRepairs(WooRepairTests):
         for name, value in packages[1].items():
             (preflight.wp/'wp-content/plugins/hello-dolly'/name).write_text(value)
         self.assertEqual(observe(preflight), ['1.7.2',True])
-        adapter = FixedHelloPackage(self.fixture.wp/'wp-content/plugins/hello-dolly', self.fixture.site_url)
+        from package_directory_adapter import PackageDirectoryAdapter
+        from package_external_backup import VerifiedPackageBackups
+        package_root=Path(self.temp.name)
+        staging=package_root/'package-staging';staging.mkdir(mode=0o700)
+        adapter = PackageDirectoryAdapter(self.fixture.wp/'wp-content/plugins/hello-dolly',staging,
+                                         origin=self.fixture.site_url,resource='hello-dolly')
+        candidate_adapter=PackageDirectoryAdapter(preflight.wp/'wp-content/plugins/hello-dolly',staging,
+                                         origin=preflight.site_url,resource='hello-dolly')
+        candidate_tar=package_root/'candidate.tar'
+        candidate_adapter.export(candidate_adapter.read(candidate_adapter.target).content,candidate_tar)
+        candidate=adapter.register_archive(candidate_tar)
         original = adapter.read(adapter.target)
         key = os.urandom(32)
-        backups = VerifiedExternalBackups(Path(self.temp.name)/'package-backup.sqlite',Path(self.temp.name)/'package-receipts.sqlite',
-                                         adapter.origin,ObjectStore(),lambda _:key,key_id='ephemeral-package')
+        backups = VerifiedPackageBackups(package_root,adapter.origin,ObjectStore(),lambda _:key,
+                                          exporter=adapter.export,importer=adapter.register_archive,key_id='ephemeral-package')
         newer = []
         save = backups.create_backup
         def after_backup(*args):
@@ -168,8 +178,28 @@ class PracticalRepairs(WooRepairTests):
         identity = {'actor':7,'session':'s'*43}
         plan = engine.propose(adapter.target,candidate,{'same_version_preflight':True,'package_source':'official-pinned-hello-revisions'},**identity)
         with self.assertRaises(PermissionError): engine.approve(plan['plan_id'],**identity)
-        token = engine.approve(plan['plan_id'],confirmed=True,**identity)
-        result = engine.apply(plan['plan_id'],token,**identity)
+        if not force:
+            from wordpress_package_ui import render_wordpress_package_ui
+            tokens=[];approve=engine.approve
+            def capture(*args,**kwargs):
+                token=approve(*args,**kwargs);tokens.append(token);return token
+            engine.approve=capture
+            class UI:
+                def expander(self,*args,**kwargs):return self
+                def __enter__(self):return self
+                def __exit__(self,*args):pass
+                def caption(self,*args):pass
+                def write(self,*args):pass
+                def json(self,*args):pass
+                def checkbox(self,*args,**kwargs):return True
+                def button(self,label,**kwargs):return label=='Apply approved plugin update'
+            context={'engine':engine,'identity':identity,'target':adapter.target,'candidate':candidate,
+                     'evidence':{'separate_wordpress_preflight':True},'plan':plan['plan_id'],
+                     'summary':'Hello Dolly 1.6 to 1.7.2, complete verified package'}
+            result=render_wordpress_package_ui(UI(),context=context);token=tokens[0]
+        else:
+            token = engine.approve(plan['plan_id'],confirmed=True,**identity)
+            result = engine.apply(plan['plan_id'],token,**identity)
         self.assertEqual(result['status'],'rolled_back' if force else 'applied')
         self.assertEqual(backups.get_backup(result['backup_id'])['content'],original.content)
         self.assertEqual(adapter.read(adapter.target).content,original.content if force else candidate)

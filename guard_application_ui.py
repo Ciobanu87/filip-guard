@@ -46,6 +46,9 @@ def render_guard_application(st_module=None,*,application=None):
         names={site['site_id']:site['origin'] for site in sites};site_key='fg_customer_guard_site'
         if ui.session_state.get(site_key) not in names:ui.session_state.pop(site_key,None)
         site_id=ui.selectbox('Connected site' if production else 'Connected test site',list(names),format_func=lambda value:names[value],key=site_key)
+        if not production and callable(getattr(application,'package_context',None)):
+            from wordpress_package_ui import render_wordpress_package_ui
+            render_wordpress_package_ui(ui,context=application.package_context(session,site_id))
         prefix='fg_customer_guard_'+site_id
         inventory_key=prefix+'_inventory'
         if inventory_key not in ui.session_state:

@@ -15,6 +15,7 @@ from contextual_advisor_ui import render_advice
 from public_scan_advisor import render_public_scan_advice
 from website_scanner import HEADERS, MAX_BYTES, public_host, validate_url, fetch, normalize_link, scan
 from link_resolver import suggest_replacements
+from wordpress_package_ui import render_wordpress_package_ui
 from wordpress_autofix_ui import render_wordpress_autofix_ui
 from wordpress_autofix_sandbox_ui import render_autofix_sandbox
 from customer_account_ui import render_customer_account
@@ -98,6 +99,7 @@ if result is not None:
 
 st.caption('Beta: checks HTML SEO signals and internal links only. Not a complete SEO, performance or security audit. Scan sites you own or are authorized to audit.')
 render_wordpress_autofix_ui()
+render_wordpress_package_ui()
 render_autofix_sandbox()
 
 

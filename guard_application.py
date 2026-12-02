@@ -85,7 +85,10 @@ def verify_public_replacement(url,origin):
 
 class GuardApplication:
     def __init__(self,sites,monitor,*,authorized_test_origins=(),scanner=None,probe=None,
-                 simulated_storage=False,allow_registration=False):
+                 simulated_storage=False,allow_registration=False,package_context_factory=None):
+        if package_context_factory is not None and not callable(package_context_factory):
+            raise ValueError('Trusted package integration required')
+        self.package_context_factory=package_context_factory
         self.sites,self.auth,self.monitor=sites,sites.auth,monitor
         self.scanner=scanner if scanner is not None else SecureMonitoringScan()
         self.probe=probe if probe is not None else verify_public_replacement
@@ -93,6 +96,16 @@ class GuardApplication:
         if any(not urlsplit(origin).hostname.endswith('.test') for origin in self.origins):
             raise ValueError('Only explicitly authorized isolated .test sites are supported in this UI')
         self.simulated_storage=bool(simulated_storage);self.allow_registration=bool(allow_registration)
+
+    def package_context(self,session,site_id):
+        principal,row=self._owned(session,site_id)
+        if self.package_context_factory is None:return None
+        context=self.package_context_factory(session,site_id,principal,row)
+        if (context['target']['origin']!=row['origin']
+                or context['identity']['session']!=session
+                or context['identity']['actor']!=row['wordpress_user_id']):
+            raise PermissionError('Package context belongs to another authenticated site')
+        return context
 
     def _owned(self,session,site_id):
         principal,row=self.sites._owned(session,site_id)

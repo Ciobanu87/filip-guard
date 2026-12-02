@@ -6,12 +6,17 @@ The caller supplies a private staging directory and an independently trusted
 import os
 import struct
 import tempfile
+import re
+import stat
 from hashlib import sha256
 from hmac import compare_digest
 from pathlib import Path
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+from cryptography.hazmat.primitives import hashes
 
-MAGIC = b'FG-PACKAGE-1\x00'
+LEGACY_MAGIC = b'FG-PACKAGE-1\x00'
+MAGIC = b'FG-PACKAGE-2\x00'
 CHUNK = 1024 * 1024
 MAX_BYTES = 512 * CHUNK
 
@@ -25,35 +30,71 @@ def _cipher(key):
     return AESGCM(key)
 
 def _read_exact(source, count):
-    data = source.read(count)
-    if len(data) != count:
-        raise ValueError('Truncated package backup')
-    return data
+    chunks = []
+    remaining = count
+    while remaining:
+        data = source.read(remaining)
+        if type(data) is not bytes or not data or len(data) > remaining:
+            raise ValueError('Truncated or invalid package backup')
+        chunks.append(data)
+        remaining -= len(data)
+    return b''.join(chunks)
+
+def _write_all(destination, data):
+    view = memoryview(data)
+    while view:
+        written = destination.write(view)
+        if type(written) is not int or not 0 < written <= len(view):
+            raise ValueError('Incomplete package backup write')
+        view = view[written:]
+
+def _receipt(receipt, limit):
+    if (type(receipt) is not dict or set(receipt) != {'size', 'sha256'}
+            or type(receipt['size']) is not int or not 0 <= receipt['size'] <= limit
+            or type(receipt['sha256']) is not str
+            or not re.fullmatch('[0-9a-f]{64}', receipt['sha256'])):
+        raise ValueError('Invalid trusted package receipt')
+
+def _private_parent(destination):
+    destination = Path(destination).absolute()
+    if any(p.is_symlink() for p in (destination, *destination.parents)):
+        raise ValueError('Symlinked package destination')
+    parent = destination.parent
+    info = parent.stat()
+    if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.geteuid() or info.st_mode & 0o077:
+        raise ValueError('Private owned package staging directory required')
+    if destination.exists():
+        raise FileExistsError('Package destination already exists')
+    return destination
 
 def encrypt_package(source, destination, key, *, limit=MAX_BYTES):
     """Write authenticated chunks and a mandatory authenticated end marker."""
     _limit(limit)
-    cipher = _cipher(key)
+    _cipher(key)
+    salt = os.urandom(16)
+    cipher = AESGCM(HKDF(algorithm=hashes.SHA256(), length=32, salt=salt, info=b'FG-PACKAGE-2').derive(key))
     prefix = os.urandom(8)
-    header = MAGIC + prefix
+    header = MAGIC + salt + prefix
     digest = sha256()
     total = index = 0
-    destination.write(header)
+    _write_all(destination, header)
     while True:
         block = source.read(CHUNK)
-        if not block:
+        if type(block) is not bytes or len(block) > CHUNK:
+            raise ValueError('Invalid package input stream')
+        if block == b'':
             break
         total += len(block)
         if total > limit:
             raise ValueError('Package exceeds budget')
         digest.update(block)
         frame = struct.pack('>II', index, len(block))
-        destination.write(frame)
-        destination.write(cipher.encrypt(prefix + frame[:4], block, header + frame))
+        _write_all(destination, frame)
+        _write_all(destination, cipher.encrypt(prefix + frame[:4], block, header + frame))
         index += 1
     frame = struct.pack('>II', index, 0)
-    destination.write(frame)
-    destination.write(cipher.encrypt(prefix + frame[:4], b'', header + frame))
+    _write_all(destination, frame)
+    _write_all(destination, cipher.encrypt(prefix + frame[:4], b'', header + frame))
     return {'size': total, 'sha256': digest.hexdigest()}
 
 def restore_package(source, destination, key, receipt, *, limit=MAX_BYTES):
@@ -63,10 +104,19 @@ def restore_package(source, destination, key, receipt, *, limit=MAX_BYTES):
     """
     _limit(limit)
     cipher = _cipher(key)
-    header = _read_exact(source, len(MAGIC) + 8)
-    if not header.startswith(MAGIC):
+    _receipt(receipt, limit)
+    destination = _private_parent(destination)
+    magic = _read_exact(source, len(MAGIC))
+    if magic == MAGIC:
+        salt = _read_exact(source, 16)
+        cipher = AESGCM(HKDF(algorithm=hashes.SHA256(), length=32, salt=salt, info=b'FG-PACKAGE-2').derive(key))
+        prefix = _read_exact(source, 8)
+        header = magic + salt + prefix
+    elif magic == LEGACY_MAGIC:
+        prefix = _read_exact(source, 8)
+        header = magic + prefix
+    else:
         raise ValueError('Invalid package header')
-    prefix = header[len(MAGIC):]
     destination = Path(destination)
     digest = sha256()
     total = index = 0
@@ -80,10 +130,11 @@ def restore_package(source, destination, key, receipt, *, limit=MAX_BYTES):
                     raise ValueError('Invalid package frame')
                 block = cipher.decrypt(prefix + frame[:4], _read_exact(source, length + 16), header + frame)
                 if length == 0:
-                    if source.read(1):
+                    end = source.read(1)
+                    if type(end) is not bytes or end != b'':
                         raise ValueError('Unexpected trailing data')
                     break
-                output.write(block)
+                _write_all(output, block)
                 digest.update(block)
                 total += length
                 index += 1

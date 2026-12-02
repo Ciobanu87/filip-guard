@@ -180,6 +180,13 @@ class Infrastructure(unittest.TestCase):
             self.assertEqual(before.content,after.content);self.assertEqual(before.revision,after.revision)
         finally:self.start_minio()
 
+    @unittest.skipIf('--smtp-only' in sys.argv,'S3 tests require CI-built official MinIO binary')
+    def test_package_pipeline_over_real_s3_tls(self):
+        from external_backup_store import ScopedObjectStore
+        from test_package_pipeline import PackagePipelineTests
+        store=ScopedObjectStore(self.new_store(),'a'*32,'b'*32)
+        PackagePipelineTests().exercise(store=store)
+
     def email_fixture(self):
         f=monitoring_fixture.MonitoringServiceTests();f.setUp();self.addCleanup(f.doCleanups)
         f.enable();f.monitor.run_once(now=100)
