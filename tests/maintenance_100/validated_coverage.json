@@ -2,8 +2,8 @@
   "schema": 1,
   "measured_on": "2026-12-02",
   "catalogue_scenarios": 100,
-  "repair_verified": 68,
-  "not_executed": 32,
+  "repair_verified": 83,
+  "not_executed": 17,
   "fresh_autonomous_inference_verified": true,
   "external_model_calls": 0,
   "production_active": false,
@@ -253,6 +253,71 @@
       "verified_repairs": 1,
       "forced_recovery": "WEB-010",
       "scope": "Actual Chromium service-worker lifecycle in network-disabled, read-only, nonroot/capability-free container: stale cached bundle replaced, separate browser-context preflight, explicit disposable approval/encrypted source backup/readback and actual conditional source rollback. Existing same-origin cart, IndexedDB order/newer reservation and unrelated receipt cache retained. The trusted fixed worker alone allows workers; original arbitrary-document browser policy stays blocked. No live SW/customer profile or unknown autonomous repair claim."
+    },
+    {
+      "commit": "58eb6b1400258fe76b563eb1288b48f9b66d4aec",
+      "workflow_run": 46884947539,
+      "job_id": 143473528867,
+      "verified_case_ids": [
+        "OPS-002",
+        "OPS-003"
+      ],
+      "verified_repairs": 2,
+      "forced_recovery": [
+        "OPS-002",
+        "OPS-003"
+      ],
+      "scope": "Fixed disposable JSON configuration repairs. Actual self-signed loopback TLS renewal-name/hostname validation, retaining the new valid certificate and original key through source-only rollback; no public CA/ACME/cron. Actual derived file cache exceeding a synthetic 2 KiB budget, repaired cap, separate preflight and regeneration while preserving newer SQLite order/reservation/payment. No real full-disk event or arbitrary host deletion."
+    },
+    {
+      "commit": "27d1f52fdc1d75bd2febf8e465e71c9d30dca709",
+      "workflow_run": 46887566094,
+      "job_id": 143482646700,
+      "verified_case_ids": [
+        "WOO-001",
+        "WOO-002",
+        "WOO-003",
+        "WOO-004",
+        "WOO-006",
+        "WOO-007",
+        "WOO-009",
+        "WOO-010",
+        "WOO-011",
+        "WOO-012",
+        "WOO-013",
+        "WOO-014"
+      ],
+      "verified_repairs": 12,
+      "forced_recovery": [
+        "WOO-001",
+        "WOO-002",
+        "WOO-003",
+        "WOO-004",
+        "WOO-006",
+        "WOO-007",
+        "WOO-009",
+        "WOO-010",
+        "WOO-011",
+        "WOO-012",
+        "WOO-013",
+        "WOO-014"
+      ],
+      "scope": "Actual official WooCommerce 11.3.1 on WordPress 7.1.5/MySQL, isolated maintainer-authored integration-source fixtures. CommonAutoFix explicit disposable approval/encrypted source backup/readback/CAS, separate actual installation, independent core API/SQL/REST/parallel-process checks and forced source rollback. Existing pending real Woo orders/totals and newer pending orders preserved; no real checkout, payment gateway, fulfillment provider or customer data. Country eligibility, coupon/tax/SKU/archive helpers are function-level integration proofs, not complete live checkout/import workflows. WOO-005/WOO-008 diagnostics and live-profile refusal are not repairs.",
+      "artifact_sha256": "8fe15ed36796eefd8aebc84363520ea10b95e034071353ba3e4773333f09f278",
+      "test_count": 27,
+      "production_profile_expanded": false
+    },
+    {
+      "commit": "78064b5b9108b7a91341ce5652bd34b9d39952eb",
+      "verified_case_ids": [
+        "WP-009"
+      ],
+      "verified_repairs": 1,
+      "forced_recovery": "WP-009",
+      "verification_environment": "local existing PHP8.4/MariaDB fixture; two separate actual WordPress installations",
+      "report": "reports/wp009-core-serialization-local-20261202.json",
+      "scope": "Source-only quoted/backslash/Unicode metadata serialization fix using actual WordPress core serialize_block/parse_blocks/render_block, encrypted source backup/readback and forced source rollback while preserving existing post content. Core paragraph class checked explicitly. Not editor JavaScript, arbitrary damaged-post restoration or live Gutenberg admission. Supplemental local tests not included in CI 46887566094.",
+      "tests": 2
     }
   ],
   "limitations": [
@@ -260,7 +325,8 @@
     "Synthetic Node transaction/upstream fixtures do not prove real pool/provider integration.",
     "Permission repair is additional evidence, not another catalogue scenario.",
     "Resource backups do not establish complete customer-database recovery.",
-    "32 catalogue scenarios remain unexecuted; precise capability gates are retained in reports/remaining-catalogue-gates-20261202.json."
+    "17 catalogue cases have no verified repair; WOO-005/WOO-008 have diagnostic-only tests. The legacy not_executed count refers to accepted repair coverage, not absence of any diagnosis.",
+    "WP-009 has supplemental actual local WordPress proof; it was added after the 55-case CI WordPress run and is not falsely included in that run."
   ],
   "real_local_inference_completed": true,
   "autonomous_repairs_verified": 0,
@@ -273,5 +339,6 @@
     "counts_toward_catalogue": false,
     "candidates_evaluated": 0
   },
-  "fresh_autonomous_repair_verified": false
+  "fresh_autonomous_repair_verified": false,
+  "repair_not_verified": 17
 }

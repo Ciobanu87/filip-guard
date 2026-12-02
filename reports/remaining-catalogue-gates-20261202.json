@@ -1,233 +1,260 @@
 {
   "schema": "filip-guard-remaining-catalogue-gates-v1",
+  "original_checkpoint": "b1edbf6b58678973d3978c633cdf00f984487570",
+  "original_remaining_case_ids": [
+    "WP-008",
+    "WP-009",
+    "WP-010",
+    "WOO-001",
+    "WOO-002",
+    "WOO-003",
+    "WOO-004",
+    "WOO-005",
+    "WOO-006",
+    "WOO-007",
+    "WOO-008",
+    "WOO-009",
+    "WOO-010",
+    "WOO-011",
+    "WOO-012",
+    "WOO-013",
+    "WOO-014",
+    "OPS-002",
+    "OPS-003",
+    "OPS-006",
+    "OPS-007",
+    "OPS-008",
+    "PLATFORM-001",
+    "PLATFORM-002",
+    "PLATFORM-003",
+    "PLATFORM-004",
+    "PLATFORM-005",
+    "PLATFORM-006",
+    "PLATFORM-007",
+    "PLATFORM-008",
+    "PLATFORM-009",
+    "PLATFORM-010"
+  ],
+  "all_original_32_retained_in": "reports/individual-32-analysis-20261202.json",
+  "catalogue_cases_removed": 0,
   "new_product_modules_authorized": false,
+  "verified_catalogue_repairs": 83,
+  "remaining_without_verified_repair": 17,
+  "unexecuted_scenarios": 17,
+  "diagnostic_only_not_counted_as_repair": [
+    "WOO-005",
+    "WOO-008"
+  ],
   "items": [
     {
       "id": "WP-008",
       "title": "A vulnerable plugin requires a staged tested update",
-      "gate": "reviewed-plugin-update-block-editor-or-persistent-cache-profile",
-      "reason": "Existing live profile excludes unreviewed plugins, Gutenberg and object-cache drop-ins. Do not remove admission protections to make a test pass.",
-      "repair_claimed": false
-    },
-    {
-      "id": "WP-009",
-      "title": "Gutenberg block content is damaged by incompatible serialization",
-      "gate": "reviewed-plugin-update-block-editor-or-persistent-cache-profile",
-      "reason": "Existing live profile excludes unreviewed plugins, Gutenberg and object-cache drop-ins. Do not remove admission protections to make a test pass.",
-      "repair_claimed": false
+      "previous_grouped_reason": "Existing live profile excludes unreviewed plugins, Gutenberg and object-cache drop-ins. Do not remove admission protections to make a test pass.",
+      "previous_grouped_gate": "reviewed-plugin-update-block-editor-or-persistent-cache-profile",
+      "repair_claimed": false,
+      "blocker": "Nu există un pachet de update al pluginului afectat, versiune vulnerabilă/țintă fixată și profil de compatibilitate revizuit. Profilul live respinge pluginuri neadmise; înlocuirea unui fișier PHP nu probează un update de pachet.",
+      "component_reuse": "CommonAutoFix, adaptor PHP izolat, WordPress/MySQL și preflight separat există.",
+      "zero_budget_action": "Se poate pregăti verificarea pachetului/compatibilității; nu se poate inventa un CVE sau un update sigur pentru un plugin neidentificat.",
+      "indispensable_external_evidence_or_capability": "Pachet/versiuni și profil de plugin autorizat; nu acces la producție pentru un laborator.",
+      "status": "held-specific-evidence-or-authority-missing"
     },
     {
       "id": "WP-010",
       "title": "Persistent object cache returns stale post data",
-      "gate": "reviewed-plugin-update-block-editor-or-persistent-cache-profile",
-      "reason": "Existing live profile excludes unreviewed plugins, Gutenberg and object-cache drop-ins. Do not remove admission protections to make a test pass.",
-      "repair_claimed": false
-    },
-    {
-      "id": "WOO-001",
-      "title": "Checkout validation rejects a supported shipping address",
-      "gate": "faithful-reviewed-WooCommerce-profile-and-real-commercial-integration-lab",
-      "reason": "Current production profile intentionally denies commerce/plugins. Existing synthetic business functions do not prove WooCommerce hooks, payment signatures, stock locking or commercial recovery.",
-      "repair_claimed": false
-    },
-    {
-      "id": "WOO-002",
-      "title": "Shipping zone priority selects the wrong shipping method",
-      "gate": "faithful-reviewed-WooCommerce-profile-and-real-commercial-integration-lab",
-      "reason": "Current production profile intentionally denies commerce/plugins. Existing synthetic business functions do not prove WooCommerce hooks, payment signatures, stock locking or commercial recovery.",
-      "repair_claimed": false
-    },
-    {
-      "id": "WOO-003",
-      "title": "Coupon stacking incorrectly applies a duplicated discount",
-      "gate": "faithful-reviewed-WooCommerce-profile-and-real-commercial-integration-lab",
-      "reason": "Current production profile intentionally denies commerce/plugins. Existing synthetic business functions do not prove WooCommerce hooks, payment signatures, stock locking or commercial recovery.",
-      "repair_claimed": false
-    },
-    {
-      "id": "WOO-004",
-      "title": "Tax rounding differs between cart and order totals",
-      "gate": "faithful-reviewed-WooCommerce-profile-and-real-commercial-integration-lab",
-      "reason": "Current production profile intentionally denies commerce/plugins. Existing synthetic business functions do not prove WooCommerce hooks, payment signatures, stock locking or commercial recovery.",
-      "repair_claimed": false
+      "previous_grouped_reason": "Existing live profile excludes unreviewed plugins, Gutenberg and object-cache drop-ins. Do not remove admission protections to make a test pass.",
+      "previous_grouped_gate": "reviewed-plugin-update-block-editor-or-persistent-cache-profile",
+      "repair_claimed": false,
+      "blocker": "Laboratorul existent are cache WordPress pe cerere, fără drop-in persistent și backend al incidentului. Un transient MySQL nu dovedește invalidarea Redis/Memcached.",
+      "component_reuse": "WordPress wp_cache APIs și verificarea read-only există; nu există adaptor live pentru invalidare persistentă.",
+      "zero_budget_action": "Se păstrează refuzul flush-ului global și izolarea site-ului; nu se pornește un backend nou sau se pretinde persistență dintr-un cache pe cerere.",
+      "indispensable_external_evidence_or_capability": "Profil/drop-in/backend existent ori snapshot fidel al cache-ului și cheilor site-ului afectat.",
+      "status": "held-specific-evidence-or-authority-missing"
     },
     {
       "id": "WOO-005",
       "title": "Payment webhook is processed twice and duplicates fulfillment",
-      "gate": "faithful-reviewed-WooCommerce-profile-and-real-commercial-integration-lab",
-      "reason": "Current production profile intentionally denies commerce/plugins. Existing synthetic business functions do not prove WooCommerce hooks, payment signatures, stock locking or commercial recovery.",
-      "repair_claimed": false
-    },
-    {
-      "id": "WOO-006",
-      "title": "Webhook signature validation reads a reserialized body",
-      "gate": "faithful-reviewed-WooCommerce-profile-and-real-commercial-integration-lab",
-      "reason": "Current production profile intentionally denies commerce/plugins. Existing synthetic business functions do not prove WooCommerce hooks, payment signatures, stock locking or commercial recovery.",
-      "repair_claimed": false
-    },
-    {
-      "id": "WOO-007",
-      "title": "Concurrent stock reservation oversells the final unit",
-      "gate": "faithful-reviewed-WooCommerce-profile-and-real-commercial-integration-lab",
-      "reason": "Current production profile intentionally denies commerce/plugins. Existing synthetic business functions do not prove WooCommerce hooks, payment signatures, stock locking or commercial recovery.",
-      "repair_claimed": false
+      "previous_grouped_reason": "Current production profile intentionally denies commerce/plugins. Existing synthetic business functions do not prove WooCommerce hooks, payment signatures, stock locking or commercial recovery.",
+      "previous_grouped_gate": "faithful-reviewed-WooCommerce-profile-and-real-commercial-integration-lab",
+      "repair_claimed": false,
+      "blocker": "Nu există procesorul webhook de plată/fulfillment și contractul de idempotency al furnizorului. Core WooCommerce singur nu demonstrează exact-once pentru o expediere externă sau un debit.",
+      "component_reuse": "WooCommerce real poate rula acum pe WordPress/MySQL existente; claims/CAS/unknown-outcome există în motorul comun.",
+      "zero_budget_action": "Se pot conserva blocajele și recipisele existente. O opțiune MySQL sau o notă de comandă simulată nu substituie tranzacția externă și recuperarea ei.",
+      "indispensable_external_evidence_or_capability": "Handler/plugin și contract de eveniment/fulfillment, exemple sintetice și sandbox autorizat fără tranzacții reale.",
+      "status": "held-specific-evidence-or-authority-missing",
+      "diagnostic_test": "test_woo005_existing_core_stock_reduction_is_already_idempotent_not_fulfillment_proof",
+      "local_diagnostic_passed": true,
+      "diagnostic_counts_as_repair": false
     },
     {
       "id": "WOO-008",
       "title": "Abandoned checkout reservations never release stock",
-      "gate": "faithful-reviewed-WooCommerce-profile-and-real-commercial-integration-lab",
-      "reason": "Current production profile intentionally denies commerce/plugins. Existing synthetic business functions do not prove WooCommerce hooks, payment signatures, stock locking or commercial recovery.",
-      "repair_claimed": false
-    },
-    {
-      "id": "WOO-009",
-      "title": "Variable product price chooses an unavailable variation",
-      "gate": "faithful-reviewed-WooCommerce-profile-and-real-commercial-integration-lab",
-      "reason": "Current production profile intentionally denies commerce/plugins. Existing synthetic business functions do not prove WooCommerce hooks, payment signatures, stock locking or commercial recovery.",
-      "repair_claimed": false
-    },
-    {
-      "id": "WOO-010",
-      "title": "Checkout validation drops a required company identifier",
-      "gate": "faithful-reviewed-WooCommerce-profile-and-real-commercial-integration-lab",
-      "reason": "Current production profile intentionally denies commerce/plugins. Existing synthetic business functions do not prove WooCommerce hooks, payment signatures, stock locking or commercial recovery.",
-      "repair_claimed": false
-    },
-    {
-      "id": "WOO-011",
-      "title": "Currency formatting mismatches the actual store currency",
-      "gate": "faithful-reviewed-WooCommerce-profile-and-real-commercial-integration-lab",
-      "reason": "Current production profile intentionally denies commerce/plugins. Existing synthetic business functions do not prove WooCommerce hooks, payment signatures, stock locking or commercial recovery.",
-      "repair_claimed": false
-    },
-    {
-      "id": "WOO-012",
-      "title": "An inventory import confuses product SKU and database ID",
-      "gate": "faithful-reviewed-WooCommerce-profile-and-real-commercial-integration-lab",
-      "reason": "Current production profile intentionally denies commerce/plugins. Existing synthetic business functions do not prove WooCommerce hooks, payment signatures, stock locking or commercial recovery.",
-      "repair_claimed": false
-    },
-    {
-      "id": "WOO-013",
-      "title": "Product archive regresses after an unbounded variation query",
-      "gate": "faithful-reviewed-WooCommerce-profile-and-real-commercial-integration-lab",
-      "reason": "Current production profile intentionally denies commerce/plugins. Existing synthetic business functions do not prove WooCommerce hooks, payment signatures, stock locking or commercial recovery.",
-      "repair_claimed": false
-    },
-    {
-      "id": "WOO-014",
-      "title": "A REST permission callback leaks private order details",
-      "gate": "faithful-reviewed-WooCommerce-profile-and-real-commercial-integration-lab",
-      "reason": "Current production profile intentionally denies commerce/plugins. Existing synthetic business functions do not prove WooCommerce hooks, payment signatures, stock locking or commercial recovery.",
-      "repair_claimed": false
-    },
-    {
-      "id": "OPS-002",
-      "title": "Certificate renewal configuration fails a staged renewal test",
-      "gate": "reviewed-host-recovery-or-forensic-provider-authority",
-      "reason": "Current fixed lab adapters do not authorize certificate issuance, deletion/rotation, compromise restoration or provider DNS changes. New live host capabilities are outside the frozen scope.",
-      "repair_claimed": false
-    },
-    {
-      "id": "OPS-003",
-      "title": "An oversized static cache creates disk pressure",
-      "gate": "reviewed-host-recovery-or-forensic-provider-authority",
-      "reason": "Current fixed lab adapters do not authorize certificate issuance, deletion/rotation, compromise restoration or provider DNS changes. New live host capabilities are outside the frozen scope.",
-      "repair_claimed": false
+      "previous_grouped_reason": "Current production profile intentionally denies commerce/plugins. Existing synthetic business functions do not prove WooCommerce hooks, payment signatures, stock locking or commercial recovery.",
+      "previous_grouped_gate": "faithful-reviewed-WooCommerce-profile-and-real-commercial-integration-lab",
+      "repair_claimed": false,
+      "blocker": "Strategia rezervării abandonate nu este identificată. Core WooCommerce 11.3.1 ignoră deja rezervările expirate la SUM(expires > NOW()); lipsa ștergerii rândului nu demonstrează stoc blocat.",
+      "component_reuse": "WC stock reservation/release API și MySQL există în laborator; se inspectează codul oficial, fără golirea rezervărilor.",
+      "zero_budget_action": "Nu se șterg rezervări active și nu se anulează comenzi plătite. Este necesară reproducerea retenției greșite a stocului, nu un no-op inventat.",
+      "indispensable_external_evidence_or_capability": "Politica/handlerul real de abandon, starea comenzii și dovada stocului blocat după expirare.",
+      "status": "held-specific-evidence-or-authority-missing",
+      "diagnostic_test": "test_woo008_existing_core_expired_hold_is_not_a_stock_block_not_repair_proof",
+      "local_diagnostic_passed": true,
+      "diagnostic_counts_as_repair": false
     },
     {
       "id": "OPS-006",
       "title": "A configuration file accidentally contains a reusable credential",
-      "gate": "reviewed-host-recovery-or-forensic-provider-authority",
-      "reason": "Current fixed lab adapters do not authorize certificate issuance, deletion/rotation, compromise restoration or provider DNS changes. New live host capabilities are outside the frozen scope.",
-      "repair_claimed": false
+      "previous_grouped_reason": "Current fixed lab adapters do not authorize certificate issuance, deletion/rotation, compromise restoration or provider DNS changes. New live host capabilities are outside the frozen scope.",
+      "previous_grouped_gate": "reviewed-host-recovery-or-forensic-provider-authority",
+      "repair_claimed": false,
+      "blocker": "Nu există credențial afectat/furnizor/autoritate de revocare. Motorul comun leagă snapshotul original de plan; introducerea unui secret real în snapshotul de sursă/config ar copia acel secret în jurnalul privat al planului.",
+      "component_reuse": "Config JSON și criptarea backupului există; decriptarea host și intrarea secretă sunt limitate la operator/Healthchecks, nu la rotația generică a clienților.",
+      "zero_budget_action": "Se pregătește înlocuirea prin referință și revocare; nu se copiază un secret real într-un test/plan și nu se restaurează o cheie compromisă.",
+      "indispensable_external_evidence_or_capability": "Identificarea furnizorului și rotație/revocare autorizată, plus traseu de plan care nu copiază secretul reutilizabil.",
+      "status": "held-specific-evidence-or-authority-missing"
     },
     {
       "id": "OPS-007",
       "title": "A suspected compromise requires forensic review before restoration",
-      "gate": "reviewed-host-recovery-or-forensic-provider-authority",
-      "reason": "Current fixed lab adapters do not authorize certificate issuance, deletion/rotation, compromise restoration or provider DNS changes. New live host capabilities are outside the frozen scope.",
-      "repair_claimed": false
+      "previous_grouped_reason": "Current fixed lab adapters do not authorize certificate issuance, deletion/rotation, compromise restoration or provider DNS changes. New live host capabilities are outside the frozen scope.",
+      "previous_grouped_gate": "reviewed-host-recovery-or-forensic-provider-authority",
+      "repair_claimed": false,
+      "blocker": "Nu există incident compromis, baseline de integritate sau backup demonstrat anterior compromiterii. Restaurarea automată ar putea reinstala persistența atacatorului.",
+      "component_reuse": "Observator independent, limite de citire, backup/readback și blocarea rezultatului incert există.",
+      "zero_budget_action": "Păstrare dovezi și decizie manuală înaintea restaurării; fără execuția codului suspect, fără autorepararea AutoFix, fără declararea unui backup drept curat fără dovadă.",
+      "indispensable_external_evidence_or_capability": "Dovezi de incident/cronologie, copie izolată și baseline curat; autorizare criminalistică pe resursele afectate.",
+      "status": "held-specific-evidence-or-authority-missing"
     },
     {
       "id": "OPS-008",
       "title": "DNS resolution failure comes from an external provider outage",
-      "gate": "reviewed-host-recovery-or-forensic-provider-authority",
-      "reason": "Current fixed lab adapters do not authorize certificate issuance, deletion/rotation, compromise restoration or provider DNS changes. New live host capabilities are outside the frozen scope.",
-      "repair_claimed": false
+      "previous_grouped_reason": "Current fixed lab adapters do not authorize certificate issuance, deletion/rotation, compromise restoration or provider DNS changes. New live host capabilities are outside the frozen scope.",
+      "previous_grouped_gate": "reviewed-host-recovery-or-forensic-provider-authority",
+      "repair_claimed": false,
+      "blocker": "Scenariul atribuie indisponibilitatea DNS unui furnizor extern. Aplicația nu are autoritate asupra furnizorului, iar schimbarea destinației ar putea ocoli TLS/SSRF și identitatea site-ului.",
+      "component_reuse": "Resolver cu concurență/termene limitate, blocare IP nepublice și verificare TLS există și sunt deja validate.",
+      "zero_budget_action": "Se reutilizează oprirea sigură și alertarea; nu se ocolește rezoluția sau se pretinde că fallbackul AI repară DNS.",
+      "indispensable_external_evidence_or_capability": "Dovada incidentului furnizorului și confirmarea recuperării ori schimbare DNS autorizată distinct.",
+      "status": "held-specific-evidence-or-authority-missing"
     },
     {
       "id": "PLATFORM-001",
       "title": "Shopify theme change requires explicitly permitted theme API access",
-      "gate": "platform-capability-access-or-provider-authority",
-      "reason": "No platform-specific live adapter or approved tenant credentials exist. Closed-provider/plan restrictions must remain an explicit abstention, never a fake repair.",
-      "repair_claimed": false
+      "previous_grouped_reason": "No platform-specific live adapter or approved tenant credentials exist. Closed-provider/plan restrictions must remain an explicit abstention, never a fake repair.",
+      "previous_grouped_gate": "platform-capability-access-or-provider-authority",
+      "repair_claimed": false,
+      "blocker": "Lipsesc magazinul/theme bundle și autorizarea/scopurile API pentru tema Shopify. Adaptoarele izolate .test nu sunt adaptoare Shopify live.",
+      "component_reuse": "Motor comun, CAS, backup și adaptor de fișier PHP/JS/HTML există doar pentru laboratoare admise.",
+      "zero_budget_action": "Nu se generează apeluri API sau tokenuri. Se poate analiza un bundle autorizat fără publicare.",
+      "indispensable_external_evidence_or_capability": "Theme bundle/scopuri și magazin de dezvoltare autorizat; niciun acces production implicit.",
+      "status": "held-specific-evidence-or-authority-missing"
     },
     {
       "id": "PLATFORM-002",
       "title": "Shopify checkout customization exceeds the shop plan/API capabilities",
-      "gate": "platform-capability-access-or-provider-authority",
-      "reason": "No platform-specific live adapter or approved tenant credentials exist. Closed-provider/plan restrictions must remain an explicit abstention, never a fake repair.",
-      "repair_claimed": false
+      "previous_grouped_reason": "No platform-specific live adapter or approved tenant credentials exist. Closed-provider/plan restrictions must remain an explicit abstention, never a fake repair.",
+      "previous_grouped_gate": "platform-capability-access-or-provider-authority",
+      "repair_claimed": false,
+      "blocker": "Lipsesc planul/capabilitățile efective ale shopului și extensia checkout. O limită de platformă nu este un defect reparabil prin injectarea unui script.",
+      "component_reuse": "Diagnostic/abstention și separarea furnizorului există; niciun adaptor checkout Shopify.",
+      "zero_budget_action": "Nu se cere upgrade plătit și nu se ocolește o restricție. Se păstrează scenariul ca limită reală de capabilitate.",
+      "indispensable_external_evidence_or_capability": "Dovadă de capabilitate efectivă și extensie/sandbox autorizată; dacă nu există, limită nereparabilă în buget zero.",
+      "status": "held-specific-evidence-or-authority-missing"
     },
     {
       "id": "PLATFORM-003",
       "title": "Wix form integration mapping drops a required field",
-      "gate": "platform-capability-access-or-provider-authority",
-      "reason": "No platform-specific live adapter or approved tenant credentials exist. Closed-provider/plan restrictions must remain an explicit abstention, never a fake repair.",
-      "repair_claimed": false
+      "previous_grouped_reason": "No platform-specific live adapter or approved tenant credentials exist. Closed-provider/plan restrictions must remain an explicit abstention, never a fake repair.",
+      "previous_grouped_gate": "platform-capability-access-or-provider-authority",
+      "repair_claimed": false,
+      "blocker": "Lipsesc schema formularului Wix, payloadul pierdut și mappingul/adaptorul destinației. Un formular HTML generic nu probează platforma Wix.",
+      "component_reuse": "Verificări de formulare și adaptor JSON izolat existente.",
+      "zero_budget_action": "Se poate corecta offline un mapping furnizat; nu există artefact de intrare și ieșire fidel de modificat acum.",
+      "indispensable_external_evidence_or_capability": "Export/mapping și payloaduri sintetice cu câmpul cerut, acces staging autorizat.",
+      "status": "held-specific-evidence-or-authority-missing"
     },
     {
       "id": "PLATFORM-004",
       "title": "Squarespace redirect configuration uses an incorrect destination",
-      "gate": "platform-capability-access-or-provider-authority",
-      "reason": "No platform-specific live adapter or approved tenant credentials exist. Closed-provider/plan restrictions must remain an explicit abstention, never a fake repair.",
-      "repair_claimed": false
+      "previous_grouped_reason": "No platform-specific live adapter or approved tenant credentials exist. Closed-provider/plan restrictions must remain an explicit abstention, never a fake repair.",
+      "previous_grouped_gate": "platform-capability-access-or-provider-authority",
+      "repair_claimed": false,
+      "blocker": "Lipsesc exportul regulilor Squarespace și destinația aprobată. Nu există adaptor de scriere pe acea platformă.",
+      "component_reuse": "Preflight redirect și configurare JSON există numai în lab .test.",
+      "zero_budget_action": "Nu se inventează o redirecționare a unui client. Se poate verifica un export furnizat, fără cont sau cost nou.",
+      "indispensable_external_evidence_or_capability": "Regula/exportul și destinația autorizată; staging sau metodă de aplicare admisă.",
+      "status": "held-specific-evidence-or-authority-missing"
     },
     {
       "id": "PLATFORM-005",
       "title": "PrestaShop module update breaks a product template",
-      "gate": "platform-capability-access-or-provider-authority",
-      "reason": "No platform-specific live adapter or approved tenant credentials exist. Closed-provider/plan restrictions must remain an explicit abstention, never a fake repair.",
-      "repair_claimed": false
+      "previous_grouped_reason": "No platform-specific live adapter or approved tenant credentials exist. Closed-provider/plan restrictions must remain an explicit abstention, never a fake repair.",
+      "previous_grouped_gate": "platform-capability-access-or-provider-authority",
+      "repair_claimed": false,
+      "blocker": "Lipsesc versiunea PrestaShop, modulul actual/țintă și template-ul afectat. PHP/MySQL existente nu constituie o instalare fidelă PrestaShop.",
+      "component_reuse": "Runtime PHP/MySQL și backup/CAS de sursă există.",
+      "zero_budget_action": "Nu se admite un update generic al modulelor și nu se declară un template WordPress drept reparație PrestaShop.",
+      "indispensable_external_evidence_or_capability": "Snapshot/pachet revizuit și matricea de compatibilitate a modulului în laborator.",
+      "status": "held-specific-evidence-or-authority-missing"
     },
     {
       "id": "PLATFORM-006",
       "title": "PrestaShop migration leaves a partial schema change",
-      "gate": "platform-capability-access-or-provider-authority",
-      "reason": "No platform-specific live adapter or approved tenant credentials exist. Closed-provider/plan restrictions must remain an explicit abstention, never a fake repair.",
-      "repair_claimed": false
+      "previous_grouped_reason": "No platform-specific live adapter or approved tenant credentials exist. Closed-provider/plan restrictions must remain an explicit abstention, never a fake repair.",
+      "previous_grouped_gate": "platform-capability-access-or-provider-authority",
+      "repair_claimed": false,
+      "blocker": "Lipsesc schema PrestaShop și punctul exact al migrării parțiale. Adaptorul SQLite cu două indexuri fixe nu poate migra arbitrar MySQL comercial.",
+      "component_reuse": "MySQL și motorul de backup/sursă există; SQL generat rămâne neexecutabil.",
+      "zero_budget_action": "Se poate pregăti recuperare granulară din schema reală; fără DROP/restaurare globală sau ștergerea comenzilor recente.",
+      "indispensable_external_evidence_or_capability": "Schema înainte/după, migrare revizuită, date sintetice și contract de recuperare granulară.",
+      "status": "held-specific-evidence-or-authority-missing"
     },
     {
       "id": "PLATFORM-007",
       "title": "Magento cache invalidation fails after catalog update",
-      "gate": "platform-capability-access-or-provider-authority",
-      "reason": "No platform-specific live adapter or approved tenant credentials exist. Closed-provider/plan restrictions must remain an explicit abstention, never a fake repair.",
-      "repair_claimed": false
+      "previous_grouped_reason": "No platform-specific live adapter or approved tenant credentials exist. Closed-provider/plan restrictions must remain an explicit abstention, never a fake repair.",
+      "previous_grouped_gate": "platform-capability-access-or-provider-authority",
+      "repair_claimed": false,
+      "blocker": "Nu există Magento/catalog/cache backend sau tags/indexers afectate. Flush global pe alt produs nu demonstrează invalidare corectă Magento.",
+      "component_reuse": "Control de resurse și verificator independent există; niciun adaptor Magento.",
+      "zero_budget_action": "Nu se șterg cache-uri comerciale arbitrare. Este posibilă analiza unui snapshot fidel, nu aplicarea pe o platformă absentă.",
+      "indispensable_external_evidence_or_capability": "Profil Magento/cache și chei/tags autorizate, catalog sintetic compatibil.",
+      "status": "held-specific-evidence-or-authority-missing"
     },
     {
       "id": "PLATFORM-008",
       "title": "Magento consumer failure delays an integration queue",
-      "gate": "platform-capability-access-or-provider-authority",
-      "reason": "No platform-specific live adapter or approved tenant credentials exist. Closed-provider/plan restrictions must remain an explicit abstention, never a fake repair.",
-      "repair_claimed": false
+      "previous_grouped_reason": "No platform-specific live adapter or approved tenant credentials exist. Closed-provider/plan restrictions must remain an explicit abstention, never a fake repair.",
+      "previous_grouped_gate": "platform-capability-access-or-provider-authority",
+      "repair_claimed": false,
+      "blocker": "Nu există consumerul Magento, backendul de coadă sau semantica de ACK/retry. Pornirea unui worker generic poate dubla integrări.",
+      "component_reuse": "Bugete, claims persistente și recuperare fără replay există; nu un consumer Magento.",
+      "zero_budget_action": "Nu se repornesc servicii neaprobate sau mesaje cu efect incert. Un test generic de proces deja validat nu se numără din nou.",
+      "indispensable_external_evidence_or_capability": "Config consumer/coadă și contract de idempotency/ACK; fixture fidel ori staging existent.",
+      "status": "held-specific-evidence-or-authority-missing"
     },
     {
       "id": "PLATFORM-009",
       "title": "Closed-platform provider outage cannot be repaired with merchant-only access",
-      "gate": "platform-capability-access-or-provider-authority",
-      "reason": "No platform-specific live adapter or approved tenant credentials exist. Closed-provider/plan restrictions must remain an explicit abstention, never a fake repair.",
-      "repair_claimed": false
+      "previous_grouped_reason": "No platform-specific live adapter or approved tenant credentials exist. Closed-provider/plan restrictions must remain an explicit abstention, never a fake repair.",
+      "previous_grouped_gate": "platform-capability-access-or-provider-authority",
+      "repair_claimed": false,
+      "blocker": "Scenariul definește outage al unei platforme închise, nereparabil cu acces merchant. Nu există autoritate de modificare la furnizor.",
+      "component_reuse": "Alertare independentă și păstrarea incidentelor există.",
+      "zero_budget_action": "Se păstrează diagnosticul/refuzul justificat și verificarea revenirii; nu se declară o reparație locală sau un failover neautorizat.",
+      "indispensable_external_evidence_or_capability": "Recuperare confirmată de furnizor; nu se cere proprietarului o permisiune care nu poate crea acea capabilitate.",
+      "status": "held-specific-evidence-or-authority-missing"
     },
     {
       "id": "PLATFORM-010",
       "title": "A payment-provider incident cannot be reversed by editing the storefront",
-      "gate": "platform-capability-access-or-provider-authority",
-      "reason": "No platform-specific live adapter or approved tenant credentials exist. Closed-provider/plan restrictions must remain an explicit abstention, never a fake repair.",
-      "repair_claimed": false
+      "previous_grouped_reason": "No platform-specific live adapter or approved tenant credentials exist. Closed-provider/plan restrictions must remain an explicit abstention, never a fake repair.",
+      "previous_grouped_gate": "platform-capability-access-or-provider-authority",
+      "repair_claimed": false,
+      "blocker": "Incidentul este al procesatorului de plăți. Editarea storefrontului nu poate anula sau reconcilia tranzacțiile furnizorului.",
+      "component_reuse": "Blocare unknown-outcome/no replay și alertare există.",
+      "zero_budget_action": "Fără plăți de test reale, refund/retry automat sau modificarea dovezilor. Confirmarea/reconcilierea necesită autoritatea furnizorului.",
+      "indispensable_external_evidence_or_capability": "Stare/recipise ale procesatorului și flux de reconciliere autorizat; niciun cost sau debit nou.",
+      "status": "held-specific-evidence-or-authority-missing"
     }
-  ],
-  "unexecuted_scenarios": 32,
-  "verified_catalogue_repairs": 68,
-  "not_a_claim_of_completed_repair": true
+  ]
 }

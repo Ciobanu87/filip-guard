@@ -1,0 +1,18 @@
+{
+  "schema": "filip-guard-hidden-owner-entry-procedure-v2",
+  "helper_commit": "c347052a98dccf574d6b0d6b043c657274574282",
+  "helper_sha256": "1d875c5e871cc7e5b4d0e1dc18a12933ffa4f727035bd210eca76d79aafce9c4",
+  "pinned_operator_source_commit": "27d1f52fdc1d75bd2febf8e465e71c9d30dca709",
+  "operator_unit_tests": 20,
+  "saved_slot_disconnect_and_resume_verified": true,
+  "duplicate_lane_refused": true,
+  "native_binding_required_before_prompt": true,
+  "no_echo_fallback_verified": true,
+  "launcher_and_source_hashes_verified_offline": true,
+  "real_ssh_in_launcher_test": false,
+  "actual_private_inputs_present": false,
+  "channels_created": 0,
+  "new_model_email_delivery_confirmed": false,
+  "real_ai_calls": 0,
+  "production_active": false
+}

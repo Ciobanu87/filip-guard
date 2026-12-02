@@ -1,0 +1,60 @@
+{
+  "schema": "filip-guard-actual-woocommerce-proof-v1",
+  "source_commit": "27d1f52fdc1d75bd2febf8e465e71c9d30dca709",
+  "workflow_run": 46887566094,
+  "job_id": 143482646700,
+  "ci_result": {
+    "status": "actual-woocommerce-fixtures-passed",
+    "diagnostic_only_case_ids": [
+      "WOO-005",
+      "WOO-008"
+    ],
+    "repair_case_ids": [
+      "WOO-001",
+      "WOO-002",
+      "WOO-003",
+      "WOO-004",
+      "WOO-006",
+      "WOO-007",
+      "WOO-009",
+      "WOO-010",
+      "WOO-011",
+      "WOO-012",
+      "WOO-013",
+      "WOO-014"
+    ],
+    "tests": 27,
+    "failures": 0,
+    "errors": 0,
+    "woocommerce": "11.3.1",
+    "production_profile_unchanged": true,
+    "real_gateway_calls": 0,
+    "real_ai_calls": 0,
+    "external_smtp_messages": 0
+  },
+  "wordpress_ci_tests": 55,
+  "woocommerce_tests": 27,
+  "repair_tests": 24,
+  "diagnostic_and_live_profile_guard_tests": 3,
+  "official_artifact": {
+    "url": "https://github.com/woocommerce/woocommerce/releases/download/11.3.1/woocommerce.zip",
+    "bytes": 16848204,
+    "sha256": "8fe15ed36796eefd8aebc84363520ea10b95e034071353ba3e4773333f09f278"
+  },
+  "repair_contract_asserted": {
+    "baseline_failed_on_two_actual_installations": true,
+    "explicit_disposable_approval_required": true,
+    "encrypted_source_backup_readback": true,
+    "conditional_source_apply_and_forced_rollback": true,
+    "new_pending_woocommerce_orders_and_original_totals_retained": true,
+    "actual_parallel_mysql_stock_reservation_verified": true,
+    "caller_owned_sql_bound_for_variation_query": true,
+    "live_profile_expanded": false
+  },
+  "limits": [
+    "Maintainer-authored captured fixes; no fresh autonomous AI exam.",
+    "Function-level integration cases call actual WooCommerce core; not complete live checkout/import/payment-provider certification.",
+    "No real gateway calls, shipping provider, fulfillment operation, customer data, SMTP or AI.",
+    "WOO-005/WOO-008 are diagnostic-only, not repaired."
+  ]
+}

@@ -26,7 +26,7 @@
     "operator_alerts_failover_recovery_both_unavailable"
   ],
   "blocked_by": [
-    "remaining-catalogue-capability-gates-see-report",
+    "17-specific-unverified-catalogue-cases-see-individual-analysis",
     "private-healthchecks-model-urls-missing-and-new-channel-delivery-unconfirmed",
     "real-ai-inference-not-authorized",
     "separate-owner-final-launch-approval"
@@ -35,10 +35,12 @@
   "do_not_repeat_completed_cases": true,
   "no_new_product_modules": true,
   "latest_development_evidence": {
-    "source_commit": "ddc95f0336e348888919a916340eb184bc444fd4",
-    "workflow_run": 46876941245,
-    "catalogue_repair_verified": 68,
-    "catalogue_not_executed": 32,
+    "source_commit": "27d1f52fdc1d75bd2febf8e465e71c9d30dca709",
+    "workflow_run": 46887566094,
+    "catalogue_repair_verified": 83,
+    "catalogue_not_executed": 17,
+    "supplemental_source_commit": "78064b5b9108b7a91341ce5652bd34b9d39952eb",
+    "supplemental_local_wordpress_tests": 2,
     "final_exam_completed": false
   },
   "application_capacity_evidence": {
