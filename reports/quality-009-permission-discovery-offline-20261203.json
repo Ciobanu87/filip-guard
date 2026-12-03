@@ -1,9 +1,9 @@
 {
   "broker_tests": 31,
   "budget_lei": 0,
-  "ci_final": false,
+  "ci_final": true,
   "command_sha256": "eee9d72f8c9d7c3eb59c354ba95a69898f55d5892efb13aad47aede9df3d8b58",
-  "evaluator_channel_verified": false,
+  "evaluator_channel_verified": true,
   "groq_gets": 0,
   "live_approval": false,
   "logins": 0,
@@ -27,5 +27,26 @@
   "scope": "Mock provider/key and fabricated existing-format journal only; no Dot fixture repairs or actual model intelligence tested. Generated root launcher gate executed in-process with simulated UID and blocked descriptor/network access; no privileged host operation.",
   "source_bundle_sha256": "db982fd361e3537893a91b28b4169b3f4558fcbf08007723977a4b628e0c419a",
   "targeted_tests": 108,
-  "tested_at_utc": "2026-12-03T14:41:04.581656+00:00"
+  "tested_at_utc": "2026-12-03T14:41:04.581656+00:00",
+  "code_commit": "55a611fde34b4ec68e6faf9e2bf23bac348602e9",
+  "ci_run_id": 47129841495,
+  "ci_conclusion": "success",
+  "ci_jobs_passed": 8,
+  "ci_jobs_total": 8,
+  "ci_verified_at_utc": "2026-12-03T14:55:04.584Z",
+  "ci_counts": {
+    "general": 1572,
+    "isolated": 39,
+    "wordpress": 57,
+    "woocommerce": 27
+  },
+  "ci_seconds": {
+    "general": 168.88,
+    "isolated": 34.261,
+    "wordpress": 173.529,
+    "woocommerce": 379.94
+  },
+  "evaluator_channel_review": "reports/quality-009-custody-independent-review-20261203.json",
+  "evaluator_owner_relay_required": true,
+  "real_verdict_authority_dispatch_tested": false
 }

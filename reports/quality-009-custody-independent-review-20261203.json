@@ -1,12 +1,12 @@
 {
-  "blocker": "Custodian attestation received and commitments independently matched; operational authentication of private Dot-to-trusted-operator verdict route still pending. Private file mode/hash observations attributed to Dot, not an external ACL audit.",
+  "blocker": null,
   "challenge": "69c220ace108286050e23aaef45e59a1",
   "completed_dot_functional_tests_repeated": false,
   "exam_may_start": false,
   "expected_response_path": "reports/quality-009-dot-custody-attestation-20261203.json",
   "fresh_dot_attestation_received": true,
   "handoff_sha256": "9fbd582fe1dbb520c81085a5dc0c546590b0a73ac0f4f5c60e11a1ab7a178811",
-  "last_reviewed_at_utc": "2026-12-03T13:44:29.538Z",
+  "last_reviewed_at_utc": "2026-12-03T14:55:04.584Z",
   "original_case_commitments": {
     "q009-editorial-queue-v1": {
       "evaluator_sha256": "4a43256c9ca25cfa6e40c1fb06c13d76c2659f2c852abb7c70dcd76d1dd80d51",
@@ -29,11 +29,29 @@
   "public_input_separation_review": "passed: pinned public handoff/transport; no private oracle/reference inputs in broker",
   "reference_or_oracle_content_disclosed_to_reviewer": false,
   "request_path": "deployment/QUALITY_009_DOT_CUSTODY_REVIEW_REQUEST.json",
-  "review_complete": false,
+  "review_complete": true,
   "reviewer": "Work; not Dot fixture author",
   "schema": "quality-009-independent-custody-review-v1",
   "scope_sha256": "0b249baeabc5227ea8a8765a310b1520007ddcdebe405c573e9d0610587dd4d0",
   "independent_commitment_comparison_passed": true,
-  "operational_verdict_channel_verified": false,
-  "attestation_path": "reports/quality-009-dot-custody-attestation-20261203.json"
+  "operational_verdict_channel_verified": true,
+  "attestation_path": "reports/quality-009-dot-custody-attestation-20261203.json",
+  "private_round_trip_attestation_commit": "152f6587bf00904c3a7750da10c62c182590cb89",
+  "private_round_trip_attestation_sha256": "0fcabbc8648af999176ec2a70613ac7c49b5c2677edeb772d069af7f643814d1",
+  "private_round_trip_consistency_checks": {
+    "request": true,
+    "nonce": true,
+    "scope": true,
+    "private_round_trip": true,
+    "identity_and_role": true,
+    "chronology": true,
+    "no_hidden_material": true,
+    "original_owner_relay": true,
+    "no_live_authority_claim": true
+  },
+  "remaining_gate": "Final distinct live inference approval and runtime authority-history admission.",
+  "review_scope_limit": "Independent concordance review of Dot custody and authenticated native round-trip attestations plus existing public-only broker/authority-verdict code. Private file observations and native private-chat identity/read-back were performed by Dot, not directly witnessed by Work. No independent platform-wide ACL/historic audit or real Oracle candidate-verdict dispatch claimed.",
+  "live_authority_path_validated": false,
+  "trusted_evaluator_channel_activated": false,
+  "owner_relay_required": true
 }

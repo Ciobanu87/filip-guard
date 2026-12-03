@@ -30,7 +30,7 @@
       "request_sha256": "e156c31d2c345becc0f72726b9835a2d8a8306ded2bec6832b2ba467a9b91cee"
     }
   ],
-  "code_commit": "pending-permission-policy-ci",
+  "code_commit": "55a611fde34b4ec68e6faf9e2bf23bac348602e9",
   "command_sha256": "eee9d72f8c9d7c3eb59c354ba95a69898f55d5892efb13aad47aede9df3d8b58",
   "current_effective_model_permissions_verified": false,
   "current_effective_project_limits_verified": true,
@@ -38,8 +38,8 @@
   "current_live_account_or_quota_verified": false,
   "current_owner_evidence": "reports/quality-009-groq-current-evidence-20261203.json",
   "custodian_attestation_received": true,
-  "custody_operational_verdict_channel_verified": false,
-  "evaluator_channel_verified": false,
+  "custody_operational_verdict_channel_verified": true,
+  "evaluator_channel_verified": true,
   "execution_requires": [
     "explicit owner approval of maximum three calls and unknown-balance risk, exact scope and new runtime hash",
     "current Free/no billing and sufficient CONFIGURED limits, not fabricated remaining balance",
@@ -52,7 +52,7 @@
   "existing_global_call_ceiling": 182,
   "existing_key_metadata_authentication_verified": true,
   "expected_historical_attempts": 11,
-  "first_call_permission_discovery_ci_validated": false,
+  "first_call_permission_discovery_ci_validated": true,
   "first_call_permission_discovery_implemented": true,
   "first_call_permission_discovery_offline_implementation_owner_approved": true,
   "first_call_permission_discovery_owner_approved": false,
@@ -100,9 +100,23 @@
   "unknown_balance_owner_approved": false,
   "unknown_balance_risk": "Possible 429/early termination; at most three single attempts, stop at first error, abstention, uncertainty or negative verdict; no guaranteed completion",
   "validated_ci": {
+    "run_id": 47129841495,
     "conclusion": "success",
     "jobs_passed": 8,
-    "jobs_total": 8,
-    "run_id": 47112840313
+    "jobs_total": 8
+  },
+  "custody_independent_review_completed": true,
+  "private_custody_review_scope": "Review of original custodian evidence and authenticated owner-Dot round trip, not external private-host ACL audit",
+  "owner_relay_required": true,
+  "ready_for_final_owner_approval": true,
+  "offline_preparation_complete": true,
+  "runtime_proof_required_fields": {
+    "permission_admission_policy": "first-case-authority-receipt-v1",
+    "first_case_permission_discovery_approved": "true only after final live approval",
+    "model_permissions_confirmed": false,
+    "evaluator_channel_verified": true,
+    "permission_receipt_sha256": "null on first case; exact authority evidence digest before each subsequent case",
+    "quota_admission_policy": "owner-approved-unknown-balance-v1",
+    "unknown_balance_owner_approved": "true only after final live approval"
   }
 }

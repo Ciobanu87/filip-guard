@@ -1,13 +1,14 @@
 {
   "channel": {
-    "acknowledgment_found": false,
+    "acknowledgment_found": true,
     "direct_private_work_dot_capability_available": false,
-    "handshake_not_yet_performed": true,
-    "owner_relay_message": "Dot, preia QUALITY-009-CHANNEL-WORK-01 din registrul comun. Confirm\u0103 \u00een aceast\u0103 conversa\u021bie privat\u0103 original\u0103 disponibilitatea de a primi candidatul \u0219i recep\u021bia exact\u0103 pentru QUALITY-009 \u0219i de a returna verdictul legat de hashurile originale. Declar\u0103 dac\u0103 este necesar relay prin proprietar. Public\u0103 numai confirmarea sanitizat\u0103 cerut\u0103, f\u0103r\u0103 oracole/solu\u021bii. F\u0103r\u0103 inferen\u021b\u0103 sau reluarea testelor.",
-    "private_route_verified": false,
+    "handshake_not_yet_performed": false,
+    "owner_relay_message": "Dot, preia QUALITY-009-CHANNEL-WORK-01 din registrul comun. Confirmă în această conversație privată originală disponibilitatea de a primi candidatul și recepția exactă pentru QUALITY-009 și de a returna verdictul legat de hashurile originale. Declară dacă este necesar relay prin proprietar. Publică numai confirmarea sanitizată cerută, fără oracole/soluții. Fără inferență sau reluarea testelor.",
+    "private_route_verified": true,
     "request": "deployment/QUALITY_009_PRIVATE_VERDICT_CHANNEL_REQUEST.json",
     "safe_available_route": "Original private owner-Dot conversation -> owner/authenticated operator relay -> existing authority; owner must verify the original conversation identity and Dot must acknowledge this route. No oracle/reference disclosure.",
-    "scope_of_capability_finding": "Available tools expose shared GitHub coordination, no authenticated private Dot-to-Work messaging. No capability inferred from public nonce or commits."
+    "scope_of_capability_finding": "Available tools expose shared GitHub coordination, no authenticated private Dot-to-Work messaging. No capability inferred from public nonce or commits.",
+    "live_authority_dispatch_validated": false
   },
   "created_at_utc": "2026-12-03T14:31:08.614Z",
   "current_code": {
@@ -15,9 +16,9 @@
     "compatible_with_new_proposal_without_code_change": true,
     "implementation_authorized_by_this_proposal": true,
     "prohibited_shortcut": "Do not set model_permissions_confirmed=true based on availability/support/catalogue/dialog evidence or bypass admit/launcher.",
-    "required_before_live_use": "Explicit owner approval of this permission-discovery policy, followed by isolated optional-mode implementation and offline tests/CI. Bind subsequent launch approval to final validated source hash; no invocation of existing broker with false claims.",
+    "required_before_live_use": "Final distinct live owner approval bound to validated scope/bundle/command; runtime history and fresh proof gates remain mandatory.",
     "requires_model_permissions_confirmed_before_key": "default mode yes; explicit first-case policy uses false with distinct live consent and verified evaluator channel",
-    "source_commit": "eac36fd1a4ac3f882a4120c3ce12e35fe9e1d6ae"
+    "source_commit": "55a611fde34b4ec68e6faf9e2bf23bac348602e9"
   },
   "decision": {
     "additional_calls": 0,
@@ -73,7 +74,7 @@
     "total_after_all_at_most": 14
   },
   "schema": "quality-009-first-case-permission-discovery-proposal-v1",
-  "status": "implemented-offline; CI pending; live approval absent",
+  "status": "implemented and validated offline/CI; final live approval absent",
   "support_evidence": {
     "current_effective_inference_permission_confirmed": false,
     "exact_balance_known": false,
@@ -82,5 +83,10 @@
     "repeat_support_request_needed": false,
     "request_sent_and_answered_per_owner": true,
     "source": "Owner report in current message; original support email not independently inspected"
+  },
+  "ci_final": {
+    "run_id": 47129841495,
+    "conclusion": "success",
+    "jobs": 8
   }
 }

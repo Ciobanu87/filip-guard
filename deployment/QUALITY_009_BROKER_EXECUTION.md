@@ -173,6 +173,9 @@ primei cereri nu dovedește permisiuni viitoare sau reparația corectă.
 
 Rezervarea cazului următor cere în continuare verdict independent pozitiv pe
 candidatul exact, minimum 61 s și toate limitele existente. Lipsă/negativ/incert:
-STOP, fără retry/fallback. Canalul privat necesită răspunsul proprietarului la
-proba Dot în conversația originală; livrarea probei nu este încă confirmată.
+STOP, fără retry/fallback. Canalul privat este confirmat prin proba dus-întors Dot ↔ proprietar/operator,
+consemnată în atestarea 152f6587 și revizuită independent ca dovadă de canal.
+Nu există transport privat direct Work–Dot. Operatorul trebuie să transmită
+fiecare candidat/recepție și să verifice verdictul în conversația originală.
+Nu a fost transmis un verdict real către autoritatea Oracle.
 Niciun flag live nu a fost activat și nicio operațiune Oracle nu a fost lansată.
