@@ -631,7 +631,7 @@ class PrimaryReserveInvestigationExchange:
         @contextmanager
         def database():
             require_existing_advisor_ledger(self.path)
-            db = sqlite3.connect(Path(self.path).resolve().as_uri() + '?mode=rw', uri=True, timeout=5)
+            db = sqlite3.connect(Path(self.path).resolve().as_uri() + '?mode=rw', uri=True, timeout=investigation_timeout(5))
             try:
                 with db:
                     yield db

@@ -15,7 +15,7 @@ MONITOR_TABLES = {'monitor_schedules', 'monitor_runs', 'monitor_findings',
                   'monitor_notifications', 'monitor_email_outbox'}
 
 
-def require_existing_database(path, tables):
+def require_existing_database(path, tables, *, timeout=5):
     path = Path(path)
     try:
         if path.is_symlink():
@@ -26,7 +26,7 @@ def require_existing_database(path, tables):
         if any((parent / 'FG-RESTORE-REVIEW-REQUIRED').exists() for parent in path.absolute().parents):
             raise ValueError('Recovered state requires operator reconciliation')
         # mode=ro is essential: SQLite's default mode can create a missing DB.
-        db=sqlite3.connect(path.resolve().as_uri() + '?mode=ro', uri=True, timeout=5)
+        db=sqlite3.connect(path.resolve().as_uri() + '?mode=ro', uri=True, timeout=timeout)
         try:
             present = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
             if not set(tables).issubset(present):

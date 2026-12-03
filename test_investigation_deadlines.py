@@ -10,6 +10,20 @@ from test_repair_investigation_loop import request, candidate
 
 
 class InvestigationDeadlineTests(unittest.TestCase):
+    def test_existing_routing_ledger_reads_and_writes_clip_sqlite_busy_timeout(self):
+        from test_primary_reserve_investigation import PrimaryReserveTests
+        fixture = PrimaryReserveTests(); fixture.setUp(); self.addCleanup(fixture.doCleanups)
+        connect = sqlite3.connect; observed = []
+        def capture(*args, **kwargs):
+            observed.append(kwargs.get('timeout', 5))
+            return connect(*args, **kwargs)
+        with patch('sqlite3.connect', side_effect=capture):
+            with investigation_time_budget(2, lambda: 0):
+                fixture.router(fixture.req())
+        self.assertTrue(observed)
+        self.assertTrue(all(0 < value <= 2 for value in observed), observed)
+        self.assertEqual(len(fixture.calls), 1)  # Existing offline fake exchange.
+
     def test_nested_budget_only_shrinks_and_does_not_leak_between_runs(self):
         now = [0.0]
         with investigation_time_budget(10, lambda: now[0]):

@@ -14,7 +14,7 @@ from code_investigator import Evidence, InvestigationRequest, SourceFile
 
 
 MODEL = 'openai/gpt-oss-120b'
-FREEZE_FILES = ('quality_exam_preparation.py', 'code_investigator.py', 'advisor_groq.py',
+FREEZE_FILES = ('quality_exam_preparation.py', 'code_investigator.py', 'advisor_groq.py', 'advisor_ledger.py', 'runtime_state.py',
     'code_repair_lab.py', 'repair_investigation_loop.py', 'common_autofix.py',
     'isolated_code_adapter.py', 'polyglot_code_lab.py', 'verified_external_backups.py',
     'operations_controlled_comparison.py', 'comparison_controlled_batches.py',
@@ -185,6 +185,7 @@ def preparation_report(root):
         'ready_for_inference_approval': False, 'quality_acceptance_009_completed': False,
         'blocked_by': ['Dot independent fresh fixtures and custody review',
             'exact public packets frozen and offline evaluator rehearsal',
+            'existing contest broker admits only old corpus; fresh exam admission must be bound after Dot handoff without resetting history',
             'current authoritative consumption/quota/free-plan admission evidence',
             'purpose-specific real-inference approval and broker admission'],
         'new_real_ai_calls': 0, 'oracle_access': False, 'migration_started': False}

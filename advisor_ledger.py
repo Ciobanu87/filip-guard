@@ -32,9 +32,12 @@ def validate_budget_history(db):
 
 
 def require_existing_advisor_ledger(path):
+    # SQLite's busy handler can defer Python signal handling. Honor an active
+    # investigation deadline in the validation read as well as the write path.
+    from code_investigator import investigation_timeout
     try:
-        require_existing_database(path,TABLES)
-        db=sqlite3.connect(Path(path).resolve().as_uri()+'?mode=ro',uri=True,timeout=5)
+        require_existing_database(path,TABLES,timeout=investigation_timeout(5))
+        db=sqlite3.connect(Path(path).resolve().as_uri()+'?mode=ro',uri=True,timeout=investigation_timeout(5))
         try:validate_budget_history(db)
         finally:db.close()
     except (sqlite3.Error,ValueError,OSError):
