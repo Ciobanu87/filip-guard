@@ -108,6 +108,31 @@
     "implementation": "Existing CI-only test also measures all three documented-v2 public packets using the same pinned encoder acquisition.",
     "provider_renderer_verified": false,
     "new_inference_authority": false,
-    "ci_result": "pending"
+    "ci_result": "general test job success",
+    "source_commit": "2d66cce9152802707e5892dc4616af4d6178be61",
+    "run_id": 47198116498,
+    "job_id": 144581836958,
+    "body_json_text_tokens": [
+      990,
+      1036,
+      976
+    ],
+    "ci_general_tests_passed": 1609,
+    "inference_calls": 0
+  },
+  "local_general_validation": {
+    "tests_run": 1609,
+    "passed": 1580,
+    "skipped": 29,
+    "failed": 0,
+    "scope": "local Python 3.12; CI-only integration prerequisites skipped"
+  },
+  "source_ci_observation": {
+    "commit": "2d66cce9152802707e5892dc4616af4d6178be61",
+    "run_id": 47198116498,
+    "jobs_success": 7,
+    "jobs_total": 8,
+    "remaining_job": "real-wordpress: WordPress passed; WooCommerce in progress",
+    "workflow_final": false
   }
 }
