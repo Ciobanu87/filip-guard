@@ -26,6 +26,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Install existing preparation dependencies on the free runner only
+        run: python -m pip install -r requirements.txt
       - name: Verify the exact owner approval and sources before SSH credentials
         run: |
           python - <<'PY'
@@ -35,6 +37,7 @@ jobs:
           from operations_quality_exam_case1 import BUNDLE
           r=json.loads(Path('deployment/quality-009-live-case1-request.json').read_text())
           assert r['owner_approved'] is True and r['budget_lei']==0
+          assert r.get('launch_authorization_consumed',False) is False
           assert r['maximum_exam_calls']==3 and r['maximum_calls_this_job']==1
           assert r['permission_initially_unknown_accepted'] is True and r['balance_unknown_accepted'] is True
           assert r['stop_first_error'] is True and r['automatic_retries']==0 and r['automatic_fallback'] is False

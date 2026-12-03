@@ -32,5 +32,9 @@
     "general_tests": 1578,
     "overall_conclusion": "in_progress: wordpress-woocommerce integration still running; unchanged runtime previously final 8/8"
   },
-  "approved_at_utc": "2026-12-03T15:16:11.422Z"
+  "approved_at_utc": "2026-12-03T15:16:11.422Z",
+  "launch_authorization_consumed": true,
+  "execution_status": "stopped-before-SSH: missing cryptography in runner preparation",
+  "confirmed_new_inference_attempts": 0,
+  "relaunch_authorized": false
 }
