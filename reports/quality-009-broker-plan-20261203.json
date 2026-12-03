@@ -1,0 +1,29 @@
+{
+  "approval_must_include": [
+    "purpose-bound owner approval",
+    "current Free/no billing and quota evidence",
+    "reviewed independent evaluator custody",
+    "fresh history anchor matching preserved eleven attempts"
+  ],
+  "automatic_fallback": false,
+  "automatic_retries": 0,
+  "cases": [
+    "q009-editorial-queue-v1",
+    "q009-exhibit-cues-v1",
+    "q009-thumbnail-crop-v1"
+  ],
+  "dispatch_performed": false,
+  "evaluator_required_between_calls": true,
+  "handoff_sha256": "9fbd582fe1dbb520c81085a5dc0c546590b0a73ac0f4f5c60e11a1ab7a178811",
+  "inference_authorized": false,
+  "maximum_exam_calls": 3,
+  "maximum_history_calls_after_exam": 14,
+  "maximum_reserved_tokens": 21288,
+  "minimum_calls": 3,
+  "old_history_calls": 11,
+  "old_total_ceiling": 182,
+  "quality_009_completed": false,
+  "reserved_tokens_per_call": 7096,
+  "scope_sha256": "0b249baeabc5227ea8a8765a310b1520007ddcdebe405c573e9d0610587dd4d0",
+  "source_bundle_sha256": "73e1ed9a2f3e0e8c6f8ca20e8963995217e948e7debcdb20075fa58440d97bb2"
+}

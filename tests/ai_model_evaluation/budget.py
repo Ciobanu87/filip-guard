@@ -166,12 +166,16 @@ class ComparisonLedger:
             if state in ('complete','received') and (type(inp) is not int or not 0<inp<=INPUT_TOKEN_CAP
                     or type(out) is not int or not 0<out<=OUTPUT_TOKEN_CAP):
                 raise ValueError('Usage history invalid')
+        if any(r[1].startswith('q009-') for r in rows):
+            from quality_exam_admission import validate_rows
+            validate_rows(db,rows)
         return rows
 
     @staticmethod
     def _slot(case,turn):
+        from quality_exam_admission import is_case
         groups=('commerce-booking','web-code','database','wordpress-custom','configuration-security')
-        return type(turn) is int and ((case in QUALIFICATION_CASES and turn==1) or
+        return type(turn) is int and ((is_case(case) and turn==1) or (case in QUALIFICATION_CASES and turn==1) or
             (case in {group+'-'+str(i) for group in groups for i in range(1,7)} and 1<=turn<=CALLS_PER_CASE))
 
     def reserve(self,model,case,turn,digest,*,now,admitted=False,input_tokens=None):
@@ -184,6 +188,10 @@ class ComparisonLedger:
         with self._connection() as db:
             db.execute('BEGIN IMMEDIATE')
             rows=self._validate(db)
+            from quality_exam_admission import is_case, reserve
+            if is_case(case):
+                reserve(db,self,rows,model,case,turn,digest,now)
+                return
             recovery=self._requalification_policy(db,rows)
             terminal=self._terminal_failure_rows(db,rows) if recovery else []
             if any(r[5]!='complete' and r not in terminal for r in rows):
@@ -424,6 +432,8 @@ class ComparisonLedger:
                 (FINAL_RECOVERY_POLICY,self._failure_binding(original+[second]),diagnostic[2],self.manifest,89,TWO_TURN_CASE))
 
     def case_call_limit(self,case):
+        from quality_exam_admission import is_case
+        if is_case(case):return 1
         with self._connection() as db:
             active=self._requalification_policy(db,self._validate(db))
         return 2 if active and case==TWO_TURN_CASE else CALLS_PER_CASE
@@ -815,6 +825,11 @@ class ComparisonBroker:
 
     def _admit(self,model,now,remaining_calls=1,*,case=None):
         proof=self.authorize(model)
+        from quality_exam_admission import is_case, admit
+        if is_case(case):
+            if not getattr(self,'exam',None):raise ValueError('Exam context not attached')
+            admit(self,proof,model,case,now)
+            return
         if case==FINAL_QUALIFICATION_CASE and (type(proof) is not dict
                 or proof.get('approval_scope')!=FINAL_APPROVAL_SCOPE
                 or proof.get('qualification_only_approved') is not True
@@ -859,6 +874,20 @@ class ComparisonBroker:
         for field,minimum in (('requests_remaining',remaining_calls),('tokens_remaining_minute',RESERVED_TOKENS_PER_CALL),
                               ('tokens_remaining_day',remaining_calls*RESERVED_TOKENS_PER_CALL)):
             if type(proof.get(field)) is not int or proof[field]<minimum:raise ValueError('Insufficient confirmed quota')
+
+    def attach_exam(self,config):
+        """Use the already-enrolled public scope; this grants no inference rights."""
+        from quality_exam_admission import read_scope
+        import copy
+        if type(self.counter) is not ConservativeInputReservation:
+            raise ValueError('Exact existing reservation policy required for exam')
+        with self.ledger._connection() as db:
+            retained,_=read_scope(db)
+        if retained!=config:raise ValueError('Exam context differs from enrolled scope')
+        self.exam=copy.deepcopy(retained)
+        self.counter_policy_sha256=RESERVATION_POLICY_SHA256
+        self.initial.update({case:copy.deepcopy(row['envelope']) for case,row in retained['cases'].items()})
+        return self
 
     def _packet(self,packet,model,case):
         from hashlib import sha256

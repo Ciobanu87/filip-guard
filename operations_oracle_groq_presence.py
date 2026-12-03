@@ -180,6 +180,7 @@ COMPARISON_MODULES=(
     ('wordpress_secure_https','wordpress_secure_https.py'),
     ('code_investigator','code_investigator.py'),
     ('advisor_groq','advisor_groq.py'),
+    ('quality_exam_admission','quality_exam_admission.py'),
     ('fg_comparison_budget','tests/ai_model_evaluation/budget.py'),
     ('fg_controlled_batches','comparison_controlled_batches.py'),
 )
@@ -253,11 +254,15 @@ def process_comparison_request(runtime,data,*,expected_manifest_sha256,expected_
     common={'protocol','action','expected_reserved_calls','manifest','initial_envelopes'}
     action=data.get('action')
     extras={'initialize':set(),'status':set(),'offline-preflight':set(),'authorize-requalification':set(),
+        'exam-enroll':{'exam_config'},'exam-status':set(),
+        'exam-verdict':{'case_id','candidate_sha256','oracle_sha256','evaluator_sha256','accepted'},
         'controlled-authorize':set(),'controlled-snapshot':set(),
         'controlled-resume-unsubmitted':{'case_id','model','turn','nonce','packet_sha256','evidence_sha256','peer_evidence_sha256'},'controlled-claim':{'nonce'},
         'controlled-finish-model':{'case_id','nonce','model','result'},'controlled-halt':{'nonce'},
         'authorize-final-qualification':set(),'execute':{'packet','model','case_id','turn','token_receipt'},
         'recover':{'model','case_id','turn'},'diagnostic':{'model','case_id','turn'},'ack':{'model','case_id','turn','response_sha256'}}
+    from quality_exam_admission import is_case
+    if action=='execute' and is_case(data.get('case_id')):extras['execute']=extras['execute']|{'exam_config'}
     if (action not in extras or set(data)!=common|extras[action]
             or type(data['expected_reserved_calls']) is not int or not 0<=data['expected_reserved_calls']<=182):
         raise ValueError('Exact authority operation and history anchor required')
@@ -276,6 +281,20 @@ def process_comparison_request(runtime,data,*,expected_manifest_sha256,expected_
     ledger=runtime.ComparisonLedger(journal_path,manifest_sha256=expected_manifest_sha256,initialize=action=='initialize')
     if ledger.summary()['reserved_calls']!=data['expected_reserved_calls']:
         raise ValueError('Authority history differs from controller anchor; stop')
+    if action in ('exam-enroll','exam-status','exam-verdict'):
+        from quality_exam_admission import enroll, read_scope, record_verdict, SCOPE
+        if action=='exam-enroll':return enroll(ledger,data['exam_config'])
+        with ledger._connection() as db:config,anchor=read_scope(db)
+        if action=='exam-verdict':
+            proof=authorize(None)
+            if (type(proof) is not dict or proof.get('approval_scope')!=SCOPE
+                    or proof.get('scope_sha256')!=config['sha256']
+                    or proof.get('trusted_evaluator_channel') is not True):
+                raise ValueError('Reviewed independent evaluator channel required')
+            fields={k:data[k] for k in extras[action] if k!='case_id'}
+            record_verdict(ledger,case=data['case_id'],**fields,trusted_evaluator_channel=True)
+        return {'scope_sha256':config['sha256'],'historical_calls_sha256':anchor,
+                'ledger':ledger.summary(),'inference_authorized':False,'new_calls':0}
     if action.startswith('controlled-'):
         import fg_controlled_batches as controlled
         proof=authorize(None)
@@ -354,6 +373,7 @@ def process_comparison_request(runtime,data,*,expected_manifest_sha256,expected_
     counter(payload)  # Bind the exact message/schema packet before key access.
     broker=runtime.ComparisonBroker(ledger,manifest=data['manifest'],initial_envelopes=data['initial_envelopes'],
         counter=counter,key_provider=key_provider,exchange=exchange,authorize=authorize,clock=clock)
+    if is_case(case):broker.attach_exam(data['exam_config'])
     report=broker.execute(packet,model=model,case=case,turn=turn)
     ledger.retain_response(report)  # Commit before stdout/SSH can lose the reply.
     return report
@@ -449,7 +469,12 @@ def main():
                     'tokenizer_verified','oracle_context_verified')))
             normal=(type(proof) is dict and all(proof.get(g) is True for g in gates)
                 and proof.get('approval_scope')=='gpt-oss-comparison-182-synthetic-only')
-            if (not (qualification or requalification or final_qualification or controlled or normal) or proof.get('manifest_sha256')!=PROFILE['manifest']):
+            exam=(type(proof) is dict and proof.get('approval_scope')=='quality-009-three-independent-cases-v1'
+                and proof.get('scope_sha256')=='0b249baeabc5227ea8a8765a310b1520007ddcdebe405c573e9d0610587dd4d0'
+                and body['request'].get('case_id') in ('q009-editorial-queue-v1','q009-exhibit-cues-v1','q009-thumbnail-crop-v1')
+                and body['request'].get('model')=='openai/gpt-oss-120b' and body['request'].get('turn')==1
+                and all(proof.get(g) is True for g in gates+('owner_inference_approved','custody_independently_reviewed','no_billing_enabled')))
+            if (not (qualification or requalification or final_qualification or controlled or normal or exam) or proof.get('manifest_sha256')!=PROFILE['manifest']):
                 raise ValueError('Live admission held before credential descriptor')
             for path in ('/etc/filip-guard','/etc/filip-guard/secrets'):
                 info=os.lstat(path)
