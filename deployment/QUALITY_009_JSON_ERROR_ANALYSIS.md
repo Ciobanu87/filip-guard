@@ -26,7 +26,7 @@ izolează o cauză și nu exclud schimbări ale backendului între momente.
 | --- | --- | --- |
 | JSON al cererii | Serializare deterministă, fără NaN, verificată offline | Cererea arhivată este JSON valid; nu dovedește validitatea generației lipsă. |
 | Schema | Obiecte închise, toate proprietățile required, strict=true | Nu am găsit lipsa required/additionalProperties care să explice incidentul. |
-| Model și parametri | 120B, non-streaming, fără tools, hidden, fără include_reasoning | Nu există în cererea arhivată conflictele de streaming/tools/raw-reasoning investigate. |
+| Model și parametri | 120B, non-streaming, fără tools, reasoning_format=hidden, fără include_reasoning | Documentația specifică GPT-OSS declară reasoning_format nesuportat și cere include_reasoning. Neconcordanță demonstrată în client, cauzalitatea pentru acest 400 nedemonstrată; cazul1 a reușit cu același profil. |
 | JSON generat | Conținutul respins lipsește | Escaparea codului, newline-uri, fences, câmpuri/enum/tipuri greșite sunt ipoteze, nu cauze demonstrate. |
 | Buget output | 4.096 completion, reasoning high | Presiunea bugetului este posibilă. Cazul 1 a folosit 3.140 reasoning în 3.486 output; nu extrapolăm această utilizare la cazul 2 și nu declarăm truncation fără finish_reason/usage. |
 | Prompt | Cere înlocuirea integrală a fișierului, status coerent, dovezi și fără autoritate de execuție | Sarcina implică un șir JSON cu cod și reguli semantice; nu există dovadă că un anumit pasaj a provocat respingerea. |
@@ -39,6 +39,16 @@ suportul modelului și incompatibilitățile parametrilor de reasoning. Suportul
 documentat nu înlocuiește rezultatul real și nu justifică retry.
 
 ## Lacune remediate în client
+
+Constructorul implicit folosește profilul nou `documented-v2`:
+`include_reasoning=false`, fără `reasoning_format`. `frozen-v1` trebuie cerut
+explicit pentru reconstrucția campaniilor istorice și QUALITY-009. Constructorii
+acelor campanii păstrează bytes/hashuri vechi; nu migrăm tacit cereri,
+contabilizare, bugete de tokeni sau aprobări. Transportul recunoaște strict cele
+două forme fără rescriere; nu acordă autoritate de inferență. Campaniile închise
+și examenul oprit nu sunt reactivate. Pentru o campanie viitoare, profilul nou
+cere măsurare/angajamente/admitere revizuite și aprobare. Corecția de
+compatibilitate este demonstrată offline, nu printr-o inferență nouă.
 
 Transportul brut verifica numai o parte din profil. Acum preflight-ul verifică
 setul complet de câmpuri, rolurile mesajelor, promptul fix, schema exactă și
@@ -74,6 +84,9 @@ o recepție; un eșec de ACK nu poate șterge sau rambursa inferența deja primi
 Livrarea incertă rămâne incertă, fără reîncercare automată.
 
 ## Validare și limite
+
+172 teste locale relevante trecute în rularea finală, incluzând 21 regresii noi
+(16 contract/diagnostic și 5 operator).
 
 Regresiile folosesc exclusiv răspunsuri HTTP și jurnale sintetice: JSON invalid,
 duplicate/NaN/fences, schema mismatch, Unicode și adâncime excesivă, tentative de

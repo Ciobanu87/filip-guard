@@ -49,7 +49,7 @@ def prepare(raw):
             (Evidence('symptom_1','synthetic-observation',p['symptom']),
              Evidence('contract_1','operator-contract',p['contract']),
              Evidence('public_checks_1','public-reproduction',p['public_checks'])), {})
-        body, request_hash = comparison_body(req, PRIMARY)
+        body, request_hash = comparison_body(req, PRIMARY, profile='frozen-v1')
         expected = {'payload_bytes':len(body),'payload_sha256':sha256(body).hexdigest(),'request_sha256':request_hash}
         if expected != row['transport_commitment']:
             raise ValueError('Transport drift invalidates evaluator handoff')

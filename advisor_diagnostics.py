@@ -15,7 +15,7 @@ def sanitize_contract_diagnostic(value):
     for key in ('request_sha256','schema_sha256','system_sha256'):
         item=value.get(key)
         if type(item) is str and re.fullmatch('[a-f0-9]{64}',item):result[key]=item
-    for key in ('strict','failed_generation_present','schema_matches_subset'):
+    for key in ('strict','include_reasoning','failed_generation_present','schema_matches_subset'):
         if type(value.get(key)) is bool:result[key]=value[key]
     for key,limit in (('max_completion_tokens',131072),('failed_generation_bytes',98304)):
         item=value.get(key)
@@ -81,7 +81,7 @@ def contract_failure_diagnostic(body, error):
         result.update(request_sha256=sha256(body).hexdigest(),
             schema_sha256=sha256(json.dumps(schema,sort_keys=True,ensure_ascii=False,separators=(',',':'),allow_nan=False).encode()).hexdigest(),
             strict=fmt.get('strict'),model=payload.get('model'),reasoning_effort=payload.get('reasoning_effort'),
-            reasoning_format=payload.get('reasoning_format'),max_completion_tokens=payload.get('max_completion_tokens'))
+            reasoning_format=payload.get('reasoning_format'),include_reasoning=payload.get('include_reasoning'),max_completion_tokens=payload.get('max_completion_tokens'))
         messages=payload.get('messages',[])
         if messages and type(messages[0]) is dict and type(messages[0].get('content')) is str:
             result['system_sha256']=sha256(messages[0]['content'].encode()).hexdigest()

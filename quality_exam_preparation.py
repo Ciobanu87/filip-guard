@@ -135,7 +135,7 @@ def prepare_public_case(public, commitment, *, investigator_freeze_sha256):
         (Evidence('symptom_1', 'synthetic-observation', public['symptom']),
          Evidence('contract_1', 'operator-contract', public['contract']),
          Evidence('public_checks_1', 'public-reproduction', public['public_checks'])), {})
-    body, request_digest = comparison_body(request, MODEL)
+    body, request_digest = comparison_body(request, MODEL, profile='frozen-v1')
     return {'case_id': public['id'], 'request_sha256': request_digest,
         'payload_sha256': sha256(body).hexdigest(), 'payload': json.loads(body),
         'payload_bytes': len(body), 'commitment': dict(commitment),

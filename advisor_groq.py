@@ -107,19 +107,22 @@ def comparison_exchange(body,key,timeout):
             or type(payload.get('max_completion_tokens')) is not int or payload['max_completion_tokens']!=4096
             or type(timeout) not in (int,float) or not 1<=timeout<=60):
         raise ValueError('Fixed comparison profile required')
-    validate_comparison_contract(payload)
+    validate_comparison_contract(payload,profile='documented-v2' if 'include_reasoning' in payload else 'frozen-v1')
     return _fixed_exchange(body,key,timeout)
 
 
-def validate_comparison_contract(payload):
+def validate_comparison_contract(payload,*,profile='documented-v2'):
     """Fail closed before TLS on format/prompt/profile drift; no packet mutation."""
-    fields={'model','messages','stream','temperature','reasoning_effort','reasoning_format',
+    if profile not in ('documented-v2','frozen-v1'):raise ValueError('Unknown comparison profile')
+    fields={'model','messages','stream','temperature','reasoning_effort',
             'max_completion_tokens','response_format'}
+    fields.add('include_reasoning' if profile=='documented-v2' else 'reasoning_format')
     if (type(payload) is not dict or set(payload)!=fields
             or payload['model'] not in ('openai/gpt-oss-120b','openai/gpt-oss-20b')
             or payload['stream'] is not False or type(payload['temperature']) not in (int,float)
             or payload['temperature']!=0 or payload['reasoning_effort']!='high'
-            or payload['reasoning_format']!='hidden'
+            or (profile=='documented-v2' and payload.get('include_reasoning') is not False)
+            or (profile=='frozen-v1' and payload.get('reasoning_format')!='hidden')
             or type(payload['max_completion_tokens']) is not int or payload['max_completion_tokens']!=4096):
         raise ValueError('Fixed strict comparison contract required')
     messages=payload['messages']
@@ -176,11 +179,13 @@ def comparison_contract(case):
     return reduced(SCHEMA),SYSTEM+limits
 
 
-def comparison_body(request,model):
+def comparison_body(request,model,*,profile='documented-v2'):
     """Canonical reviewed comparison API body, without counting or sending.
 
     Groq owns its internal Harmony rendering. This serializes the complete
-    documented Chat Completions contract; it is not a verified token renderer.
+    documented GPT-OSS contract; it is not a verified token renderer.
+    frozen-v1 is explicit historical serialization only; never rewrite a bound
+    packet or reuse an old approval for the changed documented-v2 wire bytes.
     """
     from code_investigator import SYSTEM,SCHEMA,review_request
     if model not in ('openai/gpt-oss-120b','openai/gpt-oss-20b'):
@@ -189,10 +194,13 @@ def comparison_body(request,model):
     schema,system=comparison_contract(envelope['request']['target_id'])
     payload={'model':model,'messages':[{'role':'system','content':system},
         {'role':'user','content':json.dumps(envelope['request'],sort_keys=True,ensure_ascii=False,separators=(',',':'))}],
-        'stream':False,'temperature':0,'reasoning_effort':'high','reasoning_format':'hidden',
+        'stream':False,'temperature':0,'reasoning_effort':'high',
         'max_completion_tokens':4096,'response_format':{'type':'json_schema','json_schema':{
             'name':'filip_guard_code_investigation','strict':True,'schema':schema}}}
-    validate_comparison_contract(payload)
+    if profile=='documented-v2':payload['include_reasoning']=False
+    elif profile=='frozen-v1':payload['reasoning_format']='hidden'
+    else:raise ValueError('Unknown comparison profile')
+    validate_comparison_contract(payload,profile=profile)
     body=json.dumps(payload,sort_keys=True,ensure_ascii=False,separators=(',',':'),allow_nan=False).encode('utf-8')
     if len(body)>32768:raise ValueError('Bounded comparison body required')
     return body,envelope['request_sha256']

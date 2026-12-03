@@ -82,7 +82,7 @@ def prepare_operation(parts, *, action, expected_calls, approval=None, case=None
         r=payload['request']
         req=InvestigationRequest(case,tuple(SourceFile(s['path'],s['content']) for s in r['sources']),
             tuple(Evidence(e['evidence_id'],e['kind'],e['text']) for e in r['observations']),r['available_probes'])
-        body,request_hash=comparison_body(req,q.PRIMARY)
+        body,request_hash=comparison_body(req,q.PRIMARY,profile='frozen-v1')
         packet={'body':base64.b64encode(body).decode(),'request_sha256':sha256(body).hexdigest(),
             'investigation_sha256':request_hash,'input_tokens':None,'input_token_reservation':counter(json.loads(body)),
             'input_accounting':budget.RESERVATION_ACCOUNTING,'reserved_tokens':budget.RESERVED_TOKENS_PER_CALL,'network_authority':False}

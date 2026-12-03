@@ -1085,7 +1085,7 @@ class ComparisonBroker:
         from hashlib import sha256
         import copy,json
         if model not in MODELS:raise ValueError('Approved candidate required')
-        body,request_digest=comparison_body(request,model)
+        body,request_digest=comparison_body(request,model,profile='frozen-v1')
         payload=json.loads(body)
         return {'body':body,'request_sha256':sha256(body).hexdigest(),
             'investigation_sha256':request_digest,**_packet_input_fields(self.counter,payload),
@@ -1506,7 +1506,7 @@ def measure_comparison_input_strings(rank_file):
         public,_,_=corpus.load();records=[]
         def count(text):return len(encoder.encode(text,disallowed_special=()))
         for entry in public['cases']:
-            body,_=comparison_body(corpus.request_for_fixture(entry['fixture']),MODELS[0])
+            body,_=comparison_body(corpus.request_for_fixture(entry['fixture']),MODELS[0],profile='frozen-v1')
             payload=json.loads(body)
             records.append({'case_id':entry['id'],'request_bytes':len(body),
                 'system_content_tokens':count(payload['messages'][0]['content']),

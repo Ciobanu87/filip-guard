@@ -109,7 +109,7 @@ class ContractRegressionTests(unittest.TestCase):
 
     def test_wire_downgrade_prompt_and_schema_drift_refused_before_tls(self):
         original=json.loads(comparison_wire());bad=[]
-        for key,value in (('tools',[]),('include_reasoning',False),('reasoning_format','raw'),('temperature',False)):
+        for key,value in (('tools',[]),('include_reasoning',True),('reasoning_format','raw'),('temperature',False)):
             item=copy.deepcopy(original);item[key]=value;bad.append(item)
         for strict in (False,1):
             item=copy.deepcopy(original);item['response_format']['json_schema']['strict']=strict;bad.append(item)
@@ -122,6 +122,26 @@ class ContractRegressionTests(unittest.TestCase):
             for value in bad:
                 with self.assertRaises(ValueError):comparison_exchange(json.dumps(value).encode(),KEY,10)
             connect.assert_not_called()
+
+    def test_documented_gpt_oss_profile_excludes_reasoning_and_never_mutates_legacy(self):
+        from advisor_groq import validate_comparison_contract
+        modern=json.loads(comparison_wire())
+        self.assertIs(modern['include_reasoning'],False)
+        self.assertNotIn('reasoning_format',modern)
+        self.assertTrue(validate_comparison_contract(modern))
+        legacy=copy.deepcopy(modern);legacy.pop('include_reasoning');legacy['reasoning_format']='hidden'
+        self.assertTrue(validate_comparison_contract(legacy,profile='frozen-v1'))
+        with self.assertRaises(ValueError):validate_comparison_contract(legacy)
+        for bad in (0,None,True):
+            value=copy.deepcopy(modern);value['include_reasoning']=bad
+            with self.assertRaises(ValueError):validate_comparison_contract(value)
+        for profile in ('unknown',None):
+            with self.assertRaises(ValueError):validate_comparison_contract(modern,profile=profile)
+        meta=contract_failure_diagnostic(comparison_wire(),{})
+        self.assertIs(meta['include_reasoning'],False)
+        self.assertNotIn('reasoning_format',meta)
+        self.assertNotEqual(sha256(json.dumps(modern,sort_keys=True).encode()).hexdigest(),
+                            sha256(json.dumps(legacy,sort_keys=True).encode()).hexdigest())
 
     def test_all_three_frozen_packet_commitments_remain_byte_identical(self):
         import quality_exam_admission as q

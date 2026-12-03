@@ -4,6 +4,7 @@
   "budget_lei": 0,
   "ci_status": "pending",
   "confirmed_client_weaknesses_fixed": [
+    "GPT-OSS-specific documented-v2 default uses include_reasoning=false, omits unsupported reasoning_format; frozen historical consumers explicitly preserve frozen-v1 bytes and stopped grants",
     "raw comparison transport formerly accepted only a partial profile, including missing/downgraded response schema",
     "missing wire-level reconstruction of source/evidence/protocol commitments",
     "no safe structural telemetry from rejected generation",
@@ -80,10 +81,18 @@
     "content-dependent prompt/semantic-structure conflict; no causal isolation from two different cases"
   ],
   "live_effect": "Future runtime bundle changes invalidate old pinned approvals. Frozen packets and historical receipts unchanged. No deployment, no re-admission of stopped exam.",
-  "new_contract_regression_tests": 15,
+  "model_specific_discrepancy": {
+    "archived_parameter": "reasoning_format=hidden",
+    "case1_same_old_profile_succeeded": true,
+    "documented_parameter": "include_reasoning=false",
+    "frozen_profile_not_migrated": true,
+    "future_profile_live_validated": false,
+    "historical_error_causality_proven": false
+  },
+  "new_contract_regression_tests": 16,
   "new_operator_guard_regression_tests": 5,
   "new_real_inference_calls": 0,
-  "new_regression_tests_total": 20,
+  "new_regression_tests_total": 21,
   "oracle_operations": 0,
   "production_or_main_changes": false,
   "schema": "quality-009-json-contract-offline-analysis-v1",
@@ -98,18 +107,15 @@
     "strict omitted/false in archived packets",
     "missing required or open nested schema objects",
     "unknown primary model",
-    "stream/tools/raw-reasoning or include_reasoning conflict in archived packets"
+    "stream/tools/raw-reasoning or simultaneous include_reasoning conflict; reasoning_format itself IS unsupported for GPT-OSS in current documentation"
   ],
   "targeted_batches": [
     {
       "result": "passed",
-      "tests": 83
-    },
-    {
-      "result": "passed",
-      "tests": 61
+      "scope": "final changed profile + transport/diagnostics/broker/operators/preparation/lab gates/frozen format/closed campaign regressions; synthetic only",
+      "tests": 172
     }
   ],
   "targeted_result": "passed",
-  "targeted_tests": 144
+  "targeted_tests": 172
 }

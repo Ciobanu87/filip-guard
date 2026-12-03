@@ -89,7 +89,7 @@ def comparison_payload(case_id,model,*,count_tokens=None):
         raise ValueError('Approved candidate and trusted token counter required')
     public,_,_=load()
     fixture=next(c['fixture'] for c in public['cases'] if c['id']==case_id)
-    encoded,investigation_digest=comparison_body(request_for_fixture(fixture),model)
+    encoded,investigation_digest=comparison_body(request_for_fixture(fixture),model,profile='frozen-v1')
     payload=json.loads(encoded)
     tokens=count_tokens(copy.deepcopy(payload))
     if type(tokens) is not int or not 0<tokens<=3000:raise ValueError('Counted full input exceeds fixed budget')
@@ -145,7 +145,7 @@ def audit_comparison_api_format():
     for entry in public['cases']:
         bodies=[];sizes=[];hashes=[]
         for model in ('openai/gpt-oss-120b','openai/gpt-oss-20b'):
-            body,digest=comparison_body(request_for_fixture(entry['fixture']),model)
+            body,digest=comparison_body(request_for_fixture(entry['fixture']),model,profile='frozen-v1')
             payload=json.loads(body)
             if (set(payload)!={'model','messages','stream','temperature','reasoning_effort','reasoning_format','max_completion_tokens','response_format'}
                     or payload['stream'] is not False or payload['reasoning_effort']!='high'

@@ -39,7 +39,7 @@ class QualityExamInputMeasurementTests(unittest.TestCase):
                         r=row['envelope']['request']
                         req=InvestigationRequest(case,tuple(SourceFile(s['path'],s['content']) for s in r['sources']),
                             tuple(Evidence(e['evidence_id'],e['kind'],e['text']) for e in r['observations']),r['available_probes'])
-                        body,_=comparison_body(req,q.PRIMARY);payload=json.loads(body)
+                        body,_=comparison_body(req,q.PRIMARY,profile='frozen-v1');payload=json.loads(body)
                         measurements.append({'case_id':case,'payload_sha256':row['body_sha256'],'body_bytes':len(body),
                             'body_json_text_tokens':count(body.decode()),
                             'system_content_tokens':count(payload['messages'][0]['content']),
