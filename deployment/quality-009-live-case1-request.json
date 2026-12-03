@@ -31,10 +31,16 @@
     "conclusion": "success",
     "jobs": 8
   },
-  "launch_authorization_consumed": false,
+  "launch_authorization_consumed": true,
   "owner_resume_approved": true,
   "approved_at_utc": "2026-12-03T15:32:46.533Z",
   "internal_pre_inference_errors_may_be_corrected_offline_without_repeat_approval": true,
   "stop_at_first_inference_error_or_safety_risk": true,
-  "prior_ai_attempts": 0
+  "prior_ai_attempts": 0,
+  "execution_status": "one-real-attempt-acknowledged-awaiting-private-Dot-verdict",
+  "confirmed_new_inference_attempts": 1,
+  "live_run_id": 47139974669,
+  "live_job_id": 144372471205,
+  "next_case_admitted": false,
+  "receipt_sha256": "d6f0fd04dab099306a4b57e5bd64e2b9dff7f378694ed52d08ca31d87ad7ac6b"
 }
