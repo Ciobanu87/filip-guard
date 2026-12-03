@@ -17,6 +17,26 @@ from operations_oracle_groq_presence import comparison_source_bundle, prepare_co
 ROOT=Path(__file__).resolve().parent
 
 
+def operator_proof(parts, anchor, now, *, permission_receipt_sha256=None):
+    """Trusted operator's approved bounded policy; never inferred from AI output."""
+    spec=importlib.util.spec_from_file_location('exam_existing_policy',ROOT/'tests/ai_model_evaluation/budget.py')
+    budget=importlib.util.module_from_spec(spec);spec.loader.exec_module(budget)
+    proof={k:True for k in ('owner_inference_approved','custody_independently_reviewed',
+        'free_plan_confirmed','no_billing_enabled','oracle_inference_approved','synthetic_only',
+        'tokenizer_verified','oracle_context_verified','reservation_accounting_approved',
+        'evaluator_channel_verified','first_case_permission_discovery_approved','unknown_balance_owner_approved')}
+    proof.update(model=q.PRIMARY,approval_scope=q.SCOPE,scope_sha256=q.CONFIG_SHA256,
+        historical_calls_sha256=anchor,maximum_exam_calls=3,automatic_retries=0,automatic_fallback=False,
+        accounting_policy_sha256=budget.RESERVATION_POLICY_SHA256,
+        source_bundle_sha256=parts['bundle_sha256'],manifest_sha256=q.digest(parts['manifest']),expires_at=now+240,
+        permission_admission_policy='first-case-authority-receipt-v1',model_permissions_confirmed=False,
+        permission_receipt_sha256=permission_receipt_sha256,quota_admission_policy='owner-approved-unknown-balance-v1',
+        remaining_quotas_confirmed=False,requests_remaining=None,tokens_remaining_minute=None,
+        tokens_remaining_day=None,configured_requests_per_minute=30,configured_requests_per_day=1000,
+        configured_tokens_per_minute=8000,configured_tokens_per_day=200000)
+    return proof
+
+
 def components(root=ROOT):
     root=Path(root)
     config=q.prepare((root/'reports/quality-009-dot-public-handoff-20261203.json').read_bytes())

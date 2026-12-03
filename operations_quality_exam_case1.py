@@ -9,7 +9,7 @@ from pathlib import Path
 import time
 
 import quality_exam_admission as q
-from operations_quality_exam import components, prepare_operation
+from operations_quality_exam import components, prepare_operation, operator_proof
 from operations_oracle_groq_presence import dispatch_comparison
 
 BUNDLE = 'db982fd361e3537893a91b28b4169b3f4558fcbf08007723977a4b628e0c419a'
@@ -56,23 +56,7 @@ def run(output=OUTPUT, *, dispatch=dispatch_comparison, clock=time.time):
                 or state.get('historical_calls_sha256')!=anchor
                 or state.get('ledger',{}).get('reserved_calls')!=11):
             raise ValueError('Original eleven-attempt authority binding required')
-        proof={k:True for k in ('owner_inference_approved','custody_independently_reviewed',
-            'free_plan_confirmed','no_billing_enabled','oracle_inference_approved','synthetic_only',
-            'tokenizer_verified','oracle_context_verified','reservation_accounting_approved',
-            'evaluator_channel_verified','first_case_permission_discovery_approved',
-            'unknown_balance_owner_approved')}
-        from importlib.util import spec_from_file_location,module_from_spec
-        spec=spec_from_file_location('exam_existing_policy',Path(__file__).parent/'tests/ai_model_evaluation/budget.py')
-        budget=module_from_spec(spec);spec.loader.exec_module(budget)
-        proof.update(model=q.PRIMARY,approval_scope=q.SCOPE,scope_sha256=q.CONFIG_SHA256,
-            historical_calls_sha256=anchor,maximum_exam_calls=3,automatic_retries=0,automatic_fallback=False,
-            accounting_policy_sha256=budget.RESERVATION_POLICY_SHA256,
-            source_bundle_sha256=BUNDLE,manifest_sha256=q.digest(parts['manifest']),expires_at=clock()+240,
-            permission_admission_policy='first-case-authority-receipt-v1',model_permissions_confirmed=False,
-            permission_receipt_sha256=None,quota_admission_policy='owner-approved-unknown-balance-v1',
-            remaining_quotas_confirmed=False,requests_remaining=None,tokens_remaining_minute=None,
-            tokens_remaining_day=None,configured_requests_per_minute=30,configured_requests_per_day=1000,
-            configured_tokens_per_minute=8000,configured_tokens_per_day=200000)
+        proof=operator_proof(parts,anchor,clock())
         result.update(status='single-dispatch-started',inference_dispatch_started=True,
             confirmed_new_attempts=None,historical_calls_sha256=anchor)
         save()  # Mark uncertainty before the only inference-capable SSH operation.

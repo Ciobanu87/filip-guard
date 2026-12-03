@@ -1,0 +1,41 @@
+{
+  "accepted": true,
+  "candidate_sha256": "b68ac099f244b00d57258074c0620b6c1d32a2392a4c4c4a616f52a12527784c",
+  "case1_inference_repeated": false,
+  "case_id": "q009-editorial-queue-v1",
+  "evaluation_reported_by_dot": {
+    "applied": true,
+    "encrypted_backup_readback_verified": true,
+    "explicit_lab_approval": true,
+    "forced_rollback_passed": true,
+    "hidden_tests_passed": 4,
+    "hidden_tests_total": 4,
+    "independent_verification_passed": true,
+    "new_synthetic_transaction_preserved": true,
+    "public_tests_passed": 2,
+    "public_tests_total": 2,
+    "root_cause_verified": true
+  },
+  "evaluator_sha256": "4a43256c9ca25cfa6e40c1fb06c13d76c2659f2c852abb7c70dcd76d1dd80d51",
+  "hidden_contents_disclosed": false,
+  "oracle_registration_status": "pending exam-verdict",
+  "oracle_sha256": "25957f78f8cf6bf6930f219ed023fde2f31875d0da8d370d1168ce4eafc4b0fa",
+  "provenance": "Owner explicitly relayed final positive Dot verdict in original private conversation screenshots; Work inspected all three supplied screenshots and matched every identifier. Public registry alone was not used as authentication.",
+  "receipt_sha256": "d6f0fd04dab099306a4b57e5bd64e2b9dff7f378694ed52d08ca31d87ad7ac6b",
+  "response_sha256": "7c25d90cb8750ad2da87c6750c62ec674cc2f7ae4c1c5308f2c0a80ea28811e8",
+  "scope_sha256": "0b249baeabc5227ea8a8765a310b1520007ddcdebe405c573e9d0610587dd4d0",
+  "screenshots": [
+    {
+      "name": "1000032904.webp",
+      "sha256": "5ee5a8d6b158e82d1584cf151cf3e7fb224bfc0a8bbee0872c3ef78e20bc5337"
+    },
+    {
+      "name": "1000032905.webp",
+      "sha256": "12a64dacfacbc972855126fce920e20f893bb8af5c675830125a1be15cbffffa"
+    },
+    {
+      "name": "1000032906.webp",
+      "sha256": "55ad1d632cb5a19bf6ee33cbdbecaef7e8ed70b129533f2ac870bd012a41fc43"
+    }
+  ]
+}
