@@ -1,0 +1,108 @@
+{
+  "schema": "filip-guard-migration-readiness-gates-v1",
+  "date": "2026-12-03",
+  "source_commit": "01816f7438400b7b96d30f610e9a57a592480d65",
+  "decision": "NO-GO",
+  "migration_started": false,
+  "conditional_approval": "ARCH-UI-011 applies only after AutoFix acceptance and all gates demonstrated",
+  "gates": [
+    {
+      "id": "autofix-009",
+      "status": "blocked",
+      "evidence": "QUALITY-ACCEPTANCE-009 has no real-model independent unseen-defect acceptance receipt; no new inference authorization."
+    },
+    {
+      "id": "python-ui-separation",
+      "status": "passed-scoped",
+      "evidence": "20 roots import without Streamlit; 4 synthetic business/configuration tests passed; optional managed-secret import remains an adapter choice."
+    },
+    {
+      "id": "http-next-parity",
+      "status": "not-demonstrated",
+      "evidence": "No Next application or ASGI API in this branch; 43 Python methods inventoried, not exported as endpoints."
+    },
+    {
+      "id": "oracle-arm64-combined-capacity",
+      "status": "unmeasured",
+      "evidence": "No authorized current Oracle probe; local x86-64/Node results are not ARM64 or 1 OCPU/6 GB measurements."
+    },
+    {
+      "id": "dependency-lock-native-build",
+      "status": "open",
+      "evidence": "No project Node manifest/lock; Python requirements use ranges; selected complete ARM64 build has not run."
+    },
+    {
+      "id": "http-auth-tenant-cache-csrf",
+      "status": "not-demonstrated",
+      "evidence": "Existing Python identity/site isolation passes, but future cookies, CSRF, caching, proxy and API schema are unimplemented."
+    },
+    {
+      "id": "worker-deadline-and-replay",
+      "status": "partial",
+      "evidence": "Existing main-process deadline and persistent claims tested; future HTTP-to-worker wiring and distributed operation are unimplemented."
+    },
+    {
+      "id": "secrets-backup-monitoring-parity",
+      "status": "not-demonstrated",
+      "evidence": "Existing interfaces inventoried; no new-stack Groq/B2/Healthchecks, restart or full-state recovery evidence."
+    },
+    {
+      "id": "zero-cost-future-deployment",
+      "status": "not-demonstrated",
+      "evidence": "No new service or charge now; software compatibility is not a proof of hosted resource/bandwidth/storage affordability."
+    },
+    {
+      "id": "independent-012-review-reconciliation",
+      "status": "pending",
+      "evidence": "This artifact is the Work review; Dot and ChatGPT own separate critical review/reconciliation."
+    }
+  ],
+  "inventory": "reports/architecture-ui-inventory-20261203.json",
+  "analysis": "deployment/ARCH_UI_010_012_WORK_20261203.md",
+  "headless_probe": {
+    "root_imports_passed": true,
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "passed": true,
+    "streamlit_loaded": false,
+    "scope": "Synthetic SQLite-backed business facade; no real WordPress/provider or ASGI/Next implementation."
+  },
+  "remaining_case_ids": [
+    "OPS-006",
+    "OPS-007",
+    "OPS-008",
+    "PLATFORM-001",
+    "PLATFORM-002",
+    "PLATFORM-003",
+    "PLATFORM-004",
+    "PLATFORM-005",
+    "PLATFORM-006",
+    "PLATFORM-007",
+    "PLATFORM-008",
+    "PLATFORM-009",
+    "PLATFORM-010",
+    "WOO-005"
+  ],
+  "verified_catalogue_cases": 86,
+  "remaining_cases": 14,
+  "new_catalogue_cases_closed": 0,
+  "estimates": {
+    "engineering_work_days_min": 16,
+    "engineering_work_days_max": 33,
+    "is_measurement": false,
+    "excludes_external_gate_delays": true
+  },
+  "oracle_changed": false,
+  "main_changed": false,
+  "production_active": false,
+  "paid_services_enabled": false,
+  "real_ai_calls": 0,
+  "real_b2_calls": 0,
+  "real_healthchecks_calls": 0,
+  "scope_limits": [
+    "Static imports include conditional branches; arbitrary later factories and imports are not proven exhaustive.",
+    "No claim that all future migration blockers have been discovered.",
+    "No current production stack performance or cloud-billing certification."
+  ]
+}
