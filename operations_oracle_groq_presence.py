@@ -470,6 +470,7 @@ def main():
             normal=(type(proof) is dict and all(proof.get(g) is True for g in gates)
                 and proof.get('approval_scope')=='gpt-oss-comparison-182-synthetic-only')
             exam=(type(proof) is dict and proof.get('approval_scope')=='quality-009-three-independent-cases-v1'
+                and proof.get('source_bundle_sha256')==PROFILE['bundle']
                 and proof.get('scope_sha256')=='0b249baeabc5227ea8a8765a310b1520007ddcdebe405c573e9d0610587dd4d0'
                 and body['request'].get('case_id') in ('q009-editorial-queue-v1','q009-exhibit-cues-v1','q009-thumbnail-crop-v1')
                 and body['request'].get('model')=='openai/gpt-oss-120b' and body['request'].get('turn')==1

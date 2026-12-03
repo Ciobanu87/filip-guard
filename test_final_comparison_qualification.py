@@ -183,8 +183,15 @@ class FinalQualificationTests(unittest.TestCase):
             '61b4c0f3ead6b80676760af724dd06d29685f4dfe76201e26f0987103a5e1481')
         with patch('operations_prepare_comparison_resume.comparison_source_bundle',
                    return_value=(payload['bundle'],payload['bundle_sha256'])):
-            self.assertEqual(payload,prepare(),
-                'Archived payload must remain reproducible from its frozen source bundle')
+            generated=prepare()
+            # The authority launcher can evolve for a separately approved scope.
+            # Never regenerate/replace the historical approved command with it.
+            from hashlib import sha256
+            self.assertEqual(sha256(payload['remote_command'].encode()).hexdigest(),
+                '86768ca0697633363070cbef56cfffc20ddc098ff711765dc36a9acb448876a7')
+            self.assertEqual({k:v for k,v in payload.items() if k!='remote_command'},
+                {k:v for k,v in generated.items() if k!='remote_command'},
+                'Archived bundle, manifest, policy and counter bindings remain unchanged')
         for record in payload['bundle']['modules']:
             ast.parse(record['source'],feature_version=(3,9))
         source=shlex.split(payload['remote_command'])[-1]

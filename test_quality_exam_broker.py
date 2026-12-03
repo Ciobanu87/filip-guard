@@ -161,6 +161,7 @@ class QualityExamBrokerTests(unittest.TestCase):
         from operations_quality_exam import components,prepare_operation
         from operations_oracle_groq_presence import process_comparison_request
         parts=components();self.proof['manifest_sha256']=q.digest(parts['manifest'])
+        self.proof['source_bundle_sha256']=parts['bundle_sha256']
         self.proof['trusted_evaluator_channel']=True
         def process(action,**kwargs):
             command,raw=prepare_operation(parts,action=action,expected_calls=len(self.rows()),approval=self.proof,**kwargs)
@@ -195,6 +196,13 @@ class QualityExamBrokerTests(unittest.TestCase):
         from operations_quality_exam import components,prepare_operation
         parts=components()
         with self.assertRaises(ValueError):prepare_operation(parts,action='execute',expected_calls=11,case=q.IDS[0])
+        self.key.assert_not_called();self.exchange.assert_not_called()
+
+    def test_approval_for_different_runtime_cannot_prepare_dispatch(self):
+        from operations_quality_exam import components,prepare_operation
+        parts=components();self.proof['source_bundle_sha256']='a'*64
+        with self.assertRaises(ValueError):
+            prepare_operation(parts,action='execute',expected_calls=11,case=q.IDS[0],approval=self.proof)
         self.key.assert_not_called();self.exchange.assert_not_called()
 
     def test_usage_overflow_retains_conservative_charge_and_stops(self):

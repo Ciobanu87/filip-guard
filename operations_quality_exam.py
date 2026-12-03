@@ -43,7 +43,8 @@ def prepare_operation(parts, *, action, expected_calls, approval=None, case=None
         raise ValueError('Preserved contest plus at most three exam attempts required')
     proof=dict(approval or {})
     if action=='execute' and (proof.get('owner_inference_approved') is not True
-            or proof.get('reservation_accounting_approved') is not True or proof.get('approval_scope')!=q.SCOPE):
+            or proof.get('reservation_accounting_approved') is not True or proof.get('approval_scope')!=q.SCOPE
+            or proof.get('source_bundle_sha256')!=parts['bundle_sha256']):
         raise ValueError('No real execution packet without distinct inference approval')
     spec=importlib.util.spec_from_file_location('exam_existing_budget',ROOT/'tests/ai_model_evaluation/budget.py')
     budget=importlib.util.module_from_spec(spec);spec.loader.exec_module(budget)

@@ -141,7 +141,10 @@ class ComparisonMemoryBundleTests(unittest.TestCase):
         import operations_oracle_groq_presence as operation
         root=Path(__file__).parent
         bundle,digest=operation.comparison_source_bundle(root)
-        self.assertEqual(len(bundle['modules']),11)
+        self.assertEqual(len(bundle['modules']),12)
+        self.assertEqual([m['name'] for m in bundle['modules']],
+            [name for name,path in operation.COMPARISON_MODULES])
+        self.assertEqual(sum(m['name']=='quality_exam_admission' for m in bundle['modules']),1)
         self.assertFalse(any('evaluator_only' in m['source'] for m in bundle['modules']))
         code='''import json,socket,sys
 from operations_oracle_groq_presence import load_comparison_bundle
