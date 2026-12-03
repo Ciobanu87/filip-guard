@@ -53,7 +53,14 @@
     "job_id": 144423356179,
     "inference_calls": 0,
     "groq_key_reads": 0,
-    "sqlite_mode": "ro with query_only=ON"
+    "sqlite_mode": "ro with query_only=ON",
+    "source_ci": {
+      "run_id": 47154123791,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs_passed": 8,
+      "jobs_total": 8
+    }
   },
   "limits": [
     "No raw failed-generation content retained; specific failing JSON/schema field cannot be established from the sanitized diagnostic.",
@@ -76,5 +83,8 @@
     "general_tests": 1585
   },
   "scope_sha256": "0b249baeabc5227ea8a8765a310b1520007ddcdebe405c573e9d0610587dd4d0",
-  "source_bundle_sha256": "db982fd361e3537893a91b28b4169b3f4558fcbf08007723977a4b628e0c419a"
+  "source_bundle_sha256": "db982fd361e3537893a91b28b4169b3f4558fcbf08007723977a4b628e0c419a",
+  "reconciled_after_interruption_at_utc": "2026-12-03T18:31:50.487Z",
+  "new_inference_calls_during_resume": 0,
+  "previous_failed_attempt_not_retried": true
 }
