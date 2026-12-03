@@ -1,0 +1,35 @@
+name: Read existing QUALITY-009 authority only
+on:
+  push:
+    branches: [filip-guard-development]
+    paths: [operations_quality_exam_status.py]
+permissions:
+  contents: read
+concurrency:
+  group: filip-guard-oracle-ssh-readonly
+  cancel-in-progress: false
+jobs:
+  read-existing-exam:
+    if: >-
+      github.repository == 'Ciobanu87/filip-guard' &&
+      github.event.repository.private == false &&
+      github.ref == 'refs/heads/filip-guard-development' &&
+      github.run_attempt == 1 &&
+      github.event.head_commit.message == 'ops: read QUALITY-009 authority without inference'
+    environment: filip-guard-oracle
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Read existing SQLite states and sanitized diagnostic without key/provider imports
+        env:
+          FG_OCI_SSH_PROBE_AUTHORIZED: '1'
+          FG_OCI_HOST: ${{ secrets.FG_OCI_HOST }}
+          FG_OCI_HOST_ED25519_SHA256: ${{ secrets.FG_OCI_HOST_ED25519_SHA256 }}
+          FG_OCI_SSH_PRIVATE_KEY: ${{ secrets.FG_OCI_SSH_PRIVATE_KEY }}
+        run: python operations_quality_exam_status.py
