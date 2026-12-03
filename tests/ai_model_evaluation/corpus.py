@@ -153,11 +153,13 @@ def audit_comparison_api_format():
                     or payload['max_completion_tokens']!=4096 or payload['messages'][0]!={'role':'system','content':provider_system}
                     or payload['response_format']!={'type':'json_schema','json_schema':{
                         'name':'filip_guard_code_investigation','strict':True,'schema':provider_schema}}):
-                raise ValueError('Documented fixed comparison API profile rejected')
+                raise ValueError('Frozen historical comparison profile rejected')
             sizes.append(len(body));hashes.append(sha256(body).hexdigest());payload.pop('model');bodies.append(payload)
         if bodies[0]!=bodies[1]:raise ValueError('Unequal model evaluation input')
         reports.append({'id':entry['id'],'request_bytes':sizes,'request_sha256':hashes})
     return {'status':'comparison-api-format-checked-offline','cases':30,'initial_bodies_checked':60,
+        'wire_profile':'frozen-v1','model_specific_compatibility_validated':False,
+        'model_specific_parameter_issue':'reasoning_format unsupported for GPT-OSS in current provider documentation',
         'same_inputs_except_model':True,'strict_schema_requirements_checked':True,
         'schema_sha256':sha256(canonical(SCHEMA).encode()).hexdigest(),'reports':reports,
         'whole_case_order':comparison_case_order(),

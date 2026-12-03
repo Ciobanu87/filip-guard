@@ -93,7 +93,7 @@ class ComparisonAPIFormatTests(unittest.TestCase):
         self.assertEqual(firsts.count('openai/gpt-oss-120b'),15)
         self.assertEqual(firsts.count('openai/gpt-oss-20b'),15)
 
-    def test_all_thirty_complete_initial_bodies_match_official_strict_constraints_and_each_other(self):
+    def test_all_thirty_frozen_bodies_match_archived_structural_constraints_and_each_other(self):
         import socket
         with patch.object(socket,'create_connection',side_effect=AssertionError('offline')):
             result=module('corpus').audit_comparison_api_format()
@@ -101,6 +101,9 @@ class ComparisonAPIFormatTests(unittest.TestCase):
         self.assertTrue(result['same_inputs_except_model']);self.assertEqual(result['model_calls'],0)
         self.assertFalse(result['input_token_count_verified'])
         self.assertFalse(result['full_provider_harmony_renderer_verified']);self.assertFalse(result['live_contest_ready'])
+        self.assertEqual(result['wire_profile'],'frozen-v1')
+        self.assertFalse(result['model_specific_compatibility_validated'])
+        self.assertIn('reasoning_format unsupported',result['model_specific_parameter_issue'])
         self.assertEqual(len(result['reports']),30)
 
     def test_missing_nested_required_or_open_schema_is_rejected_before_network(self):
