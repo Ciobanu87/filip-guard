@@ -36,5 +36,35 @@
   "offline_operator_regression_tests": 6,
   "offline_operator_regressions_result": "passed",
   "fix_ci_final": false,
-  "limit": "This is a failed runner preflight, not a performed AI repair or an inference failure. The corrected one-shot live path is deliberately not rerun under stop-first-error."
+  "limit": "This is a failed runner preflight, not a performed AI repair or an inference failure. The corrected one-shot live path is deliberately not rerun under stop-first-error.",
+  "correction_commit": "2925f99665366d90cfc1968a02c4f8ce8a6d650b",
+  "operator_code_commit": "349c8a0e9e1353095c7e9a46bc7e61261736ffa1",
+  "operator_ci": {
+    "run_id": 47135524651,
+    "status": "completed",
+    "conclusion": "success",
+    "jobs_passed": 8,
+    "jobs_total": 8,
+    "general_tests": 1578
+  },
+  "fix_ci": {
+    "run_id": 47137393815,
+    "status": "in_progress",
+    "jobs_passed": 7,
+    "jobs_total": 8,
+    "general_job_id": 144363133137,
+    "general_tests": 1578,
+    "general_seconds": 171.72,
+    "general_conclusion": "success",
+    "remaining_job": "real-wordpress (WordPress/WooCommerce)"
+  },
+  "exact_corrected_workflow_preflight_offline": {
+    "passed": true,
+    "consumed_launch_refused": true,
+    "network_calls": 0,
+    "ssh_calls": 0,
+    "inference_calls": 0,
+    "context": "Exact inline preflight executed with declared dependencies present, copied public source files and synthetic request/event in a temporary directory. No real launch request or journal modified."
+  },
+  "resume_requires_owner_confirmation_after_stop": true
 }
