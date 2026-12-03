@@ -117,3 +117,55 @@ def plan(root=ROOT):
 
 if __name__=='__main__':
     print(json.dumps(plan(),indent=2,sort_keys=True))
+
+
+
+def v2_components(root=ROOT):
+    parts=components(root)
+    parts['config']=q.prepare_v2((Path(root)/'reports/quality-009-dot-public-handoff-20261203.json').read_bytes())
+    return parts
+
+
+def prepare_v2_operation(parts, *, action, expected_calls, approval, case=None, verdict=None):
+    """Prepare ONLY the additive four-total amendment; no dispatch/key access."""
+    if (action not in ('exam-v2-enroll','exam-v2-status','exam-v2-verdict','execute','recover','ack')
+            or type(expected_calls) is not int or not 13<=expected_calls<=15
+            or type(approval) is not dict or approval.get('approval_scope')!=q.V2_SCOPE
+            or approval.get('scope_sha256')!=q.V2_CONFIG_SHA256
+            or approval.get('owner_inference_approved') is not True
+            or approval.get('four_total_attempts_approved') is not True
+            or approval.get('source_bundle_sha256')!=parts['bundle_sha256']):
+        raise ValueError('Exact reviewed v2 amendment and source binding required')
+    q._v2_config(parts['config'])
+    spec=importlib.util.spec_from_file_location('v2_existing_budget',ROOT/'tests/ai_model_evaluation/budget.py')
+    budget=importlib.util.module_from_spec(spec);spec.loader.exec_module(budget)
+    data={'protocol':'filip-guard-comparison-dispatch-v1','action':action,
+        'expected_reserved_calls':expected_calls,'manifest':parts['manifest'],'initial_envelopes':parts['initial_envelopes']}
+    if action=='exam-v2-enroll':data['exam_config']=parts['config']
+    if action in ('execute','recover','ack'):
+        if case not in q.V2_TURNS:raise ValueError('Only the two unaccepted defects may use v2')
+        data.update(model=q.PRIMARY,case_id=case,turn=q.V2_TURNS[case])
+    if action=='execute':
+        from code_investigator import InvestigationRequest, SourceFile, Evidence
+        from advisor_groq import comparison_body
+        r=parts['config']['cases'][case]['envelope']['request']
+        req=InvestigationRequest(case,tuple(SourceFile(s['path'],s['content']) for s in r['sources']),
+            tuple(Evidence(e['evidence_id'],e['kind'],e['text']) for e in r['observations']),r['available_probes'])
+        body,request_hash=comparison_body(req,q.PRIMARY,profile='documented-v2')
+        counter=budget.ConservativeInputReservation(owner_approved=True)
+        payload=json.loads(body)
+        data.update(exam_config=parts['config'],token_receipt=counter.receipt(payload),
+            packet={'body':base64.b64encode(body).decode(),'request_sha256':sha256(body).hexdigest(),
+                'investigation_sha256':request_hash,'input_tokens':None,'input_token_reservation':counter(payload),
+                'input_accounting':budget.RESERVATION_ACCOUNTING,'reserved_tokens':7096,'network_authority':False})
+    if action=='exam-v2-verdict':
+        fields={'case_id','turn','candidate_sha256','receipt_sha256','oracle_sha256','evaluator_sha256','accepted'}
+        if type(verdict) is not dict or set(verdict)!=fields:raise ValueError('Exact v2 verdict required')
+        data.update(verdict)
+    if action=='ack':
+        if type(verdict) is not dict or set(verdict)!={'response_sha256'}:raise ValueError('Exact retained ACK required')
+        data.update(verdict)
+    return prepare_comparison_dispatch(parts['bundle'],data,
+        expected_bundle_sha256=parts['bundle_sha256'],expected_manifest_sha256=q.digest(parts['manifest']),
+        expected_envelopes_sha256=q.digest(parts['initial_envelopes']),admission=dict(approval),
+        expected_reservation_policy_sha256=budget.RESERVATION_POLICY_SHA256)

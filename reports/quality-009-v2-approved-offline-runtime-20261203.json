@@ -1,0 +1,47 @@
+{
+  "schema": "quality-009-v2-approved-offline-runtime-v1",
+  "owner_approval_received": true,
+  "owner_approved_maximum_total_attempts": 4,
+  "consumed_attempts_preserved": 2,
+  "new_inferences": 0,
+  "oracle_operations": 0,
+  "source_bundle_sha256": "33a5e22424359bb2ed8bf3e0e62da16fcbb65f68f0dba9b65c898dfe94569798",
+  "scope_sha256": "dbc0e37b32c73f528359bfa9eb95e045e4b4ce28a33b938bd414a93dbebf1ae9",
+  "offline_tests_run": 77,
+  "offline_tests_passed": 77,
+  "new_regressions": 11,
+  "test_scope": "Synthetic isolated authority/operator controls only; no Dot hidden evaluation or real model request.",
+  "original_evidence_byte_identical": true,
+  "original_evidence_sha256": {
+    "reports/quality-009-exam-result-20261203.json": "9248cc309330a3a08756cab4eb6f1f27ec59796fa9bc5476b5fbac69ad406347",
+    "reports/quality-009-live-case1-20261203.json": "4ac3aa956f0e204ac6e36179a61da4d419d07153528391ca70054094bd84d805",
+    "reports/quality-009-dot-case1-owner-relay-20261203.json": "295151b1b8c176e54060a3eedf5576dd71bf748e7b11d53964362d52aa16cbe8",
+    "reports/quality-009-case2-operator-stop-20261203.json": "e64fca6334ef117030666d226d9d49a68c3927246b7472f60a29ba6f0293b864",
+    "reports/quality-009-authority-after-case2-20261203.json": "f4fdb15a2937ab700299c70da0efb2a05163becc21e7d0ee062a111140e7cc98",
+    "deployment/quality-009-next-case-request.json": "61478a41bc27a9da3154a59605196f6c32176e1198995380dffc4c4e16513283",
+    "deployment/quality-009-live-case1-request.json": "ed1465c844dd98221c2671a9c69a55a51508e273daa3e6d460f43be0e1080338",
+    "deployment/QUALITY_009_GROQ_APPROVAL_REQUEST.json": "fab3911fe1d74e280252e87b685de940839737a077b7e85a5f28121a2df2cf48"
+  },
+  "implementation": [
+    "One new case2/turn2 and case3/turn1 in the same authority, separate additive enrollment; original scope untouched.",
+    "Full thirteen-row baseline plus original response/diagnostic/verdict bytes committed before supplement; reject source/history drift.",
+    "Separate 61-second global pacing and deadline measured from new attempt, not historical failed turn.",
+    "Hard four-total/two-additional ceiling; failed or uncertain supplement stops; no refund, retry, fallback or case1 replay.",
+    "Independent positive candidate-and-receipt-bound Dot verdict plus ACK required before case3.",
+    "Fresh Free/no-billing/quota and v2 custody proof required before dispatch; old approval cannot activate new profile.",
+    "Single-case pinned-source free-public-CI launcher, exact branch/repository/message/run_attempt; no active launch in this commit."
+  ],
+  "live_readiness": {
+    "ready": false,
+    "current_free_plan_verified": false,
+    "current_remaining_quota_verified": false,
+    "v2_private_custody_confirmed": false,
+    "final_source_ci_verified": false
+  },
+  "account_observation": "Groq billing redirected to /settings/billing/manage and showed account/login required; no sign-in submitted, no billing settings changed.",
+  "custody_request": "deployment/QUALITY_009_DOT_V2_CUSTODY_REQUEST.json",
+  "ci_status": "pending for new runtime",
+  "budget_lei": 0,
+  "main_and_production_untouched": true,
+  "enterprise_audit": "after exam; not started during inference hold"
+}

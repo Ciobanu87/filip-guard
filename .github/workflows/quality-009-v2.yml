@@ -1,0 +1,76 @@
+name: Approved QUALITY-009 v2 single supplemental case
+on:
+  push:
+    branches: [filip-guard-development]
+    paths: [deployment/quality-009-v2-request.json]
+permissions:
+  contents: read
+concurrency:
+  group: filip-guard-oracle-ssh-readonly
+  cancel-in-progress: false
+jobs:
+  supplemental-case-once:
+    if: >-
+      github.repository == 'Ciobanu87/filip-guard' &&
+      github.event.repository.private == false &&
+      github.ref == 'refs/heads/filip-guard-development' &&
+      github.run_attempt == 1 &&
+      (github.event.head_commit.message == 'ops: approved QUALITY-009 v2 case2 20261203' ||
+       github.event.head_commit.message == 'ops: approved QUALITY-009 v2 case3 20261203')
+    environment: filip-guard-oracle
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install existing preparation dependencies on free public runner
+        run: python -m pip install -r requirements.txt
+      - name: Verify current admission and exact tested sources before SSH credentials
+        run: |
+          python - <<'PY'
+          import hashlib,json,os,time
+          from pathlib import Path
+          from operations_quality_exam import v2_components
+          from operations_quality_exam_next_case import validate_v2_request
+          r=json.loads(Path('deployment/quality-009-v2-request.json').read_text())
+          event=json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text())
+          validate_v2_request(v2_components(),r,time.time())
+          assert r['parent_commit']==event['before']
+          assert r['ready_for_live_execution'] is True
+          expected='ops: approved QUALITY-009 v2 case'+('2' if r['case_id']=='q009-exhibit-cues-v1' else '3')+' 20261203'
+          assert event['head_commit']['message']==expected
+          required={'operations_quality_exam_next_case.py','operations_quality_exam.py','operations_oracle_groq_presence.py',
+              'operations_oracle_ssh_probe.py','quality_exam_admission.py','advisor_groq.py',
+              'tests/ai_model_evaluation/budget.py','.github/workflows/quality-009-v2.yml'}
+          assert set(r['sources_sha256'])==required
+          for name,digest in r['sources_sha256'].items():
+              assert hashlib.sha256(Path(name).read_bytes()).hexdigest()==digest
+          assert r['verified_ci_jobs_success']==8 and r['verified_ci_jobs_total']==8
+          PY
+      - name: Exactly one approved supplemental case through original pinned authority
+        env:
+          FG_OCI_COMPARISON_AUTHORIZED: '1'
+          FG_QUALITY_EXAM_AUTHORIZED: '1'
+          FG_OCI_HOST: ${{ secrets.FG_OCI_HOST }}
+          FG_OCI_HOST_ED25519_SHA256: ${{ secrets.FG_OCI_HOST_ED25519_SHA256 }}
+          FG_OCI_SSH_PRIVATE_KEY: ${{ secrets.FG_OCI_SSH_PRIVATE_KEY }}
+        run: python operations_quality_exam_next_case.py --v2
+      - name: Retain sanitized result without another authority operation
+        if: always()
+        run: |
+          python - <<'PY'
+          import base64,json
+          from pathlib import Path
+          r=json.loads(Path('deployment/quality-009-v2-request.json').read_text())
+          case='2' if r['case_id']=='q009-exhibit-cues-v1' else '3'
+          p=Path('reports/quality-009-v2-case'+case+'-result.json')
+          if p.exists():
+              assert p.stat().st_size<=131072
+              print('FG_QUALITY_V2_REPORT='+base64.b64encode(p.read_bytes()).decode())
+          else:
+              print('FG_QUALITY_V2_NO_OPERATOR_REPORT=true')
+          PY

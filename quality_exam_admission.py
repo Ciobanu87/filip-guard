@@ -118,7 +118,12 @@ def validate_rows(db, rows):
     if not exams:
         return
     config, _ = read_scope(db)
+    modern = read_v2_scope(db)[0] if db.execute("SELECT 1 FROM sqlite_master WHERE name='quality009_v2_preparation'").fetchone() else None
     for r in exams:
+        if modern and (r[1],r[2]) in V2_TURNS.items():
+            if r[0] != PRIMARY or r[3] != modern['cases'][r[1]]['body_sha256']:
+                raise ValueError('Exact v2 supplemental history required')
+            continue
         if r[0] != PRIMARY or r[2] != 1 or r[3] != config['cases'][r[1]]['body_sha256']:
             raise ValueError('Only one exact first-turn primary-model packet per exam case')
 
@@ -209,6 +214,10 @@ def permission_evidence(ledger):
 
 
 def reserve(db, ledger, rows, model, case, turn, body_digest, now):
+    if db.execute("SELECT 1 FROM sqlite_master WHERE name='quality009_v2_preparation'").fetchone():
+        modern, _ = read_v2_scope(db)
+        if (case,turn) in V2_TURNS.items() and modern['cases'][case]['body_sha256'] == body_digest:
+            return reserve_v2(db,ledger,rows,model,case,turn,body_digest,now)
     config, _ = read_scope(db)
     if model != PRIMARY or turn != 1 or config['cases'][case]['body_sha256'] != body_digest:
         raise ValueError('Exact single-turn primary exam packet required')
@@ -260,3 +269,153 @@ def record_verdict(ledger, *, case, candidate_sha256, oracle_sha256, evaluator_s
         if old is not None and old!=(candidate_sha256,int(accepted)):
             raise ValueError('Verdicts are immutable; no automatic recovery or replacement')
         db.execute('INSERT OR IGNORE INTO quality009_verdicts VALUES(?,?,?)',(case,candidate_sha256,int(accepted)))
+
+# Additive, purpose-bound amendment. The original scope, rows and verdict remain
+# immutable; case2/turn2 is a NEW attempt, never a rewrite/refund of turn1.
+V2_SCOPE = 'quality-009-two-case-v2-supplement-four-total'
+V2_TURNS = {IDS[1]: 2, IDS[2]: 1}
+V2_CONFIG_SHA256 = 'dbc0e37b32c73f528359bfa9eb95e045e4b4ce28a33b938bd414a93dbebf1ae9'
+
+
+def prepare_v2(raw):
+    from advisor_groq import comparison_body
+    from code_investigator import SourceFile, Evidence, InvestigationRequest
+    original = prepare(raw)
+    cases = {}
+    for case, turn in V2_TURNS.items():
+        c = copy.deepcopy(original['cases'][case]); r = c['envelope']['request']
+        req = InvestigationRequest(case, tuple(SourceFile(s['path'], s['content']) for s in r['sources']),
+            tuple(Evidence(e['evidence_id'], e['kind'], e['text']) for e in r['observations']), r['available_probes'])
+        body, _ = comparison_body(req, PRIMARY, profile='documented-v2')
+        c.update(turn=turn, body_sha256=sha256(body).hexdigest())
+        cases[case] = c
+    value = {'scope': V2_SCOPE, 'base_scope_sha256': CONFIG_SHA256, 'cases': cases}
+    return {**value, 'sha256': digest(value)}
+
+
+def _v2_config(config):
+    if (type(config) is not dict or set(config) != {'scope','base_scope_sha256','cases','sha256'}
+            or config['scope'] != V2_SCOPE or config['base_scope_sha256'] != CONFIG_SHA256
+            or config['sha256'] != V2_CONFIG_SHA256
+            or digest({k:v for k,v in config.items() if k != 'sha256'}) != V2_CONFIG_SHA256):
+        raise ValueError('Exact reviewed v2 supplement required')
+    return config
+
+
+def _v2_baseline(db):
+    original, _ = read_scope(db)
+    all_rows = db.execute('SELECT * FROM calls ORDER BY model,case_id,turn').fetchall()
+    base = [r for r in all_rows if (r[1], r[2]) not in V2_TURNS.items()]
+    exams = [r for r in base if is_case(r[1])]
+    if (len(base) != 13 or len(exams) != 2
+            or {(r[1],r[2],r[5]) for r in exams} != {(IDS[0],1,'complete'),(IDS[1],1,'failed')}
+            or any(r[0] != PRIMARY or r[3] != original['cases'][r[1]]['body_sha256'] for r in exams)):
+        raise ValueError('Preserved thirteen-call baseline and failed case2 required')
+    verdict = db.execute('SELECT candidate_sha256,accepted FROM quality009_verdicts WHERE case_id=?', (IDS[0],)).fetchone()
+    first = db.execute('SELECT body,body_digest FROM response_store WHERE model=? AND case_id=? AND turn=1', (PRIMARY,IDS[0])).fetchone()
+    if first is None or sha256(first[0].encode()).hexdigest() != first[1]:
+        raise ValueError('Retained original first receipt required')
+    receipt = json.loads(first[0]); patches = (receipt.get('candidate') or {}).get('patches',[])
+    if (len(patches) != 1 or verdict != (sha256(patches[0]['replacement'].encode()).hexdigest(),1)
+            or (receipt.get('candidate') or {}).get('status') != 'proposed_patch'):
+        raise ValueError('Original independently accepted candidate required')
+    # Pin all original state, response bytes and diagnostics, not only counters.
+    responses = db.execute('SELECT * FROM response_store ORDER BY model,case_id,turn').fetchall()
+    failures = db.execute('SELECT * FROM failure_diagnostics ORDER BY model,case_id,turn').fetchall()
+    return digest({'calls':base, 'responses':[r for r in responses if (r[1],r[2]) not in V2_TURNS.items()],
+        'failures':[r for r in failures if (r[1],r[2]) not in V2_TURNS.items()],
+        'verdicts':db.execute('SELECT * FROM quality009_verdicts ORDER BY case_id').fetchall()})
+
+
+def read_v2_scope(db):
+    row = db.execute('SELECT config,baseline FROM quality009_v2_preparation').fetchall()
+    if len(row) != 1 or row[0][1] != _v2_baseline(db):
+        raise ValueError('Original authority changed after v2 enrollment')
+    return _v2_config(json.loads(row[0][0])), row[0][1]
+
+
+def enroll_v2(ledger, config, *, owner_approved=False):
+    if owner_approved is not True:raise ValueError('Distinct four-total owner approval required')
+    config = _v2_config(copy.deepcopy(config))
+    with ledger._connection() as db:
+        db.execute('BEGIN IMMEDIATE'); rows = ledger._validate(db)
+        exists = db.execute("SELECT 1 FROM sqlite_master WHERE name='quality009_v2_preparation'").fetchone()
+        if exists:
+            retained, baseline = read_v2_scope(db)
+            if retained != config:raise ValueError('Immutable supplement binding required')
+        else:
+            if len(rows) != 13:raise ValueError('Enroll only against exact stopped baseline')
+            baseline = _v2_baseline(db)
+            db.execute('CREATE TABLE quality009_v2_preparation(config TEXT NOT NULL,baseline TEXT NOT NULL)')
+            db.execute('INSERT INTO quality009_v2_preparation VALUES(?,?)',(canonical(config),baseline))
+    return {'scope_sha256':config['sha256'],'baseline_sha256':baseline,'inference_authorized':False,'new_calls':0}
+
+
+def admit_v2(broker, proof, model, case, now):
+    with broker.ledger._connection() as db:
+        config, baseline = read_v2_scope(db); rows = broker.ledger._validate(db)
+    gates = ('owner_inference_approved','four_total_attempts_approved','single_case2_v2_attempt_approved',
+        'resume_after_stop_approved','custody_independently_reviewed','v2_custody_confirmed',
+        'free_plan_confirmed','no_billing_enabled','oracle_inference_approved','synthetic_only',
+        'tokenizer_verified','oracle_context_verified','reservation_accounting_approved','evaluator_channel_verified')
+    if (type(proof) is not dict or model != PRIMARY or case not in V2_TURNS
+            or proof.get('model') != model or proof.get('approval_scope') != V2_SCOPE
+            or proof.get('scope_sha256') != config['sha256'] or proof.get('baseline_sha256') != baseline
+            or any(proof.get(g) is not True for g in gates)
+            or type(proof.get('maximum_exam_calls')) is not int or proof['maximum_exam_calls'] != 4
+            or type(proof.get('automatic_retries')) is not int or proof['automatic_retries'] != 0
+            or proof.get('automatic_fallback') is not False
+            or proof.get('accounting_policy_sha256') != broker.counter_policy_sha256
+            or type(proof.get('expires_at')) not in (int,float) or not math.isfinite(proof['expires_at'])
+            or not now <= proof['expires_at'] <= now+300):
+        raise ValueError('Fresh bounded v2 owner/custody/free-plan proof required')
+    if proof.get('permission_receipt_sha256') != permission_evidence(broker.ledger)['receipt_sha256']:
+        raise ValueError('Original retained permission receipt required')
+    if proof.get('remaining_quotas_confirmed') is not True:
+        raise ValueError('Current remaining quota required for supplement; no fabricated balance')
+    for field, minimum in (('requests_remaining',max(1,15-len(rows))),('tokens_remaining_minute',7096),
+                            ('tokens_remaining_day',max(1,15-len(rows))*7096)):
+        if type(proof.get(field)) is not int or proof[field] < minimum:
+            raise ValueError('Insufficient verified current quota')
+
+
+def reserve_v2(db, ledger, rows, model, case, turn, body_digest, now):
+    config, _ = read_v2_scope(db)
+    if (model != PRIMARY or V2_TURNS.get(case) != turn
+            or config['cases'][case]['body_sha256'] != body_digest or len(rows) >= 15):
+        raise ValueError('Exact one-shot v2 slot and four-total ceiling required')
+    supplements = [r for r in rows if (r[1],r[2]) in V2_TURNS.items()]
+    if any((r[1],r[2]) == (case,turn) for r in supplements):
+        raise ValueError('Supplemental slot consumed; never retry')
+    if case == IDS[2] and len(supplements) != 1:
+        raise ValueError('Case2 v2 must precede case3')
+    for row in supplements:
+        if row[5] != 'complete':raise ValueError('Failed, active or uncertain supplement stops campaign')
+        receipt = ledger.recover_response(PRIMARY,row[1],row[2]); patches = (receipt.get('candidate') or {}).get('patches',[])
+        verdict = db.execute('SELECT candidate_sha256,receipt_sha256,accepted FROM quality009_v2_verdicts WHERE case_id=? AND turn=?', (row[1],row[2])).fetchone() if db.execute("SELECT 1 FROM sqlite_master WHERE name='quality009_v2_verdicts'").fetchone() else None
+        if len(patches) != 1 or verdict != (sha256(patches[0]['replacement'].encode()).hexdigest(),digest(receipt),1):
+            raise ValueError('Independent exact supplemental verdict required')
+    if rows and now-max(r[4] for r in rows) < 61:raise ValueError('Global pacing/clock hold')
+    if sum(ledger._token_charge(r) for r in rows if r[4] > now-86460)+7096 > 160000:
+        raise ValueError('Existing rolling ceiling consumed')
+    db.execute('INSERT INTO calls VALUES(?,?,?,?,?,?,?,?,?)',(model,case,turn,body_digest,now,'reserved',None,None,None))
+
+
+def record_v2_verdict(ledger, *, case, turn, candidate_sha256, receipt_sha256,
+                      oracle_sha256, evaluator_sha256, accepted, trusted_evaluator_channel=False):
+    if trusted_evaluator_channel is not True or type(accepted) is not bool or V2_TURNS.get(case) != turn:
+        raise ValueError('Authenticated exact supplemental verdict required')
+    with ledger._connection() as db:
+        db.execute('BEGIN IMMEDIATE'); config,_ = read_v2_scope(db); ledger._validate(db)
+        c = config['cases'][case]
+        state = db.execute('SELECT state FROM calls WHERE model=? AND case_id=? AND turn=?',(PRIMARY,case,turn)).fetchone()
+        receipt = ledger.recover_response(PRIMARY,case,turn); patches = (receipt.get('candidate') or {}).get('patches',[])
+        if (state != ('complete',) or len(patches) != 1 or digest(receipt) != receipt_sha256
+                or sha256(patches[0]['replacement'].encode()).hexdigest() != candidate_sha256
+                or (oracle_sha256,evaluator_sha256) != (c['oracle_sha256'],c['evaluator_sha256'])):
+            raise ValueError('Candidate, receipt, seals or ACK mismatch')
+        db.execute('CREATE TABLE IF NOT EXISTS quality009_v2_verdicts(case_id TEXT,turn INTEGER,candidate_sha256 TEXT,receipt_sha256 TEXT,accepted INTEGER,PRIMARY KEY(case_id,turn))')
+        old = db.execute('SELECT candidate_sha256,receipt_sha256,accepted FROM quality009_v2_verdicts WHERE case_id=? AND turn=?',(case,turn)).fetchone()
+        expected = (candidate_sha256,receipt_sha256,int(accepted))
+        if old is not None and old != expected:raise ValueError('Supplemental verdict is immutable')
+        db.execute('INSERT OR IGNORE INTO quality009_v2_verdicts VALUES(?,?,?,?,?)',(case,turn,*expected))

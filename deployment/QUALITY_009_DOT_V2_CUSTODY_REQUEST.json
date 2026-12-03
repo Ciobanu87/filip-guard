@@ -1,0 +1,34 @@
+{
+  "schema": "quality-009-dot-v2-amendment-custody-request-v1",
+  "requested_actor": "Dot original independent evaluator",
+  "scope_sha256": "dbc0e37b32c73f528359bfa9eb95e045e4b4ce28a33b938bd414a93dbebf1ae9",
+  "source_bundle_sha256": "33a5e22424359bb2ed8bf3e0e62da16fcbb65f68f0dba9b65c898dfe94569798",
+  "owner_approved_maximum_total_attempts": 4,
+  "preserved_consumed_attempts": 2,
+  "case1_must_not_be_repeated": true,
+  "cases": {
+    "q009-exhibit-cues-v1": {
+      "body_sha256": "dfb404924ffaa5b3ffaa7e74944f95cfc222d27c03e5f4389637d527845f21ac",
+      "public_sha256": "4d0f23bc1dfe5bd3ecf86864c1ff9ed342f87106665b3acec93406dbf51e659e",
+      "oracle_sha256": "83a13db2ff6d9dc24db9ade9700abbf9335ee1c9f46bbb42a13b6bb666c15712",
+      "evaluator_sha256": "4a43256c9ca25cfa6e40c1fb06c13d76c2659f2c852abb7c70dcd76d1dd80d51",
+      "turn": 2
+    },
+    "q009-thumbnail-crop-v1": {
+      "body_sha256": "03b44a347e42e73822fd6e72bc8454fcce849aefc04eb68cb228b7c3d586a289",
+      "public_sha256": "0d593a6d1f96d78669a9fb6e7f82e48b71b10da10a659d2c96c00e8eb9b9c494",
+      "oracle_sha256": "a9d0a343e674b0e2c96d52b1ebd4372a3389c405d4a48176544569b470c78f18",
+      "evaluator_sha256": "4a43256c9ca25cfa6e40c1fb06c13d76c2659f2c852abb7c70dcd76d1dd80d51",
+      "turn": 1
+    }
+  },
+  "requested_confirmation": [
+    "Retained oracle/evaluator still available, exact sealed hashes and private isolation preserved.",
+    "Accept changed GPT-OSS v2 wire/runtime without changing public symptoms, hidden checks or reference solutions.",
+    "Ready for one new case2 candidate, then case3 only after positive independent verdict.",
+    "Use original authenticated private relay; public registry alone does not authenticate a verdict.",
+    "No repeated case1/evaluator rehearsals, no new model calls by Dot, no disclosure of hidden contents."
+  ],
+  "confirmation_received": false,
+  "inference_calls": 0
+}

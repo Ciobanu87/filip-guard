@@ -274,6 +274,8 @@ def process_comparison_request(runtime,data,*,expected_manifest_sha256,expected_
     action=data.get('action')
     extras={'initialize':set(),'status':set(),'offline-preflight':set(),'authorize-requalification':set(),
         'exam-enroll':{'exam_config'},'exam-status':set(),
+        'exam-v2-enroll':{'exam_config'},'exam-v2-status':set(),
+        'exam-v2-verdict':{'case_id','turn','candidate_sha256','receipt_sha256','oracle_sha256','evaluator_sha256','accepted'},
         'exam-verdict':{'case_id','candidate_sha256','oracle_sha256','evaluator_sha256','accepted'},
         'controlled-authorize':set(),'controlled-snapshot':set(),
         'controlled-resume-unsubmitted':{'case_id','model','turn','nonce','packet_sha256','evidence_sha256','peer_evidence_sha256'},'controlled-claim':{'nonce'},
@@ -300,6 +302,25 @@ def process_comparison_request(runtime,data,*,expected_manifest_sha256,expected_
     ledger=runtime.ComparisonLedger(journal_path,manifest_sha256=expected_manifest_sha256,initialize=action=='initialize')
     if ledger.summary()['reserved_calls']!=data['expected_reserved_calls']:
         raise ValueError('Authority history differs from controller anchor; stop')
+    if action in ('exam-v2-enroll','exam-v2-status','exam-v2-verdict'):
+        from quality_exam_admission import V2_SCOPE, V2_CONFIG_SHA256, enroll_v2, read_v2_scope, record_v2_verdict, permission_evidence
+        proof=authorize(None)
+        if (type(proof) is not dict or proof.get('approval_scope')!=V2_SCOPE
+                or proof.get('scope_sha256')!=V2_CONFIG_SHA256
+                or proof.get('four_total_attempts_approved') is not True
+                or proof.get('owner_inference_approved') is not True
+                or type(proof.get('expires_at')) not in (int,float)
+                or not clock()<=proof['expires_at']<=clock()+300):
+            raise ValueError('Purpose-bound v2 owner approval required')
+        if action=='exam-v2-enroll':return enroll_v2(ledger,data['exam_config'],owner_approved=True)
+        with ledger._connection() as db:config,baseline=read_v2_scope(db)
+        if action=='exam-v2-verdict':
+            if proof.get('trusted_evaluator_channel') is not True:
+                raise ValueError('Authenticated independent v2 evaluator required')
+            record_v2_verdict(ledger,**{k:data[k] for k in extras[action]},trusted_evaluator_channel=True)
+        return {'scope_sha256':config['sha256'],'baseline_sha256':baseline,
+            'first_case_permission_evidence':permission_evidence(ledger),'ledger':ledger.summary(),
+            'inference_authorized':False,'new_calls':0}
     if action in ('exam-enroll','exam-status','exam-verdict'):
         from quality_exam_admission import enroll, read_scope, record_verdict, SCOPE
         if action=='exam-enroll':return enroll(ledger,data['exam_config'])

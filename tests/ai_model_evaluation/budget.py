@@ -175,7 +175,7 @@ class ComparisonLedger:
     def _slot(case,turn):
         from quality_exam_admission import is_case
         groups=('commerce-booking','web-code','database','wordpress-custom','configuration-security')
-        return type(turn) is int and ((is_case(case) and turn==1) or (case in QUALIFICATION_CASES and turn==1) or
+        return type(turn) is int and ((is_case(case) and (turn==1 or case=='q009-exhibit-cues-v1' and turn==2)) or (case in QUALIFICATION_CASES and turn==1) or
             (case in {group+'-'+str(i) for group in groups for i in range(1,7)} and 1<=turn<=CALLS_PER_CASE))
 
     def reserve(self,model,case,turn,digest,*,now,admitted=False,input_tokens=None):
@@ -836,7 +836,9 @@ class ComparisonBroker:
         from quality_exam_admission import is_case, admit
         if is_case(case):
             if not getattr(self,'exam',None):raise ValueError('Exam context not attached')
-            admit(self,proof,model,case,now)
+            from quality_exam_admission import V2_SCOPE, admit_v2
+            if self.exam.get('scope') == V2_SCOPE:admit_v2(self,proof,model,case,now)
+            else:admit(self,proof,model,case,now)
             return
         if case==FINAL_QUALIFICATION_CASE and (type(proof) is not dict
                 or proof.get('approval_scope')!=FINAL_APPROVAL_SCOPE
@@ -885,12 +887,12 @@ class ComparisonBroker:
 
     def attach_exam(self,config):
         """Use the already-enrolled public scope; this grants no inference rights."""
-        from quality_exam_admission import read_scope
+        from quality_exam_admission import read_scope, read_v2_scope, V2_SCOPE
         import copy
         if type(self.counter) is not ConservativeInputReservation:
             raise ValueError('Exact existing reservation policy required for exam')
         with self.ledger._connection() as db:
-            retained,_=read_scope(db)
+            retained,_=(read_v2_scope(db) if config.get('scope')==V2_SCOPE else read_scope(db))
         if retained!=config:raise ValueError('Exam context differs from enrolled scope')
         self.exam=copy.deepcopy(retained)
         self.counter_policy_sha256=RESERVATION_POLICY_SHA256
@@ -909,11 +911,16 @@ class ComparisonBroker:
         from advisor_groq import comparison_contract
         schema,system=comparison_contract(case)
         payload=strict_json(packet['body'].decode('utf-8'))
-        expected={'model','messages','stream','temperature','reasoning_effort','reasoning_format',
+        from quality_exam_admission import V2_SCOPE
+        modern = getattr(self,'exam',{}).get('scope') == V2_SCOPE
+        expected={'model','messages','stream','temperature','reasoning_effort',
                   'max_completion_tokens','response_format'}
+        expected.add('include_reasoning' if modern else 'reasoning_format')
         if (type(payload) is not dict or set(payload)!=expected or payload['model']!=model or model not in MODELS
                 or payload['stream'] is not False or type(payload['temperature']) is not int or payload['temperature']!=0
-                or payload['reasoning_effort']!='high' or payload['reasoning_format']!='hidden'
+                or payload['reasoning_effort']!='high'
+                or (modern and payload.get('include_reasoning') is not False)
+                or (not modern and payload.get('reasoning_format')!='hidden')
                 or type(payload['max_completion_tokens']) is not int or payload['max_completion_tokens']!=OUTPUT_TOKEN_CAP
                 or payload['response_format']!={'type':'json_schema','json_schema':{
                     'name':'filip_guard_code_investigation','strict':True,'schema':schema}}
@@ -974,7 +981,10 @@ class ComparisonBroker:
         try:
             self._admit(model,self.clock(),remaining_calls,case=case)
             with self.ledger._connection() as db:
-                first=db.execute('SELECT min(started) FROM calls WHERE model=? AND case_id=?',(model,case)).fetchone()[0]
+                from quality_exam_admission import V2_SCOPE
+                if getattr(self,'exam',{}).get('scope') == V2_SCOPE:
+                    first=db.execute('SELECT started FROM calls WHERE model=? AND case_id=? AND turn=?',(model,case,turn)).fetchone()[0]
+                else:first=db.execute('SELECT min(started) FROM calls WHERE model=? AND case_id=?',(model,case)).fetchone()[0]
             call_timeout=min(CALL_DEADLINE_SECONDS,CASE_DEADLINE_SECONDS-(self.clock()-first))
             if call_timeout<1:raise ValueError('Case deadline consumed')
             key=valid_groq_key(self.key_provider())
@@ -1085,7 +1095,9 @@ class ComparisonBroker:
         from hashlib import sha256
         import copy,json
         if model not in MODELS:raise ValueError('Approved candidate required')
-        body,request_digest=comparison_body(request,model,profile='frozen-v1')
+        from quality_exam_admission import V2_SCOPE
+        profile='documented-v2' if getattr(self,'exam',{}).get('scope')==V2_SCOPE else 'frozen-v1'
+        body,request_digest=comparison_body(request,model,profile=profile)
         payload=json.loads(body)
         return {'body':body,'request_sha256':sha256(body).hexdigest(),
             'investigation_sha256':request_digest,**_packet_input_fields(self.counter,payload),
