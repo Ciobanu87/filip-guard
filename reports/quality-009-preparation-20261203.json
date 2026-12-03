@@ -1,0 +1,73 @@
+{
+  "automatic_fallback": false,
+  "automatic_retries": 0,
+  "blocked_by": [
+    "Dot independent fresh fixtures and custody review",
+    "exact public packets frozen and offline evaluator rehearsal",
+    "current authoritative consumption/quota/free-plan admission evidence",
+    "purpose-specific real-inference approval and broker admission"
+  ],
+  "evidence_sha256": {
+    "reports/ai-comparison-closure-20261201.json": "551dc3175a8d31778d698e9f4c8ff8ce6c9f7c9af487813258f5c9f8bddb852e",
+    "reports/ai-comparison-final-metrics-20261201.json": "c6522207946c2c6753da16c2d1432f2074251224f3050ea889f96a9f17d60c4c",
+    "reports/ai-comparison-live-progress.json": "ddf53372339b62d51a4dcc42f3a41e5a7bad0e08aae18809affef431b4f96f6d"
+  },
+  "exact_new_packet_token_estimate": null,
+  "history": {
+    "all_account_usage_reconciled": false,
+    "authorized_additional_calls": 0,
+    "current_daily_balance_verified": false,
+    "historical_arithmetic_difference": 171,
+    "historical_attempts": 11,
+    "historical_ceiling": 182,
+    "historical_conservative_token_charge": 48882,
+    "known_total_tokens": 20498,
+    "known_usage_calls": 7,
+    "live_authoritative_ledger_read": false,
+    "scope": "saved-contest-journal-export-only-not-current-account-or-other-projects",
+    "source_workflow_run": 46605140084,
+    "unknown_reserved_tokens": 28384,
+    "unknown_usage_calls": 4
+  },
+  "investigator_freeze": {
+    "files": {
+      "advisor_groq.py": "c7fdce4eda810243828e7d5326ca0b206fa4f3a74017c495b646bf1ff9c8b431",
+      "code_investigator.py": "44881c5df402639c418fa7d9383df14dcaee2ab673bd1e3abe4c51b2c81f1260",
+      "code_repair_lab.py": "4659be065ef216ee129605f9e9f9d787b1b8840af1f64d310f502ba841de9d88",
+      "common_autofix.py": "dfbddfb4ee170d5842af94e8c903d64fe8db43e80515c1217e295c8f82bde55d",
+      "comparison_controlled_batches.py": "6628555f1ccb238033bcd4771a4dc39b5e8db507b5d2832125de8b6dff2e1845",
+      "isolated_code_adapter.py": "5d77b927c3b94bed5c69a7966372cca967a3b5d986e3d4559823fc9378b8f6c2",
+      "operations_controlled_comparison.py": "69a322dda421427e2f1d94b9d0e6d93c211e38a0c0315d419a11d11d4a0aef78",
+      "polyglot_code_lab.py": "0195d52b0c7941a5ae5151e7a2208cd9a6fc9f74455c333786cae7d55d858dca",
+      "quality_exam_preparation.py": "6f33b7fd1e2dc620e6661c03ba15e3923f5349abaf8374c28e2e1e8962b11a4d",
+      "repair_investigation_loop.py": "b2498d420b0bc834098a1278f3c06975ef2e5ce6b2e41ebb3671ecbb5d5be644",
+      "tests/ai_model_evaluation/budget.py": "a0ac1bfa35e68ca9c49e11ae7f24a2f773894afb81c3da5135ddcf05a06992a8",
+      "verified_external_backups.py": "b6cbacd63116ea251cce6cbd036467d0244794957417f6942a04e24bed8bb6b1"
+    },
+    "scope": "selected-source-files-not-runtime-or-dependency-attestation",
+    "sha256": "90f9fb71d7890ec710f05499cc0ecd162cf069590c461d3a21d04e19099c85d1"
+  },
+  "local_validation": {
+    "baseline_defect": "No executed-count/consistency gate in IsolatedCodeRepair prepare/verify; zero-check negative could prove rollback",
+    "baseline_regression_assertions_failed": 9,
+    "changed_lab_practical_seconds": 20.465,
+    "changed_lab_practical_tests": 6,
+    "changed_lab_practical_tests_passed": true,
+    "new_regression_tests": 16,
+    "new_regression_tests_passed": true,
+    "no_new_intelligence_claim": true
+  },
+  "migration_started": false,
+  "minimum_assumption": "one successful fresh candidate per distinct defect; no guarantee",
+  "minimum_distinct_defects": 3,
+  "minimum_possible_real_calls": 3,
+  "new_real_ai_calls": 0,
+  "oracle_access": false,
+  "planning_input_reservation_per_call": 3000,
+  "planning_output_cap_per_call_including_reasoning": 4096,
+  "planning_total_reserved_tokens": 21288,
+  "quality_acceptance_009_completed": false,
+  "ready_for_inference_approval": false,
+  "reservation_is_not_measured_or_guaranteed_prompt_usage": true,
+  "schema": "filip-guard-quality-009-preparation-v1"
+}

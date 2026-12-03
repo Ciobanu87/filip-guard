@@ -80,6 +80,17 @@ def investigation(case, baseline):
         probes={'reproduce':'Run the trusted public reproduction against the unchanged isolated snapshot.'})
 
 
+def _measured_checks(result, *, passed):
+    """Require executed, consistent checks on every lab path, including restore."""
+    if type(result) is not dict or result.get('passed') is not passed:
+        return False
+    counts = [result.get(name) for name in ('tests', 'failures', 'errors')]
+    if any(type(n) is not int or n < 0 for n in counts):
+        return False
+    tests, failures, errors = counts
+    return tests > 0 and failures + errors <= tests and ((failures + errors == 0) is passed)
+
+
 class IsolatedCodeRepair:
     """One operator-owned laboratory source and frozen acceptance oracles.
 
@@ -97,8 +108,9 @@ class IsolatedCodeRepair:
         if phase=='rollback':
             # Rollback restores the reviewed broken source, not a fictitious
             # functional success. The baseline reproduction must fail again.
-            return written.content==self._original and not test_source(written.content,self.public)['passed']
-        return test_source(written.content,self.public)['passed'] and test_source(written.content,self.independent)['passed']
+            return written.content==self._original and _measured_checks(test_source(written.content,self.public), passed=False)
+        return (_measured_checks(test_source(written.content,self.public), passed=True)
+                and _measured_checks(test_source(written.content,self.independent), passed=True))
 
     def prepare(self, request, envelope, *, actor, session, now=None):
         self.engine._authorize(actor,session,self.adapter.target)
@@ -115,14 +127,14 @@ class IsolatedCodeRepair:
             raise PermissionError('Investigation no longer matches source')
         baseline=test_source(current.content,self.public)
         self.engine._authorize(actor,session,self.adapter.target)
-        if baseline['passed']:raise PermissionError('No reproduced defect')
+        if not _measured_checks(baseline, passed=False):raise PermissionError('No executed defect reproduction')
         candidate=test_source(patch['replacement'],self.public)
         self.engine._authorize(actor,session,self.adapter.target)
         acceptance=test_source(patch['replacement'],self.independent)
         self.engine._authorize(actor,session,self.adapter.target)
         from common_autofix import unchanged
         unchanged(current,self.adapter.read(self.adapter.target))
-        if not candidate['passed'] or not acceptance['passed']:
+        if not _measured_checks(candidate, passed=True) or not _measured_checks(acceptance, passed=True):
             raise PermissionError('Independent isolated preflight rejected patch')
         evidence={'request_sha256':result['request_sha256'],'hypotheses':result['hypotheses'],
             'public_checks_sha256':sha256(self.public.encode()).hexdigest(),
