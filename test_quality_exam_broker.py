@@ -15,6 +15,56 @@ ROOT=Path(__file__).resolve().parent
 
 
 class QualityExamBrokerTests(unittest.TestCase):
+    def unknown_balance(self):
+        self.proof.update(quota_admission_policy='owner-approved-unknown-balance-v1',
+            unknown_balance_owner_approved=True,remaining_quotas_confirmed=False,
+            requests_remaining=None,tokens_remaining_minute=None,tokens_remaining_day=None,
+            configured_requests_per_minute=30,configured_requests_per_day=1000,
+            configured_tokens_per_minute=8000,configured_tokens_per_day=200000)
+
+    def test_unknown_balance_requires_its_own_approval_without_inventing_quota(self):
+        self.unknown_balance();self.proof['unknown_balance_owner_approved']=False
+        with self.assertRaises(ValueError):self.execute()
+        self.key.assert_not_called();self.assertEqual(len(self.rows()),11)
+        self.proof['unknown_balance_owner_approved']=True
+        receipt=self.execute();self.assertEqual(receipt['status'],'received-awaiting-client-ack')
+        self.assertIsNone(self.proof['tokens_remaining_day'])
+        self.assertFalse(self.proof['remaining_quotas_confirmed'])
+
+    def test_unknown_balance_never_waives_custody_permissions_free_or_no_billing(self):
+        self.unknown_balance()
+        for field in ('custody_independently_reviewed','model_permissions_confirmed','free_plan_confirmed',
+                      'no_billing_enabled','owner_inference_approved'):
+            self.proof[field]=False
+            with self.subTest(field=field),self.assertRaises(ValueError):self.execute()
+            self.proof[field]=True
+        self.key.assert_not_called();self.assertEqual(len(self.rows()),11)
+
+    def test_unknown_balance_rejects_fake_remaining_or_insufficient_configured_limits(self):
+        self.unknown_balance()
+        for field,value in (('tokens_remaining_day',200000),('configured_tokens_per_minute',7095),
+            ('configured_tokens_per_day',21287),('configured_requests_per_day',True)):
+            old=self.proof[field];self.proof[field]=value
+            with self.subTest(field=field),self.assertRaises(ValueError):self.execute()
+            self.proof[field]=old
+        self.key.assert_not_called()
+
+    def test_unknown_balance_429_stops_all_cases_without_retry_or_refund(self):
+        self.unknown_balance()
+        from advisor_diagnostics import AdvisorFailure
+        self.exchange.side_effect=AdvisorFailure('http_error','http',http_status=429)
+        with self.assertRaises(ValueError):self.execute()
+        self.now+=61
+        for case in q.IDS:
+            with self.assertRaises(ValueError):self.execute(case,self.reopen())
+        self.assertEqual(self.exchange.call_count,1)
+        self.assertEqual(len(self.rows()),12)
+        self.assertEqual(self.ledger.accounting_summary(now=self.now)['rolling_token_charge'],7096)
+
+    def test_unknown_balance_three_case_authority_protocol_remains_bound(self):
+        self.unknown_balance()
+        self.test_exact_three_case_authority_protocol_reuses_transport_and_retains_fourteen_calls()
+
     def setUp(self):
         self.net=patch('socket.socket',side_effect=AssertionError('No real network'));self.net.start();self.addCleanup(self.net.stop)
         tmp=tempfile.TemporaryDirectory();self.addCleanup(tmp.cleanup)

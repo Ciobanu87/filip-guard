@@ -488,12 +488,16 @@ def main():
                     'tokenizer_verified','oracle_context_verified')))
             normal=(type(proof) is dict and all(proof.get(g) is True for g in gates)
                 and proof.get('approval_scope')=='gpt-oss-comparison-182-synthetic-only')
-            exam=(type(proof) is dict and proof.get('approval_scope')=='quality-009-three-independent-cases-v1'
+            exam_quota=(type(proof) is dict and (proof.get('remaining_quotas_confirmed') is True or (
+                proof.get('remaining_quotas_confirmed') is False
+                and proof.get('quota_admission_policy')=='owner-approved-unknown-balance-v1'
+                and proof.get('unknown_balance_owner_approved') is True)))
+            exam=(type(proof) is dict and exam_quota and proof.get('approval_scope')=='quality-009-three-independent-cases-v1'
                 and proof.get('source_bundle_sha256')==PROFILE['bundle']
                 and proof.get('scope_sha256')=='0b249baeabc5227ea8a8765a310b1520007ddcdebe405c573e9d0610587dd4d0'
                 and body['request'].get('case_id') in ('q009-editorial-queue-v1','q009-exhibit-cues-v1','q009-thumbnail-crop-v1')
                 and body['request'].get('model')=='openai/gpt-oss-120b' and body['request'].get('turn')==1
-                and all(proof.get(g) is True for g in gates+('owner_inference_approved','custody_independently_reviewed','no_billing_enabled')))
+                and all(proof.get(g) is True for g in tuple(g for g in gates if g!='remaining_quotas_confirmed')+('owner_inference_approved','custody_independently_reviewed','no_billing_enabled')))
             if (not (qualification or requalification or final_qualification or controlled or normal or exam) or proof.get('manifest_sha256')!=PROFILE['manifest']):
                 raise ValueError('Live admission held before credential descriptor')
             for path in ('/etc/filip-guard','/etc/filip-guard/secrets'):

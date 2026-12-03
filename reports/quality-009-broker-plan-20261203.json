@@ -23,7 +23,12 @@
   "old_history_calls": 11,
   "old_total_ceiling": 182,
   "quality_009_completed": false,
+  "quota_admission_policies": [
+    "verified",
+    "owner-approved-unknown-balance-v1"
+  ],
   "reserved_tokens_per_call": 7096,
   "scope_sha256": "0b249baeabc5227ea8a8765a310b1520007ddcdebe405c573e9d0610587dd4d0",
-  "source_bundle_sha256": "73e1ed9a2f3e0e8c6f8ca20e8963995217e948e7debcdb20075fa58440d97bb2"
+  "source_bundle_sha256": "74f5a901f0ba9994d553ac7b9e2127ad45ecb7bc99f411fa38f6b218f9e08cd3",
+  "unknown_balance_owner_approved": false
 }

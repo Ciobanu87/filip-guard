@@ -129,7 +129,7 @@ def admit(broker, proof, model, case, now):
         config, anchor = read_scope(db)
         rows = broker.ledger._validate(db)
     gates = ('owner_inference_approved','custody_independently_reviewed','free_plan_confirmed',
-        'no_billing_enabled','model_permissions_confirmed','remaining_quotas_confirmed',
+        'no_billing_enabled','model_permissions_confirmed',
         'oracle_inference_approved','synthetic_only','tokenizer_verified','oracle_context_verified',
         'reservation_accounting_approved')
     if (type(proof) is not dict or model != PRIMARY or proof.get('model') != model
@@ -142,6 +142,22 @@ def admit(broker, proof, model, case, now):
             or type(proof.get('expires_at')) not in (int,float) or not math.isfinite(proof['expires_at'])
             or not now <= proof['expires_at'] <= now+300):
         raise ValueError('Fresh purpose-specific owner, custody, free-account and quota approval required')
+    policy=proof.get('quota_admission_policy','verified')
+    if policy=='owner-approved-unknown-balance-v1':
+        # A separate owner decision accepts possible 429/early termination. It
+        # never turns configured ceilings or local usage into provider balance.
+        if (proof.get('unknown_balance_owner_approved') is not True
+                or proof.get('remaining_quotas_confirmed') is not False
+                or any(proof.get(k) is not None for k in
+                    ('requests_remaining','tokens_remaining_minute','tokens_remaining_day'))):
+            raise ValueError('Explicit unknown-balance consent; no fabricated remaining quota')
+        for field,minimum in (('configured_requests_per_minute',1),('configured_requests_per_day',3),
+                ('configured_tokens_per_minute',7096),('configured_tokens_per_day',21288)):
+            if type(proof.get(field)) is not int or proof[field]<minimum:
+                raise ValueError('Known configured limits cannot support the bounded exam')
+        return
+    if policy!='verified' or proof.get('remaining_quotas_confirmed') is not True:
+        raise ValueError('Verified quota or separately approved bounded unknown-balance policy required')
     remaining = 3-sum(is_case(r[1]) for r in rows)
     # After reservation, retain admission for validating its response, never a new send.
     for name, minimum in (('requests_remaining',max(1,remaining)),
