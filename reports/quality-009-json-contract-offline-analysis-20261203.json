@@ -1,8 +1,42 @@
 {
+  "additional_changed_audit_check": {
+    "overlaps_initial_172": true,
+    "reason": "changed audit now explicitly reports unsupported archived GPT-OSS parameter instead of implying compatibility",
+    "result": "passed",
+    "tests": 3
+  },
   "all_frozen_payload_commitments_preserved": true,
   "analyzed_at_utc": "2026-12-03T19:00:23.260110+00:00",
   "budget_lei": 0,
-  "ci_status": "pending",
+  "ci": [
+    {
+      "commit": "0a2f69e17904f207d340950d5d008a42111c6a36",
+      "conclusion": "success",
+      "general_tests": 1605,
+      "jobs_passed": 8,
+      "jobs_total": 8,
+      "run_id": 47180921524,
+      "status": "completed"
+    },
+    {
+      "commit": "97d7ac371ebd3ade3864732c863dde072b426cbd",
+      "conclusion": null,
+      "run_id": 47182974626,
+      "status": "in_progress"
+    },
+    {
+      "commit": "fd504f7509fc8904acafb2655e63a7c7844ee93d",
+      "conclusion": null,
+      "run_id": 47183241554,
+      "status": "in_progress"
+    }
+  ],
+  "ci_status": "initial hardening 8/8 success; newer model-profile and audit correction CI still running, not final green",
+  "code_commits": [
+    "0a2f69e17904f207d340950d5d008a42111c6a36",
+    "97d7ac371ebd3ade3864732c863dde072b426cbd",
+    "fd504f7509fc8904acafb2655e63a7c7844ee93d"
+  ],
   "confirmed_client_weaknesses_fixed": [
     "GPT-OSS-specific documented-v2 default uses include_reasoning=false, omits unsupported reasoning_format; frozen historical consumers explicitly preserve frozen-v1 bytes and stopped grants",
     "raw comparison transport formerly accepted only a partial profile, including missing/downgraded response schema",
@@ -73,6 +107,7 @@
     }
   ],
   "groq_gets": 0,
+  "historical_artifacts_and_disabled_grants_byte_identical": true,
   "hypotheses_not_demonstrated": [
     "rejected generated text with malformed JSON/code escaping/fences",
     "missing/extra/wrong-type or enum in generated object",

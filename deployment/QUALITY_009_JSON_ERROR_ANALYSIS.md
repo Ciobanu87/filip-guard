@@ -100,3 +100,13 @@ erorii pe Groq. Bilanțul real rămâne 2/3: 4.510 tokeni măsurați pentru cazu
 usage necunoscut și rezervă 7.096 pentru cazul 2. Totalul contabil conservator
 11.606 nu este consum real măsurat. Raportul examenului, recepțiile și verdictele
 istorice sunt păstrate neschimbate.
+
+## Dovezi CI la consemnare
+
+`0a2f69e` (preflight/diagnostic/operator): run47180921524 final 8/8 verde,
+1.605 teste generale. `97d7ac3` (profil GPT-OSS) run47182974626 și `fd504f7`
+(audit istoric etichetat corect) run47183241554 sunt încă în execuție; nu sunt
+declarate verzi. Cele3 verificări ale auditului modificate ulterior au trecut
+local și sunt un subset al suitei172, nu trei capacități/teste unice în plus.
+Raportul examenului, recepțiile, diagnosticul istoric și cele două granturi
+oprite au fost comparate byte-for-byte cu versiunea anterioară: neschimbate.
