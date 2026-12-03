@@ -1,0 +1,26 @@
+{
+  "schema": "filip-guard-single-reap-followup-v1",
+  "baseline_commit": "d1a425b1a48bca6d5daca8d6b0adace06e7414b5",
+  "before": {
+    "controlled_timeout_test_failed": true,
+    "wait_calls": 2
+  },
+  "after": {
+    "deadline_tests": 8,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 1.105,
+    "wait_calls": 1,
+    "reap_timeout_seconds": 3,
+    "real_python_and_javascript_deadline_tests": 2,
+    "real_process_failures": 0
+  },
+  "affected": [
+    "isolated_code_adapter.py",
+    "polyglot_code_lab.py"
+  ],
+  "provider_calls": 0,
+  "production_active": false,
+  "ci_status": "pending-code-commit",
+  "scope": "Eliminate duplicated cleanup allowance, retain forced kill and one bounded child reap; no deadline/replay weakening."
+}

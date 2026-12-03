@@ -30,7 +30,9 @@
       "Stopping a local wait does not prove a remote operation was cancelled; persistent unknown-outcome holds remain mandatory.",
       "Forced child cleanup can extend beyond the execution deadline by at most the existing three-second reap allowance.",
       "Threaded API request handlers must dispatch investigation to an isolated main-process worker; unsupported direct thread execution holds."
-    ]
+    ],
+    "earlier_snapshot_had_double_reap": true,
+    "cleanup_followup_receipt": "reports/research006-cleanup-followup-20261203.json"
   },
   "causal_pair": {
     "catalogue_cases_closed": 0,
@@ -88,5 +90,5 @@
   "production_active": false,
   "oracle_changed": false,
   "budget_lei": 0,
-  "ci_status": "pending-code-commit"
+  "ci_status": "01816f7 passed; single-reap followup pending CI"
 }

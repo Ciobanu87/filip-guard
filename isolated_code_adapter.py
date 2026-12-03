@@ -136,7 +136,7 @@ class NamespacePythonSandbox:
                 try:
                     process.communicate(request.encode(),timeout=investigation_timeout(self.seconds))
                 except (subprocess.TimeoutExpired, TimeoutError):
-                    os.killpg(process.pid,signal.SIGKILL);process.wait(timeout=3)
+                    os.killpg(process.pid,signal.SIGKILL)
                     return {'sandbox_status':'timeout'}
                 finally:
                     try:os.killpg(process.pid,signal.SIGKILL)

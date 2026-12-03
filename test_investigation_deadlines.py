@@ -90,3 +90,17 @@ class InvestigationDeadlineTests(unittest.TestCase):
             with investigation_time_budget(time.monotonic()+1):return True
         with ThreadPoolExecutor(1) as pool:
             with self.assertRaises(InvestigationHeld):pool.submit(attempt).result()
+
+    def test_expired_runner_has_only_one_three_second_reap_allowance(self):
+        import subprocess
+        from unittest.mock import Mock
+        from isolated_code_adapter import NamespacePythonSandbox
+        process = Mock(pid=123456789)
+        process.communicate.side_effect = subprocess.TimeoutExpired('synthetic runner', 1)
+        with patch('isolated_code_adapter.subprocess.Popen',return_value=process), \
+             patch('isolated_code_adapter.os.killpg'), \
+             patch('isolated_code_adapter.shutil.which',return_value='/usr/bin/unshare'):
+            result = NamespacePythonSandbox().call('def compute(): return 1','compute')
+        self.assertEqual(result['sandbox_status'],'timeout')
+        self.assertEqual(process.wait.call_count,1)
+        process.wait.assert_called_with(timeout=3)
