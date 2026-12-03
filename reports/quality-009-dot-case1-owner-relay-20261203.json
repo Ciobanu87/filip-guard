@@ -18,7 +18,7 @@
   },
   "evaluator_sha256": "4a43256c9ca25cfa6e40c1fb06c13d76c2659f2c852abb7c70dcd76d1dd80d51",
   "hidden_contents_disclosed": false,
-  "oracle_registration_status": "pending exam-verdict",
+  "oracle_registration_status": "confirmed persisted via exam-verdict; independently read back from authority",
   "oracle_sha256": "25957f78f8cf6bf6930f219ed023fde2f31875d0da8d370d1168ce4eafc4b0fa",
   "provenance": "Owner explicitly relayed final positive Dot verdict in original private conversation screenshots; Work inspected all three supplied screenshots and matched every identifier. Public registry alone was not used as authentication.",
   "receipt_sha256": "d6f0fd04dab099306a4b57e5bd64e2b9dff7f378694ed52d08ca31d87ad7ac6b",
@@ -37,5 +37,7 @@
       "name": "1000032906.webp",
       "sha256": "55ad1d632cb5a19bf6ee33cbdbecaef7e8ed70b129533f2ac870bd012a41fc43"
     }
-  ]
+  ],
+  "oracle_registration_run_id": 47153172846,
+  "oracle_readback_run_id": 47154123941
 }

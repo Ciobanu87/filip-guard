@@ -1,0 +1,49 @@
+{
+  "authority_calls": 13,
+  "exam_reserved_attempts": 2,
+  "exam_rows": [
+    {
+      "case_id": "q009-editorial-queue-v1",
+      "durable_receipt_present": true,
+      "input_tokens": 1024,
+      "model": "openai/gpt-oss-120b",
+      "output_tokens": 3486,
+      "response_sha256": "7c25d90cb8750ad2da87c6750c62ec674cc2f7ae4c1c5308f2c0a80ea28811e8",
+      "state": "complete",
+      "turn": 1
+    },
+    {
+      "case_id": "q009-exhibit-cues-v1",
+      "diagnostic": {
+        "code": "http_error",
+        "http_status": 400,
+        "provider_code": "json_validate_failed",
+        "provider_type": "invalid_request_error",
+        "requests_per_day_limit": 1000,
+        "requests_per_day_remaining": 999,
+        "requests_per_day_reset_seconds": 86.4,
+        "stage": "http",
+        "tokens_per_minute_limit": 8000,
+        "tokens_per_minute_remaining": 6668,
+        "tokens_per_minute_reset_seconds": 9.99
+      },
+      "durable_receipt_present": false,
+      "input_tokens": null,
+      "model": "openai/gpt-oss-120b",
+      "output_tokens": null,
+      "response_sha256": null,
+      "state": "failed",
+      "turn": 1
+    }
+  ],
+  "groq_key_reads": 0,
+  "inference_calls_this_operation": 0,
+  "status": "quality-009-authority-read-only",
+  "verdicts": [
+    {
+      "accepted": true,
+      "candidate_sha256": "b68ac099f244b00d57258074c0620b6c1d32a2392a4c4c4a616f52a12527784c",
+      "case_id": "q009-editorial-queue-v1"
+    }
+  ]
+}

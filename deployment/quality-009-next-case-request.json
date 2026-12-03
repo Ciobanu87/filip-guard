@@ -7,7 +7,7 @@
   "confirmed_prior_exam_attempts": 1,
   "expected_authority_calls_after": 13,
   "expected_authority_calls_before": 12,
-  "launch_authorization_consumed": false,
+  "launch_authorization_consumed": true,
   "maximum_calls_this_job": 1,
   "maximum_exam_calls": 3,
   "minimum_seconds_between_calls": 61,
@@ -38,5 +38,13 @@
     "general_conclusion": "success",
     "overall_status": "in_progress: unchanged WordPress/WooCommerce tests still running; original runtime final 8/8"
   },
-  "approved_owner_relay_at_utc": "2026-12-03T16:38:23.862Z"
+  "approved_owner_relay_at_utc": "2026-12-03T16:38:23.862Z",
+  "execution_status": "stopped-first-inference-error",
+  "confirmed_new_inference_attempts": 1,
+  "confirmed_total_exam_attempts": 2,
+  "actual_authority_calls_after": 13,
+  "prior_verdict_registered": true,
+  "http_status": 400,
+  "provider_code": "json_validate_failed",
+  "next_case_admitted": false
 }

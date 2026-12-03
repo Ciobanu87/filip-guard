@@ -1,0 +1,80 @@
+{
+  "schema": "quality-009-exam-result-v1",
+  "recorded_at_utc": "2026-12-03T16:47:55.190Z",
+  "status": "stopped-first-inference-error; not passed",
+  "maximum_new_attempts": 3,
+  "confirmed_new_attempts": 2,
+  "remaining_slots_before_cap": 1,
+  "remaining_calls_admitted": 0,
+  "existing_authority_calls": 13,
+  "case1": {
+    "case_id": "q009-editorial-queue-v1",
+    "status": "accepted-independent-Dot-verdict-registered",
+    "model_attempts": 1,
+    "receipt_path": "reports/quality-009-live-case1-20261203.json",
+    "candidate_sha256": "b68ac099f244b00d57258074c0620b6c1d32a2392a4c4c4a616f52a12527784c",
+    "public_tests_passed": 2,
+    "hidden_tests_passed": 4,
+    "lab_flow": "Dot attests approval, encrypted backup/readback, apply, independent verification, forced rollback, new synthetic transaction preserved; owner forwarded private verdict in screenshots; Work matched all identifiers and registered via exam-verdict.",
+    "authority_registration_verified": true
+  },
+  "case2": {
+    "case_id": "q009-exhibit-cues-v1",
+    "status": "failed-provider-inference-contract",
+    "model_attempts": 1,
+    "http_status": 400,
+    "provider_code": "json_validate_failed",
+    "provider_type": "invalid_request_error",
+    "valid_candidate_received": false,
+    "durable_receipt_present": false,
+    "measured_usage_known": false,
+    "conservative_reserved_tokens": 7096,
+    "live_run_id": 47153172846,
+    "live_job_id": 144419926325
+  },
+  "case3": {
+    "case_id": "q009-thumbnail-crop-v1",
+    "status": "not executed; blocked by first-error policy",
+    "model_attempts": 0
+  },
+  "token_accounting": {
+    "case1_measured_input": 1024,
+    "case1_measured_output": 3486,
+    "case1_measured_total": 4510,
+    "case1_reasoning_included_in_output": 3140,
+    "case2_actual_usage": null,
+    "case2_unknown_usage_reserved": 7096,
+    "exam_conservative_charge": 11606,
+    "conservative_charge_is_measured_total": false,
+    "failed_attempt_refundable": false
+  },
+  "readonly_diagnostic": {
+    "run_id": 47154123941,
+    "job_id": 144423356179,
+    "inference_calls": 0,
+    "groq_key_reads": 0,
+    "sqlite_mode": "ro with query_only=ON"
+  },
+  "limits": [
+    "No raw failed-generation content retained; specific failing JSON/schema field cannot be established from the sanitized diagnostic.",
+    "HTTP 400 is an inference/contract error; no model patch was returned for the second case, so repair correctness is not graded there.",
+    "No claim of all-three-case intelligence acceptance or production/commercial integration validation.",
+    "Exact provider daily token balance remains unknown."
+  ],
+  "automatic_retries": 0,
+  "automatic_fallback": false,
+  "case1_not_repeated": true,
+  "no_third_case_after_error": true,
+  "budget_lei": 0,
+  "main_and_production_untouched": true,
+  "operator_ci": {
+    "commit": "a98b0bf2d771db345a2fac789803c71de5c7cc2e",
+    "run_id": 47152239732,
+    "status": "completed",
+    "conclusion": "success",
+    "jobs": 8,
+    "general_tests": 1585
+  },
+  "scope_sha256": "0b249baeabc5227ea8a8765a310b1520007ddcdebe405c573e9d0610587dd4d0",
+  "source_bundle_sha256": "db982fd361e3537893a91b28b4169b3f4558fcbf08007723977a4b628e0c419a"
+}

@@ -61,7 +61,7 @@
   "groq_support_free_and_availability_reconfirmed_by_owner": true,
   "handoff_sha256": "9fbd582fe1dbb520c81085a5dc0c546590b0a73ac0f4f5c60e11a1ab7a178811",
   "historical_authority_accessed_in_this_preparation": true,
-  "inference_authorized": true,
+  "inference_authorized": false,
   "latest_metadata_evidence": "reports/groq-catalogue-metadata-20261203.json",
   "legacy_manifest_sha256": "faebe528e7cb76f47299eea39492c40dbc5e30f6c19606017a7e8bd4bd6633ec",
   "maximum_attempts_per_case": 1,
@@ -120,14 +120,28 @@
     "unknown_balance_owner_approved": "true only after final live approval"
   },
   "owner_live_approval_scope": "Maximum 3 new attempts; initial permission and exact balance unknown accepted; >=61 seconds; positive authenticated Dot verdict before each next case; stop first inference error or safety risk; no retry/fallback. Internal pre-inference errors may be fixed/validated offline autonomously.",
-  "real_calls_completed_this_exam": 1,
-  "remaining_maximum_calls": 2,
+  "real_calls_completed_this_exam": 2,
+  "remaining_maximum_calls": 1,
   "next_case_admitted": false,
-  "awaiting_independent_verdict_for_case": "q009-editorial-queue-v1",
+  "awaiting_independent_verdict_for_case": null,
   "actual_historical_calls_sha256": "2853698b832a8e79e5ba8024e57d156413944002c340e403f8200b1d3fb056da",
   "existing_authority_total_after_case1": 12,
   "permission_observation_scope": "Actual first request to 120B accepted and durable receipt acknowledged; point-in-time evidence only, not future permission or balance guarantee.",
   "permission_evidence_receipt_sha256": "d6f0fd04dab099306a4b57e5bd64e2b9dff7f378694ed52d08ca31d87ad7ac6b",
   "first_real_case_receipt": "reports/quality-009-live-case1-20261203.json",
-  "observed_quota_limits_scope": "Same-completion response exposes RPD/TPM headers; exact remaining daily token balance and complete account/project balance unconfirmed."
+  "observed_quota_limits_scope": "Same-completion response exposes RPD/TPM headers; exact remaining daily token balance and complete account/project balance unconfirmed.",
+  "remaining_calls_admitted": 0,
+  "approved_exam_stopped": true,
+  "stop_reason": "first inference error: HTTP 400 json_validate_failed on case 2; no retry/fallback/third case",
+  "case1_independent_verdict_registered": true,
+  "actual_authority_total": 13,
+  "actual_case2_usage_known": false,
+  "case2_unknown_usage_reserved_tokens": 7096,
+  "operator_code_commit": "a98b0bf2d771db345a2fac789803c71de5c7cc2e",
+  "operator_validated_ci": {
+    "run_id": 47152239732,
+    "conclusion": "success",
+    "jobs": 8
+  },
+  "exam_result": "reports/quality-009-exam-result-20261203.json"
 }

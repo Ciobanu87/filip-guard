@@ -1,0 +1,28 @@
+{
+  "automatic_fallback": false,
+  "automatic_recovery_or_retry": false,
+  "automatic_retries": 0,
+  "budget_lei": 0,
+  "case_id": "q009-exhibit-cues-v1",
+  "confirmed_new_attempts": null,
+  "evaluator_verdict": null,
+  "historical_calls_sha256": "2853698b832a8e79e5ba8024e57d156413944002c340e403f8200b1d3fb056da",
+  "inference_dispatch_started": true,
+  "key_exported": false,
+  "maximum_exam_attempts": 3,
+  "maximum_new_attempts": 1,
+  "model": "openai/gpt-oss-120b",
+  "next_case_authorized": false,
+  "prior_case_verdict": {
+    "accepted": true,
+    "candidate_sha256": "b68ac099f244b00d57258074c0620b6c1d32a2392a4c4c4a616f52a12527784c",
+    "case_id": "q009-editorial-queue-v1",
+    "evaluator_sha256": "4a43256c9ca25cfa6e40c1fb06c13d76c2659f2c852abb7c70dcd76d1dd80d51",
+    "oracle_sha256": "25957f78f8cf6bf6930f219ed023fde2f31875d0da8d370d1168ce4eafc4b0fa"
+  },
+  "prior_verdict_registered": true,
+  "schema": "quality-009-real-next-case-v1",
+  "scope_sha256": "0b249baeabc5227ea8a8765a310b1520007ddcdebe405c573e9d0610587dd4d0",
+  "source_bundle_sha256": "db982fd361e3537893a91b28b4169b3f4558fcbf08007723977a4b628e0c419a",
+  "status": "stopped-at-first-error"
+}
