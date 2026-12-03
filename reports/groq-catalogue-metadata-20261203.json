@@ -1,0 +1,64 @@
+{
+  "api_key_modified": false,
+  "automatic_retries": 0,
+  "cannot_infer_from_this_response": [
+    "current completion permissions",
+    "available requests or tokens",
+    "available daily token balance",
+    "billing tier from API response"
+  ],
+  "catalogue_visible": {
+    "openai/gpt-oss-120b": true,
+    "openai/gpt-oss-20b": true
+  },
+  "effective_permissions_verified": false,
+  "evidence": {
+    "commit": "991cb208c3e40dd07b0cfbb016ab7f3877c029df",
+    "job_conclusion": "success",
+    "job_id": 144262380214,
+    "offline_tests_before_ssh": 23,
+    "workflow_run": 47109007135
+  },
+  "free_plan_verified": false,
+  "historical_inference_attempts_retained": 11,
+  "http_status": 200,
+  "inference_attempts_added": 0,
+  "inference_calls": 0,
+  "key_exported": false,
+  "metadata_requests": 1,
+  "observation_local": "2026-12-03T14:47:13+02:00",
+  "observation_utc": "2026-12-03T12:47:13Z",
+  "owner_approval_consumed": true,
+  "provider_settings_modified": false,
+  "quota_scope": "metadata-endpoint-only-not-model-admission",
+  "rate_header_collection_allowlist": [
+    "x-ratelimit-limit-requests",
+    "x-ratelimit-remaining-requests",
+    "x-ratelimit-limit-tokens",
+    "x-ratelimit-remaining-tokens"
+  ],
+  "rate_header_collection_scope": "No valid unique numeric values collected for the four standard headers; not a dump of all response headers",
+  "rate_limit_metadata": {},
+  "separate_owner_free_plan_evidence": "reports/quality-009-groq-current-evidence-20261203.json",
+  "status": "groq-catalogue-read-only-observed",
+  "supplemental_ci": {
+    "general": {
+      "conclusion": "success",
+      "job_id": 144262382867,
+      "seconds": 187.457,
+      "tests": 1555
+    },
+    "isolated": {
+      "conclusion": "success",
+      "job_id": 144262382817,
+      "seconds": 33.684,
+      "tests": 39
+    },
+    "metadata_workflow_final_success": true,
+    "observed_utc": "2026-12-03T12:53:56Z",
+    "observed_workflow_status": "in_progress",
+    "remaining_job_at_observation": "real-wordpress (includes WooCommerce)",
+    "workflow_run": 47109007095
+  },
+  "tokens_per_day_remaining_verified": false
+}

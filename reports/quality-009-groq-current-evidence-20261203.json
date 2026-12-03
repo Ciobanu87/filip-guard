@@ -1,5 +1,6 @@
 {
   "account_identifier_published": false,
+  "available_rate_headers_from_metadata": {},
   "configured_organization_limits": {
     "model": "openai/gpt-oss-120b",
     "requests_per_day": 1000,
@@ -10,11 +11,14 @@
   "current_plan_usd": 0,
   "december_3_visible_120b_cost_usd": 0,
   "inference_authorized": false,
+  "latest_oracle_metadata_evidence": "reports/groq-catalogue-metadata-20261203.json",
   "limits_page_scope": "organization base limits",
   "live_browser_project_page": "owner reports repeated cloud authentication failure; no retry in this stage",
+  "metadata_key_accepted_http_200": true,
   "model_metadata_probes": 0,
   "model_permissions_dialog_inspected": false,
   "monthly_projected_cost_usd": 0.01,
+  "new_metadata_requests_in_current_stage": 1,
   "new_real_ai_calls": 0,
   "no_billing_owner_confirmed": true,
   "observation_local": "2026-12-03T12:09:00+02:00",

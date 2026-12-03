@@ -1,0 +1,39 @@
+{
+  "catalogue_approval_consumed": true,
+  "catalogue_diagnostic_ci_general_passed": true,
+  "catalogue_diagnostic_ci_general_tests": 1555,
+  "catalogue_diagnostic_ci_isolated_passed": true,
+  "catalogue_diagnostic_ci_isolated_tests": 39,
+  "catalogue_http_diagnostic_tests": 23,
+  "dot_repairs_repeated": false,
+  "exact_three_public_packets_bound": true,
+  "exam_generated_command_sha256_unchanged": "6b610ab10d527aa4acb211e2e560c30048ef8c2e6207623dbf8be7b6f4ecb96d",
+  "exam_intelligence_demonstrated": false,
+  "inference_authorized": false,
+  "main_production_next_migration_untouched": true,
+  "metadata_diagnostic_source_commit": "991cb208c3e40dd07b0cfbb016ab7f3877c029df",
+  "metadata_report": "reports/groq-catalogue-metadata-20261203.json",
+  "new_metadata_gets": 1,
+  "new_real_inference_calls": 0,
+  "no_auto_retries": true,
+  "no_key_or_provider_setting_changes": true,
+  "not_offline_code_defects": [
+    "provider permission state not exposed by metadata response",
+    "remaining quota headers absent",
+    "provider daily-token balance not returned"
+  ],
+  "offline_broker_components_validated": true,
+  "private_oracle_read": false,
+  "ready_for_unconditional_execution": false,
+  "remaining_execution_gates": [
+    "independent custody review",
+    "positive effective model permission evidence",
+    "current sufficient quota evidence or separately approved policy change; never assert unknown balance as known",
+    "distinct owner inference approval",
+    "live journal anchor verification in authorized execution"
+  ],
+  "schema": "quality-009-offline-preparation-reconciled-v1",
+  "scope_sha256": "0b249baeabc5227ea8a8765a310b1520007ddcdebe405c573e9d0610587dd4d0",
+  "source_bundle_sha256": "73e1ed9a2f3e0e8c6f8ca20e8963995217e948e7debcdb20075fa58440d97bb2",
+  "token_estimates_and_crash_proof": "reports/quality-009-broker-validation-20261203.json"
+}
