@@ -15,6 +15,7 @@ import subprocess
 import tempfile
 
 from isolated_code_adapter import NamespacePythonSandbox, SandboxUnavailable
+from code_investigator import investigation_timeout
 
 
 BOOTSTRAP = r'''
@@ -137,6 +138,7 @@ class PolyglotSandbox:
         return available
 
     def call(self, runtime, source, function, args=(), kwargs=None):
+        investigation_timeout(self.seconds)
         if runtime=='python':return NamespacePythonSandbox(seconds=min(self.seconds,10)).call(source,function,args,kwargs)
         executable=self.runtime_path(runtime)
         if (type(source) is not str or len(source.encode())>64000
@@ -166,15 +168,17 @@ class PolyglotSandbox:
                       '--remount-ro','/','--chdir','/tmp','--cap-drop','ALL',
                       str(Path('/usr/bin/python3').resolve()),'-I','-S','/bootstrap.py',runtime]
             with tempfile.TemporaryFile() as output,tempfile.TemporaryFile() as errors:
+                investigation_timeout(self.seconds)
                 process=subprocess.Popen(command,stdin=subprocess.PIPE,stdout=output,stderr=errors,
                     env={'PATH':'/usr/bin:/bin','LANG':'C.UTF-8'},start_new_session=True,close_fds=True)
-                try:process.communicate(request.encode(),timeout=self.seconds)
-                except subprocess.TimeoutExpired:
+                try:process.communicate(request.encode(),timeout=investigation_timeout(self.seconds))
+                except (subprocess.TimeoutExpired, TimeoutError):
                     os.killpg(process.pid,signal.SIGKILL);process.wait(timeout=3)
                     return {'sandbox_status':'timeout'}
                 finally:
                     try:os.killpg(process.pid,signal.SIGKILL)
                     except ProcessLookupError:pass
+                    process.wait(timeout=3)
                 output.seek(0);raw=output.read(65537)
                 if process.returncode!=0:raise SandboxUnavailable('Language runtime execution or sandbox admission failed')
                 if len(raw)>65536:raise ValueError('Candidate output too large')

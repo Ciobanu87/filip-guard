@@ -12,18 +12,65 @@ No model-supplied command, path outside the snapshot, tool, approval or success
 claim is accepted. Executing probes/patches belongs to a separately isolated caller.
 """
 from dataclasses import dataclass
+from contextlib import contextmanager
+from contextvars import ContextVar
 from hashlib import sha256
 import json
 import os
 from pathlib import Path, PurePosixPath
 import re
 import stat
+import math
+import time
 
 from advisor_provider import OllamaProvider, strict_json
 
 
 class InvestigationHeld(ValueError):
     """No inference or mutation may be inferred from an incomplete admission."""
+
+
+_TIME_BUDGETS = ContextVar('filip_guard_investigation_time_budgets', default=())
+
+
+def investigation_timeout(limit, *, minimum=0):
+    """Intersect a runner's own limit with every active monotonic budget."""
+    if (type(limit) not in (int, float) or not math.isfinite(limit) or limit <= 0
+            or type(minimum) not in (int, float) or not 0 <= minimum <= limit):
+        raise ValueError('Finite runner timeout required')
+    remaining = float(limit)
+    for deadline, clock in _TIME_BUDGETS.get():
+        now = clock()
+        if type(now) not in (int, float) or not math.isfinite(now):
+            raise TimeoutError('Investigation clock unavailable')
+        remaining = min(remaining, deadline-now)
+    if remaining <= 0 or remaining < minimum:
+        raise TimeoutError('Insufficient investigation time remains')
+    return remaining
+
+
+@contextmanager
+def investigation_time_budget(deadline, clock=time.monotonic):
+    """Bound trusted callbacks in their dedicated Linux main process.
+
+    Reuses the existing SIGALRM guard; runners also inherit the remaining
+    timeout. No detached timeout thread, automatic retry or reservation release.
+    """
+    import threading
+    from operations_alerting import wall_deadline, ObserverDeadlineExceeded
+    if (type(deadline) not in (int, float) or not math.isfinite(deadline)
+            or not callable(clock)):
+        raise ValueError('Finite monotonic investigation deadline required')
+    if threading.current_thread() is not threading.main_thread():
+        raise InvestigationHeld('Investigation deadline requires a dedicated main process')
+    token = _TIME_BUDGETS.set(_TIME_BUDGETS.get()+((deadline, clock),))
+    try:
+        with wall_deadline(investigation_timeout(86400)):
+            yield
+    except ObserverDeadlineExceeded:
+        raise TimeoutError('Investigation callback deadline exceeded') from None
+    finally:
+        _TIME_BUDGETS.reset(token)
 
 
 @dataclass(frozen=True)
@@ -336,8 +383,10 @@ class CodeInvestigator:
         self.admit = call_admission
 
     def investigate(self, request):
+        investigation_timeout(20, minimum=1)
         serialized, files, evidence, probes = _bundle(request)
         request_hash = sha256(serialized.encode('utf-8')).hexdigest()
+        investigation_timeout(20, minimum=1)
         if self.mode != 'fixture-contract-only':
             # The owner-controlled admission must reserve before inference and
             # retain uncertain attempts; this module never creates/resets a ledger.
@@ -346,7 +395,8 @@ class CodeInvestigator:
         messages = [{'role': 'system', 'content': SYSTEM},
                     {'role': 'user', 'content': serialized}]
         schema = SCHEMA if self.mode == 'fixture-contract-only' else local_response_schema(files,evidence,probes)
-        payload = self.provider.generate(messages, schema, timeout=20, max_output_tokens=1600)
+        payload = self.provider.generate(messages, schema,
+            timeout=investigation_timeout(20, minimum=1), max_output_tokens=1600)
         if self.mode != 'fixture-contract-only':
             completed = getattr(self.admit, 'complete', None)
             if callable(completed):completed(request_hash)
@@ -381,6 +431,7 @@ class LocalInvestigationAdmission:
         self.daily_calls=daily_calls;self.clock=clock or time.time
 
     def __call__(self,request_hash):
+        investigation_timeout(20, minimum=1)
         import math
         import sqlite3
         from advisor_ledger import require_existing_advisor_ledger,validate_budget_history
@@ -397,7 +448,7 @@ class LocalInvestigationAdmission:
         # Separate purpose and model identity without introducing a second budget.
         digest=sha256(('code-investigation-v1:'+self.provider.name+':'+self.provider.model+':'+request_hash).encode()).hexdigest()
         require_existing_advisor_ledger(self.path)
-        db=sqlite3.connect(Path(self.path).resolve().as_uri()+'?mode=rw',uri=True,timeout=5)
+        db=sqlite3.connect(Path(self.path).resolve().as_uri()+'?mode=rw',uri=True,timeout=investigation_timeout(5))
         try:
             with db:
                 db.execute('BEGIN IMMEDIATE');validate_budget_history(db)
@@ -406,10 +457,14 @@ class LocalInvestigationAdmission:
                 if db.execute('SELECT 1 FROM advisor_requests WHERE scope=? AND request_hash=?',(scope,digest)).fetchone():return False
                 if advisor_quota.active(db,self.provider.name+':'+self.provider.model,now):return False
                 if db.execute("SELECT 1 FROM advisor_requests WHERE state='pending' AND expires>? LIMIT 1",(now,)).fetchone():return False
+                investigation_timeout(20, minimum=1)
                 day=int(now//86400)
                 db.execute('INSERT OR IGNORE INTO advisor_budget VALUES(?,0)',(day,))
+                investigation_timeout(20, minimum=1)
                 if db.execute('UPDATE advisor_budget SET calls=calls+1 WHERE day=? AND calls<?',(day,self.daily_calls)).rowcount!=1:return False
+                investigation_timeout(20, minimum=1)
                 db.execute('INSERT INTO advisor_requests VALUES(?,?,?,?,?,?,NULL)',(scope,digest,now,now+30,day,'pending'))
+                investigation_timeout(20, minimum=1)
         finally:db.close()
         # Committed uncertainty consumes budget even if access is revoked here.
         if self.scope()!=scope or self.authorize() is not True:
@@ -428,7 +483,7 @@ class LocalInvestigationAdmission:
         digest=sha256(('code-investigation-v1:'+self.provider.name+':'+self.provider.model+':'+request_hash).encode()).hexdigest()
         from advisor_ledger import require_existing_advisor_ledger
         require_existing_advisor_ledger(self.path)
-        with sqlite3.connect(Path(self.path).resolve().as_uri()+'?mode=rw',uri=True,timeout=5) as db:
+        with sqlite3.connect(Path(self.path).resolve().as_uri()+'?mode=rw',uri=True,timeout=investigation_timeout(5)) as db:
             db.execute('BEGIN IMMEDIATE')
             if self.scope()!=scope:raise PermissionError('Inference scope changed')
             if db.execute("UPDATE advisor_requests SET state='code-response-received' WHERE scope=? AND request_hash=? AND state='pending'",(scope,digest)).rowcount!=1:
@@ -550,6 +605,7 @@ class PrimaryReserveInvestigationExchange:
             raise PermissionError('Account, authorization or consumption held')
 
     def __call__(self, request):
+        investigation_timeout(20, minimum=1)
         import sqlite3
         from contextlib import closing
         from advisor_ledger import require_existing_advisor_ledger, validate_budget_history
@@ -563,7 +619,7 @@ class PrimaryReserveInvestigationExchange:
                 # Persist only a bounded status, not a fictional AI reservation.
                 import sqlite3
                 require_existing_advisor_ledger(self.path)
-                with closing(sqlite3.connect(Path(self.path).resolve().as_uri()+'?mode=rw',uri=True,timeout=5)) as db, db:
+                with closing(sqlite3.connect(Path(self.path).resolve().as_uri()+'?mode=rw',uri=True,timeout=investigation_timeout(5))) as db, db:
                     db.execute('BEGIN IMMEDIATE');validate_budget_history(db)
                     db.execute('INSERT OR REPLACE INTO advisor_provider_cooldown VALUES (?,?,?,?,?)',
                         ('autofix-model-unavailable',now,now+300,'trusted-cached-model-status','{"state":"unavailable"}'))
@@ -603,19 +659,24 @@ class PrimaryReserveInvestigationExchange:
             last = db.execute('SELECT max(started) FROM advisor_requests').fetchone()[0]
             if last is not None and (last > now or now-last < 61):
                 raise InvestigationHeld('Shared inference pacing held')
+            investigation_timeout(20, minimum=1)
             day = int(now // 86400)
             db.execute('INSERT OR IGNORE INTO advisor_budget VALUES(?,0)', (day,))
+            investigation_timeout(20, minimum=1)
             if db.execute('UPDATE advisor_budget SET calls=calls+1 WHERE day=? AND calls<?',
                           (day, self.daily_calls)).rowcount != 1:
                 raise InvestigationHeld('Shared call budget exhausted')
             metadata = json.dumps({'model': model, 'request_sha256': request_hash}, sort_keys=True)
+            investigation_timeout(20, minimum=1)
             db.execute('INSERT INTO advisor_requests VALUES(?,?,?,?,?,?,?)',
                        (scope, digest, now, 1e100, day, 'pending', metadata))
+            investigation_timeout(20, minimum=1)
         # An interruption at any point retains intent/budget; there is no retry,
         # fallback-on-exception, journal reset or automatic pending reconciliation.
         if self._scope() != scope or self._select(self._time()) != model:
             raise PermissionError('Scope or selected model changed after reservation')
         self._safe(model, request_hash)
+        investigation_timeout(20, minimum=1)
         result = self.exchange(model, request)
         if (type(result) is not dict or set(result) != {'request_sha256', 'response'}
                 or result['request_sha256'] != request_hash):
@@ -651,7 +712,7 @@ class PrimaryReserveInvestigationExchange:
         envelope=review_request(request);request_hash=envelope['request_sha256'];scope=self._scope()
         digest=sha256(('autofix-primary-reserve-v1:'+request_hash).encode()).hexdigest()
         require_existing_advisor_ledger(self.path)
-        with closing(sqlite3.connect(Path(self.path).resolve().as_uri()+'?mode=ro',uri=True,timeout=5)) as db, db:
+        with closing(sqlite3.connect(Path(self.path).resolve().as_uri()+'?mode=ro',uri=True,timeout=investigation_timeout(5))) as db, db:
             row=db.execute('SELECT state,result FROM advisor_requests WHERE scope=? AND request_hash=?',(scope,digest)).fetchone()
         if row is None or row[0]!='pending' or not callable(self.recover):
             raise InvestigationHeld('Retained pending intent and authority recovery required')
@@ -667,7 +728,7 @@ class PrimaryReserveInvestigationExchange:
         checked=validate_response(request,proof['response'],request_sha256=request_hash)
         result={'request_sha256':request_hash,'response':{k:checked[k] for k in ('status','hypotheses','requested_probes','patches')}}
         require_existing_advisor_ledger(self.path)
-        with closing(sqlite3.connect(Path(self.path).resolve().as_uri()+'?mode=rw',uri=True,timeout=5)) as db, db:
+        with closing(sqlite3.connect(Path(self.path).resolve().as_uri()+'?mode=rw',uri=True,timeout=investigation_timeout(5))) as db, db:
             db.execute('BEGIN IMMEDIATE');validate_budget_history(db)
             if self._scope()!=scope:raise PermissionError('Recovery owner changed')
             self._safe(model,request_hash)

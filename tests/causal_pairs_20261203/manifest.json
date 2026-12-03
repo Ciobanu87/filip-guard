@@ -1,0 +1,8 @@
+{
+  "schema": "causal-pair-seal-v1",
+  "files": {
+    "public.json": "dc124820c53094c53cb9832f04ec2c097ca34d5b05418118e524d454cc9aa804",
+    "oracle.json": "5eb2be5f250f2efc222c6de158b9363ca81a62d630fbef6ec9f865756f24275e",
+    "evaluator": "cda1e70f7cd63f5069fc9b6d8763882fa282c99383c714925f4d71e58a2ee4e1"
+  }
+}

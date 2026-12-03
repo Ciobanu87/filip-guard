@@ -52,8 +52,11 @@ class SealedOfflineInvestigationTests(unittest.TestCase):
             self.assertGreater(result['tests'], 0)
             return Evaluation(result['passed'], result['tests'],
                               () if result['passed'] else ('observed-boundary',))
-        loop = InvestigationLoop(provider, reproduce=lambda r: Evaluation(False, 2, ('arrival-boundary',)),
-            probes={'reproduce': lambda r: Evaluation(False, 2, ('arrival-boundary',))},
+        def reproduced(r):
+            return Evaluation(baseline['passed'], baseline['tests'],
+                              ('arrival-boundary',) if baseline['failures'] or baseline['errors'] else ())
+        loop = InvestigationLoop(provider, reproduce=reproduced,
+            probes={'reproduce': reproduced},
             evaluate_candidate=lambda req, patches: evaluate(patches[0]['replacement'], case['public_checks'], 'public-preflight'),
             independent_acceptance=lambda req, patches: evaluate(patches[0]['replacement'], oracle['independent_checks'], 'hidden-preflight'),
             authorize=lambda req: req.target_id == case['id'])

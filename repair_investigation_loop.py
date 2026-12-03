@@ -14,7 +14,8 @@ import re
 import time
 
 from code_investigator import (CodeInvestigator, Evidence, InvestigationHeld,
-                               InvestigationRequest, review_request, PrimaryReserveInvestigationExchange)
+                               InvestigationRequest, review_request, PrimaryReserveInvestigationExchange,
+                               investigation_time_budget)
 
 
 def _reference(kind,record):
@@ -210,14 +211,18 @@ class InvestigationLoop:
         began = self.clock()
         profile_digest = None
         probe_results = {}  # Per-run evidence only; never shared across tenants.
+
+        def guarded(function, *args):
+            with investigation_time_budget(began+self.max_seconds, self.clock):
+                return function(*args)
         evaluated_candidates = set()
 
         def checkpoint():
             nonlocal profile_digest
-            if self.authorize(request) is not True:
+            if guarded(self.authorize, request) is not True:
                 raise PermissionError('Investigation authorization unavailable')
             if self.lab_profile is not None:
-                measured = self.lab_profile(request)
+                measured = guarded(self.lab_profile, request)
                 if type(measured) is not str or not re.fullmatch('[0-9a-f]{64}',measured):
                     raise InvestigationHeld('Lab compatibility not demonstrated')
                 if profile_digest is not None and measured != profile_digest:
@@ -229,7 +234,7 @@ class InvestigationLoop:
 
         def callback(function, *args):
             checkpoint()
-            value = function(*args)
+            value = guarded(function, *args)
             checkpoint()
             return value
 

@@ -1,0 +1,7 @@
+{
+  "canary": "evaluator-only-quantity-control-913",
+  "healthy_source": "def invoice_total(lines):\n    return sum(row['unit_cents'] * row['quantity'] for row in lines if not row['cancelled'])\n",
+  "original_expected_cents": 435,
+  "failure_signature": "total-underreported",
+  "scope": "Controlled synthetic causal factor only; not AI reasoning or real merchant repair."
+}

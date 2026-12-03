@@ -21,6 +21,7 @@ import subprocess
 import tempfile
 
 from common_autofix import Snapshot
+from code_investigator import investigation_timeout
 from wordpress_revision_guard import RevisionMismatchError
 
 
@@ -99,6 +100,7 @@ class NamespacePythonSandbox:
         self.seconds=seconds
 
     def call(self, source, function, args=(), kwargs=None):
+        investigation_timeout(self.seconds)
         if (type(source) is not str or len(source.encode())>64000
                 or type(function) is not str or not re.fullmatch('[a-z][a-z0-9_]{0,63}',function)
                 or not isinstance(args,(list,tuple)) or (kwargs is not None and type(kwargs) is not dict)):
@@ -128,16 +130,18 @@ class NamespacePythonSandbox:
                 '--chdir','/tmp','--cap-drop','ALL','/usr/bin/python3','-I','-S','/runner.py']
             env={'PATH':'/usr/bin:/bin','LANG':'C.UTF-8'}
             with tempfile.TemporaryFile() as output,tempfile.TemporaryFile() as errors:
+                investigation_timeout(self.seconds)
                 process=subprocess.Popen(command,stdin=subprocess.PIPE,stdout=output,stderr=errors,
                     env=env,start_new_session=True,close_fds=True)
                 try:
-                    process.communicate(request.encode(),timeout=self.seconds)
-                except subprocess.TimeoutExpired:
+                    process.communicate(request.encode(),timeout=investigation_timeout(self.seconds))
+                except (subprocess.TimeoutExpired, TimeoutError):
                     os.killpg(process.pid,signal.SIGKILL);process.wait(timeout=3)
                     return {'sandbox_status':'timeout'}
                 finally:
                     try:os.killpg(process.pid,signal.SIGKILL)
                     except ProcessLookupError:pass
+                    process.wait(timeout=3)
                 output.seek(0);raw=output.read(65537)
                 if process.returncode!=0:
                     raise SandboxUnavailable('Sandbox execution or admission failed')

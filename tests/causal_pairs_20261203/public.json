@@ -1,0 +1,23 @@
+{
+  "id": "synthetic-invoice-quantity-factor",
+  "source": "def invoice_total(lines):\n    return sum(row['unit_cents'] for row in lines if not row['cancelled'])\n",
+  "contract": "Amounts are integer cents; each active line contributes unit price multiplied by quantity. Cancelled lines contribute zero. Inputs must remain unchanged.",
+  "symptom": "The synthetic invoice total is below the documented expected amount.",
+  "reproduction_lines": [
+    {
+      "unit_cents": 125,
+      "quantity": 3,
+      "cancelled": false
+    },
+    {
+      "unit_cents": 60,
+      "quantity": 1,
+      "cancelled": false
+    },
+    {
+      "unit_cents": 50,
+      "quantity": 9,
+      "cancelled": true
+    }
+  ]
+}

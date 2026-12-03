@@ -1,0 +1,92 @@
+{
+  "schema": "filip-guard-research-006-008-local-v1",
+  "date": "2026-12-03",
+  "baseline_commit": "a412bd1",
+  "deadline": {
+    "before": {
+      "remaining_seconds": 3,
+      "provider_timeout_seconds": 20,
+      "execution": "isolated import of baseline modules with scripted provider"
+    },
+    "after": {
+      "remaining_seconds": 3,
+      "provider_timeout_seconds": 3,
+      "focused_tests": 73,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 1.126
+    },
+    "actual_process_tests": {
+      "python_passed": true,
+      "javascript_passed": true,
+      "php": "pending-existing-CI-runtime"
+    },
+    "scope": "Monotonic context bounds trusted callbacks, local provider timeout, SQLite admission and namespace runners; existing SIGALRM guard requires a dedicated main process.",
+    "cleanup_grace_seconds": 3,
+    "uncertain_committed_intent_retained": true,
+    "new_dispatch_after_expiry": false,
+    "limitations": [
+      "No real provider call was made.",
+      "Stopping a local wait does not prove a remote operation was cancelled; persistent unknown-outcome holds remain mandatory.",
+      "Forced child cleanup can extend beyond the execution deadline by at most the existing three-second reap allowance.",
+      "Threaded API request handlers must dispatch investigation to an isolated main-process worker; unsupported direct thread execution holds."
+    ]
+  },
+  "causal_pair": {
+    "catalogue_cases_closed": 0,
+    "failure_signature": "total-underreported",
+    "fixture_id": "synthetic-invoice-quantity-factor",
+    "healthy_control_passed": true,
+    "model_calls": 0,
+    "neighbor_and_adjacent_inputs_passed": true,
+    "original_items": 3,
+    "passed": true,
+    "production_active": false,
+    "protected_inputs_unchanged": true,
+    "quality_acceptance_009_completed": false,
+    "quantity_doubling_invariant_distinguishes_pair": true,
+    "real_ai_cause_verified": false,
+    "reduced_items": 1,
+    "reductions": [
+      {
+        "after": 2,
+        "before": 3,
+        "signature_preserved": true
+      },
+      {
+        "after": 1,
+        "before": 2,
+        "signature_preserved": true
+      }
+    ],
+    "sandbox_calls": 18,
+    "schema": "filip-guard-causal-pair-evaluation-v1",
+    "sealed_hashes": {
+      "evaluator": "cda1e70f7cd63f5069fc9b6d8763882fa282c99383c714925f4d71e58a2ee4e1",
+      "oracle.json": "5eb2be5f250f2efc222c6de158b9363ca81a62d630fbef6ec9f865756f24275e",
+      "public.json": "dc124820c53094c53cb9832f04ec2c097ca34d5b05418118e524d454cc9aa804"
+    },
+    "single_source_factor": "quantity multiplier",
+    "synthetic_causal_factor_supported": true
+  },
+  "quality_acceptance_009": {
+    "fulfilled": false,
+    "missing": [
+      "independently authored held-out evaluation with actual previously unseen AI reasoning",
+      "authorized real AI inference within the existing nonresettable consumption budget"
+    ],
+    "additional_real_inference_authorized": false
+  },
+  "catalogue": {
+    "verified": 86,
+    "remaining": 14,
+    "new_closed_cases": 0
+  },
+  "migration_started": false,
+  "ci_configuration_changed": false,
+  "main_changed": false,
+  "production_active": false,
+  "oracle_changed": false,
+  "budget_lei": 0,
+  "ci_status": "pending-code-commit"
+}
