@@ -14,6 +14,7 @@
   ],
   "dispatch_performed": false,
   "evaluator_required_between_calls": true,
+  "first_case_permission_discovery_approved": false,
   "handoff_sha256": "9fbd582fe1dbb520c81085a5dc0c546590b0a73ac0f4f5c60e11a1ab7a178811",
   "inference_authorized": false,
   "maximum_exam_calls": 3,
@@ -22,6 +23,10 @@
   "minimum_calls": 3,
   "old_history_calls": 11,
   "old_total_ceiling": 182,
+  "permission_admission_policies": [
+    "verified",
+    "first-case-authority-receipt-v1"
+  ],
   "quality_009_completed": false,
   "quota_admission_policies": [
     "verified",
@@ -29,6 +34,6 @@
   ],
   "reserved_tokens_per_call": 7096,
   "scope_sha256": "0b249baeabc5227ea8a8765a310b1520007ddcdebe405c573e9d0610587dd4d0",
-  "source_bundle_sha256": "74f5a901f0ba9994d553ac7b9e2127ad45ecb7bc99f411fa38f6b218f9e08cd3",
+  "source_bundle_sha256": "db982fd361e3537893a91b28b4169b3f4558fcbf08007723977a4b628e0c419a",
   "unknown_balance_owner_approved": false
 }

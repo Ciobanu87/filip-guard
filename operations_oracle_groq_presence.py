@@ -312,7 +312,13 @@ def process_comparison_request(runtime,data,*,expected_manifest_sha256,expected_
                 raise ValueError('Reviewed independent evaluator channel required')
             fields={k:data[k] for k in extras[action] if k!='case_id'}
             record_verdict(ledger,case=data['case_id'],**fields,trusted_evaluator_channel=True)
+        permission = None
+        if action == 'exam-status':
+            from quality_exam_admission import permission_evidence
+            try: permission = permission_evidence(ledger)
+            except ValueError: pass  # Unknown/failed is never converted to permission.
         return {'scope_sha256':config['sha256'],'historical_calls_sha256':anchor,
+                'first_case_permission_evidence':permission,
                 'ledger':ledger.summary(),'inference_authorized':False,'new_calls':0}
     if action.startswith('controlled-'):
         import fg_controlled_batches as controlled
@@ -492,12 +498,18 @@ def main():
                 proof.get('remaining_quotas_confirmed') is False
                 and proof.get('quota_admission_policy')=='owner-approved-unknown-balance-v1'
                 and proof.get('unknown_balance_owner_approved') is True)))
-            exam=(type(proof) is dict and exam_quota and proof.get('approval_scope')=='quality-009-three-independent-cases-v1'
+            exam_permission=(type(proof) is dict and (
+                (proof.get('permission_admission_policy','verified')=='verified' and proof.get('model_permissions_confirmed') is True)
+                or (proof.get('permission_admission_policy')=='first-case-authority-receipt-v1'
+                    and proof.get('first_case_permission_discovery_approved') is True
+                    and proof.get('evaluator_channel_verified') is True
+                    and proof.get('model_permissions_confirmed') is False)))
+            exam=(type(proof) is dict and exam_quota and exam_permission and proof.get('approval_scope')=='quality-009-three-independent-cases-v1'
                 and proof.get('source_bundle_sha256')==PROFILE['bundle']
                 and proof.get('scope_sha256')=='0b249baeabc5227ea8a8765a310b1520007ddcdebe405c573e9d0610587dd4d0'
                 and body['request'].get('case_id') in ('q009-editorial-queue-v1','q009-exhibit-cues-v1','q009-thumbnail-crop-v1')
                 and body['request'].get('model')=='openai/gpt-oss-120b' and body['request'].get('turn')==1
-                and all(proof.get(g) is True for g in tuple(g for g in gates if g!='remaining_quotas_confirmed')+('owner_inference_approved','custody_independently_reviewed','no_billing_enabled')))
+                and all(proof.get(g) is True for g in tuple(g for g in gates if g not in ('remaining_quotas_confirmed','model_permissions_confirmed'))+('owner_inference_approved','custody_independently_reviewed','no_billing_enabled')))
             if (not (qualification or requalification or final_qualification or controlled or normal or exam) or proof.get('manifest_sha256')!=PROFILE['manifest']):
                 raise ValueError('Live admission held before credential descriptor')
             for path in ('/etc/filip-guard','/etc/filip-guard/secrets'):

@@ -129,7 +129,7 @@ def admit(broker, proof, model, case, now):
         config, anchor = read_scope(db)
         rows = broker.ledger._validate(db)
     gates = ('owner_inference_approved','custody_independently_reviewed','free_plan_confirmed',
-        'no_billing_enabled','model_permissions_confirmed',
+        'no_billing_enabled',
         'oracle_inference_approved','synthetic_only','tokenizer_verified','oracle_context_verified',
         'reservation_accounting_approved')
     if (type(proof) is not dict or model != PRIMARY or proof.get('model') != model
@@ -142,6 +142,25 @@ def admit(broker, proof, model, case, now):
             or type(proof.get('expires_at')) not in (int,float) or not math.isfinite(proof['expires_at'])
             or not now <= proof['expires_at'] <= now+300):
         raise ValueError('Fresh purpose-specific owner, custody, free-account and quota approval required')
+    permission_policy = proof.get('permission_admission_policy', 'verified')
+    if permission_policy == 'first-case-authority-receipt-v1':
+        if (proof.get('first_case_permission_discovery_approved') is not True
+                or proof.get('model_permissions_confirmed') is not False
+                or proof.get('evaluator_channel_verified') is not True):
+            raise ValueError('Distinct permission-discovery approval; no fabricated permission')
+        exams = [r for r in rows if is_case(r[1])]
+        if case == IDS[0]:
+            # Rechecks around the single reserved exchange are admission, not
+            # permission for replay. reserve() consumes the slot exactly once.
+            if (proof.get('permission_receipt_sha256') is not None
+                    or any(r[1] != IDS[0] or r[5] != 'reserved' for r in exams)):
+                raise ValueError('Only the first exact pending attempt can discover permission')
+        else:
+            evidence = permission_evidence(broker.ledger)
+            if proof.get('permission_receipt_sha256') != evidence['receipt_sha256']:
+                raise ValueError('Authority-retained first receipt required for subsequent admission')
+    elif permission_policy != 'verified' or proof.get('model_permissions_confirmed') is not True:
+        raise ValueError('Verified permission or explicitly approved first-case discovery required')
     policy=proof.get('quota_admission_policy','verified')
     if policy=='owner-approved-unknown-balance-v1':
         # A separate owner decision accepts possible 429/early termination. It
@@ -164,6 +183,29 @@ def admit(broker, proof, model, case, now):
             ('tokens_remaining_minute',7096),('tokens_remaining_day',max(1,remaining)*7096)):
         if type(proof.get(name)) is not int or proof[name] < minimum:
             raise ValueError('Insufficient current verified quota for exact admitted exam')
+
+
+def permission_evidence(ledger):
+    """Keyless evidence from the original authority, never a caller/model flag.
+
+    Acknowledged, validated successful candidate only. Existing reserve/verdict
+    checks separately require independent acceptance before another exchange.
+    """
+    with ledger._connection() as db:
+        read_scope(db)
+        row = db.execute('SELECT state,response_digest FROM calls WHERE model=? AND case_id=? AND turn=1',
+                         (PRIMARY, IDS[0])).fetchone()
+    if not row or row[0] != 'complete':
+        raise ValueError('First attempt not durably acknowledged; permission remains uncertain')
+    report = ledger.recover_response(PRIMARY, IDS[0], 1)
+    if (report.get('model') != PRIMARY or report.get('case_id') != IDS[0]
+            or report.get('turn') != 1 or report.get('response_sha256') != row[1]
+            or report.get('status') != 'received-awaiting-client-ack'
+            or type(report.get('candidate')) is not dict
+            or report['candidate'].get('status') != 'proposed_patch'):
+        raise ValueError('First response cannot release permission discovery')
+    return {'model': PRIMARY, 'case_id': IDS[0], 'response_sha256': row[1],
+            'receipt_sha256': digest(report), 'scope_sha256': CONFIG_SHA256}
 
 
 def reserve(db, ledger, rows, model, case, turn, body_digest, now):

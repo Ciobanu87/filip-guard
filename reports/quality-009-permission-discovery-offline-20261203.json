@@ -1,0 +1,31 @@
+{
+  "broker_tests": 31,
+  "budget_lei": 0,
+  "ci_final": false,
+  "command_sha256": "eee9d72f8c9d7c3eb59c354ba95a69898f55d5892efb13aad47aede9df3d8b58",
+  "evaluator_channel_verified": false,
+  "groq_gets": 0,
+  "live_approval": false,
+  "logins": 0,
+  "new_broker_tests": 12,
+  "oracle_access": false,
+  "proofs": [
+    "default verified mode retained",
+    "distinct final consent and authenticated-channel gate required",
+    "first exact case only; no fabricated permission",
+    "403/429/timeout/wrong model stop all cases with one retained attempt",
+    "abstain and invalid JSON cannot release permission",
+    "retained and acknowledged first receipt hash required from authority",
+    "missing/negative independent verdict blocks next case",
+    "60 seconds rejected before second key read/exchange",
+    "three-case authority protocol consumes exactly three new attempts and preserves eleven historical rows",
+    "actual generated launcher refuses absent consent before filesystem access; positive gate reaches credential-parent check with os.open blocked"
+  ],
+  "real_inference_calls": 0,
+  "result": "passed",
+  "schema": "quality-009-permission-discovery-offline-validation-v1",
+  "scope": "Mock provider/key and fabricated existing-format journal only; no Dot fixture repairs or actual model intelligence tested. Generated root launcher gate executed in-process with simulated UID and blocked descriptor/network access; no privileged host operation.",
+  "source_bundle_sha256": "db982fd361e3537893a91b28b4169b3f4558fcbf08007723977a4b628e0c419a",
+  "targeted_tests": 108,
+  "tested_at_utc": "2026-12-03T14:41:04.581656+00:00"
+}

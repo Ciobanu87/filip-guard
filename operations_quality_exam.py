@@ -87,6 +87,8 @@ def plan(root=ROOT):
         'old_history_calls':11,'maximum_history_calls_after_exam':14,'automatic_retries':0,
         'automatic_fallback':False,'inference_authorized':False,'dispatch_performed':False,
         'quota_admission_policies':['verified','owner-approved-unknown-balance-v1'],
+        'permission_admission_policies':['verified','first-case-authority-receipt-v1'],
+        'first_case_permission_discovery_approved':False,
         'unknown_balance_owner_approved':False,
         'approval_must_include':['purpose-bound owner approval','current Free/no billing and quota evidence',
             'reviewed independent evaluator custody','fresh history anchor matching preserved eleven attempts'],

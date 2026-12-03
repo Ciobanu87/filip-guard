@@ -150,3 +150,29 @@ o dovadă de gratuitate. Orice risc de facturare oprește execuția.
 Dot la cererea publicată; revizuirea Work a separării publice este consemnată în
 `reports/quality-009-custody-independent-review-20261203.json`. Fără aceste
 condiții nu este corect să afirmăm că lipsește doar aprobarea inferenței.
+
+## Politica opțională pentru permisiunea descoperită de primul caz
+
+Implementarea offline este autorizată, inferența NU. Modul implicit `verified`
+păstrează cerința `model_permissions_confirmed=true`. Noul mod explicit
+`first-case-authority-receipt-v1` cere `first_case_permission_discovery_approved=true`
+numai după aprobarea finală live, `model_permissions_confirmed=false` și
+`evaluator_channel_verified=true`, pe lângă toate celelalte protecții.
+
+Primul ID exact este q009-editorial-queue-v1; niciun warmup sau al patrulea apel.
+La prima admitere `permission_receipt_sha256` este null. Revalidările din jurul
+aceleiași rezervări nu permit replay. Eroarea/abținerea/protocolul invalid ori
+modelul greșit blochează toate cazurile. Tentativa rămâne contabilizată.
+
+Numai după răspunsul validat, persistat și ACK, `exam-status` poate oferi
+`first_case_permission_evidence`, din autoritatea existentă. Pentru cazurile
+următoare operatorul fixează `permission_receipt_sha256` la hashul întregii
+recepții durabile. Hash inventat, lipsa recepției, ACK sau candidatului valid
+blochează. Nu se transformă soldul necunoscut în cotă disponibilă. Acceptarea
+primei cereri nu dovedește permisiuni viitoare sau reparația corectă.
+
+Rezervarea cazului următor cere în continuare verdict independent pozitiv pe
+candidatul exact, minimum 61 s și toate limitele existente. Lipsă/negativ/incert:
+STOP, fără retry/fallback. Canalul privat necesită răspunsul proprietarului la
+proba Dot în conversația originală; livrarea probei nu este încă confirmată.
+Niciun flag live nu a fost activat și nicio operațiune Oracle nu a fost lansată.

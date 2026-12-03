@@ -15,6 +15,148 @@ ROOT=Path(__file__).resolve().parent
 
 
 class QualityExamBrokerTests(unittest.TestCase):
+    def discovery(self):
+        self.unknown_balance()
+        self.proof.update(permission_admission_policy='first-case-authority-receipt-v1',
+            first_case_permission_discovery_approved=True,model_permissions_confirmed=False,
+            evaluator_channel_verified=True,permission_receipt_sha256=None)
+
+    def candidate(self):
+        source=self.request(q.IDS[0]).sources[0]
+        self.reply={'status':'proposed_patch','hypotheses':[{'summary':'Protocol-only control',
+            'evidence_ids':['symptom_1']}],'requested_probes':[],
+            'patches':[{'path':source.path,'original_sha256':source.sha256,
+                       'replacement':source.content+'\n# protocol-only candidate, not repair\n'}]}
+
+    def test_discovery_requires_distinct_live_consent_and_private_channel(self):
+        self.discovery()
+        for field in ('first_case_permission_discovery_approved','evaluator_channel_verified',
+                'owner_inference_approved','custody_independently_reviewed','free_plan_confirmed',
+                'no_billing_enabled','unknown_balance_owner_approved'):
+            self.proof[field]=False
+            with self.subTest(field=field),self.assertRaises(ValueError):self.execute()
+            self.proof[field]=True
+        self.key.assert_not_called();self.exchange.assert_not_called()
+        self.assertEqual(len(self.rows()),11)
+
+    def test_discovery_rejects_fake_permission_unknown_policy_and_wrong_first_case(self):
+        self.discovery()
+        for field,value in (('model_permissions_confirmed',True),('permission_receipt_sha256','a'*64),
+                ('permission_admission_policy','unreviewed'),('expires_at',self.now-1)):
+            old=self.proof[field];self.proof[field]=value
+            with self.subTest(field=field),self.assertRaises(ValueError):self.execute()
+            self.proof[field]=old
+        for case in q.IDS[1:]:
+            with self.assertRaises(ValueError):self.execute(case)
+        self.key.assert_not_called();self.assertEqual(len(self.rows()),11)
+
+    def discovery_failure(self,error):
+        self.discovery();self.exchange.side_effect=error
+        with self.assertRaises(ValueError):self.execute()
+        self.now+=61
+        for case in q.IDS:
+            with self.assertRaises(ValueError):self.execute(case,self.reopen())
+        with self.assertRaises(ValueError):q.permission_evidence(self.ledger)
+        self.assertEqual(self.exchange.call_count,1)
+        self.assertEqual(len(self.rows()),12)
+        self.assertEqual(self.ledger.accounting_summary(now=self.now)['rolling_token_charge'],7096)
+
+    def test_discovery_403_stops_globally_and_retains_attempt(self):
+        from advisor_diagnostics import AdvisorFailure
+        self.discovery_failure(AdvisorFailure('http_error','http',http_status=403))
+
+    def test_discovery_429_is_not_permission_evidence_or_retry_permission(self):
+        from advisor_diagnostics import AdvisorFailure
+        self.discovery_failure(AdvisorFailure('http_error','http',http_status=429))
+
+    def test_discovery_timeout_stays_uncertain_after_restart(self):
+        self.discovery_failure(TimeoutError('synthetic interrupted exchange'))
+
+    def test_discovery_wrong_provider_model_never_releases_permission(self):
+        self.discovery();original=self.exchange.side_effect
+        self.exchange.side_effect=lambda *args:{**original(*args),'model':'openai/gpt-oss-20b'}
+        with self.assertRaises(ValueError):self.execute()
+        with self.assertRaises(ValueError):q.permission_evidence(self.ledger)
+        self.now+=61
+        with self.assertRaises(ValueError):self.execute(q.IDS[1],self.reopen())
+        self.assertEqual(self.exchange.call_count,1)
+
+    def test_discovery_abstention_or_invalid_response_cannot_release_next_case(self):
+        self.discovery();report=self.execute();self.finish(report)
+        with self.assertRaises(ValueError):q.permission_evidence(self.ledger)
+        self.now+=61
+        with self.assertRaises(ValueError):self.execute(q.IDS[1],self.reopen())
+        self.assertEqual(self.exchange.call_count,1)
+
+    def test_discovery_receipt_requires_retention_ack_exact_hash_and_independent_verdict(self):
+        self.discovery();self.candidate();report=self.execute()
+        with self.assertRaises(ValueError):q.permission_evidence(self.ledger)
+        self.ledger.retain_response(report)
+        with self.assertRaises(ValueError):q.permission_evidence(self.ledger)
+        self.broker.acknowledge(report);evidence=q.permission_evidence(self.ledger)
+        self.assertEqual(evidence['receipt_sha256'],q.digest(report))
+        self.now+=61
+        for pin in (None,'a'*64,evidence['receipt_sha256']):
+            self.proof['permission_receipt_sha256']=pin
+            with self.subTest(pin=pin),self.assertRaises(ValueError):self.execute(q.IDS[1],self.reopen())
+        self.assertEqual(self.exchange.call_count,1)  # Correct pin still lacks independent verdict.
+        c=self.config['cases'][q.IDS[0]]
+        q.record_verdict(self.ledger,case=q.IDS[0],candidate_sha256=sha256(self.reply['patches'][0]['replacement'].encode()).hexdigest(),
+            oracle_sha256=c['oracle_sha256'],evaluator_sha256=c['evaluator_sha256'],accepted=False,trusted_evaluator_channel=True)
+        with self.assertRaises(ValueError):self.execute(q.IDS[1],self.reopen())
+
+    def test_discovery_three_case_protocol_uses_authority_evidence_without_extra_calls(self):
+        self.discovery()
+        self.test_exact_three_case_authority_protocol_reuses_transport_and_retains_fourteen_calls()
+
+    def test_discovery_invalid_success_is_retained_but_never_permission_evidence(self):
+        self.discovery();original=self.exchange.side_effect
+        def malformed(*args):
+            result=original(*args)
+            result['choices'][0]['message']['content']='not valid JSON'
+            return result
+        self.exchange.side_effect=malformed
+        report=self.execute();self.finish(report)
+        self.assertEqual(report['outcome'],'protocol-error')
+        with self.assertRaises(ValueError):q.permission_evidence(self.ledger)
+        self.now+=61
+        for case in q.IDS:
+            with self.assertRaises(ValueError):self.execute(case,self.reopen())
+        self.assertEqual(self.exchange.call_count,1)
+
+    def test_discovery_early_second_call_never_sends_or_reads_key_again(self):
+        self.discovery();self.candidate();report=self.execute();self.finish(report)
+        self.proof['permission_receipt_sha256']=q.permission_evidence(self.ledger)['receipt_sha256']
+        c=self.config['cases'][q.IDS[0]]
+        q.record_verdict(self.ledger,case=q.IDS[0],candidate_sha256=sha256(self.reply['patches'][0]['replacement'].encode()).hexdigest(),
+            oracle_sha256=c['oracle_sha256'],evaluator_sha256=c['evaluator_sha256'],accepted=True,trusted_evaluator_channel=True)
+        self.now+=60
+        with self.assertRaises(ValueError):self.execute(q.IDS[1],self.reopen())
+        self.assertEqual(self.exchange.call_count,1);self.assertEqual(self.key.call_count,1)
+
+    def test_actual_generated_launcher_discovery_gate_without_credential_access(self):
+        import io,shlex,types
+        from operations_quality_exam import components,prepare_operation
+        self.discovery();parts=components()
+        self.proof.update(source_bundle_sha256=parts['bundle_sha256'],manifest_sha256=q.digest(parts['manifest']))
+        for approved in (False,True):
+            self.proof['first_case_permission_discovery_approved']=approved
+            command,raw=prepare_operation(parts,action='execute',case=q.IDS[0],expected_calls=11,approval=self.proof)
+            source=shlex.split(command)[-1].rsplit('try:main()',1)[0]
+            ns={};exec(compile(source,'<actual generated launcher>','exec'),ns)
+            with patch('os.geteuid',return_value=0),patch('signal.alarm'),patch('resource.setrlimit'),patch('os.umask'), \
+                    patch('pwd.getpwnam',return_value=types.SimpleNamespace(pw_uid=999,pw_gid=999)), \
+                    patch('sys.stdin',types.SimpleNamespace(buffer=io.BytesIO(raw))), \
+                    patch('os.open',side_effect=AssertionError('No credential access')) as opened, \
+                    patch('os.lstat',side_effect=RuntimeError('Reached credential-parent validation')) as stat:
+                if approved:
+                    with self.assertRaisesRegex(RuntimeError,'Reached credential-parent'):ns['main']()
+                    stat.assert_called_once()
+                else:
+                    with self.assertRaisesRegex(ValueError,'Live admission held'):ns['main']()
+                    stat.assert_not_called()
+                opened.assert_not_called()
+
     def unknown_balance(self):
         self.proof.update(quota_admission_policy='owner-approved-unknown-balance-v1',
             unknown_balance_owner_approved=True,remaining_quotas_confirmed=False,
@@ -224,6 +366,9 @@ class QualityExamBrokerTests(unittest.TestCase):
                 authorize=lambda model:self.proof,clock=lambda:self.now,expected_reservation_policy_sha256=self.b.RESERVATION_POLICY_SHA256)
         process('exam-enroll')
         for case in q.IDS:
+            if self.proof.get('permission_admission_policy')=='first-case-authority-receipt-v1' and case!=q.IDS[0]:
+                evidence=process('exam-status')['first_case_permission_evidence']
+                self.proof['permission_receipt_sha256']=evidence['receipt_sha256']
             source=self.request(case).sources[0]
             # Intentionally NOT a repair; tests protocol and authenticated verdict
             # plumbing only. Dot's actual hidden evaluator is never invoked here.
