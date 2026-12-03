@@ -93,5 +93,11 @@
   },
   "permission_observation_1540": "reports/quality-009-admission-correlation-20261203.json",
   "custodian_attestation_received": true,
-  "custody_operational_verdict_channel_verified": false
+  "custody_operational_verdict_channel_verified": false,
+  "first_call_permission_discovery_proposal": "deployment/QUALITY_009_FIRST_CASE_PERMISSION_PROPOSAL.json",
+  "first_call_permission_discovery_owner_approved": false,
+  "first_call_permission_discovery_implemented": false,
+  "first_call_permission_discovery_ci_validated": false,
+  "groq_support_free_and_availability_reconfirmed_by_owner": true,
+  "groq_support_effective_permission_confirmed": false
 }
