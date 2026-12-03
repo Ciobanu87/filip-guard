@@ -1,0 +1,203 @@
+{
+  "schema": "quality-009-controlled-v2-supplement-proposal-v1",
+  "base_commit": "520c48769ecad379665423f1057270a91c4c178d",
+  "status": "offline-proposal-awaiting-owner-approval-and-runtime-rebinding",
+  "owner_approved": false,
+  "inference_authorized": false,
+  "ready_for_live_execution": false,
+  "not_dispatch_input": true,
+  "branch": "filip-guard-development",
+  "model": "openai/gpt-oss-120b",
+  "budget_lei": 0,
+  "verified_ci": [
+    {
+      "commit": "9039a2fe00eb3da27d69dc0b4d03919e8d5dcbad",
+      "run_id": 47199995150,
+      "jobs": [
+        {
+          "name": "real-infrastructure",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "isolated-host-operations",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "test",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "real-wordpress",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "container-persistence",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "functional-browser-repair",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "isolated-code-repair",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "large-package-stream",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "commit": "2d66cce9152802707e5892dc4616af4d6178be61",
+      "run_id": 47198116498,
+      "jobs_success": 8,
+      "jobs_total": 8,
+      "general_tests_passed": 1609
+    }
+  ],
+  "current_registry_only_commit_ci": {
+    "commit": "520c48769ecad379665423f1057270a91c4c178d",
+    "run_id": 47202317712,
+    "status_at_preparation": "in_progress",
+    "not_claimed_final": true
+  },
+  "preserved_state": {
+    "consumed_exam_attempts": 2,
+    "original_ceiling": 3,
+    "original_status": "stopped; not passed",
+    "case1": "accepted; never replay",
+    "case2": "failed HTTP400; never refund or replace original row",
+    "case3": "not executed",
+    "authority_total": 13,
+    "historical_contest_attempts": 11,
+    "new_calls_currently_admitted": 0,
+    "historical_anchor_sha256": "2853698b832a8e79e5ba8024e57d156413944002c340e403f8200b1d3fb056da"
+  },
+  "requested_amendment": {
+    "additional_calls_planned": 2,
+    "additional_calls_maximum": 2,
+    "maximum_total_exam_attempts_after_amendment": 4,
+    "maximum_total_authority_rows_after_supplement": 15,
+    "case2_single_new_attempt_explicit_exception_required": true,
+    "resume_after_previous_stop_explicit_exception_required": true,
+    "first_case_repetition_permitted": false,
+    "automatic_retries": 0,
+    "automatic_fallback": false,
+    "minimum_seconds_between_inferences": 61,
+    "first_new_error_or_negative_or_uncertain_verdict_stops_campaign": true,
+    "success_not_guaranteed": true,
+    "calls_actually_used_if_first_supplemental_attempt_fails": 1,
+    "unused_second_call_not_automatically_reallocated": true
+  },
+  "attempts": [
+    {
+      "exam_attempt_number_if_approved": 3,
+      "case_id": "q009-exhibit-cues-v1",
+      "wire_profile": "documented-v2",
+      "model": "openai/gpt-oss-120b",
+      "payload_sha256": "dfb404924ffaa5b3ffaa7e74944f95cfc222d27c03e5f4389637d527845f21ac",
+      "payload_bytes": 4191,
+      "investigation_request_sha256": "643afd6fea405a8f68ecb2128f26e0e06e2502a00d0b26384f797315ba5d13fa",
+      "public_sha256": "4d0f23bc1dfe5bd3ecf86864c1ff9ed342f87106665b3acec93406dbf51e659e",
+      "oracle_sha256": "83a13db2ff6d9dc24db9ade9700abbf9335ee1c9f46bbb42a13b6bb666c15712",
+      "evaluator_sha256": "4a43256c9ca25cfa6e40c1fb06c13d76c2659f2c852abb7c70dcd76d1dd80d51",
+      "body_json_text_tokens_ci": 1036,
+      "maximum_new_calls": 1,
+      "inference_authorized": false
+    },
+    {
+      "exam_attempt_number_if_approved": 4,
+      "case_id": "q009-thumbnail-crop-v1",
+      "wire_profile": "documented-v2",
+      "model": "openai/gpt-oss-120b",
+      "payload_sha256": "03b44a347e42e73822fd6e72bc8454fcce849aefc04eb68cb228b7c3d586a289",
+      "payload_bytes": 3906,
+      "investigation_request_sha256": "e156c31d2c345becc0f72726b9835a2d8a8306ded2bec6832b2ba467a9b91cee",
+      "public_sha256": "0d593a6d1f96d78669a9fb6e7f82e48b71b10da10a659d2c96c00e8eb9b9c494",
+      "oracle_sha256": "a9d0a343e674b0e2c96d52b1ebd4372a3389c405d4a48176544569b470c78f18",
+      "evaluator_sha256": "4a43256c9ca25cfa6e40c1fb06c13d76c2659f2c852abb7c70dcd76d1dd80d51",
+      "body_json_text_tokens_ci": 976,
+      "maximum_new_calls": 1,
+      "inference_authorized": false
+    }
+  ],
+  "token_planning": {
+    "input_reservation_per_call": 3000,
+    "completion_cap_including_reasoning": 4096,
+    "per_call_reserved_tokens": 7096,
+    "maximum_additional_reserved_tokens": 14192,
+    "previous_measured_tokens": 4510,
+    "previous_failed_attempt_usage": null,
+    "previous_unknown_reservation": 7096,
+    "maximum_exam_conservative_charge_if_both_calls_use_full_reservations": 25798,
+    "conservative_charge_is_measured_usage": false,
+    "groq_full_prompt_renderer_verified": false
+  },
+  "gates_before_any_inference": [
+    "Owner approves two additional calls, total exam ceiling four, and one bounded new case2 attempt after prior STOP.",
+    "Supplemental purpose/attempt IDs and append-only enrollment in the same authority; preserve original failed row and case1 verdict; no new/reset ledger.",
+    "Implement and offline-test revised broker/operator admission: existing v1 rejects v2, repeated case and fourth attempt; do not loosen original v1 checks.",
+    "Freeze exact revised source bundle/operator/request and verify final CI before dispatch; present base freeze is evidence only, not future live approval.",
+    "Dot independently confirms evaluator availability/custody and accepts public packet/runtime amendment through authenticated existing operator relay; do not expose hidden checks or solutions.",
+    "Verify exact authority count/anchor/accepted case1 verdict/failed case2 before first new reservation, under approved keyless access only.",
+    "Confirm current Free/no billing, permissions and sufficient quotas, or explicitly approved unknown-balance risk; historical headers are not current quota.",
+    "Single dispatch/reservation/retained receipt/ACK, then complete independent Dot evaluation before next call; any client-protection violation rejects acceptance."
+  ],
+  "independent_evaluation_required": [
+    "root cause supported by supplied evidence",
+    "minimal candidate and public plus hidden functional regressions in isolated laboratory",
+    "explicit lab approval and encrypted backup with verified readback",
+    "conditional apply and independent verification",
+    "forced rollback with new orders/reservations/payment data preserved",
+    "authenticated case/attempt/request/receipt/response/candidate/oracle/evaluator-bound verdict"
+  ],
+  "reporting_policy": "Original exam stays stopped/not passed. Report any supplemental acceptance separately, with mixed frozen-v1 case1 and documented-v2 remaining cases, all four possible attempts visible; not a new all-v2 three-case campaign.",
+  "current_investigator_source_commitment": {
+    "files": {
+      "quality_exam_preparation.py": "8812782796adc8406d59976842759d573b4ef7c6d87aa0c5eda0687a2b8f76bc",
+      "code_investigator.py": "42e2668e30a64b96d29b7e9ff762d2ec55c9e4bfdf1318c96b7b46dc3f230317",
+      "advisor_groq.py": "0240870c7154e561c891a23404ed8dc1eb907ee978bdf36dbe9036ea75e7d625",
+      "advisor_ledger.py": "a11d7bd88cd0781e4b989df11dff641212da737fbbbbbe2386a3c66934b2a7d0",
+      "runtime_state.py": "38c9e2136c606254b6a51938e73f58ab5994a0d130f4f0748b635b8269f27592",
+      "code_repair_lab.py": "4659be065ef216ee129605f9e9f9d787b1b8840af1f64d310f502ba841de9d88",
+      "repair_investigation_loop.py": "b2498d420b0bc834098a1278f3c06975ef2e5ce6b2e41ebb3671ecbb5d5be644",
+      "common_autofix.py": "dfbddfb4ee170d5842af94e8c903d64fe8db43e80515c1217e295c8f82bde55d",
+      "isolated_code_adapter.py": "5d77b927c3b94bed5c69a7966372cca967a3b5d986e3d4559823fc9378b8f6c2",
+      "polyglot_code_lab.py": "0195d52b0c7941a5ae5151e7a2208cd9a6fc9f74455c333786cae7d55d858dca",
+      "verified_external_backups.py": "b6cbacd63116ea251cce6cbd036467d0244794957417f6942a04e24bed8bb6b1",
+      "operations_controlled_comparison.py": "69a322dda421427e2f1d94b9d0e6d93c211e38a0c0315d419a11d11d4a0aef78",
+      "comparison_controlled_batches.py": "6628555f1ccb238033bcd4771a4dc39b5e8db507b5d2832125de8b6dff2e1845",
+      "tests/ai_model_evaluation/budget.py": "774e75c149086aeed6c394d90b24bb36e4bcb4d5c402fb1c8c5642d737424f37"
+    },
+    "sha256": "72de21bef87c24a9a29d17250b0279cab42d333b118b7fa8a9444e5bdab604f6",
+    "scope": "selected-source-files-not-runtime-or-dependency-attestation"
+  },
+  "protected_evidence_sha256": {
+    "reports/quality-009-exam-result-20261203.json": "9248cc309330a3a08756cab4eb6f1f27ec59796fa9bc5476b5fbac69ad406347",
+    "reports/quality-009-live-case1-20261203.json": "4ac3aa956f0e204ac6e36179a61da4d419d07153528391ca70054094bd84d805",
+    "reports/quality-009-dot-case1-owner-relay-20261203.json": "295151b1b8c176e54060a3eedf5576dd71bf748e7b11d53964362d52aa16cbe8",
+    "reports/quality-009-case2-operator-stop-20261203.json": "e64fca6334ef117030666d226d9d49a68c3927246b7472f60a29ba6f0293b864",
+    "reports/quality-009-authority-after-case2-20261203.json": "f4fdb15a2937ab700299c70da0efb2a05163becc21e7d0ee062a111140e7cc98",
+    "deployment/quality-009-next-case-request.json": "61478a41bc27a9da3154a59605196f6c32176e1198995380dffc4c4e16513283",
+    "deployment/quality-009-live-case1-request.json": "ed1465c844dd98221c2671a9c69a55a51508e273daa3e6d460f43be0e1080338",
+    "deployment/QUALITY_009_GROQ_APPROVAL_REQUEST.json": "fab3911fe1d74e280252e87b685de940839737a077b7e85a5f28121a2df2cf48"
+  },
+  "enterprise_audit_status": "paused per owner priority",
+  "quality010": {
+    "planned_cases": 30,
+    "new_calls_authorized": 0
+  },
+  "new_inferences_this_preparation": 0,
+  "oracle_operations_this_preparation": 0,
+  "private_evaluator_files_read": 0,
+  "proposal_sha256": "104665a3a3fe4e55a1b813fc881fb1bc5da2d6c66ff347e6271d2cd2e2124c15"
+}
