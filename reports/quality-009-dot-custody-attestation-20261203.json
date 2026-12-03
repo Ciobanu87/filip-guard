@@ -1,0 +1,91 @@
+{
+  "schema": "quality-009-dot-custody-attestation-v1",
+  "author_role": "Dot, original fixture author and separate evaluator; not the external custody reviewer",
+  "cases": {
+    "q009-editorial-queue-v1": {
+      "evaluator_sha256": "4a43256c9ca25cfa6e40c1fb06c13d76c2659f2c852abb7c70dcd76d1dd80d51",
+      "oracle_sha256": "25957f78f8cf6bf6930f219ed023fde2f31875d0da8d370d1168ce4eafc4b0fa",
+      "private_oracle": {
+        "owner_only_mode": "0600",
+        "regular_nonempty": true,
+        "sha256": "25957f78f8cf6bf6930f219ed023fde2f31875d0da8d370d1168ce4eafc4b0fa",
+        "single_hardlink": true
+      },
+      "public_sha256": "605c12ee5b06f8460ae739086591c04762d9a822508f8fd3036edb9b3e455d74"
+    },
+    "q009-exhibit-cues-v1": {
+      "evaluator_sha256": "4a43256c9ca25cfa6e40c1fb06c13d76c2659f2c852abb7c70dcd76d1dd80d51",
+      "oracle_sha256": "83a13db2ff6d9dc24db9ade9700abbf9335ee1c9f46bbb42a13b6bb666c15712",
+      "private_oracle": {
+        "owner_only_mode": "0600",
+        "regular_nonempty": true,
+        "sha256": "83a13db2ff6d9dc24db9ade9700abbf9335ee1c9f46bbb42a13b6bb666c15712",
+        "single_hardlink": true
+      },
+      "public_sha256": "4d0f23bc1dfe5bd3ecf86864c1ff9ed342f87106665b3acec93406dbf51e659e"
+    },
+    "q009-thumbnail-crop-v1": {
+      "evaluator_sha256": "4a43256c9ca25cfa6e40c1fb06c13d76c2659f2c852abb7c70dcd76d1dd80d51",
+      "oracle_sha256": "a9d0a343e674b0e2c96d52b1ebd4372a3389c405d4a48176544569b470c78f18",
+      "private_oracle": {
+        "owner_only_mode": "0600",
+        "regular_nonempty": true,
+        "sha256": "a9d0a343e674b0e2c96d52b1ebd4372a3389c405d4a48176544569b470c78f18",
+        "single_hardlink": true
+      },
+      "public_sha256": "0d593a6d1f96d78669a9fb6e7f82e48b71b10da10a659d2c96c00e8eb9b9c494"
+    }
+  },
+  "challenge": "69c220ace108286050e23aaef45e59a1",
+  "evaluator": {
+    "owner_only_mode": "0600",
+    "regular_nonempty": true,
+    "sha256": "4a43256c9ca25cfa6e40c1fb06c13d76c2659f2c852abb7c70dcd76d1dd80d51",
+    "single_hardlink": true
+  },
+  "fresh_archive_read_and_verified": true,
+  "handoff_sha256": "9fbd582fe1dbb520c81085a5dc0c546590b0a73ac0f4f5c60e11a1ab7a178811",
+  "original_investigator_freeze": "38e602cfaa75561961b47f7b622757027f3080de4b77fc3dedd49a994a223466",
+  "private_directory_mode": "0700",
+  "private_field_strings_scanned": 12,
+  "public_three_case_allowlist_and_digests_verified": true,
+  "scope_sha256": "0b249baeabc5227ea8a8765a310b1520007ddcdebe405c573e9d0610587dd4d0",
+  "temporary_restore_removed": true,
+  "verified_at_utc": "2026-12-03T13:36:35+00:00",
+  "status": "custodian_availability_and_integrity_confirmed; independent_review_and_verdict_channel_pending",
+  "custody_checks": {
+    "required_files_recovered_and_hashed": 4,
+    "original_commitments_matched": true,
+    "permissions_scope": "Fresh private restore only; mode and owner checked. The investigator did not receive any mount, memory-access route, file, or private input in the reviewed handoff; no independent platform-wide ACL or historic-access audit is claimed.",
+    "sensitive_values_in_decoded_public_handoff": 0,
+    "exclusions": [
+      "reference fixes",
+      "healthy and overfit controls",
+      "injection material",
+      "hidden assertions",
+      "private nonces"
+    ],
+    "separation_evidence": "Public handoff pinned byte-for-byte; three public objects allowlisted, canonical commitments recomputed, zero literal matches across 12 retained private field values. Work's existing broker inspection confirms public-only assembly; not a new end-to-end privileged-access audit.",
+    "challenge_is_correlation_not_external_proof": true,
+    "external_custody_review_complete": false
+  },
+  "verdict_channel": {
+    "source_reviewed_commit": "eac36fd1a4ac3f882a4120c3ce12e35fe9e1d6ae",
+    "reviewed_components": [
+      "operations_oracle_groq_presence.py",
+      "quality_exam_admission.py"
+    ],
+    "confirmed": "The authority matches the candidate SHA-256 to the replacement in the durable receipt and checks the sealed oracle and evaluator hashes. An absent, uncertain or negative verdict cannot authorize the next case.",
+    "outstanding": "The trusted_evaluator_channel flag and known hashes do not authenticate the author of the verdict. The bridge from a verified Dot response to the trusted operator must be approved and its procedure checked before setting the flag; no live end-to-end attestation has occurred.",
+    "proposed_procedure": "Send only the exact retained receipt and candidate to the private evaluator. Dot returns scope, case ID, receipt and candidate SHA-256, sealed oracle/evaluator SHA-256 and the redacted verdict. A trusted operator independently verifies the evaluator author's identity in the private channel and matches identifiers to the durable receipt before writing exam-verdict. Reject any verdict sourced from the model, investigator, public registry or an unverified intermediary. Stop on mismatch, absence, uncertainty or a negative result.",
+    "operational_channel_verified": false,
+    "ready_to_receive_candidates_in_private_evaluator_only": true,
+    "verdict_issued": false
+  },
+  "completed_functional_tests_repeated": false,
+  "real_inference_calls": 0,
+  "oracle_operations": 0,
+  "groq_metadata_or_login_operations": 0,
+  "new_cost": 0,
+  "exam_may_start": false
+}
