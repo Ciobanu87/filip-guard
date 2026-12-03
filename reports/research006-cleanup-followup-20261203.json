@@ -21,6 +21,8 @@
   ],
   "provider_calls": 0,
   "production_active": false,
-  "ci_status": "pending-code-commit",
-  "scope": "Eliminate duplicated cleanup allowance, retain forced kill and one bounded child reap; no deadline/replay weakening."
+  "ci_status": "passed",
+  "scope": "Eliminate duplicated cleanup allowance, retain forced kill and one bounded child reap; no deadline/replay weakening.",
+  "final_code_commit": "b833bed8ee9ddfc7cf9c981497f0d8ef16a6d192",
+  "final_ci_run": 47059654439
 }

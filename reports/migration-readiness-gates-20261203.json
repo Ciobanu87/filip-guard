@@ -1,7 +1,7 @@
 {
   "schema": "filip-guard-migration-readiness-gates-v1",
   "date": "2026-12-03",
-  "source_commit": "01816f7438400b7b96d30f610e9a57a592480d65",
+  "source_commit": "b833bed8ee9ddfc7cf9c981497f0d8ef16a6d192",
   "decision": "NO-GO",
   "migration_started": false,
   "conditional_approval": "ARCH-UI-011 applies only after AutoFix acceptance and all gates demonstrated",
@@ -66,7 +66,9 @@
     "errors": 0,
     "passed": true,
     "streamlit_loaded": false,
-    "scope": "Synthetic SQLite-backed business facade; no real WordPress/provider or ASGI/Next implementation."
+    "scope": "Synthetic SQLite-backed business facade; no real WordPress/provider or ASGI/Next implementation.",
+    "source_commit": "01816f7438400b7b96d30f610e9a57a592480d65",
+    "applicability_review": "Selected facade/auth/site/configuration/common-engine source hashes unchanged; cleanup-only runner followup tested separately. Headless tests were not repeated."
   },
   "remaining_case_ids": [
     "OPS-006",
@@ -104,5 +106,6 @@
     "Static imports include conditional branches; arbitrary later factories and imports are not proven exhaustive.",
     "No claim that all future migration blockers have been discovered.",
     "No current production stack performance or cloud-billing certification."
-  ]
+  ],
+  "cleanup_followup": "reports/research006-cleanup-followup-20261203.json"
 }

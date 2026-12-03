@@ -90,5 +90,7 @@
   "production_active": false,
   "oracle_changed": false,
   "budget_lei": 0,
-  "ci_status": "01816f7 passed; single-reap followup pending CI"
+  "ci_status": "passed",
+  "final_code_commit": "b833bed8ee9ddfc7cf9c981497f0d8ef16a6d192",
+  "final_ci_run": 47059654439
 }

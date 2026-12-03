@@ -1,0 +1,161 @@
+{
+  "schema": "filip-guard-research-006-008-final-v1",
+  "date": "2026-12-03",
+  "code_commit": "01816f7438400b7b96d30f610e9a57a592480d65",
+  "cleanup_commit": "b833bed8ee9ddfc7cf9c981497f0d8ef16a6d192",
+  "architecture_tool_commit": "d1a425b1a48bca6d5daca8d6b0adace06e7414b5",
+  "runs": [
+    {
+      "id": 47056882706,
+      "head_sha": "01816f7438400b7b96d30f610e9a57a592480d65",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Ciobanu87/filip-guard/actions/runs/47056882706"
+    },
+    {
+      "id": 47058877758,
+      "head_sha": "d1a425b1a48bca6d5daca8d6b0adace06e7414b5",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Ciobanu87/filip-guard/actions/runs/47058877758"
+    },
+    {
+      "id": 47059654439,
+      "head_sha": "b833bed8ee9ddfc7cf9c981497f0d8ef16a6d192",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Ciobanu87/filip-guard/actions/runs/47059654439"
+    }
+  ],
+  "general": {
+    "job_id": 144091661194,
+    "tests": 1521,
+    "failures": 0,
+    "errors": 0,
+    "seconds": 185.408
+  },
+  "isolated": {
+    "job_id": 144091661190,
+    "tests": 39,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 34.916,
+    "python_js_php_shared_deadline_passed": true
+  },
+  "wordpress_job": {
+    "id": 144091661258,
+    "tests_from_log": [
+      "Ran 57 tests in 203.801s",
+      "Ran 27 tests in 456.715s"
+    ]
+  },
+  "research006": {
+    "status": "implemented-and-validated-within-scoped-local-boundaries",
+    "before_provider_timeout_seconds": 20,
+    "remaining_seconds": 3,
+    "after_provider_timeout_seconds": 3,
+    "monotonic_budget_propagated": true,
+    "expired_reservation_not_launched": true,
+    "committed_uncertainty_retained": true,
+    "cleanup_wait_calls_before": 2,
+    "cleanup_wait_calls_after": 1,
+    "cleanup_reap_allowance_seconds": 3,
+    "unsupported_thread_context_holds": true,
+    "remote_provider_cancellation_claimed": false
+  },
+  "research008": {
+    "status": "offline-causal-evaluator-preparation-validated",
+    "causal_proof": {
+      "catalogue_cases_closed": 0,
+      "failure_signature": "total-underreported",
+      "fixture_id": "synthetic-invoice-quantity-factor",
+      "healthy_control_passed": true,
+      "model_calls": 0,
+      "neighbor_and_adjacent_inputs_passed": true,
+      "original_items": 3,
+      "passed": true,
+      "production_active": false,
+      "protected_inputs_unchanged": true,
+      "quality_acceptance_009_completed": false,
+      "quantity_doubling_invariant_distinguishes_pair": true,
+      "real_ai_cause_verified": false,
+      "reduced_items": 1,
+      "reductions": [
+        {
+          "after": 2,
+          "before": 3,
+          "signature_preserved": true
+        },
+        {
+          "after": 1,
+          "before": 2,
+          "signature_preserved": true
+        }
+      ],
+      "sandbox_calls": 18,
+      "schema": "filip-guard-causal-pair-evaluation-v1",
+      "sealed_hashes": {
+        "evaluator": "cda1e70f7cd63f5069fc9b6d8763882fa282c99383c714925f4d71e58a2ee4e1",
+        "oracle.json": "5eb2be5f250f2efc222c6de158b9363ca81a62d630fbef6ec9f865756f24275e",
+        "public.json": "dc124820c53094c53cb9832f04ec2c097ca34d5b05418118e524d454cc9aa804"
+      },
+      "single_source_factor": "quantity multiplier",
+      "synthetic_causal_factor_supported": true
+    },
+    "measured_baseline_bound_into_loop": true,
+    "ai_reasoning_validated": false
+  },
+  "research007": {
+    "status": "previously-closed-not-reimplemented",
+    "code_commit": "382e6a0"
+  },
+  "quality_acceptance009": {
+    "fulfilled": false,
+    "blocker": "No independent real-model unseen-defect acceptance receipt or specific authorization for additional real inference in this task. Prior contest quota is not reset or repurposed."
+  },
+  "architecture": {
+    "decision": "NO-GO",
+    "report": "deployment/ARCH_UI_010_012_WORK_20261203.md",
+    "inventory": "reports/architecture-ui-inventory-20261203.json",
+    "full_contracts": "reports/architecture-contracts-full-20261203.json",
+    "dependency_closure": "reports/python-dependency-closure-20261203.json",
+    "gates": "reports/migration-readiness-gates-20261203.json",
+    "headless_tests": 4,
+    "headless_source_commit": "01816f7438400b7b96d30f610e9a57a592480d65",
+    "headless_surface_hashes_unchanged": true,
+    "static_source_commit": "b833bed8ee9ddfc7cf9c981497f0d8ef16a6d192",
+    "root_non_test_modules": 161,
+    "reachable_modules": 73,
+    "public_classes": 94,
+    "methods_constructors_protocols": 200,
+    "module_functions": 150,
+    "installed_project_dependency_closure": 45,
+    "migration_started": false,
+    "oracle_arm64_combined_capacity_measured": false
+  },
+  "catalogue": {
+    "verified": 86,
+    "remaining": 14,
+    "new_closed_cases": 0,
+    "missing_inputs": "deployment/REMAINING_14_20261202.md"
+  },
+  "protections": {
+    "budget_lei": 0,
+    "main_changed": false,
+    "production_active": false,
+    "oracle_changed": false,
+    "ci_configuration_changed": false,
+    "new_real_ai_calls": 0,
+    "real_b2_calls": 0,
+    "real_healthchecks_calls": 0
+  },
+  "limitations": [
+    "Controlled causal factor is not unknown-defect AI reasoning and does not satisfy 009.",
+    "Dedicated main-process signal guards and native runner limits do not establish remote cancellation.",
+    "Cleanup is one bounded reap allowance; no guarantee of recovering a failed host is inferred.",
+    "Static import and public-name indexes do not prove arbitrary later injected factories safe.",
+    "Headless probes use synthetic SQLite state and simulated gateways/storage, not a migrated HTTP/Next stack.",
+    "ARM64 build, live Oracle capacity, HTTP parity/security, full deployment cost and independent migration reconciliation remain open."
+  ]
+}
