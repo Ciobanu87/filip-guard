@@ -103,5 +103,11 @@
   "new_inference_calls": 0,
   "oracle_operations": 0,
   "private_evaluator_files_read": 0,
-  "budget_lei": 0
+  "budget_lei": 0,
+  "v2_token_measurement": {
+    "implementation": "Existing CI-only test also measures all three documented-v2 public packets using the same pinned encoder acquisition.",
+    "provider_renderer_verified": false,
+    "new_inference_authority": false,
+    "ci_result": "pending"
+  }
 }

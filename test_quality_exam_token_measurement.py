@@ -32,7 +32,7 @@ class QualityExamInputMeasurementTests(unittest.TestCase):
                 with patch('socket.socket',side_effect=AssertionError('Encoding must remain offline')):
                     encoder=budget.offline_harmony_encoder(Path(tmp)/'approved/o200k_base.tiktoken')
                     def count(text):return len(encoder.encode(text,disallowed_special=()))
-                    measurements=[]
+                    measurements=[];v2_measurements=[]
                     from advisor_groq import comparison_body
                     from code_investigator import SourceFile,Evidence,InvestigationRequest
                     for case,row in config['cases'].items():
@@ -45,12 +45,23 @@ class QualityExamInputMeasurementTests(unittest.TestCase):
                             'system_content_tokens':count(payload['messages'][0]['content']),
                             'user_content_tokens':count(payload['messages'][1]['content']),
                             'response_format_json_tokens':count(q.canonical(payload['response_format']))})
+                        from hashlib import sha256
+                        modern,_=comparison_body(req,q.PRIMARY,profile='documented-v2')
+                        self.assertNotEqual(sha256(modern).hexdigest(),row['body_sha256'])
+                        v2_measurements.append({'case_id':case,'payload_sha256':sha256(modern).hexdigest(),
+                            'body_bytes':len(modern),'body_json_text_tokens':count(modern.decode())})
                 self.assertEqual(len(measurements),3)
                 self.assertTrue(all(m['body_json_text_tokens']<3000 for m in measurements))
+                self.assertEqual(len(v2_measurements),3)
+                self.assertTrue(all(m['body_json_text_tokens']<3000 for m in v2_measurements))
                 print('FG_QUALITY_TOKEN_PROOF='+json.dumps({'scope_sha256':config['sha256'],
                     'measurements':measurements,'rank_sha256':budget.O200K_RANKS_SHA256,
                     'artifacts':provenance['artifacts'],'encoding_network_calls':0,'inference_calls':0,
                     'full_groq_prompt_renderer_verified':False,'admission_input_reservation_per_call':3000,
                     'completion_cap_including_reasoning':4096,'three_call_reservation':21288},sort_keys=True),flush=True)
+                print('FG_QUALITY_V2_TOKEN_PROOF='+json.dumps({'wire_profile':'documented-v2',
+                    'measurements':v2_measurements,'rank_sha256':budget.O200K_RANKS_SHA256,
+                    'full_groq_prompt_renderer_verified':False,'inference_authorized':False,
+                    'encoding_network_calls':0,'inference_calls':0},sort_keys=True),flush=True)
         finally:
             sys.path[:]=previous
