@@ -77,7 +77,19 @@ def read_private_key(path,expected_uid):
     finally:os.close(fd)
 
 
-def fetch_catalogue(key):
+def rate_headers(response):
+    allowed={}
+    for header,field in (
+        ('x-ratelimit-limit-requests','requests_per_day_limit'),
+        ('x-ratelimit-remaining-requests','requests_per_day_remaining'),
+        ('x-ratelimit-limit-tokens','tokens_per_minute_limit'),
+        ('x-ratelimit-remaining-tokens','tokens_per_minute_remaining')):
+        values=[v for k,v in response.getheaders() if k.lower()==header]
+        if len(values)==1 and re.fullmatch(r'\d{1,10}',values[0]):allowed[field]=int(values[0])
+    return allowed
+
+
+def fetch_catalogue(key,*,capture_status=False):
     # DNS resolution is checked before opening exactly one pinned public TLS
     # connection. Never follow redirects or use environment proxy settings.
     addresses={r[4][0] for r in socket.getaddrinfo(HOST,443,type=socket.SOCK_STREAM)}
@@ -93,7 +105,15 @@ def fetch_catalogue(key):
             '\r\nAccept-Encoding: identity\r\nConnection: close\r\n\r\n')
         secure.sendall(request.encode('ascii'))
         response=http.client.HTTPResponse(secure);response.begin()
-        if response.status!=200:raise ValueError('Metadata request not accepted')
+        if response.status!=200:
+            if not capture_status:raise ValueError('Metadata request not accepted')
+            # Never emit error bodies/messages, which can reflect credentials.
+            return {'status':'groq-catalogue-http-observed','http_status':response.status,
+                'catalogue_visible':{model:None for model in MODELS},
+                'rate_limit_metadata':rate_headers(response),
+                'quota_scope':'metadata-endpoint-only-not-model-admission','inference_calls':0,
+                'effective_permissions_verified':False,'free_plan_verified':False,
+                'tokens_per_day_remaining_verified':False,'metadata_requests':1,'key_exported':False}
         if response.getheader('Content-Type','').split(';')[0].strip().lower()!='application/json':
             raise ValueError('Metadata response type rejected')
         body=response.read(65537)
@@ -103,14 +123,7 @@ def fetch_catalogue(key):
             raise ValueError('Catalogue shape rejected')
         ids={entry.get('id') for entry in payload['data']
              if type(entry) is dict and type(entry.get('id')) is str}
-        allowed={}
-        for header,field in (
-            ('x-ratelimit-limit-requests','requests_per_day_limit'),
-            ('x-ratelimit-remaining-requests','requests_per_day_remaining'),
-            ('x-ratelimit-limit-tokens','tokens_per_minute_limit'),
-            ('x-ratelimit-remaining-tokens','tokens_per_minute_remaining')):
-            values=[v for k,v in response.getheaders() if k.lower()==header]
-            if len(values)==1 and re.fullmatch(r'\d{1,10}',values[0]):allowed[field]=int(values[0])
+        allowed=rate_headers(response)
         return {'status':'groq-catalogue-read-only-observed','http_status':200,
             'catalogue_visible':{model:model in ids for model in MODELS},
             'rate_limit_metadata':allowed,'quota_scope':'metadata-endpoint-only-not-model-admission','inference_calls':0,
@@ -150,11 +163,14 @@ if __name__=='__main__':
 def main():
     if os.environ.get('GITHUB_REF')!='refs/heads/filip-guard-development' or os.environ.get('GITHUB_REPOSITORY')!='Ciobanu87/filip-guard':
         raise ValueError('Development branch only')
-    if sys.argv[1:]==['--comparison-catalogue']:
+    if sys.argv[1:] in (['--comparison-catalogue'],['--comparison-catalogue-http']):
         if os.environ.get('FG_OCI_GROQ_METADATA_AUTHORIZED')!='1':
             raise ValueError('Separate Oracle credential metadata approval required')
-        report=json.loads(run_pinned_command('sudo -n -- /usr/bin/python3 -I -B -c '+shlex.quote(REMOTE_CATALOGUE)))
-        if report.get('status')!='groq-catalogue-read-only-observed':raise ValueError('Catalogue not verified')
+        capture=sys.argv[1:]==['--comparison-catalogue-http']
+        source=REMOTE_CATALOGUE.replace('report=fetch_catalogue(key)','report=fetch_catalogue(key,capture_status=True)') if capture else REMOTE_CATALOGUE
+        report=json.loads(run_pinned_command('sudo -n -- /usr/bin/python3 -I -B -c '+shlex.quote(source)))
+        permitted=('groq-catalogue-read-only-observed','groq-catalogue-http-observed') if capture else ('groq-catalogue-read-only-observed',)
+        if report.get('status') not in permitted:raise ValueError('Catalogue not verified')
         print(json.dumps(report,sort_keys=True));return
     if sys.argv[1:]:raise ValueError('Unreviewed metadata operation')
     report=json.loads(run_pinned_command('sudo -n -- /usr/bin/python3 -c '+shlex.quote(REMOTE)))
@@ -166,7 +182,10 @@ def main():
 if __name__=='__main__':
     try:main()
     except Exception:
-        print('{"status":"groq-presence-unverified","groq_api_calls":0}');raise SystemExit(1)
+        if sys.argv[1:]==['--comparison-catalogue-http']:
+            print('{"status":"groq-catalogue-held","metadata_requests":null,"inference_calls":0,"key_exported":false,"automatic_retry_allowed":false}')
+        else:print('{"status":"groq-presence-unverified","groq_api_calls":0}')
+        raise SystemExit(1)
 
 
 # Pure preparation helpers. No CLI mode or workflow invokes a comparison.

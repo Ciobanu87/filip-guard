@@ -74,7 +74,7 @@ class GroqCatalogueMetadataTests(unittest.TestCase):
             alias.unlink();os.link(key,alias)
             with self.assertRaises(ValueError):self.remote['read_private_key'](key,os.getuid())
 
-    def fetch(self,*,status=200,body=None,addresses=None,headers=None):
+    def fetch(self,*,status=200,body=None,addresses=None,headers=None,capture_status=False):
         import json
         from unittest.mock import Mock
         socket_module=self.remote['socket'];ssl_module=self.remote['ssl'];http=self.remote['http'].client
@@ -85,9 +85,27 @@ class GroqCatalogueMetadataTests(unittest.TestCase):
         response.getheaders.return_value=headers or [('x-ratelimit-remaining-requests','999'),('x-ratelimit-remaining-tokens','7900')]
         addresses=addresses or [(2,1,6,'',('8.8.8.8',443))]
         with patch.object(socket_module,'getaddrinfo',return_value=addresses),patch.object(socket_module,'create_connection',return_value=raw) as connect,patch.object(ssl_module,'create_default_context',return_value=context),patch.object(http,'HTTPResponse',return_value=response):
-            try:result=self.remote['fetch_catalogue'](self.key)
+            try:result=self.remote['fetch_catalogue'](self.key,capture_status=capture_status)
             finally:self.connect=connect;self.tls=tls;self.context=context
         return result
+
+    def test_http_observation_mode_keeps_status_but_never_reflects_error_body(self):
+        import json
+        for status in (401,403,429,500):
+            result=self.fetch(status=status,body=self.key.encode(),capture_status=True)
+            self.assertEqual(result['http_status'],status)
+            self.assertIsNone(result['catalogue_visible']['openai/gpt-oss-120b'])
+            self.assertFalse(result['effective_permissions_verified'])
+            self.assertFalse(result['tokens_per_day_remaining_verified'])
+            self.assertEqual(result['metadata_requests'],1)
+            self.assertNotIn(self.key,json.dumps(result))
+            self.tls.sendall.assert_called_once()
+
+    def test_new_http_observation_mode_still_requires_explicit_approval_before_ssh(self):
+        env={'GITHUB_REF':'refs/heads/filip-guard-development','GITHUB_REPOSITORY':'Ciobanu87/filip-guard'}
+        with patch.dict(os.environ,env,clear=True),patch('sys.argv',['op','--comparison-catalogue-http']),patch.object(self.operation,'run_pinned_command') as ssh:
+            with self.assertRaises(ValueError):self.operation.main()
+            ssh.assert_not_called()
 
     def test_get_only_fixed_verified_destination_no_inference_or_permission_claim(self):
         import json

@@ -1,0 +1,17 @@
+{
+  "api_key_changes": false,
+  "automatic_retries": 0,
+  "budget_lei": 0,
+  "configuration_writes": false,
+  "key_export_allowed": false,
+  "max_inference_calls": 0,
+  "max_metadata_requests": 1,
+  "mode": "--comparison-catalogue-http",
+  "new_oracle_resources": false,
+  "parent_commit": "7659d6d422fbe3163a05c8883f2c0c3515ea6146",
+  "provider_settings_changes": false,
+  "required_model": "openai/gpt-oss-120b",
+  "scope": "owner-20261203-single-existing-oracle-groq-catalogue-get",
+  "source_sha256": "fa0894ca8ab51116546dd05919897dbd4ce7f873fecb027569a9f12f4001dcea",
+  "ssh_source_sha256": "ff7903c008c186a6c4cfecf112015ce483249ecfc06cc7eafc1948ec48f838cb"
+}

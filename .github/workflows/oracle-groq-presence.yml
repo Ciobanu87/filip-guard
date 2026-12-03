@@ -2,7 +2,7 @@ name: Oracle Groq credential presence only
 on:
   push:
     branches: [filip-guard-development]
-    paths: [operations_oracle_groq_presence.py, deployment/oracle-groq-catalogue-once-request.json]
+    paths: [operations_oracle_groq_presence.py, deployment/oracle-groq-catalogue-once-request.json, deployment/oracle-groq-catalogue-20261203-request.json]
 permissions:
   contents: read
 concurrency:
@@ -71,3 +71,45 @@ jobs:
           FG_OCI_HOST_ED25519_SHA256: ${{ secrets.FG_OCI_HOST_ED25519_SHA256 }}
           FG_OCI_SSH_PRIVATE_KEY: ${{ secrets.FG_OCI_SSH_PRIVATE_KEY }}
         run: python operations_oracle_groq_presence.py --comparison-catalogue
+
+  approved-catalogue-20261203:
+    # New explicit owner approval: one GET, no inference, current exact source.
+    if: >-
+      github.repository == 'Ciobanu87/filip-guard' &&
+      github.event.repository.private == false &&
+      github.ref == 'refs/heads/filip-guard-development' &&
+      github.run_attempt == 1 &&
+      github.event.before == '7659d6d422fbe3163a05c8883f2c0c3515ea6146' &&
+      github.event.head_commit.message == 'ops: owner-approved single Groq catalogue GET 20261203'
+    environment: filip-guard-oracle
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate single-GET approval and exact sources before any SSH or key access
+        run: |
+          python - <<'PYVERIFY'
+          import hashlib,json
+          from pathlib import Path
+          r=json.loads(Path('deployment/oracle-groq-catalogue-20261203-request.json').read_text())
+          assert r['parent_commit']=='7659d6d422fbe3163a05c8883f2c0c3515ea6146'
+          assert r['scope']=='owner-20261203-single-existing-oracle-groq-catalogue-get'
+          assert r['max_metadata_requests']==1 and r['max_inference_calls']==0 and r['automatic_retries']==0
+          assert r['configuration_writes'] is False and r['api_key_changes'] is False and r['budget_lei']==0
+          assert r['source_sha256']==hashlib.sha256(Path('operations_oracle_groq_presence.py').read_bytes()).hexdigest()
+          assert r['ssh_source_sha256']==hashlib.sha256(Path('operations_oracle_ssh_probe.py').read_bytes()).hexdigest()
+          PYVERIFY
+          python -m unittest test_oracle_groq_key_entry -q
+      - name: One GET on Oracle using only the already-installed Groq key
+        env:
+          FG_OCI_SSH_PROBE_AUTHORIZED: '1'
+          FG_OCI_GROQ_METADATA_AUTHORIZED: '1'
+          FG_OCI_HOST: ${{ secrets.FG_OCI_HOST }}
+          FG_OCI_HOST_ED25519_SHA256: ${{ secrets.FG_OCI_HOST_ED25519_SHA256 }}
+          FG_OCI_SSH_PRIVATE_KEY: ${{ secrets.FG_OCI_SSH_PRIVATE_KEY }}
+        run: python operations_oracle_groq_presence.py --comparison-catalogue-http
