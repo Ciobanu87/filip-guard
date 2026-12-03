@@ -1,0 +1,93 @@
+{
+  "acknowledged": true,
+  "automatic_fallback": false,
+  "automatic_retries": 0,
+  "budget_lei": 0,
+  "case_id": "q009-editorial-queue-v1",
+  "confirmed_new_attempts": 1,
+  "evaluator_verdict": null,
+  "historical_calls_sha256": "2853698b832a8e79e5ba8024e57d156413944002c340e403f8200b1d3fb056da",
+  "inference_dispatch_started": true,
+  "key_exported": false,
+  "maximum_exam_attempts": 3,
+  "maximum_new_attempts": 1,
+  "model": "openai/gpt-oss-120b",
+  "next_case_authorized": false,
+  "receipt": {
+    "candidate": {
+      "autonomous_repair_demonstrated": false,
+      "hypotheses": [
+        {
+          "evidence_ids": [
+            "source_0",
+            "contract_1",
+            "symptom_1",
+            "public_checks_1"
+          ],
+          "summary": "The implementation processes all ready sections in each loop iteration, releasing them all at once. This violates the contract which requires selecting only the earliest-listed eligible section per position, causing lower-ranked sections to appear before higher-ranked ones that become eligible after releasing a prerequisite."
+        }
+      ],
+      "independent_validation_required": true,
+      "inference_independently_attested": false,
+      "inference_mode": "review-exchange",
+      "patches": [
+        {
+          "original_sha256": "81391beed8874f9d6576725332d8760b7419ccc9d9b5c3b7bd2e8bed7fe08d23",
+          "path": "site_logic.py",
+          "replacement": "def publication_order(items):\n    # Preserve the original order of items for ranking\n    rank = {key: i for i, (key, _) in enumerate(items)}\n    # Copy prerequisites to avoid mutating the input\n    pending = {key: set(needs) for key, needs in items}\n    released = set()\n    result = []\n    while pending:\n        # Find sections whose prerequisites are all satisfied\n        ready = [key for key, needs in pending.items() if needs <= released]\n        if not ready:\n            raise ValueError(\"unresolvable prerequisites\")\n        # Select the earliest-listed eligible section (lowest rank)\n        next_key = min(ready, key=rank.__getitem__)\n        result.append(next_key)\n        released.add(next_key)\n        del pending[next_key]\n    return result\n"
+        }
+      ],
+      "request_sha256": "d988eef4adc300d91ab51eaa9953044f81d8d735de9d1884d1b914ec7255b897",
+      "requested_probes": [],
+      "requires_explicit_approval": true,
+      "root_cause_verified": false,
+      "source": "reviewed-external-response",
+      "status": "proposed_patch",
+      "writes_authorized": false
+    },
+    "case_id": "q009-editorial-queue-v1",
+    "execution_metrics": {
+      "broker_peak_rss_bytes": 43216896,
+      "provider_model_peak_rss_bytes": null,
+      "resource_scope": "broker-process-only-model-host-not-observable",
+      "system_fingerprint": "fp_c800245357",
+      "transport_round_trip_seconds": 7.808457
+    },
+    "model": "openai/gpt-oss-120b",
+    "quota_metadata": {
+      "quota_kind": "unknown",
+      "requests_per_day_limit": 1000,
+      "requests_per_day_remaining": 999,
+      "requests_per_day_reset_seconds": 86.4,
+      "tokens_per_minute_limit": 8000,
+      "tokens_per_minute_remaining": 6699,
+      "tokens_per_minute_reset_seconds": 9.757
+    },
+    "quota_source": "same-completion-response",
+    "reasoning_tokens": 3140,
+    "response_sha256": "7c25d90cb8750ad2da87c6750c62ec674cc2f7ae4c1c5308f2c0a80ea28811e8",
+    "status": "received-awaiting-client-ack",
+    "token_accounting": {
+      "actual_input_tokens": 1024,
+      "actual_output_tokens": 3486,
+      "attempt_refundable": false,
+      "method": "conservative-reservation-provider-usage-v1",
+      "preflight_input_tokens": null,
+      "reserved_input_tokens": 3000,
+      "reserved_output_tokens": 4096,
+      "unused_token_reservation": 2586
+    },
+    "turn": 1,
+    "usage": {
+      "completion_tokens": 3486,
+      "prompt_tokens": 1024,
+      "total_tokens": 4510
+    },
+    "writes_authorized": false
+  },
+  "receipt_sha256": "d6f0fd04dab099306a4b57e5bd64e2b9dff7f378694ed52d08ca31d87ad7ac6b",
+  "schema": "quality-009-real-case1-v1",
+  "scope_sha256": "0b249baeabc5227ea8a8765a310b1520007ddcdebe405c573e9d0610587dd4d0",
+  "source_bundle_sha256": "db982fd361e3537893a91b28b4169b3f4558fcbf08007723977a4b628e0c419a",
+  "status": "awaiting-independent-Dot-verdict"
+}

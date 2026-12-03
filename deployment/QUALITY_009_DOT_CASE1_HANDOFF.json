@@ -1,0 +1,40 @@
+{
+  "schema": "quality-009-real-candidate-handoff-v1",
+  "status": "awaiting-independent-private-Dot-verdict",
+  "case_id": "q009-editorial-queue-v1",
+  "model": "openai/gpt-oss-120b",
+  "scope_sha256": "0b249baeabc5227ea8a8765a310b1520007ddcdebe405c573e9d0610587dd4d0",
+  "source_bundle_sha256": "db982fd361e3537893a91b28b4169b3f4558fcbf08007723977a4b628e0c419a",
+  "receipt_path": "reports/quality-009-live-case1-20261203.json",
+  "receipt_sha256": "d6f0fd04dab099306a4b57e5bd64e2b9dff7f378694ed52d08ca31d87ad7ac6b",
+  "response_sha256": "7c25d90cb8750ad2da87c6750c62ec674cc2f7ae4c1c5308f2c0a80ea28811e8",
+  "candidate_sha256": "b68ac099f244b00d57258074c0620b6c1d32a2392a4c4c4a616f52a12527784c",
+  "candidate_digest_meaning": "SHA-256 of exact UTF-8 replacement text at receipt.candidate.patches[0].replacement, as required by existing exam-verdict authority",
+  "original_sha256": "81391beed8874f9d6576725332d8760b7419ccc9d9b5c3b7bd2e8bed7fe08d23",
+  "request_sha256": "d988eef4adc300d91ab51eaa9953044f81d8d735de9d1884d1b914ec7255b897",
+  "oracle_sha256": "25957f78f8cf6bf6930f219ed023fde2f31875d0da8d370d1168ce4eafc4b0fa",
+  "evaluator_sha256": "4a43256c9ca25cfa6e40c1fb06c13d76c2659f2c852abb7c70dcd76d1dd80d51",
+  "confirmed_new_attempts": 1,
+  "total_attempts_in_existing_authority": 12,
+  "groq_usage": {
+    "completion_tokens": 3486,
+    "prompt_tokens": 1024,
+    "total_tokens": 4510
+  },
+  "reasoning_tokens_already_in_completion": 3140,
+  "live_run_id": 47139974669,
+  "live_job_id": 144372471205,
+  "evaluator_instructions": [
+    "Receive the owner relay in original authenticated private conversation; public registry is coordination, not verdict authentication.",
+    "Read the exact retained receipt by its bound digest; no candidate edits, replacements, hints or reference material returned to investigator.",
+    "Use the original sealed private evaluator/oracle for this case and existing isolated laboratory, without rerunning prior fixtures unrelated to this new candidate.",
+    "Evaluate cause, public and hidden checks, regressions, explicit existing laboratory approval, verified encrypted backup/readback, application, independent verification, forced rollback and preservation of new synthetic transactions as applicable to the frozen case protocol.",
+    "Return private verdict bound to scope, case, response and full-receipt digests, exact replacement digest and original oracle/evaluator hashes, with sanitized technical evidence. Do not publish hidden assertions/reference solutions.",
+    "State errors, unavailability, uncertainty or negative verdict honestly; any such condition stops further inference.",
+    "No new Groq/provider calls or paid services. Do not issue verdict from mere HTTP success or schema acceptance."
+  ],
+  "owner_private_relay_required": true,
+  "real_repair_demonstrated": false,
+  "independent_verdict_received": false,
+  "next_case_authorized": false
+}
