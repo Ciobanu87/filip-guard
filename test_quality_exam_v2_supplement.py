@@ -180,6 +180,63 @@ class V2SupplementTests(unittest.TestCase):
                 with self.assertRaises(ValueError):op.run_v2(path,output=Path(tmp)/'result.json',dispatch=dispatch,clock=lambda:now)
             dispatch.assert_not_called();self.assertFalse((Path(tmp)/'result.json').exists())
 
+    def run_operator(self, fail=None):
+        import os,tempfile
+        import operations_quality_exam_next_case as op
+        from operations_quality_exam import v2_components
+        from unittest.mock import Mock
+        parts=v2_components();now=self.f.now
+        request={g:True for g in ('owner_approved','four_total_attempts_approved',
+            'single_case2_v2_attempt_approved','resume_after_stop_approved','free_plan_currently_verified',
+            'no_billing_enabled','remaining_quotas_confirmed','v2_custody_confirmed','evaluator_channel_verified')}
+        request.update(launch_authorization_consumed=False,maximum_exam_calls=4,maximum_calls_this_job=1,
+            automatic_retries=0,automatic_fallback=False,budget_lei=0,case_id=q.IDS[1],scope_sha256=q.V2_CONFIG_SHA256,
+            source_bundle_sha256=parts['bundle_sha256'],account_evidence_at=now,
+            requests_remaining=2,tokens_remaining_minute=8000,tokens_remaining_day=14192)
+        first=json.loads((ROOT/'reports/quality-009-live-case1-20261203.json').read_text())
+        events=[]
+        # Protocol-only mock authority receipt, never an evaluator verdict/repair.
+        receipt={'status':'received-awaiting-client-ack','model':q.PRIMARY,'case_id':q.IDS[1],'turn':2,
+            'candidate':{'status':'proposed_patch','patches':[]},'response_sha256':'a'*64}
+        def dispatch(command,raw):
+            action=json.loads(raw)['request']['action'];events.append(action)
+            if action==fail:raise TimeoutError('synthetic delivery uncertainty')
+            if action=='exam-v2-enroll':return {'baseline_sha256':self.binding['baseline_sha256']}
+            if action=='exam-v2-status':return {'scope_sha256':q.V2_CONFIG_SHA256,'baseline_sha256':self.binding['baseline_sha256'],
+                'ledger':{'reserved_calls':13},'first_case_permission_evidence':{'receipt_sha256':first['receipt_sha256']}}
+            if action=='execute':return receipt
+            if action=='ack':return {'status':'comparison-response-acknowledged'}
+            raise AssertionError('Unexpected operation')
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'request.json';path.write_text(json.dumps(request));output=Path(tmp)/'result.json'
+            with patch.dict(os.environ,{'FG_QUALITY_EXAM_AUTHORIZED':'1','FG_OCI_COMPARISON_AUTHORIZED':'1',
+                'GITHUB_REPOSITORY':'Ciobanu87/filip-guard','GITHUB_REF':'refs/heads/filip-guard-development'}):
+                if fail:
+                    with self.assertRaises(ValueError):op.run_v2(path,output=output,dispatch=dispatch,clock=lambda:now)
+                else:
+                    op.run_v2(path,output=output,dispatch=dispatch,clock=lambda:now)
+                    before=list(events)
+                    with self.assertRaises(ValueError):op.run_v2(path,output=output,dispatch=dispatch,clock=lambda:now)
+                    self.assertEqual(events,before)
+            return events,json.loads(output.read_text())
+
+    def test_operator_performs_one_exchange_retains_ack_and_waits_for_Dot(self):
+        events,result=self.run_operator()
+        self.assertEqual(events,['exam-v2-enroll','exam-v2-status','execute','ack'])
+        self.assertEqual(result['confirmed_new_attempts'],1);self.assertEqual(result['total_exam_attempts'],3)
+        self.assertEqual(result['status'],'awaiting-independent-Dot-verdict')
+        self.assertFalse(result['next_case_authorized'])
+
+    def test_operator_unknown_delivery_keeps_uncertainty_without_replay(self):
+        events,result=self.run_operator('execute')
+        self.assertEqual(events.count('execute'),1);self.assertNotIn('ack',events)
+        self.assertIsNone(result['confirmed_new_attempts']);self.assertFalse(result['automatic_recovery_or_retry'])
+
+    def test_operator_failed_ack_retains_receipt_and_consumed_attempt(self):
+        events,result=self.run_operator('ack')
+        self.assertEqual(events.count('execute'),1);self.assertEqual(result['confirmed_new_attempts'],1)
+        self.assertEqual(result['receipt_sha256'],q.digest(result['receipt']))
+
 
 def load_tests(loader, tests, pattern):
     return loader.loadTestsFromTestCase(V2SupplementTests)

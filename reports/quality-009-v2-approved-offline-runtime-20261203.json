@@ -7,9 +7,9 @@
   "oracle_operations": 0,
   "source_bundle_sha256": "33a5e22424359bb2ed8bf3e0e62da16fcbb65f68f0dba9b65c898dfe94569798",
   "scope_sha256": "dbc0e37b32c73f528359bfa9eb95e045e4b4ce28a33b938bd414a93dbebf1ae9",
-  "offline_tests_run": 77,
-  "offline_tests_passed": 77,
-  "new_regressions": 11,
+  "offline_tests_run": 80,
+  "offline_tests_passed": 80,
+  "new_regressions": 14,
   "test_scope": "Synthetic isolated authority/operator controls only; no Dot hidden evaluation or real model request.",
   "original_evidence_byte_identical": true,
   "original_evidence_sha256": {
@@ -38,10 +38,31 @@
     "v2_private_custody_confirmed": false,
     "final_source_ci_verified": false
   },
-  "account_observation": "Groq billing redirected to /settings/billing/manage and showed account/login required; no sign-in submitted, no billing settings changed.",
+  "account_observation": "Secure email sign-in submitted in Groq browser; site confirms email sent. No positive signed-in state or current Free/quota evidence observed; no credentials/links published.",
   "custody_request": "deployment/QUALITY_009_DOT_V2_CUSTODY_REQUEST.json",
-  "ci_status": "pending for new runtime",
+  "ci_status": "7/8 jobs completed/success at evidence capture; real-wordpress WooCommerce step in progress",
   "budget_lei": 0,
   "main_and_production_untouched": true,
-  "enterprise_audit": "after exam; not started during inference hold"
+  "enterprise_audit": "after exam; not started during inference hold",
+  "runtime_ci": {
+    "source_commit": "e14ff9c24b7b39b04296d9fde3ba1f24a6c01d12",
+    "run_id": 47206128417,
+    "jobs_success": 7,
+    "jobs_total": 8,
+    "general_tests_passed": 1620,
+    "final_workflow_success_not_yet_observed": true
+  },
+  "local_general_validation": {
+    "tests_run": 1620,
+    "passed": 1591,
+    "skipped": 29,
+    "failed": 0,
+    "initial_attempt_missing_declared_dependencies": true,
+    "environment_dependencies_installed_before_successful_rerun": true
+  },
+  "additional_operator_regressions": [
+    "One exchange/retained receipt/ACK, waiting for Dot without automatic case3 or replay.",
+    "Unknown dispatch remains unknown and does not infer a second time.",
+    "Failed ACK preserves the received attempt and receipt."
+  ]
 }
