@@ -12,12 +12,12 @@
   "new_gets_or_model_probe_authorized": false,
   "operator_commit": "349c8a0e9e1353095c7e9a46bc7e61261736ffa1",
   "owner_approved": true,
-  "parent_commit": "349c8a0e9e1353095c7e9a46bc7e61261736ffa1",
+  "parent_commit": "a196a662c0c7dcc02603a857525ee0304fc28742",
   "permission_initially_unknown_accepted": true,
   "runtime_code_commit": "55a611fde34b4ec68e6faf9e2bf23bac348602e9",
   "source_bundle_sha256": "db982fd361e3537893a91b28b4169b3f4558fcbf08007723977a4b628e0c419a",
   "sources_sha256": {
-    ".github/workflows/quality-009-case1.yml": "606d9ae56331b269c035d26375384d43dd5c419d6cabcf1da65071165adfc488",
+    ".github/workflows/quality-009-case1.yml": "9c6219c8295153e76eb0cc3f041bead51a1bc199f8f566194059dafdd063341c",
     "operations_oracle_groq_presence.py": "a45c5c5481122011868aa00b6f543bed99f93cf48e4deac4387ec39dcb8a657b",
     "operations_oracle_ssh_probe.py": "ff7903c008c186a6c4cfecf112015ce483249ecfc06cc7eafc1948ec48f838cb",
     "operations_quality_exam.py": "7169f82d01008983b9d0df5195c04a59c5c514471a94b1ecfacc93442549b4e5",
@@ -25,16 +25,16 @@
     "quality_exam_admission.py": "12c4e9795478e190ac212ce56c298c183fd16683bc26645c3d0beaaae3e06b48"
   },
   "stop_first_error": true,
-  "operator_ci": {
-    "run_id": 47135524651,
-    "general_job_id": 144356442153,
-    "general_conclusion": "success",
-    "general_tests": 1578,
-    "overall_conclusion": "in_progress: wordpress-woocommerce integration still running; unchanged runtime previously final 8/8"
+  "operator_dependency_fix_commit": "2925f99665366d90cfc1968a02c4f8ce8a6d650b",
+  "validated_ci": {
+    "run_id": 47137393815,
+    "conclusion": "success",
+    "jobs": 8
   },
-  "approved_at_utc": "2026-12-03T15:16:11.422Z",
-  "launch_authorization_consumed": true,
-  "execution_status": "stopped-before-SSH: missing cryptography in runner preparation",
-  "confirmed_new_inference_attempts": 0,
-  "relaunch_authorized": false
+  "launch_authorization_consumed": false,
+  "owner_resume_approved": true,
+  "approved_at_utc": "2026-12-03T15:32:46.533Z",
+  "internal_pre_inference_errors_may_be_corrected_offline_without_repeat_approval": true,
+  "stop_at_first_inference_error_or_safety_risk": true,
+  "prior_ai_attempts": 0
 }
