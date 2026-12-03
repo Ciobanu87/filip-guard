@@ -1,0 +1,97 @@
+{
+  "schema": "quality-009-admission-evidence-correlation-v1",
+  "reviewed_at_utc": "2026-12-03T13:44:10.350Z",
+  "owner_observation_local": "2026-12-03 15:40 Europe/Bucharest",
+  "owner_statement": "Organization and Default Project Allow/Block lists had no selected models. No setting changed or saved.",
+  "image_evidence": [
+    {
+      "name": "1000032888.webp",
+      "sha256": "56aafb28ab347c7dbc313cf62411ec53c865df8a2a8ada7099f1312ffc679ac5"
+    },
+    {
+      "name": "1000032887.webp",
+      "sha256": "57461071300311006589e0ee0c0bbbeaabb7253a5120f24878c13e55eab385b9"
+    },
+    {
+      "name": "1000032886.webp",
+      "sha256": "51679582a056613880c1b818387c9ad01e60a1df7f6b12b2184e00cade14eaee"
+    },
+    {
+      "name": "1000032885.webp",
+      "sha256": "17fd75da61d42aff6fc0034544aa32481c282776bdc028c8585de96c5856b780"
+    }
+  ],
+  "image_review": "Four original screenshots inspected: project Allow/Block dialogs at 15:37/15:38 and organization Allow/Block dialogs at 15:40, no model selected. Dialogs show alternate editing tabs; no definitive persisted active strategy is evidenced. Owner reports no Save.",
+  "existing_metadata": {
+    "report": "reports/groq-catalogue-metadata-20261203.json",
+    "observed_local": "2026-12-03 14:47:13 Europe/Bucharest",
+    "http": 200,
+    "model_visible": true,
+    "repeated": false,
+    "proves": "Existing installed key accepted for catalogue metadata",
+    "does_not_prove": [
+      "Positive current inference permission for 120B",
+      "Exact remaining balance",
+      "Actual key project binding"
+    ]
+  },
+  "permission_admission": {
+    "sufficient": false,
+    "model_permissions_confirmed": false,
+    "reason": "Empty Block and empty Allow views do not identify persisted active strategy/no-restriction state. Metadata authentication does not resolve that ambiguity.",
+    "interpretation": "In documented active Only Block, empty means no explicit model block; active Only Allow requires model membership. Do not infer the persisted state from unsaved dialog tabs.",
+    "next_evidence": "Existing saved effective configuration read-only, including explicit no restrictions or active strategy and 120B membership at both levels, linked to actual installed-key project; or written provider confirmation. No repeat GET, login, config write, or inference probe.",
+    "source": "https://console.groq.com/docs/model-permissions"
+  },
+  "dot_custody": {
+    "attestation_commit": "9b89b07018f5d4114384a2017c56c1c82fba52b4",
+    "path": "reports/quality-009-dot-custody-attestation-20261203.json",
+    "verified_by_custodian_at": "2026-12-03T13:36:35+00:00",
+    "independent_commitment_comparison": {
+      "challenge": true,
+      "scope": true,
+      "handoff": true,
+      "freeze": true,
+      "cases": {
+        "q009-editorial-queue-v1": {
+          "evaluator_sha256": true,
+          "oracle_sha256": true,
+          "public_sha256": true
+        },
+        "q009-exhibit-cues-v1": {
+          "evaluator_sha256": true,
+          "oracle_sha256": true,
+          "public_sha256": true
+        },
+        "q009-thumbnail-crop-v1": {
+          "evaluator_sha256": true,
+          "oracle_sha256": true,
+          "public_sha256": true
+        }
+      }
+    },
+    "commitment_comparison_passed": true,
+    "custodian_fresh_four_file_restore_hash_mode_attestation_received": true,
+    "external_private_files_or_platform_acl_audit": false,
+    "independent_review_scope": "Public commitment concordance and broker public-input separation; private restoration, hash/mode observations are explicitly attributed to original custodian Dot, not witnessed by Work.",
+    "operational_verdict_channel_verified": false
+  },
+  "channel_handoff": {
+    "required_route": "Original private Dot conversation -> owner/authenticated trusted operator -> existing pinned exam-verdict authority; never model/public GitHub verdict ingestion.",
+    "identity_evidence": "Owner verifies the original Dot conversation identity; public author_role, copied challenge and known digests alone do not authenticate the evaluator.",
+    "payload": "scope,case_id,receipt_sha256,candidate_sha256,original oracle/evaluator hashes,verdict and redacted evidence",
+    "admission": "Match exact durable receipt and candidate; reject absent/mismatched/uncertain/negative verdict. Do not set trusted_evaluator_channel from investigator or public registry.",
+    "next_step": "Dot and owner/trusted operator must confirm the private handoff route; a no-inference channel-only acknowledgment can validate routing before any candidate exists. It is not a real repair verdict or a new inference authorization.",
+    "current_status": "procedure reviewed; real private route not validated"
+  },
+  "exam_may_start": false,
+  "owner_inference_approval": false,
+  "unknown_balance_owner_approval": false,
+  "balance_known": false,
+  "new_inference_calls": 0,
+  "new_groq_api_gets": 0,
+  "new_logins": 0,
+  "tests_repeated": false,
+  "budget_lei": 0,
+  "main_and_production_untouched": true
+}
