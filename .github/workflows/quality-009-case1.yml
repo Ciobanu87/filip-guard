@@ -1,0 +1,67 @@
+name: Owner approved QUALITY-009 first case only
+on:
+  push:
+    branches: [filip-guard-development]
+    paths: [deployment/quality-009-live-case1-request.json]
+permissions:
+  contents: read
+concurrency:
+  group: filip-guard-oracle-ssh-readonly
+  cancel-in-progress: false
+jobs:
+  first-case-once:
+    if: >-
+      github.repository == 'Ciobanu87/filip-guard' &&
+      github.event.repository.private == false &&
+      github.ref == 'refs/heads/filip-guard-development' &&
+      github.run_attempt == 1 &&
+      github.event.head_commit.message == 'ops: owner-approved QUALITY-009 case1 20261203'
+    environment: filip-guard-oracle
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify the exact owner approval and sources before SSH credentials
+        run: |
+          python - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          from operations_quality_exam import components
+          from operations_quality_exam_case1 import BUNDLE
+          r=json.loads(Path('deployment/quality-009-live-case1-request.json').read_text())
+          assert r['owner_approved'] is True and r['budget_lei']==0
+          assert r['maximum_exam_calls']==3 and r['maximum_calls_this_job']==1
+          assert r['permission_initially_unknown_accepted'] is True and r['balance_unknown_accepted'] is True
+          assert r['stop_first_error'] is True and r['automatic_retries']==0 and r['automatic_fallback'] is False
+          assert r['parent_commit']==json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text())['before']
+          assert r['case_id']=='q009-editorial-queue-v1' and components()['bundle_sha256']==BUNDLE
+          for name,digest in r['sources_sha256'].items():
+              assert hashlib.sha256(Path(name).read_bytes()).hexdigest()==digest
+          assert set(r['sources_sha256'])=={'operations_quality_exam_case1.py','operations_quality_exam.py','operations_oracle_groq_presence.py','operations_oracle_ssh_probe.py','quality_exam_admission.py','.github/workflows/quality-009-case1.yml'}
+          PY
+      - name: One admitted case through existing pinned Oracle authority
+        env:
+          FG_OCI_COMPARISON_AUTHORIZED: '1'
+          FG_QUALITY_EXAM_AUTHORIZED: '1'
+          FG_OCI_HOST: ${{ secrets.FG_OCI_HOST }}
+          FG_OCI_HOST_ED25519_SHA256: ${{ secrets.FG_OCI_HOST_ED25519_SHA256 }}
+          FG_OCI_SSH_PRIVATE_KEY: ${{ secrets.FG_OCI_SSH_PRIVATE_KEY }}
+        run: python operations_quality_exam_case1.py
+      - name: Preserve sanitized exact receipt or uncertainty without another operation
+        if: always()
+        run: |
+          python - <<'PY'
+          import base64
+          from pathlib import Path
+          p=Path('reports/quality-009-live-case1-20261203.json')
+          if p.exists():
+              assert p.stat().st_size<=131072
+              print('FG_QUALITY_CASE1_REPORT='+base64.b64encode(p.read_bytes()).decode())
+          else:
+              print('FG_QUALITY_CASE1_NO_OPERATOR_REPORT=true')
+          PY
