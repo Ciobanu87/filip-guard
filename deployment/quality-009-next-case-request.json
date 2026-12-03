@@ -1,0 +1,42 @@
+{
+  "automatic_fallback": false,
+  "automatic_retries": 0,
+  "balance_unknown_accepted": true,
+  "budget_lei": 0,
+  "case_id": "q009-exhibit-cues-v1",
+  "confirmed_prior_exam_attempts": 1,
+  "expected_authority_calls_after": 13,
+  "expected_authority_calls_before": 12,
+  "launch_authorization_consumed": false,
+  "maximum_calls_this_job": 1,
+  "maximum_exam_calls": 3,
+  "minimum_seconds_between_calls": 61,
+  "operator_commit": "a98b0bf2d771db345a2fac789803c71de5c7cc2e",
+  "owner_approved": true,
+  "owner_private_relay_verified": true,
+  "owner_verdict_path": "reports/quality-009-dot-case1-owner-relay-20261203.json",
+  "permission_initially_unknown_accepted": true,
+  "prior_receipt_path": "reports/quality-009-live-case1-20261203.json",
+  "runtime_code_commit": "55a611fde34b4ec68e6faf9e2bf23bac348602e9",
+  "source_bundle_sha256": "db982fd361e3537893a91b28b4169b3f4558fcbf08007723977a4b628e0c419a",
+  "sources_sha256": {
+    ".github/workflows/quality-009-next-case.yml": "7da56dc541ad23d97812d869132f53b7692c039011d0c48a7c11d66e91039bf7",
+    "operations_oracle_groq_presence.py": "a45c5c5481122011868aa00b6f543bed99f93cf48e4deac4387ec39dcb8a657b",
+    "operations_oracle_ssh_probe.py": "ff7903c008c186a6c4cfecf112015ce483249ecfc06cc7eafc1948ec48f838cb",
+    "operations_quality_exam.py": "c6ee30e3d8a20fc5ed9398a59ba785f31f46f0a516f4636c69181bd1cca55b9d",
+    "operations_quality_exam_case1.py": "eb8e0c5de31f2d8dc86c16784de5194111c0c9066950311cd76907ec6fc973b9",
+    "operations_quality_exam_next_case.py": "a0de3deb392fcdc8ca0f0382e29a3076a2404f1babf09a901631556de3c5df2c",
+    "quality_exam_admission.py": "12c4e9795478e190ac212ce56c298c183fd16683bc26645c3d0beaaae3e06b48",
+    "reports/quality-009-dot-case1-owner-relay-20261203.json": "1a6a60a147e57b37cdfac746877512e297bc43d9fd7fe3d95d411e11ede81b33",
+    "reports/quality-009-live-case1-20261203.json": "4ac3aa956f0e204ac6e36179a61da4d419d07153528391ca70054094bd84d805"
+  },
+  "stop_first_error": true,
+  "parent_commit": "1474d509e932c89499cb3cf7c3c04860d136fdb7",
+  "operator_ci": {
+    "run_id": 47152239732,
+    "general_job_id": 144416550560,
+    "general_conclusion": "success",
+    "overall_status": "in_progress: unchanged WordPress/WooCommerce tests still running; original runtime final 8/8"
+  },
+  "approved_owner_relay_at_utc": "2026-12-03T16:38:23.862Z"
+}
