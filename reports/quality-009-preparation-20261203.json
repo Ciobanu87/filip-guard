@@ -1,4 +1,15 @@
 {
+  "actual_sqlite_lock_probe": {
+    "actual_exclusive_lock": true,
+    "elapsed_seconds": 1.250417,
+    "fake_exchange_calls": 0,
+    "held": true,
+    "history_reset": false,
+    "new_budget_reservations": 0,
+    "real_ai_calls": 0,
+    "remaining_budget_seconds": 1.25,
+    "scope": "temporary synthetic ledger; no Oracle access"
+  },
   "automatic_fallback": false,
   "automatic_retries": 0,
   "blocked_by": [
@@ -15,6 +26,44 @@
     "new_exam_slot_accepted": false,
     "old_web_slot_accepted": true
   },
+  "catalogue": {
+    "new_cases_closed": 0,
+    "open": 14,
+    "verified": 86
+  },
+  "ci_final": {
+    "conclusion": "success",
+    "general": {
+      "job_id": 144114174536,
+      "seconds": 161.957,
+      "tests": 1538
+    },
+    "head_sha": "21edf4e6597bfa3bb9088c1558cc99348b3f524c",
+    "isolated": {
+      "job_id": 144114174682,
+      "seconds": 33.843,
+      "tests": 39
+    },
+    "jobs_passed": 8,
+    "jobs_total": 8,
+    "run_id": 47066334957,
+    "runtime_state_tests_confirmed_by_ci": true,
+    "status": "completed",
+    "woocommerce": {
+      "job_id": 144114174799,
+      "seconds": 370.953,
+      "tests": 27
+    },
+    "wordpress": {
+      "job_id": 144114174799,
+      "seconds": 177.085,
+      "tests": 57
+    }
+  },
+  "code_commits": [
+    "cd9d13a53f335a11816577e40215f5a66e4c03aa",
+    "21edf4e6597bfa3bb9088c1558cc99348b3f524c"
+  ],
   "evidence_sha256": {
     "reports/ai-comparison-closure-20261201.json": "551dc3175a8d31778d698e9f4c8ff8ce6c9f7c9af487813258f5c9f8bddb852e",
     "reports/ai-comparison-final-metrics-20261201.json": "c6522207946c2c6753da16c2d1432f2074251224f3050ea889f96a9f17d60c4c",
@@ -37,6 +86,7 @@
     "unknown_reserved_tokens": 28384,
     "unknown_usage_calls": 4
   },
+  "independent_evaluator_status": "requested-via-shared-registry-awaiting-Dot-ack-and-fresh-fixtures",
   "investigator_freeze": {
     "files": {
       "advisor_groq.py": "c7fdce4eda810243828e7d5326ca0b206fa4f3a74017c495b646bf1ff9c8b431",
@@ -96,6 +146,17 @@
   "planning_input_reservation_per_call": 3000,
   "planning_output_cap_per_call_including_reasoning": 4096,
   "planning_total_reserved_tokens": 21288,
+  "prior_code_ci_final": {
+    "conclusion": "success",
+    "general_tests": 1537,
+    "head_sha": "cd9d13a53f335a11816577e40215f5a66e4c03aa",
+    "isolated_tests": 39,
+    "jobs_passed": 8,
+    "run_id": 47065592419,
+    "status": "completed",
+    "woocommerce_tests": 27,
+    "wordpress_tests": 57
+  },
   "quality_acceptance_009_completed": false,
   "ready_for_inference_approval": false,
   "reservation_is_not_measured_or_guaranteed_prompt_usage": true,
