@@ -33,7 +33,7 @@
   "code_commit": "db163c8849ea32a2192bea946fe5ad26de2bc06a",
   "command_sha256": "6b610ab10d527aa4acb211e2e560c30048ef8c2e6207623dbf8be7b6f4ecb96d",
   "current_effective_model_permissions_verified": false,
-  "current_effective_project_limits_verified": false,
+  "current_effective_project_limits_verified": true,
   "current_free_plan_owner_and_screenshot_verified": true,
   "current_live_account_or_quota_verified": false,
   "current_owner_evidence": "reports/quality-009-groq-current-evidence-20261203.json",
@@ -72,6 +72,7 @@
     "B2/SMTP/Healthchecks calls",
     "Next.js migration"
   ],
+  "project_limits_verification_scope": "Default Project: owner observed No project limits set at 2026-12-03 14:33 Europe/Bucharest; organization inheritance, not remaining balance",
   "ready_for_unconditional_execution": false,
   "remaining_balance_is_unknown": true,
   "remaining_quotas_confirmed": false,

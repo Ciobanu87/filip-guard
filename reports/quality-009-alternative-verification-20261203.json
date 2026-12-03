@@ -1,0 +1,71 @@
+{
+  "api_key_modified": false,
+  "approval_state": "held; model_permissions_confirmed and remaining_quotas_confirmed remain false",
+  "browser_auth_retried": false,
+  "complete_non_inference_key_only_permission_and_balance_method_verified": false,
+  "existing_infrastructure": {
+    "ci_reconfigured": false,
+    "existing_oracle_jobs_disabled_by_existing_policy": true,
+    "metadata_reader": "operations_oracle_groq_presence.py:fetch_catalogue",
+    "old_metadata_authorization_consumed": true,
+    "old_metadata_evidence": "reports/groq_catalogue_metadata_2026_11_29.json",
+    "old_metadata_headers": {},
+    "old_metadata_permission_verified": false,
+    "old_metadata_workflow": 46307788429,
+    "read_only_journal_reader": "operations_read_comparison_incident.py",
+    "ssh_credentials_available_in_current_executor": false
+  },
+  "limits_of_rate_headers": "Documented remaining-requests is RPD; remaining-tokens is TPM, not TPD. Metadata-endpoint headers are not assumed to be model-specific admission evidence.",
+  "methods": [
+    {
+      "can_prove": "locally reserved attempts, saved usage, historical successful model identity",
+      "cannot_prove": "current provider permissions, other project usage, current full provider balance",
+      "executed_now": false,
+      "inference": false,
+      "method": "read existing Oracle journal and retained receipts using pinned SSH",
+      "reason": "saved results already reconciled; do not repeat and do not bypass suspended access"
+    },
+    {
+      "can_prove": "metadata endpoint accepts key; model catalogue/detail visibility",
+      "cannot_prove": "positive current inference authorization or full per-model daily remaining token quota",
+      "executed_now": false,
+      "inference": false,
+      "method": "GET /openai/v1/models or model detail using installed key",
+      "reason": "prior catalogue result already contains explicit unverified flags; no benefit from repeating catalogue"
+    },
+    {
+      "eligible_for_current_free_budget": false,
+      "method": "Groq Prometheus usage API",
+      "reason": "documented Enterprise feature; no upgrade or request attempted"
+    },
+    {
+      "can_prove": "configured allowance only if saved rules and applicable project are unambiguous",
+      "configuration_writes": false,
+      "fallback_if_ambiguous": "provider confirmation of current configuration through owner support channel; no message sent",
+      "inference": false,
+      "key_change": false,
+      "method": "read saved org and project permission rules in owner already-authenticated console on phone",
+      "required": "active Only Allow/Only Block strategy and model membership at both levels; do not Save or change selection"
+    }
+  ],
+  "new_inference_calls": 0,
+  "new_metadata_requests": 0,
+  "oracle_access": false,
+  "project_custom_limits_verification_repeated": false,
+  "reviewed_on": "2026-12-03",
+  "schema": "quality-009-no-inference-verification-alternatives-v1",
+  "sources": [
+    "https://console.groq.com/docs/api-reference",
+    "https://console.groq.com/docs/model-permissions",
+    "https://console.groq.com/docs/projects",
+    "https://console.groq.com/docs/rate-limits",
+    "https://console.groq.com/docs/prometheus-metrics"
+  ],
+  "unsafe_shortcuts_not_used": [
+    "zero-token or malformed completion POST",
+    "HEAD/OPTIONS or undocumented endpoint probing",
+    "cookie/session extraction",
+    "new or rotated API key",
+    "Enterprise activation"
+  ]
+}
