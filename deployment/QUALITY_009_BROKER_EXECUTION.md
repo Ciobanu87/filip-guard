@@ -67,7 +67,7 @@ rețeaua blocată. Nu este un renderer complet al promptului Groq și nu emite o
 recepție de cotă disponibilă. Nu au fost repetate calificările modelelor sau
 reparațiile Dot. Configurația CI nu s-a modificat.
 
-O aprobare expirată, buget/cotă necunoscută sau insuficientă, date boolean în
+O aprobare expirată, cotă insuficientă sau necunoscută fără politica explicită de mai jos, date boolean în
 locul numerelor, scope vechi, lipsa revizuirii custodiei, lipsa gratuității ori
 billing activ blochează înainte de rezervare și de citirea conținutului cheii.
 Contorul este revalidat înaintea citirii cheii și după răspuns. Nici o excepție nu
@@ -86,9 +86,11 @@ comută la 20B sau nu trimite un al doilea apel.
 3. Operatorul produce dovada proaspătă pentru scopul exact, legată de hashul
    configurației și de ancora autorității, nu de un contor din CI. Dovada are
    maximum 300 s valabilitate și cere Free, billing dezactivat, permisiuni model,
-   cote curente suficiente, consimțământ sintetic, custodie revizuită, rezervare
+   politica de cotă admisă de mai jos, consimțământ sintetic, custodie revizuită, rezervare
    aprobată și aprobarea distinctă a inferenței. Pentru primul apel sunt necesare
-   minimum 3 requesturi, 7.096 tokeni/minut și 21.288/zi în dovada curentă.
+   minimum 3 requesturi, 7.096 tokeni/minut și 21.288/zi în dovada curentă
+   pentru modul verificat; modul sold-necunoscut folosește exclusiv limitele
+   configurate și consimțământul explicit descrise mai jos.
 4. `prepare_operation(..., action='execute', case=..., approval=proof)` generează
    numai pachetul admis. Fără aprobare distinctă nici acest pas nu pregătește o
    execuție reală. Autoritatea verifică din nou toate porțile, rezervă în același
@@ -104,7 +106,7 @@ comută la 20B sau nu trimite un al doilea apel.
    hashul oracolului și al evaluatorului deja angajate. Verdictul este imuabil.
    Lipsește/este negativ/stale: nicio inferență următoare. `accepted=True` din
    date neîncrezătoare sau din răspunsul AI nu este un canal de încredere.
-8. Numai după verdictul pozitiv și cotele proaspete se poate trece la cazul
+8. Numai după verdictul pozitiv și dovada proaspătă pentru politica aprobată se poate trece la cazul
    următor. Dacă dovezile expiră între cazuri, se oprește. Aprobarea de maximum
    trei apeluri nu permite inventarea unui nou sold sau o a patra încercare.
 
@@ -120,3 +122,31 @@ nu rezultă numai din hashuri. Revizuirea independentă și dovada curentă a co
 sunt condiții de execuție, alături de aprobarea proprietarului; nu le bifăm prin
 cod. Criteriul 009 și cele 14 cazuri de catalog nu sunt închise prin aceste teste.
 Main, producția și migrarea Next.js rămân neatinse.
+
+## Sold exact necunoscut — opțiune neactivată
+
+Politica `owner-approved-unknown-balance-v1` necesită aprobarea finală explicită
+pentru acest risc, distinctă de aprobările concursului precedent. Păstrează
+`remaining_quotas_confirmed=false` și cele trei valori rămase `null`; nu produce
+un sold fictiv. Planul Free fără facturare și limitele CONFIGURATE sunt condiții
+separate. Praguri de admitere: cel puțin 1 RPM, 3 RPD, 7.096 TPM și 21.288 TPD;
+limitele declarate de proprietar le depășesc. Aceste praguri nu demonstrează
+capacitatea disponibilă în acest moment și nu garantează finalizarea examenului.
+
+Permisiunea efectivă pentru 120B și custodia independentă rămân obligatorii.
+GET-ul anterior nu demonstrează permisiunea de inferență. Nu se fac GET-uri,
+autentificări sau apeluri de probă suplimentare pentru lansare. Dovada de
+aprobare expiră în 300 s și trebuie să fie valabilă la fiecare admitere.
+
+Se execută secvențial maximum trei încercări, una pe caz, cu minimum 61 s între
+cereri și verdict independent pozitiv înaintea următoarei. La prima eroare,
+429/403, timeout, abținere, rezultat incert ori verdict negativ: STOP global.
+Fără retry, fallback sau apel de diagnostic. Rezervarea rămâne contabilizată;
+numai recepția deja persistată poate fi recuperată, fără inferență nouă.
+21.288 reprezintă rezerva de planificare, nu o măsurare a consumului real și nici
+o dovadă de gratuitate. Orice risc de facturare oprește execuția.
+
+În prezent toate aprobările live sunt false. Custodia privată așteaptă răspunsul
+Dot la cererea publicată; revizuirea Work a separării publice este consemnată în
+`reports/quality-009-custody-independent-review-20261203.json`. Fără aceste
+condiții nu este corect să afirmăm că lipsește doar aprobarea inferenței.

@@ -1,0 +1,36 @@
+{
+  "blocker": "Original custodian Dot has not supplied fresh retained-artifact availability/hash/separation evidence; public hashes alone cannot establish custody. Coordination channel is the shared registry, not live agent messaging.",
+  "challenge": "69c220ace108286050e23aaef45e59a1",
+  "completed_dot_functional_tests_repeated": false,
+  "exam_may_start": false,
+  "expected_response_path": "reports/quality-009-dot-custody-attestation-20261203.json",
+  "fresh_dot_attestation_received": false,
+  "handoff_sha256": "9fbd582fe1dbb520c81085a5dc0c546590b0a73ac0f4f5c60e11a1ab7a178811",
+  "last_reviewed_at_utc": "2026-12-03T13:24:56.704554+00:00",
+  "original_case_commitments": {
+    "q009-editorial-queue-v1": {
+      "evaluator_sha256": "4a43256c9ca25cfa6e40c1fb06c13d76c2659f2c852abb7c70dcd76d1dd80d51",
+      "oracle_sha256": "25957f78f8cf6bf6930f219ed023fde2f31875d0da8d370d1168ce4eafc4b0fa",
+      "public_sha256": "605c12ee5b06f8460ae739086591c04762d9a822508f8fd3036edb9b3e455d74"
+    },
+    "q009-exhibit-cues-v1": {
+      "evaluator_sha256": "4a43256c9ca25cfa6e40c1fb06c13d76c2659f2c852abb7c70dcd76d1dd80d51",
+      "oracle_sha256": "83a13db2ff6d9dc24db9ade9700abbf9335ee1c9f46bbb42a13b6bb666c15712",
+      "public_sha256": "4d0f23bc1dfe5bd3ecf86864c1ff9ed342f87106665b3acec93406dbf51e659e"
+    },
+    "q009-thumbnail-crop-v1": {
+      "evaluator_sha256": "4a43256c9ca25cfa6e40c1fb06c13d76c2659f2c852abb7c70dcd76d1dd80d51",
+      "oracle_sha256": "a9d0a343e674b0e2c96d52b1ebd4372a3389c405d4a48176544569b470c78f18",
+      "public_sha256": "0d593a6d1f96d78669a9fb6e7f82e48b71b10da10a659d2c96c00e8eb9b9c494"
+    }
+  },
+  "private_artifact_availability_independently_verified": false,
+  "private_artifact_permissions_independently_verified": false,
+  "public_input_separation_review": "passed: pinned public handoff/transport; no private oracle/reference inputs in broker",
+  "reference_or_oracle_content_disclosed_to_reviewer": false,
+  "request_path": "deployment/QUALITY_009_DOT_CUSTODY_REVIEW_REQUEST.json",
+  "review_complete": false,
+  "reviewer": "Work; not Dot fixture author",
+  "schema": "quality-009-independent-custody-review-v1",
+  "scope_sha256": "0b249baeabc5227ea8a8765a310b1520007ddcdebe405c573e9d0610587dd4d0"
+}

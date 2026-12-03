@@ -1,0 +1,57 @@
+{
+  "attempts_per_case": 1,
+  "automatic_fallback": false,
+  "automatic_retries": 0,
+  "broker_tests": 19,
+  "ci_conclusion": "success",
+  "ci_counts": {
+    "general": 1560,
+    "isolated": 39,
+    "woocommerce": 27,
+    "wordpress": 57
+  },
+  "ci_final": true,
+  "ci_job_ids": {
+    "general": 144275868873,
+    "isolated": 144275869084,
+    "wordpress_woocommerce": 144275868965
+  },
+  "ci_jobs_passed": 8,
+  "ci_jobs_total": 8,
+  "ci_run_id": 47112840313,
+  "ci_seconds": {
+    "general": 166.483,
+    "isolated": 35.359,
+    "woocommerce": 554.691,
+    "wordpress": 239.532
+  },
+  "ci_verified_at_utc": "2026-12-03T13:24:56.704554+00:00",
+  "code_commit": "eac36fd1a4ac3f882a4120c3ce12e35fe9e1d6ae",
+  "custody_review_complete": false,
+  "effective_model_permissions_verified": false,
+  "local_targeted_tests": 149,
+  "maximum_attempts": 3,
+  "minimum_request_gap_seconds": 61,
+  "new_authentications": 0,
+  "new_groq_gets": 0,
+  "new_regressions": [
+    "Explicit unknown-balance consent required; no fabricated remaining balance",
+    "Custody, model permission, Free/no-billing and inference approval still mandatory",
+    "Reject insufficient or boolean configured limits",
+    "HTTP 429 consumes one reserved attempt, blocks all cases, no refund/retry/fallback",
+    "Three sequential cases require reviewed candidate-bound verdicts in existing authority protocol"
+  ],
+  "oracle_access": false,
+  "owner_approved": false,
+  "planning_reservation_per_call": 7096,
+  "planning_reservation_three_calls": 21288,
+  "policy": "owner-approved-unknown-balance-v1",
+  "real_inference_calls": 0,
+  "remaining_balance_known": false,
+  "reservation_is_measured_usage": false,
+  "schema": "quality-009-unknown-balance-validation-v1",
+  "source_bundle_sha256": "74f5a901f0ba9994d553ac7b9e2127ad45ecb7bc99f411fa38f6b218f9e08cd3",
+  "stop_on_first_error": true,
+  "tests_scope": "Fabricated provider, journal, comment-only candidates and reviewed dummy verdicts. Broker mechanics and gates only, not real repairs, model intelligence or fresh Dot custody.",
+  "unknown_balance_owner_approved": false
+}

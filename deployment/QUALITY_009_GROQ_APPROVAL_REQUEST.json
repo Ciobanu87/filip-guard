@@ -30,7 +30,7 @@
       "request_sha256": "e156c31d2c345becc0f72726b9835a2d8a8306ded2bec6832b2ba467a9b91cee"
     }
   ],
-  "code_commit": "pending-current-source-commit-ci",
+  "code_commit": "eac36fd1a4ac3f882a4120c3ce12e35fe9e1d6ae",
   "command_sha256": "ca0235afc0aecd31b6ec55dd36bc1eb4dc927a75a5b649fa16606ff532ad0c14",
   "current_effective_model_permissions_verified": false,
   "current_effective_project_limits_verified": true,
@@ -84,5 +84,11 @@
   "scope_sha256": "0b249baeabc5227ea8a8765a310b1520007ddcdebe405c573e9d0610587dd4d0",
   "source_bundle_sha256": "74f5a901f0ba9994d553ac7b9e2127ad45ecb7bc99f411fa38f6b218f9e08cd3",
   "unknown_balance_owner_approved": false,
-  "unknown_balance_risk": "Possible 429/early termination; at most three single attempts, stop at first error, abstention, uncertainty or negative verdict; no guaranteed completion"
+  "unknown_balance_risk": "Possible 429/early termination; at most three single attempts, stop at first error, abstention, uncertainty or negative verdict; no guaranteed completion",
+  "validated_ci": {
+    "conclusion": "success",
+    "jobs_passed": 8,
+    "jobs_total": 8,
+    "run_id": 47112840313
+  }
 }
