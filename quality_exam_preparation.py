@@ -109,12 +109,15 @@ def reconcile_history(metrics, closure, progress):
         'scope': 'saved-contest-journal-export-only-not-current-account-or-other-projects'}
 
 
-def prepare_public_case(public, commitment, *, investigator_freeze_sha256):
+def prepare_public_case(public, commitment, *, investigator_freeze_sha256, profile='frozen-v1'):
     """Serialize an evaluator-owned public snapshot; never open its oracle.
 
     Strict allowlists reject accidentally attached healthy/reference/hidden data.
     Maliciously mislabeled source text still requires independent custody review.
     This function does not execute even public test code supplied in a packet.
+    The historical default preserves existing commitments. documented-v2 is an
+    offline candidate only: changed wire bytes need a new reviewed admission;
+    an evaluator commitment alone grants no permission to dispatch them.
     """
     if set(public) != {'id', 'source', 'symptom', 'contract', 'public_checks'}:
         raise ValueError('Only the public contract and broken source are admitted')
@@ -135,7 +138,7 @@ def prepare_public_case(public, commitment, *, investigator_freeze_sha256):
         (Evidence('symptom_1', 'synthetic-observation', public['symptom']),
          Evidence('contract_1', 'operator-contract', public['contract']),
          Evidence('public_checks_1', 'public-reproduction', public['public_checks'])), {})
-    body, request_digest = comparison_body(request, MODEL, profile='frozen-v1')
+    body, request_digest = comparison_body(request, MODEL, profile=profile)
     return {'case_id': public['id'], 'request_sha256': request_digest,
         'payload_sha256': sha256(body).hexdigest(), 'payload': json.loads(body),
         'payload_bytes': len(body), 'commitment': dict(commitment),
@@ -143,12 +146,12 @@ def prepare_public_case(public, commitment, *, investigator_freeze_sha256):
         'independence_custody_verified': False}
 
 
-def prepare_public_exam(cases, *, investigator_freeze_sha256, minimum_defects=3):
+def prepare_public_exam(cases, *, investigator_freeze_sha256, minimum_defects=3, profile='frozen-v1'):
     """Assemble all first-turn packets offline, without granting dispatch rights."""
     if type(minimum_defects) is not int or minimum_defects < 3 or len(cases) < minimum_defects:
         raise ValueError('At least three independently authored distinct cases required')
     packets = [prepare_public_case(row['public'], row['commitment'],
-        investigator_freeze_sha256=investigator_freeze_sha256) for row in cases]
+        investigator_freeze_sha256=investigator_freeze_sha256, profile=profile) for row in cases]
     if len({p['case_id'] for p in packets}) != len(packets):
         raise ValueError('Repeated case is not a distinct defect')
     sources = {sha256(row['public']['source'].encode()).hexdigest() for row in cases}

@@ -1,0 +1,107 @@
+{
+  "schema": "quality-009-gpt-oss-v2-offline-integration-v1",
+  "base_commit": "fa2e715581efe1c8b16ee3383b9a0ee39ea5c11d",
+  "prior_ci": [
+    {
+      "commit": "97d7ac3",
+      "run_id": 47182974626,
+      "jobs_success": 8,
+      "jobs_total": 8
+    },
+    {
+      "commit": "fd504f7",
+      "run_id": 47183241554,
+      "jobs_success": 8,
+      "jobs_total": 8
+    }
+  ],
+  "validation": {
+    "tests_run": 184,
+    "passed": 183,
+    "skipped": 1,
+    "failed": 0,
+    "skip_reason": "Token measurement requires GitHub Actions Python 3.11 and pinned tokenizer; no tokenizer downloaded locally.",
+    "scope": "synthetic contract/protocol regressions; no hidden evaluator or real inference"
+  },
+  "public_packet_comparison": [
+    {
+      "case_id": "q009-editorial-queue-v1",
+      "historical_payload_sha256": "a90efd96bd83885dfb5cd13a0de6dbbda5006f73682d982c5c8a655e6c5e381f",
+      "candidate_v2_payload_sha256": "3dd2414c7ae33aa44fc75afa1addb437f17ab95f8e898520e2c19bfeb9adb298",
+      "candidate_v2_payload_bytes": 4240,
+      "inference_authorized": false
+    },
+    {
+      "case_id": "q009-exhibit-cues-v1",
+      "historical_payload_sha256": "5038131a372020656fc23e677f79c5da3961781069b432ca0f5ef35f691c2354",
+      "candidate_v2_payload_sha256": "dfb404924ffaa5b3ffaa7e74944f95cfc222d27c03e5f4389637d527845f21ac",
+      "candidate_v2_payload_bytes": 4191,
+      "inference_authorized": false
+    },
+    {
+      "case_id": "q009-thumbnail-crop-v1",
+      "historical_payload_sha256": "a9529302cb35b1b07ae35781bfe47f5d59120569b076cb8c9591e2e162b2bc0c",
+      "candidate_v2_payload_sha256": "03b44a347e42e73822fd6e72bc8454fcce849aefc04eb68cb228b7c3d586a289",
+      "candidate_v2_payload_bytes": 3906,
+      "inference_authorized": false
+    }
+  ],
+  "protected_evidence_unchanged_sha256": {
+    "reports/quality-009-exam-result-20261203.json": "9248cc309330a3a08756cab4eb6f1f27ec59796fa9bc5476b5fbac69ad406347",
+    "reports/quality-009-live-case1-20261203.json": "4ac3aa956f0e204ac6e36179a61da4d419d07153528391ca70054094bd84d805",
+    "reports/quality-009-case2-operator-stop-20261203.json": "e64fca6334ef117030666d226d9d49a68c3927246b7472f60a29ba6f0293b864",
+    "reports/quality-009-authority-after-case2-20261203.json": "f4fdb15a2937ab700299c70da0efb2a05163becc21e7d0ee062a111140e7cc98",
+    "deployment/quality-009-next-case-request.json": "61478a41bc27a9da3154a59605196f6c32176e1198995380dffc4c4e16513283",
+    "deployment/quality-009-live-case1-request.json": "ed1465c844dd98221c2671a9c69a55a51508e273daa3e6d460f43be0e1080338"
+  },
+  "exam": {
+    "attempts_consumed": 2,
+    "maximum_attempts": 3,
+    "case1": "accepted",
+    "case2": "failed",
+    "case3": "not executed",
+    "admitted_new_calls": 0,
+    "retry": false,
+    "fallback": false
+  },
+  "resume_conditions": [
+    "Explicit owner approval after STOP specifying next case and changed v2 packet; no reset/refund of consumed attempts.",
+    "Review new investigator/runtime and evaluator custody commitments with Dot; public comparison alone does not establish evaluator acceptance.",
+    "Rebind purpose-specific packet/admission/operator/runtime/token-accounting commitments offline; existing frozen admission rejects v2.",
+    "Verify existing authority and quotas/free-plan only within authorized access, retaining history, accepted verdict and failed attempt.",
+    "Require offline/CI safety gates and independent verdict; client-protection violation rejects exam."
+  ],
+  "resume_implementation_complete": false,
+  "ready_for_inference": false,
+  "remaining_catalogue_case_ids": [
+    "OPS-006",
+    "OPS-007",
+    "OPS-008",
+    "PLATFORM-001",
+    "PLATFORM-002",
+    "PLATFORM-003",
+    "PLATFORM-004",
+    "PLATFORM-005",
+    "PLATFORM-006",
+    "PLATFORM-007",
+    "PLATFORM-008",
+    "PLATFORM-009",
+    "PLATFORM-010",
+    "WOO-005"
+  ],
+  "remaining_catalogue_count": 14,
+  "remaining_case_status": "Concrete artifacts/capability/provider evidence still missing; see deployment/REMAINING_14_20261202.md. No generic simulation credited as repair.",
+  "quality010": {
+    "planned_cases": 30,
+    "normal": 8,
+    "unknown": 10,
+    "multiple_incidents": 5,
+    "database_integrations": 4,
+    "safe_refusals": 3,
+    "new_real_calls_authorized": 0
+  },
+  "new_inference_calls": 0,
+  "oracle_operations": 0,
+  "private_evaluator_files_read": 0,
+  "budget_lei": 0
+}

@@ -270,6 +270,19 @@ class QualityExamBrokerTests(unittest.TestCase):
         self.assertEqual(self.ledger.summary()['maximum_calls'],182)
         self.assertEqual(self.ledger.accounting_summary(now=20)['rolling_token_charge'],48882)
 
+    def test_documented_v2_packet_cannot_reuse_frozen_exam_admission(self):
+        from advisor_groq import comparison_body
+        packet = self.broker.reviewed_packet(self.request(q.IDS[0]), q.PRIMARY)
+        body, request_digest = comparison_body(self.request(q.IDS[0]), q.PRIMARY,
+                                               profile='documented-v2')
+        packet.update(body=body, request_sha256=sha256(body).hexdigest(),
+                      investigation_sha256=request_digest)
+        with self.assertRaises(ValueError):
+            self.broker.execute(packet, model=q.PRIMARY, case=q.IDS[0], turn=1)
+        self.key.assert_not_called()
+        self.exchange.assert_not_called()
+        self.assertEqual(self.rows(), self.before)
+
     def test_every_missing_gate_denies_before_key_and_reservation(self):
         for field in [k for k,v in self.proof.items() if v is True]:
             self.proof[field]=False

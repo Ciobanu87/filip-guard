@@ -88,6 +88,45 @@ class QualityExamPreparationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 prepare_public_case(public, commitment, investigator_freeze_sha256='c'*64)
 
+    def test_v2_preparation_changes_only_wire_profile_and_grants_no_authority(self):
+        public, commitment = self.packet()
+        original = deepcopy((public, commitment))
+        with patch('socket.socket', side_effect=AssertionError('No network')), \
+             patch('pathlib.Path.open', side_effect=AssertionError('No files')):
+            old = prepare_public_case(public, commitment, investigator_freeze_sha256='c'*64)
+            new = prepare_public_case(public, commitment, investigator_freeze_sha256='c'*64,
+                                      profile='documented-v2')
+        self.assertEqual((public, commitment), original)
+        self.assertEqual(old['request_sha256'], new['request_sha256'])
+        self.assertNotEqual(old['payload_sha256'], new['payload_sha256'])
+        before, after = deepcopy(old['payload']), deepcopy(new['payload'])
+        self.assertEqual(before.pop('reasoning_format'), 'hidden')
+        self.assertIs(after.pop('include_reasoning'), False)
+        self.assertEqual(before, after)
+        for field in ('inference_authorized','independence_custody_verified','input_token_count_verified'):
+            self.assertIs(new[field], False)
+
+    def test_v2_batch_propagates_profile_and_remains_unadmitted(self):
+        cases = []
+        for i in range(3):
+            public, commitment = self.packet()
+            public['id'] += str(i)
+            public['source'] += '# synthetic schema control ' + str(i) + '\n'
+            commitment.update(case_id=public['id'], public_sha256=sha256(json.dumps(public,
+                sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest())
+            cases.append({'public':public,'commitment':commitment})
+        with patch('socket.socket', side_effect=AssertionError('No network')):
+            result = prepare_public_exam(cases, investigator_freeze_sha256='c'*64,
+                                         profile='documented-v2')
+        self.assertIs(result['ready_for_inference'], False)
+        self.assertEqual(result['automatic_retries'], 0)
+        self.assertIs(result['automatic_fallback'], False)
+        for packet in result['packets']:
+            self.assertIs(packet['payload']['include_reasoning'], False)
+            self.assertNotIn('reasoning_format', packet['payload'])
+        with self.assertRaises(ValueError):
+            prepare_public_exam(cases, investigator_freeze_sha256='c'*64, profile='unknown')
+
     def test_changed_public_source_and_stale_runner_commitment_are_rejected(self):
         public, commitment = self.packet()
         public['source'] += '# changed\n'

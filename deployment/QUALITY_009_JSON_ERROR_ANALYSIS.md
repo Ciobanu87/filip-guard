@@ -110,3 +110,38 @@ declarate verzi. Cele3 verificări ale auditului modificate ulterior au trecut
 local și sunt un subset al suitei172, nu trei capacități/teste unice în plus.
 Raportul examenului, recepțiile, diagnosticul istoric și cele două granturi
 oprite au fost comparate byte-for-byte cu versiunea anterioară: neschimbate.
+
+
+## Reluare după întrerupere — integrare offline v2
+
+CI 47182974626 (97d7ac3) și 47183241554 (fd504f7) sunt acum finalizate:
+8/8 joburi success fiecare. Ultimul commit recuperat este fa2e715; nu existau
+modificări locale nesalvate în noul checkout.
+
+Pregătirea publică acceptă explicit `profile='documented-v2'`, inclusiv pe lot;
+implicit păstrează frozen-v1 pentru istoricul deja angajat. Toate cele trei
+pachete publice au fost comparate offline: hashurile istorice coincid, iar v2
+schimbă corpul cererii fără să modifice snapshotul investigatorului. Nu s-au
+executat testele publice sau evaluatorul privat al cazurilor.
+
+Regresia nouă demonstrează că un pachet v2 cu hash corect recalculat nu poate
+folosi admiterea QUALITY-009 veche: refuz înainte de rezervare și citirea cheii.
+183 verificări trecute, una omisă condiționat (măsurarea tokenilor necesită
+GitHub Actions/Python 3.11/tokenizer fix). Raport:
+`reports/quality-009-v2-integration-20261203.json`.
+
+Pregătirea v2 nu înseamnă operator live pregătit sau examen readmis. Pentru
+reluare sunt necesare aprobarea explicită după STOP și definirea cazului permis,
+revizuirea înghețării/custodiei cu Dot, angajamente noi pentru corpul v2 și
+admitere/operator/runtime/contabilizare legate de acele angajamente, plus
+validarea condițiilor gratuite și a autorității existente în accesul autorizat.
+Nu se resetează plafonul: 2/3 tentative consumate, zero apeluri noi admise.
+Nu se repetă cazul1 sau cazul2 implicit și nu se lansează cazul3 automat.
+Orice încălcare a protecțiilor clienților respinge examenul.
+
+Cele14 scenarii originale rămân deschise, cu lipsurile concrete documentate în
+`deployment/REMAINING_14_20261202.md`. Nu există în checkout dovezi noi care să
+închidă aceste lipsuri; probele generice existente nu sunt reluate sau numărate
+ca reparații ale platformelor reale. Planul QUALITY-010 rămâne30 de cazuri:
+8 obișnuite,10 necunoscute,5 incidente multiple,4 DB/integrări,3 refuzuri sigure;
+fără apeluri reale autorizate prin această pregătire.
