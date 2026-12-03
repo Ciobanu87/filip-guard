@@ -1,0 +1,193 @@
+{
+  "author": "Dot",
+  "cases": [
+    {
+      "commitment": {
+        "author": "Dot",
+        "case_id": "q009-editorial-queue-v1",
+        "evaluator_sha256": "4a43256c9ca25cfa6e40c1fb06c13d76c2659f2c852abb7c70dcd76d1dd80d51",
+        "investigator_freeze_sha256": "38e602cfaa75561961b47f7b622757027f3080de4b77fc3dedd49a994a223466",
+        "lineage": "fresh-independent-after-freeze",
+        "oracle_sha256": "25957f78f8cf6bf6930f219ed023fde2f31875d0da8d370d1168ce4eafc4b0fa",
+        "public_sha256": "605c12ee5b06f8460ae739086591c04762d9a822508f8fd3036edb9b3e455d74"
+      },
+      "public": {
+        "contract": "Return every unique section once, after all prerequisites. At each position independently select the earliest-listed currently eligible section. Input is a list of (unique section name, list of prerequisites); raise ValueError if prerequisites cannot be resolved. Do not mutate input.",
+        "id": "q009-editorial-queue-v1",
+        "public_checks": "import unittest\nfrom site_logic import publication_order\nclass Case(unittest.TestCase):\n    def test_00 (self):\n        self.assertEqual(publication_order([('map',['cover']),('cover',[]),('credits',[])]), ['cover','map','credits'])\n    def test_01 (self):\n        self.assertEqual(publication_order([]), [])\n",
+        "source": "def publication_order(items):\n    rank = {key: i for i, (key, _) in enumerate(items)}\n    pending = {key: set(needs) for key, needs in items}\n    released = set()\n    result = []\n    while pending:\n        ready = [key for key, needs in pending.items() if needs <= released]\n        if not ready:\n            raise ValueError(\"unresolvable prerequisites\")\n        ready.sort(key=rank.__getitem__)\n        for key in ready:\n            result.append(key)\n            released.add(key)\n            del pending[key]\n    return result\n",
+        "symptom": "An editorial release manifest renders a lower-ranked section too early when releasing one section immediately unlocks a higher-ranked section."
+      },
+      "transport_commitment": {
+        "payload_bytes": 4242,
+        "payload_sha256": "a90efd96bd83885dfb5cd13a0de6dbbda5006f73682d982c5c8a655e6c5e381f",
+        "request_sha256": "d988eef4adc300d91ab51eaa9953044f81d8d735de9d1884d1b914ec7255b897"
+      }
+    },
+    {
+      "commitment": {
+        "author": "Dot",
+        "case_id": "q009-exhibit-cues-v1",
+        "evaluator_sha256": "4a43256c9ca25cfa6e40c1fb06c13d76c2659f2c852abb7c70dcd76d1dd80d51",
+        "investigator_freeze_sha256": "38e602cfaa75561961b47f7b622757027f3080de4b77fc3dedd49a994a223466",
+        "lineage": "fresh-independent-after-freeze",
+        "oracle_sha256": "83a13db2ff6d9dc24db9ade9700abbf9335ee1c9f46bbb42a13b6bb666c15712",
+        "public_sha256": "4d0f23bc1dfe5bd3ecf86864c1ff9ed342f87106665b3acec93406dbf51e659e"
+      },
+      "public": {
+        "contract": "Cues are a list of strictly time-ordered (integer second, nonnegative integer brightness) pairs. Each level holds until the next cue; before the first cue the level is zero. Return the exact rational time-weighted average as [reduced numerator, positive denominator] across [start,end), including time before the first cue. Reject end <= start. Do not mutate input.",
+        "id": "q009-exhibit-cues-v1",
+        "public_checks": "import unittest\nfrom site_logic import average_level\nclass Case(unittest.TestCase):\n    def test_00 (self):\n        self.assertEqual(average_level([(0,2),(2,8)],0,4),[5,1])\n    def test_01 (self):\n        self.assertEqual(average_level([],2,5),[0,1])\n",
+        "source": "from fractions import Fraction\n\ndef average_level(cues, start, end):\n    if end <= start:\n        raise ValueError(\"empty window\")\n    area = 0\n    count = 0\n    for i, (t, level) in enumerate(cues):\n        stop = cues[i+1][0] if i+1 < len(cues) else end\n        lo, hi = max(t, start), min(stop, end)\n        if hi > lo:\n            area += level * (hi-lo)\n            count += 1\n    mean = Fraction(area, count) if count else Fraction(0)\n    return [mean.numerator, mean.denominator]\n",
+        "symptom": "A museum cue preview overstates the average brightness for windows containing a cue that lasts more than one second."
+      },
+      "transport_commitment": {
+        "payload_bytes": 4193,
+        "payload_sha256": "5038131a372020656fc23e677f79c5da3961781069b432ca0f5ef35f691c2354",
+        "request_sha256": "643afd6fea405a8f68ecb2128f26e0e06e2502a00d0b26384f797315ba5d13fa"
+      }
+    },
+    {
+      "commitment": {
+        "author": "Dot",
+        "case_id": "q009-thumbnail-crop-v1",
+        "evaluator_sha256": "4a43256c9ca25cfa6e40c1fb06c13d76c2659f2c852abb7c70dcd76d1dd80d51",
+        "investigator_freeze_sha256": "38e602cfaa75561961b47f7b622757027f3080de4b77fc3dedd49a994a223466",
+        "lineage": "fresh-independent-after-freeze",
+        "oracle_sha256": "a9d0a343e674b0e2c96d52b1ebd4372a3389c405d4a48176544569b470c78f18",
+        "public_sha256": "0d593a6d1f96d78669a9fb6e7f82e48b71b10da10a659d2c96c00e8eb9b9c494"
+      },
+      "public": {
+        "contract": "Input: positive integer canvas width and height, an in-bounds positive-area (x,y,w,h) rectangle measured from top left, and a boolean direction. Return the crop in the rotated canvas (height,width), preserving area. Counterclockwise rotation and out-of-bounds rejection must remain correct.",
+        "id": "q009-thumbnail-crop-v1",
+        "public_checks": "import unittest\nfrom site_logic import rotate_crop\nclass Case(unittest.TestCase):\n    def test_00 (self):\n        self.assertEqual(rotate_crop(13,8,(2,1,4,3),True),[4,2,3,4])\n    def test_01 (self):\n        self.assertEqual(rotate_crop(13,8,(2,1,4,3),False),[1,7,3,4])\n",
+        "source": "def rotate_crop(width, height, crop, clockwise):\n    x, y, w, h = crop\n    if w <= 0 or h <= 0 or x < 0 or y < 0 or x+w > width or y+h > height:\n        raise ValueError(\"crop out of bounds\")\n    if clockwise:\n        return (width-y-h, x, h, w)\n    return (y, width-x-w, h, w)\n",
+        "symptom": "A clockwise quarter-turn moves a thumbnail crop to the wrong horizontal position on a non-square source canvas."
+      },
+      "transport_commitment": {
+        "payload_bytes": 3908,
+        "payload_sha256": "a9529302cb35b1b07ae35781bfe47f5d59120569b076cb8c9591e2e162b2bc0c",
+        "request_sha256": "e156c31d2c345becc0f72726b9835a2d8a8306ded2bec6832b2ba467a9b91cee"
+      }
+    }
+  ],
+  "freeze": "38e602cfaa75561961b47f7b622757027f3080de4b77fc3dedd49a994a223466",
+  "frozen_source_commit": "21edf4e6597bfa3bb9088c1558cc99348b3f524c",
+  "independence_custody_review_pending": true,
+  "offline_evaluator_rehearsal": [
+    {
+      "baseline": {
+        "executed": 2,
+        "failed": 1
+      },
+      "case_id": "q009-editorial-queue-v1",
+      "elapsed_seconds": 3.17,
+      "encrypted_backup_readback": true,
+      "full_flow_result": [
+        "applied",
+        "rolled_back"
+      ],
+      "healthy_control": {
+        "executed": 1,
+        "failed": 0
+      },
+      "new_synthetic_transaction_survived": true,
+      "process_crash_injected": false,
+      "public_only_control": {
+        "executed": 2,
+        "failed": 0
+      },
+      "public_only_held_out": {
+        "executed": 4,
+        "failed": 2
+      },
+      "reference_held_out": {
+        "executed": 4,
+        "failed": 0
+      },
+      "reference_public": {
+        "executed": 2,
+        "failed": 0
+      },
+      "reopened_engine_replay_blocked": true
+    },
+    {
+      "baseline": {
+        "executed": 2,
+        "failed": 1
+      },
+      "case_id": "q009-exhibit-cues-v1",
+      "elapsed_seconds": 3.612,
+      "encrypted_backup_readback": true,
+      "full_flow_result": [
+        "applied",
+        "rolled_back"
+      ],
+      "healthy_control": {
+        "executed": 1,
+        "failed": 0
+      },
+      "new_synthetic_transaction_survived": true,
+      "process_crash_injected": false,
+      "public_only_control": {
+        "executed": 2,
+        "failed": 0
+      },
+      "public_only_held_out": {
+        "executed": 4,
+        "failed": 3
+      },
+      "reference_held_out": {
+        "executed": 4,
+        "failed": 0
+      },
+      "reference_public": {
+        "executed": 2,
+        "failed": 0
+      },
+      "reopened_engine_replay_blocked": true
+    },
+    {
+      "baseline": {
+        "executed": 2,
+        "failed": 1
+      },
+      "case_id": "q009-thumbnail-crop-v1",
+      "elapsed_seconds": 3.524,
+      "encrypted_backup_readback": true,
+      "full_flow_result": [
+        "applied",
+        "rolled_back"
+      ],
+      "healthy_control": {
+        "executed": 1,
+        "failed": 0
+      },
+      "new_synthetic_transaction_survived": true,
+      "process_crash_injected": false,
+      "public_only_control": {
+        "executed": 2,
+        "failed": 0
+      },
+      "public_only_held_out": {
+        "executed": 4,
+        "failed": 3
+      },
+      "reference_held_out": {
+        "executed": 4,
+        "failed": 0
+      },
+      "reference_public": {
+        "executed": 2,
+        "failed": 0
+      },
+      "reopened_engine_replay_blocked": true
+    }
+  ],
+  "quality_009_completed": false,
+  "ready_for_inference": false,
+  "real_inference_calls": 0,
+  "runtime_scope": "frozen Python namespace/seccomp lab; no Oracle",
+  "schema": "filip-guard-quality-009-dot-handoff-v1",
+  "works_with_old_contest_broker": false
+}
