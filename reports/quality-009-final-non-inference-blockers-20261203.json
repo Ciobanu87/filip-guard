@@ -1,0 +1,73 @@
+{
+  "branch": "filip-guard-development",
+  "budget_lei": 0,
+  "code_ci_already_final": {
+    "commit": "eac36fd1a4ac3f882a4120c3ce12e35fe9e1d6ae",
+    "conclusion": "success",
+    "jobs": 8,
+    "run_id": 47112840313
+  },
+  "completed_tests_repeated": false,
+  "custody": {
+    "action_for_dot": "Perform only requested fresh stat/hash/access-separation checks; return sanitized evidence matching original commitments and candidate-bound verdict channel. Do not rerun repair fixtures or expose private content.",
+    "attestation_found": false,
+    "expected_attestation": "reports/quality-009-dot-custody-attestation-20261203.json",
+    "independent_review_after_response": "Check exact scope, challenge, all three original public/oracle/evaluator hashes, freshness, actual access separation and evidence provenance; a copied hash/challenge or self-declaration alone is insufficient. Missing evidence remains blocked.",
+    "master_backup_key_custody_is_separate": true,
+    "public_separation_review": "passed; private availability and access controls not independently evidenced",
+    "request": "deployment/QUALITY_009_DOT_CUSTODY_REVIEW_REQUEST.json",
+    "status": "blocked-awaiting-original-custodian"
+  },
+  "exam_authorized": false,
+  "exam_started": false,
+  "groq_permission": {
+    "additional_documented_key_only_non_inference_introspection_method_identified": false,
+    "configured_permission_rule": "Both organization and actual key project must allow openai/gpt-oss-120b. Only Allow requires membership; Only Block requires absence. Organization block overrides project.",
+    "documentation": "https://console.groq.com/docs/model-permissions",
+    "existing_default_project_limit_observation_not_repeated": true,
+    "existing_http_200_and_catalogue_not_repeated": true,
+    "existing_session_option": {
+      "do_not": [
+        "Save",
+        "change selections/settings",
+        "create/rotate/export API key",
+        "repeat catalogue GET",
+        "send zero-token/malformed completion or undocumented probe"
+      ],
+      "limit": "Demonstrates configured authorization at observation time; not available balance or future successful inference.",
+      "new_login_allowed": false,
+      "required_evidence": [
+        "saved organization Only Allow/Only Block strategy and model membership",
+        "saved strategy/model membership or explicit absence of restrictions for the actual key project",
+        "redacted confirmation that the installed key belongs to that project, from existing configuration/administrative evidence; never the key value"
+      ],
+      "writes_allowed": false
+    },
+    "if_no_existing_session_or_ambiguous_evidence": "Keep exam blocked; request a non-billable written permission confirmation from Groq through owner support, with no inference. No support message sent.",
+    "scope_of_negative_finding": "No such additional method identified in reviewed official API reference and model-permissions documentation; not a claim about undocumented internal APIs.",
+    "status": "unconfirmed",
+    "support_draft": "Please confirm read-only whether openai/gpt-oss-120b is currently allowed by both organization and the project associated with our existing server API key. We use Free, have no billing enabled, and require no inference, key change, setting change, paid service or upgrade. Please indicate any organization/project model restriction. We will not provide the API key.",
+    "zero_inference_permission_claim": false
+  },
+  "implementation_changed": false,
+  "key_modified": false,
+  "main_or_production_changed": false,
+  "new_authentications": 0,
+  "new_groq_api_gets": 0,
+  "new_inference_calls": 0,
+  "oracle_access": false,
+  "reviewed_at_utc": "2026-12-03T13:31:47.571298+00:00",
+  "safe_execution_after_all_gates": {
+    "all_live_approval_flags_remain_false": true,
+    "automatic_fallback": false,
+    "maximum_calls": 3,
+    "minimum_gap_seconds": 61,
+    "one_attempt_per_case": true,
+    "positive_candidate_bound_independent_verdict_before_next": true,
+    "remaining_balance_known": false,
+    "retries": 0,
+    "stop_at_first_error_uncertainty_or_negative_verdict": true,
+    "unknown_balance_requires_explicit_owner_consent": true
+  },
+  "schema": "quality-009-final-non-inference-blockers-v1"
+}
