@@ -1,0 +1,9 @@
+{
+  "actual_generated_root_launcher_executed": true,
+  "actual_oracle_access": false,
+  "command_sha256": "6b610ab10d527aa4acb211e2e560c30048ef8c2e6207623dbf8be7b6f4ecb96d",
+  "missing_approval_denied_without_os_open_or_network": true,
+  "privileged_identity_simulated": true,
+  "real_ai_calls": 0,
+  "source_bundle_sha256": "73e1ed9a2f3e0e8c6f8ca20e8963995217e948e7debcdb20075fa58440d97bb2"
+}

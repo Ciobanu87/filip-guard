@@ -1,0 +1,219 @@
+{
+  "actual_generated_launcher_negative_probe": {
+    "actual_generated_root_launcher_executed": true,
+    "actual_oracle_access": false,
+    "command_sha256": "6b610ab10d527aa4acb211e2e560c30048ef8c2e6207623dbf8be7b6f4ecb96d",
+    "missing_approval_denied_without_os_open_or_network": true,
+    "privileged_identity_simulated": true,
+    "real_ai_calls": 0,
+    "source_bundle_sha256": "73e1ed9a2f3e0e8c6f8ca20e8963995217e948e7debcdb20075fa58440d97bb2"
+  },
+  "actual_process_crash_probe": {
+    "actual_oracle_access": false,
+    "cases": [
+      {
+        "actual_child_exit": 73,
+        "all_three_cases_replay_held": true,
+        "attempts": 12,
+        "durable_receipt_recoverable_without_inference": false,
+        "old_eleven_rows_unchanged": true,
+        "phase": "before_exchange",
+        "restart_key_reads": 0,
+        "retained_state": "reserved",
+        "simulated_exchange_count": 0
+      },
+      {
+        "actual_child_exit": 73,
+        "all_three_cases_replay_held": true,
+        "attempts": 12,
+        "durable_receipt_recoverable_without_inference": false,
+        "old_eleven_rows_unchanged": true,
+        "phase": "after_exchange_before_receipt",
+        "restart_key_reads": 0,
+        "retained_state": "reserved",
+        "simulated_exchange_count": 1
+      },
+      {
+        "actual_child_exit": 73,
+        "all_three_cases_replay_held": true,
+        "attempts": 12,
+        "durable_receipt_recoverable_without_inference": false,
+        "old_eleven_rows_unchanged": true,
+        "phase": "after_received_before_retain",
+        "restart_key_reads": 0,
+        "retained_state": "received",
+        "simulated_exchange_count": 1
+      },
+      {
+        "actual_child_exit": 73,
+        "all_three_cases_replay_held": true,
+        "attempts": 12,
+        "durable_receipt_recoverable_without_inference": true,
+        "old_eleven_rows_unchanged": true,
+        "phase": "after_retain_before_ack",
+        "restart_key_reads": 0,
+        "retained_state": "received",
+        "simulated_exchange_count": 1
+      }
+    ],
+    "passed": true,
+    "real_ai_calls": 0,
+    "schema": "quality-009-broker-process-crash-probe-v1",
+    "scope": "abrupt os._exit in separate local processes; fabricated historical journal and provider only; not Dot repair/evaluator"
+  },
+  "broker_protections": {
+    "automatic_fallback": false,
+    "automatic_retries": 0,
+    "candidate_bound_reviewed_verdict_before_next_case": true,
+    "existing_total_ceiling": 182,
+    "failure_or_uncertainty_holds_all_cases": true,
+    "global_rolling_token_ceiling": 160000,
+    "historical_attempts_retained": 11,
+    "historical_conservative_charge": 48882,
+    "maximum_new_attempts": 3,
+    "maximum_total_after_exam": 14,
+    "minimum_global_gap_seconds": 61,
+    "old_manifest_unchanged": true,
+    "same_authority_journal": true,
+    "unknown_charge_retained": true,
+    "usage_overflow_retains_larger_observed_charge": true
+  },
+  "catalogue": {
+    "closed_by_this_work": 0,
+    "open": 14,
+    "verified": 86
+  },
+  "ci": {
+    "conclusion": "success",
+    "general": {
+      "conclusion": "success",
+      "job_id": 144160816371,
+      "seconds": 190.334,
+      "tests": 1553
+    },
+    "isolated": {
+      "conclusion": "success",
+      "job_id": 144160816227,
+      "seconds": 35.131,
+      "tests": 39
+    },
+    "jobs_passed": 8,
+    "jobs_total": 8,
+    "run_id": 47079907868,
+    "status": "completed",
+    "woocommerce": {
+      "job_id": 144160816416,
+      "seconds": 339.391,
+      "tests": 27
+    },
+    "wordpress": {
+      "job_id": 144160816416,
+      "seconds": 161.374,
+      "tests": 57
+    },
+    "workflow_final_confirmed": true
+  },
+  "code_commit": "db163c8849ea32a2192bea946fe5ad26de2bc06a",
+  "current_account_and_quota_verified": false,
+  "current_account_evidence_requested_from_owner": true,
+  "dot_work_repeated": false,
+  "first_ci_regressions": {
+    "failures": 2,
+    "fixed": true,
+    "historical_approved_artifact_rewritten": false,
+    "reason": "historical tests assumed eleven modules and regeneration of the archived launcher",
+    "run_id": 47078663648,
+    "tests": 1552
+  },
+  "independent_private_custody_attestation": false,
+  "initial_code_commit": "a3604ce33f17c6bef5149064d7b3b5c60a0a7bfb",
+  "local_focused_tests": {
+    "new_broker_tests": 14,
+    "passed": true,
+    "seconds": 18.444,
+    "tests": 142
+  },
+  "migration_started": false,
+  "new_input_measurement_tests": 1,
+  "new_real_inference_calls": 0,
+  "oracle_access": false,
+  "private_oracle_reads": 0,
+  "quality_acceptance_009_completed": false,
+  "ready_for_unconditional_execution": false,
+  "remaining_conditions": [
+    "independent custody review/confirmation in shared registry",
+    "current verified Free/no billing, permissions and sufficient quota evidence",
+    "distinct owner approval of exact three-call request",
+    "read-only live authority check/anchor within separately approved execution"
+  ],
+  "schema": "filip-guard-quality-009-broker-validation-v1",
+  "scope_sha256": "0b249baeabc5227ea8a8765a310b1520007ddcdebe405c573e9d0610587dd4d0",
+  "source_bundle_sha256": "73e1ed9a2f3e0e8c6f8ca20e8963995217e948e7debcdb20075fa58440d97bb2",
+  "source_compatibility": {
+    "actual_oracle_runtime_validated": false,
+    "all_dot_body_hashes_unchanged": true,
+    "generated_launcher_parsed": true,
+    "modules": 12,
+    "original_frozen_sources_changed": [
+      "tests/ai_model_evaluation/budget.py"
+    ],
+    "other_original_frozen_sources_unchanged": 13,
+    "syntax_python_3_9": true
+  },
+  "token_measurement": {
+    "admission_input_reservation_per_call": 3000,
+    "artifacts": [
+      {
+        "bytes": 1206378,
+        "filename": "tiktoken-0.14.0-cp311-cp311-manylinux_2_28_x86_64.whl",
+        "sha256": "f5e7665f6624e052e5e7f6a36919ab69279decdc976d7b16b4fa15e1897d0513"
+      },
+      {
+        "bytes": 812974,
+        "filename": "regex-2026.11.25-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+        "sha256": "5ce17b6509a07141ef598e8ccbd321a48ab3705644bc4d1dfb94202d75104cd9"
+      },
+      {
+        "bytes": 3613922,
+        "filename": "o200k_base.tiktoken",
+        "sha256": "446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d"
+      }
+    ],
+    "completion_cap_including_reasoning": 4096,
+    "encoding_network_calls": 0,
+    "full_groq_prompt_renderer_verified": false,
+    "inference_calls": 0,
+    "measurements": [
+      {
+        "body_bytes": 4242,
+        "body_json_text_tokens": 990,
+        "case_id": "q009-editorial-queue-v1",
+        "payload_sha256": "a90efd96bd83885dfb5cd13a0de6dbbda5006f73682d982c5c8a655e6c5e381f",
+        "response_format_json_tokens": 201,
+        "system_content_tokens": 258,
+        "user_content_tokens": 449
+      },
+      {
+        "body_bytes": 4193,
+        "body_json_text_tokens": 1036,
+        "case_id": "q009-exhibit-cues-v1",
+        "payload_sha256": "5038131a372020656fc23e677f79c5da3961781069b432ca0f5ef35f691c2354",
+        "response_format_json_tokens": 201,
+        "system_content_tokens": 258,
+        "user_content_tokens": 491
+      },
+      {
+        "body_bytes": 3908,
+        "body_json_text_tokens": 976,
+        "case_id": "q009-thumbnail-crop-v1",
+        "payload_sha256": "a9529302cb35b1b07ae35781bfe47f5d59120569b076cb8c9591e2e162b2bc0c",
+        "response_format_json_tokens": 201,
+        "system_content_tokens": 258,
+        "user_content_tokens": 436
+      }
+    ],
+    "rank_sha256": "446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d",
+    "scope_sha256": "0b249baeabc5227ea8a8765a310b1520007ddcdebe405c573e9d0610587dd4d0",
+    "three_call_reservation": 21288
+  }
+}

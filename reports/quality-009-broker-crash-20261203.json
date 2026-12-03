@@ -1,0 +1,53 @@
+{
+  "actual_oracle_access": false,
+  "cases": [
+    {
+      "actual_child_exit": 73,
+      "all_three_cases_replay_held": true,
+      "attempts": 12,
+      "durable_receipt_recoverable_without_inference": false,
+      "old_eleven_rows_unchanged": true,
+      "phase": "before_exchange",
+      "restart_key_reads": 0,
+      "retained_state": "reserved",
+      "simulated_exchange_count": 0
+    },
+    {
+      "actual_child_exit": 73,
+      "all_three_cases_replay_held": true,
+      "attempts": 12,
+      "durable_receipt_recoverable_without_inference": false,
+      "old_eleven_rows_unchanged": true,
+      "phase": "after_exchange_before_receipt",
+      "restart_key_reads": 0,
+      "retained_state": "reserved",
+      "simulated_exchange_count": 1
+    },
+    {
+      "actual_child_exit": 73,
+      "all_three_cases_replay_held": true,
+      "attempts": 12,
+      "durable_receipt_recoverable_without_inference": false,
+      "old_eleven_rows_unchanged": true,
+      "phase": "after_received_before_retain",
+      "restart_key_reads": 0,
+      "retained_state": "received",
+      "simulated_exchange_count": 1
+    },
+    {
+      "actual_child_exit": 73,
+      "all_three_cases_replay_held": true,
+      "attempts": 12,
+      "durable_receipt_recoverable_without_inference": true,
+      "old_eleven_rows_unchanged": true,
+      "phase": "after_retain_before_ack",
+      "restart_key_reads": 0,
+      "retained_state": "received",
+      "simulated_exchange_count": 1
+    }
+  ],
+  "passed": true,
+  "real_ai_calls": 0,
+  "schema": "quality-009-broker-process-crash-probe-v1",
+  "scope": "abrupt os._exit in separate local processes; fabricated historical journal and provider only; not Dot repair/evaluator"
+}

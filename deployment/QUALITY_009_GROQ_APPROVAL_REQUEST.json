@@ -1,0 +1,73 @@
+{
+  "authorized_execution_when_approved": [
+    "existing pinned SSH memory-only launcher; no installation",
+    "keyless preparation enrollment/status in same existing journal",
+    "one exact 120B call per case, reserve before existing key read",
+    "durable response recovery and ACK without re-inference",
+    "reviewed Dot candidate-bound verdict; halt before next call if missing/negative/expired"
+  ],
+  "automatic_fallback": false,
+  "automatic_retries": 0,
+  "branch": "filip-guard-development",
+  "budget_lei": 0,
+  "cases": [
+    {
+      "case_id": "q009-editorial-queue-v1",
+      "payload_bytes": 4242,
+      "payload_sha256": "a90efd96bd83885dfb5cd13a0de6dbbda5006f73682d982c5c8a655e6c5e381f",
+      "request_sha256": "d988eef4adc300d91ab51eaa9953044f81d8d735de9d1884d1b914ec7255b897"
+    },
+    {
+      "case_id": "q009-exhibit-cues-v1",
+      "payload_bytes": 4193,
+      "payload_sha256": "5038131a372020656fc23e677f79c5da3961781069b432ca0f5ef35f691c2354",
+      "request_sha256": "643afd6fea405a8f68ecb2128f26e0e06e2502a00d0b26384f797315ba5d13fa"
+    },
+    {
+      "case_id": "q009-thumbnail-crop-v1",
+      "payload_bytes": 3908,
+      "payload_sha256": "a9529302cb35b1b07ae35781bfe47f5d59120569b076cb8c9591e2e162b2bc0c",
+      "request_sha256": "e156c31d2c345becc0f72726b9835a2d8a8306ded2bec6832b2ba467a9b91cee"
+    }
+  ],
+  "code_commit": "db163c8849ea32a2192bea946fe5ad26de2bc06a",
+  "command_sha256": "6b610ab10d527aa4acb211e2e560c30048ef8c2e6207623dbf8be7b6f4ecb96d",
+  "current_live_account_or_quota_verified": false,
+  "execution_requires": [
+    "current Free account and billing disabled verified",
+    "fresh model permissions and quotas: >=3 requests, >=7096 tokens/min, >=21288 tokens/day for first call",
+    "independent custody review completed without revealing private oracle to investigator",
+    "existing authority history read and bound; 11 old terminal calls unchanged",
+    "purpose-specific owner approval for these exact hashes and max three calls"
+  ],
+  "existing_global_call_ceiling": 182,
+  "expected_historical_attempts": 11,
+  "handoff_sha256": "9fbd582fe1dbb520c81085a5dc0c546590b0a73ac0f4f5c60e11a1ab7a178811",
+  "historical_authority_accessed_in_this_preparation": false,
+  "inference_authorized": false,
+  "legacy_manifest_sha256": "faebe528e7cb76f47299eea39492c40dbc5e30f6c19606017a7e8bd4bd6633ec",
+  "maximum_attempts_per_case": 1,
+  "maximum_completion_tokens_including_reasoning": 4096,
+  "maximum_real_calls": 3,
+  "maximum_three_call_reserved_tokens": 21288,
+  "maximum_total_after_exam": 14,
+  "minimum_possible_calls": 3,
+  "model": "openai/gpt-oss-120b",
+  "not_authorization": true,
+  "owner_approved": false,
+  "planning_input_reservation_per_call": 3000,
+  "private_custody_independently_attested": false,
+  "prohibited": [
+    "production or main changes",
+    "new Oracle resources or public ports",
+    "AI model qualification or health inference",
+    "additional AI calls, automatic retry or fallback",
+    "real commercial integrations",
+    "B2/SMTP/Healthchecks calls",
+    "Next.js migration"
+  ],
+  "ready_for_unconditional_execution": false,
+  "schema": "filip-guard-quality-009-purpose-approval-request-v1",
+  "scope_sha256": "0b249baeabc5227ea8a8765a310b1520007ddcdebe405c573e9d0610587dd4d0",
+  "source_bundle_sha256": "73e1ed9a2f3e0e8c6f8ca20e8963995217e948e7debcdb20075fa58440d97bb2"
+}
