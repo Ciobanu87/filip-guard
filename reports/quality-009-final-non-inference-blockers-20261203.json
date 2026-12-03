@@ -9,14 +9,15 @@
   },
   "completed_tests_repeated": false,
   "custody": {
-    "action_for_dot": "Perform only requested fresh stat/hash/access-separation checks; return sanitized evidence matching original commitments and candidate-bound verdict channel. Do not rerun repair fixtures or expose private content.",
-    "attestation_found": false,
+    "action_for_dot": "Respond only to QUALITY-009-CHANNEL-WORK-01; do not repeat custody/rehearsal checks.",
+    "attestation_found": true,
     "expected_attestation": "reports/quality-009-dot-custody-attestation-20261203.json",
     "independent_review_after_response": "Check exact scope, challenge, all three original public/oracle/evaluator hashes, freshness, actual access separation and evidence provenance; a copied hash/challenge or self-declaration alone is insufficient. Missing evidence remains blocked.",
     "master_backup_key_custody_is_separate": true,
     "public_separation_review": "passed; private availability and access controls not independently evidenced",
     "request": "deployment/QUALITY_009_DOT_CUSTODY_REVIEW_REQUEST.json",
-    "status": "blocked-awaiting-original-custodian"
+    "status": "commitments-independently-matched; private verdict route pending",
+    "attestation_path": "reports/quality-009-dot-custody-attestation-20261203.json"
   },
   "exam_authorized": false,
   "exam_started": false,
@@ -46,8 +47,11 @@
     "if_no_existing_session_or_ambiguous_evidence": "Keep exam blocked; request a non-billable written permission confirmation from Groq through owner support, with no inference. No support message sent.",
     "scope_of_negative_finding": "No such additional method identified in reviewed official API reference and model-permissions documentation; not a claim about undocumented internal APIs.",
     "status": "unconfirmed",
-    "support_draft": "Please confirm read-only whether openai/gpt-oss-120b is currently allowed by both organization and the project associated with our existing server API key. We use Free, have no billing enabled, and require no inference, key change, setting change, paid service or upgrade. Please indicate any organization/project model restriction. We will not provide the API key.",
-    "zero_inference_permission_claim": false
+    "support_draft": "Hello Groq Support,\nPlease confirm read-only whether openai/gpt-oss-120b is permitted by the saved organization and Default Project policies for my Free account. On 3 Dec 2026 at 15:40 Europe/Bucharest, both Allow/Block dialogs showed no selected models; I changed/saved nothing. Our existing Oracle key previously received HTTP 200 from GET /openai/v1/models with 120B listed, but we have not run inference.\nPlease clarify the persisted policy and how to confirm the installed key's project using non-secret metadata. No inference, key/settings changes, upgrade, billing or paid service is authorized. Do not request the API key. Thank you.",
+    "zero_inference_permission_claim": false,
+    "support_request_sent": false,
+    "support_delivery_blocker": "No authenticated mail connector available; owner must send from existing Groq-associated mailbox. No login/setup requested.",
+    "latest_owner_evidence": "reports/quality-009-admission-correlation-20261203.json"
   },
   "implementation_changed": false,
   "key_modified": false,
@@ -56,7 +60,7 @@
   "new_groq_api_gets": 0,
   "new_inference_calls": 0,
   "oracle_access": false,
-  "reviewed_at_utc": "2026-12-03T13:31:47.571298+00:00",
+  "reviewed_at_utc": "2026-12-03T13:50:59.822Z",
   "safe_execution_after_all_gates": {
     "all_live_approval_flags_remain_false": true,
     "automatic_fallback": false,
