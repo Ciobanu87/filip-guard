@@ -12,6 +12,8 @@ from test_contextual_advisor import ROWS,CONTEXT,SCOPE,selection
 
 KEY='gsk_'+'synthetic'*6
 
+from test_json_contract_regressions import comparison_wire
+
 def response(payload=None):
     return {'model':MODEL,'choices':[{'finish_reason':'stop','message':{'role':'assistant','content':json.dumps(payload or {'recommendations':[]})}}],
             'usage':{'prompt_tokens':100,'completion_tokens':50,'total_tokens':150}}
@@ -112,8 +114,7 @@ class GroqProviderTests(unittest.TestCase):
 
 class ComparisonTransportTests(unittest.TestCase):
     def body(self,**changes):
-        data={'model':'openai/gpt-oss-120b','stream':False,'reasoning_effort':'high','max_completion_tokens':4096}
-        data.update(changes);return json.dumps(data).encode()
+        return comparison_wire(**changes)
 
     def test_comparison_uses_fixed_verified_host_with_sixty_second_bound(self):
         from advisor_groq import comparison_exchange

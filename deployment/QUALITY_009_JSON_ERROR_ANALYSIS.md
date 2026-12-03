@@ -1,0 +1,89 @@
+# QUALITY-009 — analiza HTTP 400 și corecții offline
+
+Examenul rămâne oprit: două tentative consumate, cazul 1 acceptat de Dot și
+înregistrat în autoritate, cazul 2 respins de furnizor, cazul 3 neexecutat.
+Această intervenție nu autorizează apeluri noi, retry, fallback sau resetarea
+jurnalului. Nu s-au accesat Oracle, cheia Groq sau materialele private Dot.
+
+## Ce demonstrează incidentul
+
+Diagnosticul existent leagă cazul 2 de HTTP 400, `json_validate_failed` și
+`invalid_request_error`. Nu există o recepție validă sau candidat pentru cazul 2;
+inputul, outputul și motivul intern exact al respingerii sunt necunoscute.
+`failed_generation` și mesajul brut nu au fost păstrate. Noile câmpuri de
+diagnostic nu pot recupera retrospectiv acel conținut.
+
+Am reconstruit numai cererile publice, fără executarea cazurilor. Toate cele trei
+corpuri coincid cu angajamentele inițiale, inclusiv cazul 2, 4.193 bytes,
+SHA-256 `5038131a372020656fc23e677f79c5da3961781069b432ca0f5ef35f691c2354`.
+Schema și instrucțiunea system sunt identice între cazuri. Diferența este
+snapshotul/contractul/reproducerea din mesajul user; două cereri diferite nu
+izolează o cauză și nu exclud schimbări ale backendului între momente.
+
+## Contractul efectiv și ipotezele
+
+| Zonă | Dovezi | Concluzie permisă |
+| --- | --- | --- |
+| JSON al cererii | Serializare deterministă, fără NaN, verificată offline | Cererea arhivată este JSON valid; nu dovedește validitatea generației lipsă. |
+| Schema | Obiecte închise, toate proprietățile required, strict=true | Nu am găsit lipsa required/additionalProperties care să explice incidentul. |
+| Model și parametri | 120B, non-streaming, fără tools, hidden, fără include_reasoning | Nu există în cererea arhivată conflictele de streaming/tools/raw-reasoning investigate. |
+| JSON generat | Conținutul respins lipsește | Escaparea codului, newline-uri, fences, câmpuri/enum/tipuri greșite sunt ipoteze, nu cauze demonstrate. |
+| Buget output | 4.096 completion, reasoning high | Presiunea bugetului este posibilă. Cazul 1 a folosit 3.140 reasoning în 3.486 output; nu extrapolăm această utilizare la cazul 2 și nu declarăm truncation fără finish_reason/usage. |
+| Prompt | Cere înlocuirea integrală a fișierului, status coerent, dovezi și fără autoritate de execuție | Sarcina implică un șir JSON cu cod și reguli semantice; nu există dovadă că un anumit pasaj a provocat respingerea. |
+| Provider | Documentația actuală include 120B în strict mode, dar incidentul a întors 400 | O limitare de generare/validare/serving rămâne posibilă; nu atribuim un defect precis backendului fără date suplimentare. |
+
+Documentația primară consultată:
+https://console.groq.com/docs/structured-outputs și
+https://console.groq.com/docs/reasoning. Ea descrie cerințele obiectelor strict,
+suportul modelului și incompatibilitățile parametrilor de reasoning. Suportul
+documentat nu înlocuiește rezultatul real și nu justifică retry.
+
+## Lacune remediate în client
+
+Transportul brut verifica numai o parte din profil. Acum preflight-ul verifică
+setul complet de câmpuri, rolurile mesajelor, promptul fix, schema exactă și
+strict=true. Comparația JSON este sensibilă la tip: `1` nu ține loc de `true`,
+iar `0` nu ține loc de `false`. Schema este verificată recursiv pentru obiecte
+închise/required. Snapshotul este reconstruit prin validarea existentă, astfel
+încât protocolul, hashul sursei și identificatorii de dovezi trebuie să coincidă.
+Driftul este refuzat înainte de TLS, fără mutarea sau rescrierea pachetului.
+
+Schema furnizorului este structurală: nu codifică toate relațiile status–liste,
+apartenența evidence IDs și legarea path–hash–source. Aceste reguli rămân în
+validatorul local. O generație poate corespunde subsetului JSON și totuși să fie
+respinsă corect local. Nu relaxăm validatorul și nu recuperăm o generație respinsă
+ca propunere acceptată. Nu am modificat promptul/schema înghețate pentru a
+pretinde că incidentul a fost reparat.
+
+Pentru viitoare `json_validate_failed`, transportul derivă în memorie telemetrie
+limitată: hashurile cererii/schemei/system, parametri enumerați, prezența și
+dimensiunea generației, tipul JSON și o categorie fixă de neconcordanță. Nu se
+păstrează textul, numele câmpurilor necunoscute, mesajul furnizorului, headers,
+chei, reasoning generat sau hashul generației brute. Verificarea este limitată
+ca bytes, noduri și adâncime; erorile ei nu maschează HTTP 400 inițial.
+
+Telemetria traversează filtrul existent și este păstrată atomic în aceeași
+`failure_diagnostics`, legată de digestul tentativei. Contextul opțional cu un
+alt hash este eliminat, păstrând eroarea și tentativa. Cititorul SQLite read-only
+reutilizează același filtru pur; nu primește transport/provider/cheie Groq.
+Nu este necesară migrarea tabelei și nu sunt completate retroactiv incidentele.
+
+Operatorii păstrează codul și starea bounded a operației SSH eșuate. Un răspuns
+explicit `not_reserved` permite raportarea a zero tentative numai înainte de
+o recepție; un eșec de ACK nu poate șterge sau rambursa inferența deja primită.
+Livrarea incertă rămâne incertă, fără reîncercare automată.
+
+## Validare și limite
+
+Regresiile folosesc exclusiv răspunsuri HTTP și jurnale sintetice: JSON invalid,
+duplicate/NaN/fences, schema mismatch, Unicode și adâncime excesivă, tentative de
+scurgere a secretelor, drift de contract, persistență/reopen, read-only fără
+modificarea bazei, lipsa refund/replay și ACK incert. Pinurile noi sunt acceptate
+numai în fixtures de test; constantele de aprobare live rămân cele înghețate.
+Schimbarea runtime-ului le invalidează, nu reactivează examenul.
+
+Aceste corecții demonstrează comportamentul clientului offline, nu eliminarea
+erorii pe Groq. Bilanțul real rămâne 2/3: 4.510 tokeni măsurați pentru cazul 1,
+usage necunoscut și rezervă 7.096 pentru cazul 2. Totalul contabil conservator
+11.606 nu este consum real măsurat. Raportul examenului, recepțiile și verdictele
+istorice sunt păstrate neschimbate.

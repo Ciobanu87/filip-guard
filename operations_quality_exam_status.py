@@ -1,6 +1,8 @@
 """Read existing exam rows/diagnostics only. No Groq/key/provider capability."""
 import json
 import shlex
+import inspect
+from advisor_diagnostics import sanitize_contract_diagnostic
 from operations_oracle_ssh_probe import run_pinned_command
 
 SOURCE=r'''
@@ -28,6 +30,8 @@ for model,case,turn,request_digest,state,inp,out,response in rows:
    for key in ('retry_after_seconds','tokens_per_minute_limit','tokens_per_minute_remaining','requests_per_day_limit','requests_per_day_remaining','tokens_per_minute_reset_seconds','requests_per_day_reset_seconds'):
     value=data.get(key)
     if type(value) in (int,float) and 0<=value<=10**10:safe[key]=value
+   contract=sanitize_contract_diagnostic(data.get('contract_diagnostic'))
+   if contract and contract.get('request_sha256')==request_digest:safe['contract_diagnostic']=contract
    item['diagnostic']=safe
  item['durable_receipt_present']=bool(db.execute('SELECT 1 FROM response_store WHERE model=? AND case_id=? AND turn=?',(model,case,turn)).fetchone())
  result['exam_rows'].append(item)
@@ -35,6 +39,9 @@ if 'quality009_verdicts' in tables:
  result['verdicts']=[{'case_id':c,'candidate_sha256':d,'accepted':v==1} for c,d,v in db.execute('SELECT case_id,candidate_sha256,accepted FROM quality009_verdicts')]
 print(json.dumps(result,sort_keys=True));db.close()
 '''
+
+# Transfer only this pure allowlist function, not any provider/key module.
+SOURCE=inspect.getsource(sanitize_contract_diagnostic)+'\n'+SOURCE
 
 if __name__=='__main__':
     result=json.loads(run_pinned_command('sudo -n -- /usr/bin/python3 -I -B -c '+shlex.quote(SOURCE)))

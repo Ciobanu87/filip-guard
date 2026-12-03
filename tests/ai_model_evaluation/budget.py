@@ -84,7 +84,7 @@ def sanitized_failure_diagnostic(value):
     return AdvisorFailure(data.get('code') if type(data.get('code')) is str else 'unknown',
         data.get('stage') if type(data.get('stage')) is str else 'unknown',http_status=data.get('http_status'),
         retry_after=data.get('retry_after_seconds'),provider_code=data.get('provider_code'),
-        provider_type=data.get('provider_type'),quota=data).diagnostic
+        provider_type=data.get('provider_type'),quota=data,contract_diagnostic=data.get('contract_diagnostic')).diagnostic
 
 
 class ComparisonLedger:
@@ -278,7 +278,6 @@ class ComparisonLedger:
         import json
         from hashlib import sha256
         safe=sanitized_failure_diagnostic(diagnostic)
-        body=json.dumps(safe,sort_keys=True,separators=(',',':'),allow_nan=False)
         known=(type(input_tokens) is int and 0<input_tokens<=131072
                and type(output_tokens) is int and 0<output_tokens<=131072)
         with self._connection() as db:
@@ -286,6 +285,12 @@ class ComparisonLedger:
             row=db.execute("SELECT digest FROM calls WHERE model=? AND case_id=? AND turn=? AND state='reserved'",
                 (model,case,turn)).fetchone()
             if row is None:raise ValueError('Only a retained pending attempt may fail')
+            if ('contract_diagnostic' in safe
+                    and safe['contract_diagnostic'].get('request_sha256')!=row[0]):
+                # Keep the original error/charge even if optional telemetry is
+                # forged or misbound. Never attach another request's context.
+                safe.pop('contract_diagnostic')
+            body=json.dumps(safe,sort_keys=True,separators=(',',':'),allow_nan=False)
             db.execute("INSERT INTO failure_diagnostics VALUES (?,?,?,?,?,?)",
                 (model,case,turn,row[0],body,sha256(body.encode()).hexdigest()))
             changed=db.execute("""UPDATE calls SET state='failed',input_tokens=?,output_tokens=?
@@ -311,6 +316,9 @@ class ComparisonLedger:
                 raise ValueError('Diagnostic integrity rejected')
             data=json.loads(body)
             if data!=sanitized_failure_diagnostic(data):raise ValueError('Unreviewed diagnostic rejected')
+            if ('contract_diagnostic' in data
+                    and data['contract_diagnostic'].get('request_sha256')!=request_digest):
+                raise ValueError('Contract diagnostic request binding rejected')
             return data
 
     def summary(self):

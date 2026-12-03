@@ -11,6 +11,7 @@ import time
 import quality_exam_admission as q
 from operations_quality_exam import components, prepare_operation, operator_proof
 from operations_oracle_groq_presence import dispatch_comparison
+from operations_oracle_ssh_probe import ComparisonDispatchHeld
 
 BUNDLE = 'db982fd361e3537893a91b28b4169b3f4558fcbf08007723977a4b628e0c419a'
 COMMAND = 'eee9d72f8c9d7c3eb59c354ba95a69898f55d5892efb13aad47aede9df3d8b58'
@@ -75,10 +76,14 @@ def run(output=OUTPUT, *, dispatch=dispatch_comparison, clock=time.time):
         result['acknowledged']=True
         save()
         return result
-    except Exception:
+    except Exception as error:
         result['status']='stopped-keyless-preparation' if not result['inference_dispatch_started'] else 'stopped-at-first-error'
         # No raw stderr, secret, exception or provider error body is exported.
         result['automatic_recovery_or_retry']=False
+        if type(error) is ComparisonDispatchHeld:
+            result.update(failure_code=error.failure_code,failed_operation_dispatch_state=error.dispatch_state)
+            if error.dispatch_state=='not_reserved' and result['confirmed_new_attempts'] is None:
+                result.update(status='stopped-before-reservation',confirmed_new_attempts=0)
         save()
         raise ValueError('Exam stopped; inspect durable evidence without re-inference') from None
 

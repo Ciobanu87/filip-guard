@@ -1,0 +1,115 @@
+{
+  "all_frozen_payload_commitments_preserved": true,
+  "analyzed_at_utc": "2026-12-03T19:00:23.260110+00:00",
+  "budget_lei": 0,
+  "ci_status": "pending",
+  "confirmed_client_weaknesses_fixed": [
+    "raw comparison transport formerly accepted only a partial profile, including missing/downgraded response schema",
+    "missing wire-level reconstruction of source/evidence/protocol commitments",
+    "no safe structural telemetry from rejected generation",
+    "optional diagnostic metadata now bound to the exact persisted request digest",
+    "operators preserve bounded failure code and distinguish proven not_reserved from uncertain sends; ACK errors cannot refund a received attempt"
+  ],
+  "confirmed_incident": {
+    "case": "q009-exhibit-cues-v1",
+    "failed_generation_retained": false,
+    "http_status": 400,
+    "precise_invalid_field_or_backend_cause_known": false,
+    "provider_code": "json_validate_failed",
+    "provider_type": "invalid_request_error"
+  },
+  "diagnostic_policy": "Bounded in-memory parse only; fixed enums/counts/request-schema-system hashes. No raw generation, exception/message/header, raw generation hash, user field name, candidate salvage, retry or inferred usage. Metadata persists atomically through existing failure_diagnostics and is readable via existing read-only SQLite reader.",
+  "exam_state_preserved": {
+    "attempts": 2,
+    "case1": "accepted-verdict-registered",
+    "case2": "failed HTTP400",
+    "case3": "not executed",
+    "exam_report_sha256": "9248cc309330a3a08756cab4eb6f1f27ec59796fa9bc5476b5fbac69ad406347",
+    "live_admission": false
+  },
+  "frozen_packets": [
+    {
+      "body_bytes": 4242,
+      "body_sha256": "a90efd96bd83885dfb5cd13a0de6dbbda5006f73682d982c5c8a655e6c5e381f",
+      "case_id": "q009-editorial-queue-v1",
+      "completion_limit": 4096,
+      "include_reasoning_present": false,
+      "reasoning_effort": "high",
+      "reasoning_format": "hidden",
+      "schema_sha256": "4c351d17f455ea42b572ede44bbfb46e0f9a665684e3103e5de5aeccb9bcb713",
+      "stream": false,
+      "strict": true,
+      "system_sha256": "05c694241170f510eb1493b3c02ff98e021ec138259dcc5fa3cbf21257a64f21",
+      "tools_present": false
+    },
+    {
+      "body_bytes": 4193,
+      "body_sha256": "5038131a372020656fc23e677f79c5da3961781069b432ca0f5ef35f691c2354",
+      "case_id": "q009-exhibit-cues-v1",
+      "completion_limit": 4096,
+      "include_reasoning_present": false,
+      "reasoning_effort": "high",
+      "reasoning_format": "hidden",
+      "schema_sha256": "4c351d17f455ea42b572ede44bbfb46e0f9a665684e3103e5de5aeccb9bcb713",
+      "stream": false,
+      "strict": true,
+      "system_sha256": "05c694241170f510eb1493b3c02ff98e021ec138259dcc5fa3cbf21257a64f21",
+      "tools_present": false
+    },
+    {
+      "body_bytes": 3908,
+      "body_sha256": "a9529302cb35b1b07ae35781bfe47f5d59120569b076cb8c9591e2e162b2bc0c",
+      "case_id": "q009-thumbnail-crop-v1",
+      "completion_limit": 4096,
+      "include_reasoning_present": false,
+      "reasoning_effort": "high",
+      "reasoning_format": "hidden",
+      "schema_sha256": "4c351d17f455ea42b572ede44bbfb46e0f9a665684e3103e5de5aeccb9bcb713",
+      "stream": false,
+      "strict": true,
+      "system_sha256": "05c694241170f510eb1493b3c02ff98e021ec138259dcc5fa3cbf21257a64f21",
+      "tools_present": false
+    }
+  ],
+  "groq_gets": 0,
+  "hypotheses_not_demonstrated": [
+    "rejected generated text with malformed JSON/code escaping/fences",
+    "missing/extra/wrong-type or enum in generated object",
+    "completion budget pressure with high reasoning; case2 usage and finish reason unavailable",
+    "provider strict-decoding/serving validation failure despite documented support",
+    "content-dependent prompt/semantic-structure conflict; no causal isolation from two different cases"
+  ],
+  "live_effect": "Future runtime bundle changes invalidate old pinned approvals. Frozen packets and historical receipts unchanged. No deployment, no re-admission of stopped exam.",
+  "new_contract_regression_tests": 15,
+  "new_operator_guard_regression_tests": 5,
+  "new_real_inference_calls": 0,
+  "new_regression_tests_total": 20,
+  "oracle_operations": 0,
+  "production_or_main_changes": false,
+  "schema": "quality-009-json-contract-offline-analysis-v1",
+  "schema_and_system_identical_across_cases": true,
+  "schema_semantics_limit": "Provider grammar is structural; local validator remains responsible for disposition, evidence IDs, source hash/path, UTF-8 limits, credentials and authorization. A subset-match diagnostic is never acceptance.",
+  "sources": [
+    "https://console.groq.com/docs/structured-outputs",
+    "https://console.groq.com/docs/reasoning"
+  ],
+  "static_issues_ruled_out": [
+    "malformed serialized request JSON",
+    "strict omitted/false in archived packets",
+    "missing required or open nested schema objects",
+    "unknown primary model",
+    "stream/tools/raw-reasoning or include_reasoning conflict in archived packets"
+  ],
+  "targeted_batches": [
+    {
+      "result": "passed",
+      "tests": 83
+    },
+    {
+      "result": "passed",
+      "tests": 61
+    }
+  ],
+  "targeted_result": "passed",
+  "targeted_tests": 144
+}

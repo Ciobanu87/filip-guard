@@ -69,7 +69,9 @@ def _fixed_exchange(body,key,timeout):
                 envelope=strict_json(response.body.decode('utf-8'))
                 if type(envelope) is dict and type(envelope.get('error')) is dict:error=envelope['error']
             except Exception:pass
-            raise AdvisorFailure('http_error','http',http_status=response.status,provider_code=error.get('code'),provider_type=error.get('type'),quota=quota_metadata(response.headers,error,now=time.time()))
+            from advisor_diagnostics import contract_failure_diagnostic
+            diagnostic=contract_failure_diagnostic(body,error) if error.get('code')=='json_validate_failed' else None
+            raise AdvisorFailure('http_error','http',http_status=response.status,provider_code=error.get('code'),provider_type=error.get('type'),quota=quota_metadata(response.headers,error,now=time.time()),contract_diagnostic=diagnostic)
         types=[v.lower().split(';')[0].strip() for k,v in response.headers if k=='content-type']
         if types!=['application/json'] or len(response.body)>65536:raise ValueError()
         stage='json';payload=strict_json(response.body.decode('utf-8'))
@@ -105,7 +107,59 @@ def comparison_exchange(body,key,timeout):
             or type(payload.get('max_completion_tokens')) is not int or payload['max_completion_tokens']!=4096
             or type(timeout) not in (int,float) or not 1<=timeout<=60):
         raise ValueError('Fixed comparison profile required')
+    validate_comparison_contract(payload)
     return _fixed_exchange(body,key,timeout)
+
+
+def validate_comparison_contract(payload):
+    """Fail closed before TLS on format/prompt/profile drift; no packet mutation."""
+    fields={'model','messages','stream','temperature','reasoning_effort','reasoning_format',
+            'max_completion_tokens','response_format'}
+    if (type(payload) is not dict or set(payload)!=fields
+            or payload['model'] not in ('openai/gpt-oss-120b','openai/gpt-oss-20b')
+            or payload['stream'] is not False or type(payload['temperature']) not in (int,float)
+            or payload['temperature']!=0 or payload['reasoning_effort']!='high'
+            or payload['reasoning_format']!='hidden'
+            or type(payload['max_completion_tokens']) is not int or payload['max_completion_tokens']!=4096):
+        raise ValueError('Fixed strict comparison contract required')
+    messages=payload['messages']
+    if (type(messages) is not list or len(messages)!=2
+            or any(type(m) is not dict or set(m)!={'role','content'} or type(m['content']) is not str for m in messages)
+            or [m['role'] for m in messages]!=['system','user']):
+        raise ValueError('Bound comparison messages required')
+    request=strict_json(messages[1]['content'])
+    if type(request) is not dict or type(request.get('target_id')) is not str:
+        raise ValueError('Bound comparison target required')
+    from code_investigator import InvestigationRequest,SourceFile,Evidence,review_request
+    try:
+        reconstructed=InvestigationRequest(request['target_id'],
+            tuple(SourceFile(s['path'],s['content']) for s in request['sources']),
+            tuple(Evidence(e['evidence_id'],e['kind'],e['text']) for e in request['observations']),
+            request['available_probes'])
+        reviewed=review_request(reconstructed)['request']
+        if json.dumps(reviewed,sort_keys=True,allow_nan=False)!=json.dumps(request,sort_keys=True,allow_nan=False):
+            raise ValueError('Snapshot differs from its reviewed serialization')
+    except Exception:
+        raise ValueError('Reviewed snapshot, source hashes and evidence binding required') from None
+    schema,system=comparison_contract(request['target_id'])
+    expected={'type':'json_schema','json_schema':{'name':'filip_guard_code_investigation','strict':True,'schema':schema}}
+    if (messages[0]['content']!=system
+            or json.dumps(payload['response_format'],sort_keys=True,separators=(',',':'),allow_nan=False)
+               !=json.dumps(expected,sort_keys=True,separators=(',',':'),allow_nan=False)):
+        raise ValueError('Reviewed strict schema and system instruction required')
+    def check(node):
+        if type(node) is not dict or node.get('type') not in ('object','array','string'):
+            raise ValueError('Reviewed schema types required')
+        if node['type']=='object':
+            props=node.get('properties');required=node.get('required')
+            if (type(props) is not dict or type(required) is not list
+                    or any(type(k) is not str for k in required) or len(required)!=len(set(required))
+                    or set(required)!=set(props) or node.get('additionalProperties') is not False):
+                raise ValueError('Groq strict object requirements rejected')
+            for child in props.values():check(child)
+        if node['type']=='array':check(node.get('items'))
+    check(schema)
+    return True
 
 
 def comparison_contract(case):
@@ -138,6 +192,7 @@ def comparison_body(request,model):
         'stream':False,'temperature':0,'reasoning_effort':'high','reasoning_format':'hidden',
         'max_completion_tokens':4096,'response_format':{'type':'json_schema','json_schema':{
             'name':'filip_guard_code_investigation','strict':True,'schema':schema}}}
+    validate_comparison_contract(payload)
     body=json.dumps(payload,sort_keys=True,ensure_ascii=False,separators=(',',':'),allow_nan=False).encode('utf-8')
     if len(body)>32768:raise ValueError('Bounded comparison body required')
     return body,envelope['request_sha256']

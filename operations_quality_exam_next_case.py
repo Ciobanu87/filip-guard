@@ -13,6 +13,7 @@ import quality_exam_admission as q
 from operations_quality_exam import components, prepare_operation, operator_proof
 from operations_quality_exam_case1 import BUNDLE, COMMAND
 from operations_oracle_groq_presence import dispatch_comparison
+from operations_oracle_ssh_probe import ComparisonDispatchHeld
 
 REQUEST=Path('deployment/quality-009-next-case-request.json')
 
@@ -108,9 +109,14 @@ def run(request_path=REQUEST, *, output=None, dispatch=dispatch_comparison, cloc
         result.update(acknowledged=True,status='awaiting-independent-Dot-verdict'
             if (receipt.get('candidate') or {}).get('status')=='proposed_patch' else 'stopped-non-candidate')
         save();return result
-    except Exception:
+    except Exception as error:
         result['status']='stopped-at-first-error' if result['inference_dispatch_started'] else 'stopped-keyless-admission'
-        result['automatic_recovery_or_retry']=False;save()
+        result['automatic_recovery_or_retry']=False
+        if type(error) is ComparisonDispatchHeld:
+            result.update(failure_code=error.failure_code,failed_operation_dispatch_state=error.dispatch_state)
+            if error.dispatch_state=='not_reserved' and result['confirmed_new_attempts'] is None:
+                result.update(status='stopped-before-reservation',confirmed_new_attempts=0)
+        save()
         raise ValueError('Continuation stopped; no inference retry') from None
 
 

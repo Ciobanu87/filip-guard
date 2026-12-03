@@ -22,12 +22,15 @@ class NextCaseOperatorTests(unittest.TestCase):
             'automatic_retries':0,'automatic_fallback':False,'budget_lei':0,
             'prior_receipt_path':str(ROOT/'reports/quality-009-live-case1-20261203.json')}
 
-    def exercise(self,fail=None,break_verdict=False):
+    def exercise(self,fail=None,break_verdict=False,dispatch_error=None):
+        from hashlib import sha256
+        from operations_quality_exam import prepare_operation
+        parts=components();command,_=prepare_operation(parts,action='exam-enroll',expected_calls=11)
         events=[]
         def dispatch(command,payload):
             d=json.loads(payload)['request'];action=d['action'];events.append(action)
             self.assertNotEqual(d.get('case_id'),q.IDS[0]) if action=='execute' else None
-            if action==fail:raise TimeoutError('synthetic delivery error')
+            if action==fail:raise dispatch_error or TimeoutError('synthetic delivery error')
             state={'scope_sha256':q.CONFIG_SHA256,'historical_calls_sha256':self.prior['historical_calls_sha256'],
                 'ledger':{'reserved_calls':12},'first_case_permission_evidence':{
                     'receipt_sha256':self.prior['receipt_sha256'],
@@ -49,7 +52,11 @@ class NextCaseOperatorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp,patch.dict('os.environ',{
                 'FG_QUALITY_EXAM_AUTHORIZED':'1','FG_OCI_COMPARISON_AUTHORIZED':'1',
                 'GITHUB_REPOSITORY':'Ciobanu87/filip-guard','GITHUB_REF':'refs/heads/filip-guard-development'}), \
-                patch('socket.socket',side_effect=AssertionError('No real network')):
+                patch('socket.socket',side_effect=AssertionError('No real network')), \
+                patch.object(op,'BUNDLE',parts['bundle_sha256']), \
+                patch.object(op,'COMMAND',sha256(command.encode()).hexdigest()):
+            # Only synthetic tests accept new pins; stopped live approvals and
+            # the real authority are never changed by this fixture.
             directory=Path(tmp);v=directory/'verdict.json'
             verdict=copy.deepcopy(self.verdict)
             if break_verdict:verdict['candidate_sha256']='a'*64
@@ -84,6 +91,18 @@ class NextCaseOperatorTests(unittest.TestCase):
         events,result=self.exercise(fail='ack')
         self.assertEqual(events.count('execute'),1)
         self.assertEqual(result['receipt_sha256'],q.digest(result['receipt']))
+
+    def test_explicit_pre_reservation_hold_does_not_invent_an_inference_attempt(self):
+        from operations_oracle_ssh_probe import ComparisonDispatchHeld
+        events,r=self.exercise(fail='execute',dispatch_error=ComparisonDispatchHeld('authority_history_mismatch','not_reserved'))
+        self.assertEqual(r['confirmed_new_attempts'],0)
+        self.assertEqual(r['failure_code'],'authority_history_mismatch')
+        self.assertFalse(r['automatic_recovery_or_retry']);self.assertEqual(events.count('execute'),1)
+
+    def test_ack_not_reserved_error_cannot_refund_the_received_attempt(self):
+        from operations_oracle_ssh_probe import ComparisonDispatchHeld
+        _,r=self.exercise(fail='ack',dispatch_error=ComparisonDispatchHeld('authority_history_mismatch','not_reserved'))
+        self.assertEqual(r['confirmed_new_attempts'],1);self.assertIn('receipt',r)
 
     def test_case1_replay_and_consumed_grant_rejected_before_network(self):
         self.request['case_id']=q.IDS[0]

@@ -13,7 +13,8 @@ class JsonIncidentTests(unittest.TestCase):
         wire=b'HTTP/1.1 400 Bad Request\r\nContent-Type: application/json\r\nContent-Length: '+str(len(raw)).encode()+b'\r\n\r\n'+raw
         for model in ('openai/gpt-oss-120b','openai/gpt-oss-20b'):
             connection=Mock();connection.recv.side_effect=[wire,b'']
-            body=json.dumps({'model':model,'reasoning_effort':'high','stream':False,'max_completion_tokens':4096}).encode()
+            from test_json_contract_regressions import comparison_wire
+            body=comparison_wire(model=model)
             with patch('advisor_groq.create_verified_connection',return_value=connection) as connect:
                 with self.assertRaises(AdvisorFailure) as caught:
                     comparison_exchange(body,'gsk_'+'synthetic'*6,10)
