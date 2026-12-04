@@ -9,13 +9,13 @@
   ],
   "source_sha256": {
     "advisor_groq_object_profile.py": "b86454e54e486cd7166d3f09bc0cd1cbc727b819fd51d568700f578605f533e6",
-    "quality_object_diagnostic.py": "cb515c0bd34ca61e4b1a9e74e73e402f439eb061f2d13d035c9d941463b59ad2",
+    "quality_object_diagnostic.py": "f3f00858aed3044cd95b278874e1c56f846042a0a4808da4205a4523a0487474",
     "test_groq_object_profile.py": "2c94bf2e5a3f814a061054dff79584ba92587e2745a8532260bab2dad67f4da2",
-    "test_object_diagnostic_binding.py": "b1046e47283cb944026c39b65cb6181fb28b774fd48a85a9d32b6cef852f344f",
+    "test_object_diagnostic_binding.py": "5bf614e5f0db6e04f029929cc9c509637d2216fae7caac7bb3169528ca8512f9",
     "test_ai_check_private_entry.py": "cef7b0e305531eddade1f3a20f0045c06fa9f353682f0fb42f08c526eed2909a",
     ".github/workflows/tests.yml": "945a3f1cb454dbb6a654a1852816a288176c6028d08e4a68bf1de9764d4c70ad",
-    "deployment/QUALITY_009_OBJECT_SINGLE_DIAGNOSTIC_PREPARATION.json": "d7affde17b383538ef88db3e5eb5fd840add292584102c83006b1812a937a6ad",
-    "deployment/QUALITY_009_OBJECT_DOT_REMEDIATION_20261204.md": "0c6f41172e81d60ac4f5547f8583ee864ec99d2a45cadb6abdf8da4c3dcc8b6a"
+    "deployment/QUALITY_009_OBJECT_SINGLE_DIAGNOSTIC_PREPARATION.json": "e0c98aa72b2be951c087646ad3aabc270874ac80eb46cdbccce3780f779e1290",
+    "deployment/QUALITY_009_OBJECT_DOT_REMEDIATION_20261204.md": "774151db7f542d40924fa94be6d2f5d5424265fa5ab89e0ef91dd2f48c8db0dd"
   },
   "required_review": [
     "Metadata strictness and explicit compatibility policy for known optional fields; no non-text or wrong choice/type.",
@@ -23,7 +23,8 @@
     "Same-process future live receipt capture/admission remains absent and blocked; do not approve a missing execution path as live-ready.",
     "Exact120B single case2/turn3 proposal held;3/4 current attempts, no retries/fallback or case3 unlock.",
     "Terminal deterministic create-before-write barrier plus completion synchronization; original getpass/accepted/secret-scrollback assertions intact. CI must execute real tmux, no waived test.",
-    "Inspect final CI8/8 on exact code source before closing review; use existing logs, avoid rerunning validated tests."
+    "Inspect final CI8/8 on exact code source before closing review; use existing logs, avoid rerunning validated tests.",
+    "Atomic read snapshot of history/slot/response under a concurrent WAL writer; review new regression and exact refreshed source pins."
   ],
   "result_path": "reports/quality-009-dot-object-final-review-20261204.json",
   "inference_authorized": false,

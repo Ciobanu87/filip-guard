@@ -33,3 +33,7 @@ CI verifică acum și tmux -V înaintea suitei generale, pentru ca lipsa termina
 ## Protecții și predare
 
 8 dovezi istorice byte-identice, bundle v2 b6dc149e neschimbat, grantul v2 consumat/dezactivat. Nicio cheie, inferență, cumpărare, serviciu public, modificare main/producție. Resursele raportate în profilul anterior nu sunt extrapolate pentru codul nou; nu s-au repetat benchmarkuri sau teste ale oracolelor. Alegerea condiționată Object diagnostic rămâne, fără declarație de fiabilitate superioară sau drept de finalizare a examenului cu un singur slot. Cerere finală Dot separată cu hashurile exacte ale surselor și testelor noi; verdictul său nu este presupus.
+
+## Întărire finală: o singură imagine read-only
+
+După primul checkpoint, verificarea concurenței a identificat necesitatea unei tranzacții explicite de citire. Istoricul, slotul și response_store sunt acum citite într-un singur snapshot SQLite; nu se combină stări dintre două commituri. O nouă probă WAL execută un DELETE concurent între citirea baseline și selectarea recepției: verificatorul vede coerent snapshotul anterior, iar o citire ulterioară refuză recepția eliminată.9 teste ale metadatelor și bindingului au trecut după această corecție, fără repetarea probelor funcționale neschimbate. Planul și hashurile cererii finale Dot au fost regenerate; CI final trebuie să corespundă acestei surse.

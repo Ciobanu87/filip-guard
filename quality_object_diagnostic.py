@@ -75,6 +75,8 @@ def verify_stored_receipt(journal,request,claimed,*,expected_authority_before_sh
         db=sqlite3.connect(journal.resolve().as_uri()+'?mode=ro',uri=True)
         try:
             db.execute('PRAGMA query_only=ON')
+            # Keep baseline, slot and retained response in ONE read snapshot.
+            db.execute('BEGIN')
             if db.execute('SELECT manifest FROM binding').fetchall()!=[(contract['manifest_sha256'],)]:raise ValueError()
             baseline=authority_baseline_sha256(db)
             rows=db.execute('SELECT model,case_id,turn,digest,started,state,input_tokens,output_tokens,response_digest FROM calls ORDER BY model,case_id,turn').fetchall()

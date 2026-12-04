@@ -119,6 +119,22 @@ class AuthorityBindingTests(unittest.TestCase):
             db.execute('UPDATE binding SET manifest=?',('f'*64,))
         with self.assertRaises(InvestigationHeld):self.verify()
 
+    def test_concurrent_journal_write_cannot_mix_history_and_receipt_snapshots(self):
+        import quality_object_diagnostic as module
+        with sqlite3.connect(self.path) as db:db.execute('PRAGMA journal_mode=WAL')
+        original=module.authority_baseline_sha256
+        def concurrent_writer(reader):
+            anchor=original(reader)
+            with sqlite3.connect(self.path) as other:
+                other.execute('DELETE FROM response_store')
+            return anchor
+        # A writer commits after history is checked but before receipt selection.
+        # Verification must see the complete prior snapshot, not mix the two.
+        with patch.object(module,'authority_baseline_sha256',side_effect=concurrent_writer):
+            self.assertTrue(self.verify()['authority_binding_verified'])
+        # A later read sees the actual deletion and correctly refuses the claim.
+        with self.assertRaises(InvestigationHeld):self.verify()
+
     def test_single_diagnostic_is_exact120b_case2_turn3_and_disabled_even_with_environment_flags(self):
         with patch.dict('os.environ',{'FG_QUALITY_EXAM_AUTHORIZED':'1','FG_OCI_COMPARISON_AUTHORIZED':'1'}):
             p=prepare_diagnostic(self.request)

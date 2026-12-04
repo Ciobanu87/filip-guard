@@ -19,12 +19,12 @@
     "budget_lei": 0,
     "reserved_tokens": 7096,
     "source_sha256": {
-      "quality_object_diagnostic.py": "cb515c0bd34ca61e4b1a9e74e73e402f439eb061f2d13d035c9d941463b59ad2",
+      "quality_object_diagnostic.py": "f3f00858aed3044cd95b278874e1c56f846042a0a4808da4205a4523a0487474",
       "advisor_groq_object_profile.py": "b86454e54e486cd7166d3f09bc0cd1cbc727b819fd51d568700f578605f533e6",
       "code_investigator.py": "42e2668e30a64b96d29b7e9ff762d2ec55c9e4bfdf1318c96b7b46dc3f230317"
     }
   },
-  "scope_sha256": "33245119577909990468778a00a12d24ac9d360991da2cab8fc3f8d38b12b0b9",
+  "scope_sha256": "59bba1db3e8966ffc40766790b46966246cee65f907523bd463542495ee1a4d9",
   "owner_inference_approved": false,
   "live_enabled": false,
   "ready_for_live_execution": false,
