@@ -1,0 +1,29 @@
+{
+  "schema": "hyper-observability-dot-review-v1",
+  "status": "REVIEW_REQUESTED_OFFLINE_DELTA",
+  "source_commit": "531a7790150f2d25d6448fb2079eb43419d86a7a",
+  "frozen_runtime": "8f0da1ef2bd25dcacff60f85f8dfa8c52495d241",
+  "files": {
+    "lab/quality009/hyper_observability.py": "a7d8b495de33a3da5dac07cfd1bd072936bed50d02efb34438006f728ae00b57",
+    "lab/quality009/test_hyper_observability.py": "268400050001170391de2e2e3c4f329188da34d0547887145f7a0ddcbf266dad",
+    "lab/quality009/benchmark_hyper_observability.py": "43c2e5536829e9cfb0a90016a5517d1b97d18e477347abe69c415e122419f3ba"
+  },
+  "benchmark": "reports/hyper-observability-synthetic-benchmark-20261204.json",
+  "architecture": "deployment/HYPER_FILIP_GUARD_OBSERVABILITY_ARCHITECTURE.md",
+  "offline_tests": {
+    "passed": 22,
+    "failed": 0,
+    "previous_14_and_19_not_repeated": true
+  },
+  "review": [
+    "Priority: resolve prior failure diagnostic read-only review and the missing authenticated operator adapter; do not infer actual incident cause.",
+    "Review seven deterministic offline consolidations and negative tests; examine topology cycles, proof versus association, tenant/run binding, change chronology, stale signals, capacity bounds, concurrent dedup, packet redaction, exception categories, review references and alert intent.",
+    "Evaluate synthetic benchmark methodology and independently reproduce only the new delta if needed; precision is for a deliberately separated fixture, not real-world accuracy or Oracle ARM64 capacity.",
+    "Confirm no live OpenTelemetry SDK/exporter, provider call, repair, alert delivery, persistent queue, permission change or installation is present; list remaining integration requirements."
+  ],
+  "exam_attempts": 4,
+  "oracle_access": false,
+  "inference_authorized": false,
+  "installation_authorized": false,
+  "budget_lei": 0
+}
