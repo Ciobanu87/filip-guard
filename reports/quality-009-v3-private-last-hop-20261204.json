@@ -1,0 +1,46 @@
+{
+  "schema": "quality-009-private-last-hop-remediation-v1",
+  "baseline_code": "a4a299c342ecf1e71d43d70557f3aa2d109a96a6",
+  "dot_finding_commit": "8995127",
+  "source_paths": 36,
+  "scope_sha256": "7f89c807013c67138ba2cf5f448e81aa53d3c8b308f30a8f7e6f699af8c1c90a",
+  "code_bundle_sha256": "5f9944bafc7dd6ecef9577486bfc589774eaeff2692e7b3be6fa6013c804fb34",
+  "frozen_original_bundle_sha256": "b6dc149ebcdc7062c765fd8490966f130f53119baa14164812141b5bebd3fb41",
+  "offline_validation": {
+    "hosted_environment_targeted_suite": {
+      "tests": 44,
+      "result": "PASS"
+    },
+    "final_receiver_regressions": {
+      "tests": 9,
+      "result": "PASS"
+    },
+    "overlap_not_summed": true
+  },
+  "ack_policy": "Never from runner cache or receiver save; separate protected owner-confirmed exact-receipt ACK only",
+  "private_channel_policy": "Existing native authenticated owner relay; public repository and digests do not authenticate private messages. No direct Work-Dot private send route.",
+  "synthetic_private_delivery": {
+    "synthetic_only": true,
+    "target": "existing owner account private durable file, no public sharing enabled",
+    "transfer_bytes": 1466,
+    "transfer_file_sha256": "75666798fcd7b9632ea4139510c2845bf1940dfc4721e1aacdb9ebe9c063dcd7",
+    "receipt_sha256": "80f7c74221eae97acd18a6445772390d77696abf303ec1e2b451749d3bd6a5cf",
+    "source_runner_deleted": true,
+    "upload_source_deleted": true,
+    "private_durable_readback_matched": true,
+    "operator_confirmation_received": false,
+    "synthetic_authority_acknowledged": false
+  },
+  "ci_status": "PENDING new source",
+  "dot_verdict": "PENDING; prior NO-GO preserved",
+  "exam_attempts_consumed": 3,
+  "maximum_exam_attempts": 4,
+  "new_inferences": 0,
+  "oracle_operations": 0,
+  "api_key_reads": 0,
+  "new_paid_services": 0,
+  "budget_lei": 0,
+  "environment_protection_changes": 0,
+  "deployments_approved": 0,
+  "main_and_production_untouched": true
+}

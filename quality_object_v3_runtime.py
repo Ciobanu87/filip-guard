@@ -28,7 +28,7 @@ def validate_proof(proof,contract,scope,bundle_sha,now,action):
         fields={'authorization_kind','owner_receipt_access_approved','scope_sha256','code_bundle_sha256',
                 'case_id','turn','model','body_sha256','authority_before_sha256','maximum_new_calls',
                 'automatic_retries','automatic_fallback','budget_lei','response_sha256'}
-        metadata={'parent_commit','ci_run_id','ci_source_commit','source_sha256','dot_review_path','dot_review_sha256'}
+        metadata={'parent_commit','ci_run_id','ci_source_commit','source_sha256','dot_review_path','dot_review_sha256','operator_delivery'}
         if (not fields<=set(proof) or set(proof)-fields-metadata or action not in ('recover','ack')
                 or proof['owner_receipt_access_approved'] is not True
                 or proof['scope_sha256']!=scope or proof['code_bundle_sha256']!=bundle_sha
@@ -42,7 +42,17 @@ def validate_proof(proof,contract,scope,bundle_sha,now,action):
         response=proof['response_sha256']
         if (action=='ack' or response is not None) and (type(response) is not str or not re.fullmatch('[a-f0-9]{64}',response)):
             raise ValueError('Exact receipt digest required')
+        if action=='ack':
+            d=proof.get('operator_delivery')
+            fields={'schema','channel','operator','receipt_sha256','received_bytes_sha256','response_sha256','confirmation_sha256'}
+            if (type(d) is not dict or set(d)!=fields or d['schema']!='v3-owner-private-delivery-v1'
+                    or d['channel']!='original-authenticated-owner-relay' or d['operator']!='Ciobanu87'
+                    or any(type(d[k]) is not str or not re.fullmatch('[a-f0-9]{64}',d[k]) for k in
+                        ('receipt_sha256','received_bytes_sha256','response_sha256','confirmation_sha256'))
+                    or d['receipt_sha256']!=d['received_bytes_sha256'] or d['response_sha256']!=response):
+                raise ValueError('Authenticated exact private operator delivery confirmation required before ACK')
         return
+    if action=='ack':raise ValueError('Inference authorization cannot ACK operator delivery')
     gates=('live_enabled','ready_for_live_execution','owner_inference_approved','single_v3_diagnostic_approved','resume_after_stop_approved',
         'free_plan_confirmed','no_billing_enabled','custody_independently_reviewed','evaluator_channel_verified',
         'dot_v3_route_reviewed','exact_ci_8_success','synthetic_only','reservation_accounting_approved')
@@ -158,7 +168,9 @@ def process(runtime,context,action,proof,*,journal,key_provider,exchange,clock=t
         if proof.get('response_sha256') is not None and proof['response_sha256']!=report['response_sha256']:
             raise ValueError('Stored receipt differs from expected response')
         if action=='ack':
-            if proof.get('response_sha256')!=report['response_sha256']:raise ValueError('Exact receipt ACK required')
+            if (proof.get('response_sha256')!=report['response_sha256']
+                    or proof['operator_delivery']['receipt_sha256']!=sha256(canonical(report).encode()).hexdigest()):
+                raise ValueError('Exact operator-received receipt ACK required')
             with connection(journal,write=True) as db:
                 if authority_baseline_sha256(db)!=proof['authority_before_sha256']:raise ValueError('History changed')
                 row=db.execute('SELECT state,response_digest FROM calls WHERE model=? AND case_id=? AND turn=?',(MODEL,CASE,TURN)).fetchone()

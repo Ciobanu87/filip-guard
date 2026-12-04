@@ -103,6 +103,18 @@ def run_pinned_command(remote_command,env=None,runner=None,*,operation="read-onl
                 or type(input_data) is not bytes or not 1<=len(input_data)<=3*1024*1024
                 or type(timeout) is not int or not 40<=timeout<=120):
             raise ValueError('Separately admitted bounded comparison SSH required')
+    elif operation == 'quality-receipt-only':
+        if (env.get('FG_QUALITY_RECEIPT_AUTHORIZED')!='1'
+                or env.get('GITHUB_REPOSITORY')!='Ciobanu87/filip-guard'
+                or env.get('GITHUB_REF')!='refs/heads/filip-guard-development'
+                or type(input_data) is not bytes or not 1<=len(input_data)<=3*1024*1024
+                or type(timeout) is not int or not 40<=timeout<=120):
+            raise ValueError('Explicit private receipt-only SSH required')
+        from advisor_provider import strict_json
+        body=strict_json(input_data.decode('utf-8'));proof=body.get('proof',{})
+        if (body.get('action') not in ('recover','ack') or proof.get('authorization_kind')!='v3-receipt-only'
+                or type(proof.get('maximum_new_calls')) is not int or proof['maximum_new_calls']!=0):
+            raise ValueError('Receipt transport cannot carry inference authority')
     else:
         raise ValueError('Unreviewed SSH operation')
     host=env['FG_OCI_HOST'];expected=env['FG_OCI_HOST_ED25519_SHA256'];private=env['FG_OCI_SSH_PRIVATE_KEY']
@@ -145,7 +157,7 @@ def run_pinned_command(remote_command,env=None,runner=None,*,operation="read-onl
                 except Exception: pass
                 raise HostSetupError(phase)
             raise ConnectionError('Pinned SSH authentication or read-only check failed')
-        limit=262144 if operation=='comparison-lab' and env.get('FG_COMPARISON_CONTROLLED_BATCHES_AUTHORIZED')=='1' else 65536 if operation=='comparison-lab' else 4096
+        limit=131072 if operation=='quality-receipt-only' else 262144 if operation=='comparison-lab' and env.get('FG_COMPARISON_CONTROLLED_BATCHES_AUTHORIZED')=='1' else 65536 if operation=='comparison-lab' else 4096
         if len(result.stdout)>limit:raise ValueError('Unexpected remote response')
         return result.stdout.decode('utf-8') if isinstance(result.stdout, bytes) else result.stdout
 

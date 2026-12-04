@@ -12,7 +12,8 @@ OWNER='Ciobanu87'
 OWNER_ID=353776321
 GRANT='deployment/quality-009-v3-request.json'
 MESSAGES={'execute':'ops: explicitly approved QUALITY-009 Object v3 diagnostic',
-          'recover':'ops: explicitly approved QUALITY-009 Object v3 receipt recovery'}
+          'recover':'ops: explicitly approved QUALITY-009 Object v3 receipt recovery',
+          'ack':'ops: explicitly approved QUALITY-009 Object v3 operator receipt ACK'}
 
 
 def environment_gate(environment,branches):
@@ -59,9 +60,12 @@ def activation_gate(event,commit,comparison,grant,action):
 def verify(get,*,require_approval=False,grant_path=GRANT):
     import operations_quality_object_v3 as op
     from quality_object_v3_runtime import validate_proof
-    r=json.loads(Path(grant_path).read_text());action='recover' if r.get('authorization_kind')=='v3-receipt-only' else 'execute'
+    r=json.loads(Path(grant_path).read_text())
+    action=('ack' if 'operator_delivery' in r else 'recover') if r.get('authorization_kind')=='v3-receipt-only' else 'execute'
+    if action=='recover' and os.environ.get('GITHUB_ACTIONS')=='true':
+        raise ValueError('Recovery must use private operator endpoint, never hosted runner')
     p=op.components();c=p['context']
-    validate_proof(r,c['contract'],c['scope_sha256'],c['code_bundle_sha256'],time.time(),'recover' if action=='recover' else 'status')
+    validate_proof(r,c['contract'],c['scope_sha256'],c['code_bundle_sha256'],time.time(),action if action in ('recover','ack') else 'status')
     event=json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text());sha=os.environ['GITHUB_SHA']
     current=get('commits/'+sha)
     activation_gate(event,current,get('compare/'+event['before']+'...'+sha),r,action)

@@ -18,7 +18,7 @@ jobs:
       github.ref == 'refs/heads/filip-guard-development' &&
       github.run_attempt == 1 &&
       (github.event.head_commit.message == 'ops: explicitly approved QUALITY-009 Object v3 diagnostic' ||
-       github.event.head_commit.message == 'ops: explicitly approved QUALITY-009 Object v3 receipt recovery')
+       github.event.head_commit.message == 'ops: explicitly approved QUALITY-009 Object v3 operator receipt ACK')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -60,14 +60,14 @@ jobs:
           FG_OCI_HOST_ED25519_SHA256: ${{ secrets.FG_OCI_HOST_ED25519_SHA256 }}
           FG_OCI_SSH_PRIVATE_KEY: ${{ secrets.FG_OCI_SSH_PRIVATE_KEY }}
         run: python operations_quality_object_v3.py
-      - name: Explicit private keyless receipt recovery only
-        if: needs.no-secrets-preflight.outputs.operation == 'recover'
+      - name: Confirm only previously authenticated private operator delivery
+        if: needs.no-secrets-preflight.outputs.operation == 'ack'
         env:
           FG_QUALITY_RECEIPT_AUTHORIZED: '1'
           FG_OCI_HOST: ${{ secrets.FG_OCI_HOST }}
           FG_OCI_HOST_ED25519_SHA256: ${{ secrets.FG_OCI_HOST_ED25519_SHA256 }}
           FG_OCI_SSH_PRIVATE_KEY: ${{ secrets.FG_OCI_SSH_PRIVATE_KEY }}
-        run: python operations_quality_object_v3.py --recover
+        run: python operations_quality_object_v3.py --ack-operator-delivery
       - name: Publish only typed allowlisted status; private receipt stays private
         if: always()
         run: |

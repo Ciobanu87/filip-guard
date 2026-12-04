@@ -46,6 +46,14 @@ class LiveV3Tests(unittest.TestCase):
         self.proof['permission_admission_policy']='original-accepted-case1-receipt'
         self.proof['first_case_permission_receipt_sha256']=state['first_case_permission_receipt_sha256']
 
+    def confirmed_operator_proof(self,retained,prior=None):
+        # Explicit synthetic owner confirmation, never produced by run/recover.
+        receipt=retained['receipt'];proof=op.receipt_access_proof(prior or self.proof,self.c,response_sha256=receipt['response_sha256'])
+        proof['operator_delivery']={'schema':'v3-owner-private-delivery-v1','channel':'original-authenticated-owner-relay',
+            'operator':'Ciobanu87','receipt_sha256':retained['receipt_sha256'],'received_bytes_sha256':retained['receipt_sha256'],
+            'response_sha256':receipt['response_sha256'],'confirmation_sha256':'c'*64}
+        return proof
+
     def snapshot(self):
         import sqlite3
         with sqlite3.connect(self.path) as db:
@@ -74,7 +82,7 @@ class LiveV3Tests(unittest.TestCase):
         request,_=__import__('quality_object_v3_runtime').packet_for(self.c)
         self.assertTrue(verify_bound_receipt(self.path,request,receipt,contract=self.c['contract'],scope_sha256=self.c['scope_sha256'],
             expected_authority_before_sha256=self.proof['authority_before_sha256'])['authority_binding_verified'])
-        self.proof['response_sha256']=receipt['response_sha256'];self.call('ack');self.call('ack')
+        self.proof=self.confirmed_operator_proof(result);self.call('ack');self.call('ack')
         self.assertEqual(self.exchange.call_count,1);self.assertEqual(self.key.call_count,1)
         after=self.snapshot()
         self.assertEqual(after['calls'][:-1],self.before['calls'])
@@ -133,7 +141,7 @@ class LiveV3Tests(unittest.TestCase):
         self.assertEqual(self.call('recover'),retained)
         for action in ('status','execute'):
             with self.assertRaises(ValueError):self.call(action)
-        self.proof['response_sha256']=retained['receipt']['response_sha256'];self.call('ack');self.call('ack')
+        self.proof=self.confirmed_operator_proof(retained);self.call('ack');self.call('ack')
         self.key.assert_not_called();self.exchange.assert_not_called()
         self.assertEqual(self.snapshot()['calls'][:-1],self.before['calls'])
 
@@ -160,17 +168,17 @@ class LiveV3Tests(unittest.TestCase):
                     self.assertEqual(out.stat().st_mode & 0o777,0o600)
                     self.assertEqual(json.loads(out.read_text())['authority_result'],retained)
                 return self.call(b['action'])
-            env={'FG_QUALITY_RECEIPT_AUTHORIZED':'1','GITHUB_REPOSITORY':'Ciobanu87/filip-guard','GITHUB_REF':'refs/heads/filip-guard-development'}
+            env={'GITHUB_ACTIONS':'false','FG_QUALITY_RECEIPT_AUTHORIZED':'1','GITHUB_REPOSITORY':'Ciobanu87/filip-guard','GITHUB_REF':'refs/heads/filip-guard-development'}
             with patch.dict(os.environ,env),patch('operations_quality_object_v3.time.time',return_value=self.f.f.now):
                 result=op.recover(grant,output=out,dispatch=dispatch,clock=lambda:self.f.f.now)
-            self.assertTrue(result['acknowledged']);self.assertEqual(events,['recover','ack'])
+            self.assertFalse(result['acknowledged']);self.assertFalse(result['operator_delivery_confirmed']);self.assertEqual(events,['recover'])
             self.key.assert_not_called();self.exchange.assert_not_called()
 
     def test_generated_native_recovery_after_expiry_opens_no_credential_and_uses_no_network(self):
         retained=self.call('execute');self.proof=op.receipt_access_proof(self.proof,self.c)
         self.f.f.now+=86400
         recovered=self.native('recover');self.assertEqual(recovered,retained)
-        self.proof['response_sha256']=retained['receipt']['response_sha256']
+        self.proof=self.confirmed_operator_proof(retained)
         self.assertEqual(self.native('ack')['status'],'v3-response-acknowledged')
 
     def test_full_no_secret_preflight_matches_tested_sources_and_exact_owner_run(self):
@@ -225,7 +233,7 @@ class LiveV3Tests(unittest.TestCase):
             self.assertEqual(set(public),{'status','automatic_retry','automatic_fallback','next_case_authorized','writes_authorized',
                 'confirmed_new_attempts','exam_attempts_consumed','authority_before_sha256'})
             self.assertNotIn(private['authority_result']['receipt']['origin']['exchange_nonce'],log.getvalue())
-            self.assertEqual(events,['status','execute','ack'])
+            self.assertEqual(events,['status','execute'])
 
     def test_operator_retains_before_ack_and_stops_on_lost_delivery(self):
         import os
@@ -240,10 +248,10 @@ class LiveV3Tests(unittest.TestCase):
             env={'FG_QUALITY_EXAM_AUTHORIZED':'1','FG_OCI_COMPARISON_AUTHORIZED':'1','GITHUB_REPOSITORY':'Ciobanu87/filip-guard','GITHUB_REF':'refs/heads/filip-guard-development'}
             with patch.dict(os.environ,env),patch('operations_quality_object_v3.time.time',return_value=self.f.f.now):
                 result=op.run(grant,output=out,dispatch=dispatch,clock=lambda:self.f.f.now)
-                self.assertEqual(result['exam_attempts_consumed'],4);self.assertEqual(events,['status','execute','ack'])
-                self.assertEqual(result['status'],'v3-stopped-non-candidate');self.assertEqual(result['candidate_status'],'abstain')
+                self.assertEqual(result['exam_attempts_consumed'],4);self.assertEqual(events,['status','execute'])
+                self.assertEqual(result['status'],'v3-awaiting-private-operator-delivery');self.assertEqual(result['candidate_status'],'abstain');self.assertFalse(result['acknowledged'])
                 with self.assertRaises(ValueError):op.run(grant,output=out,dispatch=dispatch,clock=lambda:self.f.f.now)
-                self.assertEqual(events,['status','execute','ack'])
+                self.assertEqual(events,['status','execute'])
 
     def test_concurrent_controllers_cannot_reserve_or_exchange_twice(self):
         from concurrent.futures import ThreadPoolExecutor
@@ -287,7 +295,7 @@ class LiveV3Tests(unittest.TestCase):
 
     def test_operator_lost_execute_or_ack_never_retries_recovers_or_refunds(self):
         import os
-        for fail in ('execute','ack'):
+        for fail in ('execute',):
             with tempfile.TemporaryDirectory() as tmp:
                 grant=Path(tmp)/'grant';grant.write_text(json.dumps(self.proof));out=Path(tmp)/'result';events=[]
                 receipt=None
@@ -408,7 +416,7 @@ ns['main']()
             env={'FG_QUALITY_EXAM_AUTHORIZED':'1','FG_OCI_COMPARISON_AUTHORIZED':'1','GITHUB_REPOSITORY':'Ciobanu87/filip-guard','GITHUB_REF':'refs/heads/filip-guard-development'}
             with patch.dict(os.environ,env),patch('operations_quality_object_v3.time.time',return_value=self.f.f.now):
                 result=op.run(grant,output=out,dispatch=dispatch,clock=lambda:self.f.f.now)
-            self.assertEqual(result['status'],'v3-awaiting-independent-Dot-verdict')
+            self.assertEqual(result['status'],'v3-awaiting-private-operator-delivery');self.assertFalse(result['acknowledged'])
             self.assertFalse(result['writes_authorized']);self.assertFalse(result['next_case_authorized'])
             self.exchange.assert_called_once()
 
