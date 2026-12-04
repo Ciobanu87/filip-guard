@@ -182,6 +182,9 @@ def run(request_path=REQUEST,*,output=None,dispatch=dispatch_comparison,clock=ti
         proof['permission_admission_policy']='original-accepted-case1-receipt'
         proof['first_case_permission_receipt_sha256']=state['first_case_permission_receipt_sha256']
         result.update(status='v3-dispatch-started',confirmed_new_attempts=None);save()
+        # Only the pre-call historical digest is public/durable across runner loss.
+        # Without an independently retained baseline, receipt recovery stays STOP.
+        print(json.dumps(public_status(result),sort_keys=True),flush=True)
         report=operation('execute')
         result.update(confirmed_new_attempts=report.get('confirmed_new_attempts'),authority_result=report);save()
         receipt=validate_returned_receipt(c,report,proof['authority_before_sha256'])
@@ -219,6 +222,10 @@ def public_status(result):
     for key,values in (('confirmed_new_attempts',(0,1)),('exam_attempts_consumed',(3,4))):
         value=result.get(key)
         out[key]=value if type(value) is int and value in values else None
+    import re
+    baseline=result.get('authority_before_sha256')
+    if type(baseline) is str and re.fullmatch('[a-f0-9]{64}',baseline):
+        out['authority_before_sha256']=baseline
     # No receipt, candidate, nonce, arbitrary metadata, status or exception text.
     return out
 

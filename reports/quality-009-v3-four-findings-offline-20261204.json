@@ -11,7 +11,7 @@
   },
   "stdlib_only_preparation": "PASS under python -I -S, no site packages",
   "source_paths": 33,
-  "scope_sha256": "8a051f55a75402219a875c8a705a25ab0a8918760c1b4c9bd3b27b97e72d11e5",
+  "scope_sha256": "5fce0ddd688104f48ca9e473438a01d93973878495da6c1792038d454107a725",
   "code_bundle_sha256": "70e5a6322171fe76fe8a2b1d55650399acab7f300d683f56d8a60a8617db9857",
   "frozen_original_bundle_sha256": "b6dc149ebcdc7062c765fd8490966f130f53119baa14164812141b5bebd3fb41",
   "ci_status": "PENDING new source commit",
@@ -50,5 +50,12 @@
   "official_gate_contract_sources": [
     "https://docs.github.com/en/rest/deployments/environments?apiVersion=2026-03-10",
     "https://docs.github.com/en/rest/actions/workflow-runs?apiVersion=2022-11-28"
-  ]
+  ],
+  "runner_loss_baseline_regression": {
+    "new_test": "test_prior_baseline_digest_is_public_before_dispatch_but_full_receipt_stays_private",
+    "public_serializer_negative_rerun": 1,
+    "result": "PASS both tests",
+    "public_data": "Only status, counters, immutable flags and exact historical SHA256; no receipt/candidate/nonce",
+    "independent_baseline_missing": "STOP, never reconstruct from untrusted candidate"
+  }
 }

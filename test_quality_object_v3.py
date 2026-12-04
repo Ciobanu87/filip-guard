@@ -206,6 +206,27 @@ class LiveV3Tests(unittest.TestCase):
                     with self.assertRaises(ValueError):gate.verify(api.__getitem__,require_approval=True,grant_path=grant)
                     api[path]=old
 
+    def test_prior_baseline_digest_is_public_before_dispatch_but_full_receipt_stays_private(self):
+        from contextlib import redirect_stdout
+        log=io.StringIO();events=[]
+        with tempfile.TemporaryDirectory() as tmp:
+            grant=Path(tmp)/'grant';grant.write_text(json.dumps(self.proof));out=Path(tmp)/'receipt'
+            def dispatch(command,raw):
+                b=json.loads(raw);events.append(b['action']);self.proof=b['proof']
+                if b['action']=='execute':
+                    public=json.loads(log.getvalue())
+                    self.assertEqual(public['authority_before_sha256'],self.proof['authority_before_sha256'])
+                    self.assertNotIn('authority_result',public);self.assertNotIn('receipt',public)
+                return self.call(b['action'])
+            env={'FG_QUALITY_EXAM_AUTHORIZED':'1','FG_OCI_COMPARISON_AUTHORIZED':'1','GITHUB_REPOSITORY':'Ciobanu87/filip-guard','GITHUB_REF':'refs/heads/filip-guard-development'}
+            with patch.dict(os.environ,env),patch('operations_quality_object_v3.time.time',return_value=self.f.f.now),redirect_stdout(log):
+                op.run(grant,output=out,dispatch=dispatch,clock=lambda:self.f.f.now)
+            public=json.loads(log.getvalue());private=json.loads(out.read_text())
+            self.assertEqual(set(public),{'status','automatic_retry','automatic_fallback','next_case_authorized','writes_authorized',
+                'confirmed_new_attempts','exam_attempts_consumed','authority_before_sha256'})
+            self.assertNotIn(private['authority_result']['receipt']['origin']['exchange_nonce'],log.getvalue())
+            self.assertEqual(events,['status','execute','ack'])
+
     def test_operator_retains_before_ack_and_stops_on_lost_delivery(self):
         import os
         with tempfile.TemporaryDirectory() as tmp:
