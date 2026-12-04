@@ -1,0 +1,30 @@
+{
+  "schema": "quality-009-dot-object-profile-review-request-v1",
+  "requested_by": "Work on explicit owner instruction",
+  "status": "awaiting-independent-Dot-review-of-new-implementation",
+  "basis": "reports/quality-009-dot-independent-json-investigation-20261204.json",
+  "reviewed_dot_commits": [
+    "edcecda",
+    "582010c"
+  ],
+  "artifact_sha256": {
+    "advisor_groq_object_profile.py": "8249d0cd0821c514096f2fc9c14d408d507ee131fa1ff969fc14a3281e273ba2",
+    "test_groq_object_profile.py": "5fa886b5f501bf5bf1c5bf50b21884ca78cdd3a22c22bd6fe222e44fd81c5c32",
+    "reports/quality-009-object-profile-offline-20261204.json": "cd8f82dfd13e68785356c5bd93fbb01d822ac0fd98eec32d7c81f248ee846db0",
+    "deployment/QUALITY_009_OBJECT_PROFILE_20261204.md": "3105e122038a9af609e52ae84d339e7271fe79c92da607e91210229a37a69062"
+  },
+  "required_review": [
+    "Strict remains default and byte-identical; explicit local opt-in only, no live grant/transport route.",
+    "Same strict JSON parser and existing structural/semantic validator; malformed envelope, unknown fields, UTF8, model/usage/tools/refusal/finish, profile/request/source/evidence binding.",
+    "Frozen broker/transport refuse Object Mode before reservation/key/dispatch. No receipt authentication, hidden evaluator access, retry, fallback, write or next-case authority inferred.",
+    "Review resource methodology and full-schema prompt difference from Dot compact prototype. No Groq usage/latency/success claim or reduced token reservation.",
+    "Challenge conditional Object Mode diagnostic recommendation; original exam still stopped3/4 and remaining slot cannot complete both defects.",
+    "Add new counterexamples without repeating13 earlier Dot probes or case1. No inference or external support message."
+  ],
+  "output": "reports/quality-009-dot-object-profile-review-20261204.json",
+  "inference_authorized": false,
+  "budget_lei": 0,
+  "exam_attempts_consumed": 3,
+  "maximum_exam_attempts": 4,
+  "public_review_is_not_candidate_verdict": true
+}
