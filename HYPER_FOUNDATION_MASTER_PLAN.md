@@ -36,3 +36,11 @@ QUALITY-009 diagnostic separat prioritar; apoi P0 date/recovery, coordonare/izol
 Buget zero, fără funcții comerciale noi, fără rescriere integrală. Păstrăm Python și protecțiile AutoFix: aprobare explicită, backup verificat, verificare independentă, rollback, monitorizare. Schimbări arhitecturale majore, instalări, activări reale și costuri necesită aprobare separată. Oracle, main, producția și sursa de examen înghețată neatinse. Fără inferențe noi. Acest document nu implementează remedieri.
 
 Surse: raport Work reports/HYPER_ARCHITECTURE_DEEP_AUDIT_20261204.md; audit independent Dot 2026-12-04, Audit_HYPER_FILIP_GUARD.docx. Nu publica diagnostice private sau secrete.
+
+## Verdicte independente Dot
+
+### D01 · verdict Dot · PARȚIAL VALIDAT, DESCHIS
+- Sursa verificată: `f65a278e4c1c9296e10dcd22517045657f5ba6c0`. Validat offline 4/4 pentru comportamentul de siguranță: HOLD persistă după redeschidere, zero scrieri pe resursa afectată, zero încărcări duplicate și progres păstrat pe altă resursă. Depozit simulat, fără servicii externe.
+- Dovada rămasă: rezultat extern incert fără recipisă nu poate fi reconciliat cu o identitate durabilă a operației. WordPress oferă revizuire în citire, nu închidere verificată a blocării pre-scriere; motorul comun poate închide numai cu backup exact verificabil și autorizare explicită. CI pe SHA: [47423819491](https://github.com/Ciobanu87/filip-guard/actions/runs/47423819491).
+- Pentru Work: demonstrează offline reconcilierea operației exacte după restart, inclusiv când confirmarea încărcării sau citirea se pierde; separă efectul confirmat, absența demonstrată și necunoscutul. În cazul necunoscut păstrează HOLD. Închidere doar după dovadă independentă, fără reîncărcare automată, fără scrieri pe resursă și fără intervenții în jurnal în afara traseului autorizat. Trimite SHA și dovezi sanitizate; probele oarbe Dot rămân separate.
+- QUALITY-009: STOP 4/4. Zero inferențe, Oracle și sursa înghețată neatinse.
