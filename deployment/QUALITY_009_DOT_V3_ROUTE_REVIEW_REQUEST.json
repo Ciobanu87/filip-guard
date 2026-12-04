@@ -2,7 +2,7 @@
   "schema": "quality-009-dot-v3-route-review-request-v1",
   "status": "awaiting-independent-final-route-review",
   "code_bundle_sha256": "1fbe9788725f7c306d68eea059176901e799880b80f06374b0ddf0fcc6b3b84c",
-  "scope_sha256": "95d1bdf45d2e41e843e7fdac2866eac471a2e0c799b33e9b20e6396e21ba9bf9",
+  "scope_sha256": "281a8a99cc3754c91e779d9bba7d170d7caa48250eacfd6bd34049fe60cca15a",
   "artifact_sha256": {
     ".github/workflows/quality-009-v3.yml": "1f22be078ef10a99187eef4016afaae2749335f72e5e2be47cfded87f9dba9bb",
     ".github/workflows/tests.yml": "945a3f1cb454dbb6a654a1852816a288176c6028d08e4a68bf1de9764d4c70ad",
@@ -14,14 +14,14 @@
     "advisor_quota.py": "a9e82036a81eb5374842983b3ee6b6812511c4e510fecddce1681519bbe48540",
     "code_investigator.py": "42e2668e30a64b96d29b7e9ff762d2ec55c9e4bfdf1318c96b7b46dc3f230317",
     "comparison_controlled_batches.py": "6628555f1ccb238033bcd4771a4dc39b5e8db507b5d2832125de8b6dff2e1845",
-    "operations_quality_object_v3.py": "a37f3dcc78c134f15dd4381db96bcfc6ead7a7c99460090d58d35a08b1f3b223",
+    "operations_quality_object_v3.py": "19a277a93af04f509d6959928c1421cf9d55dbe4607eb03e093d3ea91523db60",
     "quality_exam_admission.py": "edb2dee50eacd16a2febf8a34a70fec9a6a31c0e196ac40852b96d71bf5323ac",
     "quality_object_diagnostic.py": "90c47c0d9d1ce7647c9df96a2b4ab6d0d7d6e152ac2877caedae8aded7531049",
     "quality_object_v3_runtime.py": "268062cc7282fba5d892fe47f6378ff596a3bea7699ac390ea04845be604d1ce",
     "quality_object_v3_transport.py": "22c3e424ea68f1832d6f2c85be041f1ffd86844977d7d802091bea2fe1d25441",
     "test_groq_object_profile.py": "2c94bf2e5a3f814a061054dff79584ba92587e2745a8532260bab2dad67f4da2",
     "test_object_diagnostic_binding.py": "5bf614e5f0db6e04f029929cc9c509637d2216fae7caac7bb3169528ca8512f9",
-    "test_quality_object_v3.py": "11244263a6e64560490b98c80f41409625898c95ab01c7dfcca55ef48dd1c630",
+    "test_quality_object_v3.py": "908bce4f179f7b1a578ac71112257373b812e096e8faa778fb8ea60939cd7a35",
     "tests/ai_model_evaluation/budget.py": "03486723ce3e984980cc707d53c464f12d6a7fd5260a13be2d2daf26fc3132a7",
     "wordpress_dns_deadline.py": "678741c873cce3ebcaf7e589b0fbb687801c4c24cdbbeafefbbfd36c0ec882bd",
     "wordpress_https_deadline.py": "2b7de06f17eeb37e18a51de83bb4e13befd8eb3132a905e1e3784d5a9969c024",
@@ -38,7 +38,7 @@
   ],
   "required_positive_response": {
     "schema": "quality-009-dot-v3-route-review-v1",
-    "reviewed_scope_sha256": "95d1bdf45d2e41e843e7fdac2866eac471a2e0c799b33e9b20e6396e21ba9bf9",
+    "reviewed_scope_sha256": "281a8a99cc3754c91e779d9bba7d170d7caa48250eacfd6bd34049fe60cca15a",
     "reviewed_code_bundle_sha256": "1fbe9788725f7c306d68eea059176901e799880b80f06374b0ddf0fcc6b3b84c",
     "reviewed_ci_source_commit": "EXACT_FINAL_TESTED_COMMIT",
     "approved_for_single_diagnostic": true,
@@ -53,5 +53,6 @@
   "exam_attempts_consumed": 3,
   "maximum_exam_attempts": 4,
   "owner_inference_approved": false,
-  "public_static_review_is_not_candidate_verdict": true
+  "public_static_review_is_not_candidate_verdict": true,
+  "supersedes": "Initial4d5530ff request; use current branch head for exact source. Only controller abstain disposition and one new positive-proposal regression changed; do not repeat already validated functional tests."
 }

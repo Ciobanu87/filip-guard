@@ -180,7 +180,8 @@ def run(request_path=REQUEST,*,output=None,dispatch=dispatch_comparison,clock=ti
         proof['response_sha256']=receipt['response_sha256']
         ack=operation('ack')
         if ack.get('status')!='v3-response-acknowledged':raise ValueError('ACK uncertain; STOP')
-        result.update(status='v3-awaiting-independent-Dot-verdict',acknowledged=True,exam_attempts_consumed=4);save()
+        result.update(status=('v3-awaiting-independent-Dot-verdict' if receipt['candidate']['status']=='proposed_patch' else 'v3-stopped-non-candidate'),
+            candidate_status=receipt['candidate']['status'],acknowledged=True,exam_attempts_consumed=4);save()
         return result
     except Exception:
         result.update(status='v3-stopped-no-retry');save()

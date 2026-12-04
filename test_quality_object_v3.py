@@ -136,6 +136,7 @@ class LiveV3Tests(unittest.TestCase):
             with patch.dict(os.environ,env),patch('operations_quality_object_v3.time.time',return_value=self.f.f.now):
                 result=op.run(grant,output=out,dispatch=dispatch,clock=lambda:self.f.f.now)
                 self.assertEqual(result['exam_attempts_consumed'],4);self.assertEqual(events,['status','execute','ack'])
+                self.assertEqual(result['status'],'v3-stopped-non-candidate');self.assertEqual(result['candidate_status'],'abstain')
                 with self.assertRaises(ValueError):op.run(grant,output=out,dispatch=dispatch,clock=lambda:self.f.f.now)
                 self.assertEqual(events,['status','execute','ack'])
 
@@ -284,6 +285,25 @@ ns['main']()
         self.assertEqual(self.snapshot()['calls'][-1][5],'received')
         restored=self.call('recover');self.assertEqual(restored['status'],'v3-receipt-retained')
         self.exchange.assert_called_once()
+
+    def test_proposed_candidate_is_only_a_private_dot_handoff_not_write_or_next_case_authority(self):
+        import os
+        from quality_object_v3_runtime import packet_for
+        request,_=packet_for(self.c);source=request.sources[0]
+        data=json.loads(self.reply());data['choices'][0]['message']['content']=json.dumps({
+            'status':'proposed_patch','hypotheses':[{'summary':'Protocol-only synthetic proposal','evidence_ids':[request.observations[0].evidence_id]}],
+            'requested_probes':[],'patches':[{'path':source.path,'original_sha256':source.sha256,'replacement':source.content+'\\n# synthetic protocol only\\n'}]})
+        self.exchange.side_effect=None;self.exchange.return_value=json.dumps(data).encode()
+        with tempfile.TemporaryDirectory() as tmp:
+            grant=Path(tmp)/'grant';grant.write_text(json.dumps(self.proof));out=Path(tmp)/'result'
+            def dispatch(command,raw):
+                b=json.loads(raw);self.proof=b['proof'];return self.call(b['action'])
+            env={'FG_QUALITY_EXAM_AUTHORIZED':'1','FG_OCI_COMPARISON_AUTHORIZED':'1','GITHUB_REPOSITORY':'Ciobanu87/filip-guard','GITHUB_REF':'refs/heads/filip-guard-development'}
+            with patch.dict(os.environ,env),patch('operations_quality_object_v3.time.time',return_value=self.f.f.now):
+                result=op.run(grant,output=out,dispatch=dispatch,clock=lambda:self.f.f.now)
+            self.assertEqual(result['status'],'v3-awaiting-independent-Dot-verdict')
+            self.assertFalse(result['writes_authorized']);self.assertFalse(result['next_case_authorized'])
+            self.exchange.assert_called_once()
 
     def test_generated_native_gate_blocks_disabled_grant_before_descriptor(self):
         import shlex,types

@@ -17,7 +17,7 @@ Autorizare numai pentru cod/teste.3/4 tentative consumate; cazul1 nerepetat, cel
 
 ## Dovezi noi offline
 
-23 teste noi v3. Inclusiv lansatorul NATIV GENERAT în procese separate: status fără cheie și execuție cu descriptor/jurnal private sintetice și TLS simulat, cu rețeaua reală interzisă. Nu sunt teste de inteligență, reparații sau oracole Dot.
+24 teste noi v3. Inclusiv lansatorul NATIV GENERAT în procese separate: status fără cheie și execuție cu descriptor/jurnal private sintetice și TLS simulat, cu rețeaua reală interzisă. Nu sunt teste de inteligență, reparații sau oracole Dot.
 
 Acoperire: ordinea reserve/key/exchange, raw bytes binding, atomic retain/verifier/ACK, păstrarea14 rânduri, concurență/replay,20B/caz/cote/Free/CI/Dot/owner/clock/pacing, erori provider/tokeni necunoscuți, usage valid cu candidat refuzat, crash după rezervare, recepție durabilă după întrerupere, lost ACK/dispatch, fără recover/retry automat, grant OFF chiar cu flaguri vechi, HTTP400 fără retry, refuz raport Dot negativ/nepotrivit.
 
@@ -26,3 +26,5 @@ Selecție84 teste trecute înainte de tipizarea finală CI/Dot; după ultima cor
 ## Activare ulterioară
 
 Sunt necesare CI final pe sursa exactă, review independent Dot și o aprobare NOUĂ explicită după STOP. Numai apoi se poate pregăti commitul de grant cu timpi proaspeți și parentul exact; actualul grant rămâne OFF. Nu solicităm acum inferență sau extinderea limitei4. Rutina live nu mai este absentă; blocajele rămase sunt porțile de aprobare/evidență.
+
+Corecție finală de dispoziție: abstain/needs_probe nu sunt predate ca un candidat pentru verdict Dot; se păstrează recepția/usage și ACK, apoi status stopped-non-candidate. Numai proposed_patch valid ajunge la handoff privat, fără drept de scriere sau cazul3.24 teste v3 trecute după această corecție; nu s-au repetat benchmarkuri sau investigații.

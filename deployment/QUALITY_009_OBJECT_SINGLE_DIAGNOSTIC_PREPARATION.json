@@ -24,19 +24,19 @@
       "code_investigator.py": "42e2668e30a64b96d29b7e9ff762d2ec55c9e4bfdf1318c96b7b46dc3f230317",
       "quality_object_v3_runtime.py": "268062cc7282fba5d892fe47f6378ff596a3bea7699ac390ea04845be604d1ce",
       "quality_object_v3_transport.py": "22c3e424ea68f1832d6f2c85be041f1ffd86844977d7d802091bea2fe1d25441",
-      "operations_quality_object_v3.py": "a37f3dcc78c134f15dd4381db96bcfc6ead7a7c99460090d58d35a08b1f3b223",
+      "operations_quality_object_v3.py": "19a277a93af04f509d6959928c1421cf9d55dbe4607eb03e093d3ea91523db60",
       ".github/workflows/quality-009-v3.yml": "1f22be078ef10a99187eef4016afaae2749335f72e5e2be47cfded87f9dba9bb"
     }
   },
-  "scope_sha256": "95d1bdf45d2e41e843e7fdac2866eac471a2e0c799b33e9b20e6396e21ba9bf9",
+  "scope_sha256": "281a8a99cc3754c91e779d9bba7d170d7caa48250eacfd6bd34049fe60cca15a",
   "owner_inference_approved": false,
   "live_enabled": false,
   "ready_for_live_execution": false,
   "expected_authority_before_sha256": null,
   "blockers": [
-    "Fresh explicit owner approval after STOP; implementation request is not inference approval.",
+    "Fresh explicit owner approval after STOP; implementation is not inference approval.",
     "Final independent Dot route review and actual CI8/8 on exact source.",
-    "Current account/quota evidence; fresh original14-row baseline checked by approved status before execution."
+    "Current account/quota evidence and original authority baseline are checked before dispatch."
   ],
   "next_case_authorized": false,
   "live_route_implemented": true

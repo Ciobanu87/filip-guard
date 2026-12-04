@@ -2,10 +2,10 @@
   "schema": "quality-009-v3-implemented-offline-evidence-v1",
   "route_implemented": true,
   "enabled": false,
-  "scope_sha256": "95d1bdf45d2e41e843e7fdac2866eac471a2e0c799b33e9b20e6396e21ba9bf9",
+  "scope_sha256": "281a8a99cc3754c91e779d9bba7d170d7caa48250eacfd6bd34049fe60cca15a",
   "code_bundle_sha256": "1fbe9788725f7c306d68eea059176901e799880b80f06374b0ddf0fcc6b3b84c",
   "original_bundle_sha256": "b6dc149ebcdc7062c765fd8490966f130f53119baa14164812141b5bebd3fb41",
-  "new_v3_tests": 23,
+  "new_v3_tests": 24,
   "selected_tests_prior_final_pin_typing_passed": 84,
   "final_targeted_tests_passed": 44,
   "full_ci": "pending-on-new-source",
@@ -20,5 +20,6 @@
   "budget_lei": 0,
   "exam_attempts_consumed": 3,
   "maximum_exam_attempts": 4,
-  "main_or_production_changed": false
+  "main_or_production_changed": false,
+  "final_v3_tests_passed": 24
 }
