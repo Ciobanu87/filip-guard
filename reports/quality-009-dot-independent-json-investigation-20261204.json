@@ -1,0 +1,160 @@
+{
+  "schema": "quality-009-dot-independent-json-investigation-v1",
+  "review_commit": "e2548e4291f5efa751dc2dd27f3b7b70b108c24e",
+  "reviewed_work_fix": "1bf02a43c5e13ab878bc057f5656648c821f5f9a",
+  "checked_at_utc": "2026-12-04T07:45:34.526Z",
+  "decision": "STOP remains. Keep strict as current default. Prepare separately pinned JSON Object Mode only as an offline, fail-closed alternate; not a fix proved on Groq, not an automatic fallback, not an approved dispatch.",
+  "exam": {
+    "case1": "passed unchanged, no repeat",
+    "case2": "both turns HTTP 400 json_validate_failed; no candidate",
+    "case3": "not run; blocked",
+    "attempts_consumed": 3,
+    "attempts_maximum": 4,
+    "new_inferences": 0,
+    "oracle_operations": 0,
+    "hidden_fixture_access": false,
+    "budget_lei": 0
+  },
+  "facts": [
+    "With original frozen-v1 and documented-v2, same strict schema, prompt and high/4096 budget produced the same case2 error. v1 did not retain diagnostic generation; v2 retained evidence that failed_generation was empty, not that usage was zero. Correcting GPT-OSS reasoning serialization was necessary for documented compatibility but insufficient here.",
+    "The earlier successful case1 used 3,140 reasoning tokens within 3,486 completion tokens. That is risk evidence for a shared 4,096 cap, not evidence of exhaustion on either failed case2 turn; no finish reason or usage was retained to distinguish provider decoding/finalization, truncation or formatting/contract hypotheses.",
+    "Pinned Work fix requires exact persisted failed row and digest plus sanitized HTTP400/json_validate_failed before classifying a charged terminal rejection. Missing/mismatched evidence stays unknown; no extra reach-out, refund or unlock inferred. Independent static review only, no duplicate of Work's footer regressions."
+  ],
+  "modes": {
+    "strict": "Documented for GPT-OSS 120B. Constrained, closed and schema-typed at provider; local semantic validation and all AutoFix gates still mandatory. Two observed strict failures on one case; this is not a failure rate or proof of a provider bug.",
+    "best_effort": "Also documented for GPT-OSS 120B; still sends schema but lacks constrained assurance and may return schema-validation 400. No evidence that it removes the failure mode, not recommended as an extra arm or fallback.",
+    "object": "Documented for GPT-OSS 120B. JSON syntax only; provider can still return an error, and syntactically valid wrong types, keys, bindings, or unsafe actions are not candidates. Removes provider schema adherence as a prerequisite but does not cure token exhaustion and is not empirically more reliable for FILIP GUARD."
+  },
+  "offline_comparison": {
+    "wire_bytes": [
+      {
+        "case": "q009-exhibit-cues-v1",
+        "strict_utf8_bytes": 4191,
+        "object_plus_prompt_utf8_bytes": 3713,
+        "old_profile_refused": true
+      },
+      {
+        "case": "q009-thumbnail-crop-v1",
+        "strict_utf8_bytes": 3906,
+        "object_plus_prompt_utf8_bytes": 3428,
+        "old_profile_refused": true
+      }
+    ],
+    "token_counts": [
+      {
+        "case": "q009-exhibit-cues-v1",
+        "strict_wire_text_tokens": 1036,
+        "object_wire_text_tokens": 911,
+        "strict_system_tokens": 258,
+        "object_system_tokens": 328
+      },
+      {
+        "case": "q009-thumbnail-crop-v1",
+        "strict_wire_text_tokens": 976,
+        "object_wire_text_tokens": 851,
+        "strict_system_tokens": 258,
+        "object_system_tokens": 328
+      }
+    ],
+    "method": "Public v2 packet plus candidate {type: json_object} and a 70-token compact explicit contract appended to existing safety prompt; o200k rank table verified and frozen strict measurements cross-checked. Wire serialization fell by 125 text tokens/case while explicit system text grew by 70 tokens. These are local counts, not Groq's Harmony-rendered usage; decline to infer input reservation reduction, output savings, latency, success rates or plan cost.",
+    "local_parity": [
+      {
+        "test": "valid_candidate",
+        "provider_shape_only": true,
+        "local_accepts_candidate": true,
+        "writes_authorized": false
+      },
+      {
+        "test": "valid_abstain",
+        "provider_shape_only": true,
+        "local_accepts_candidate": true,
+        "writes_authorized": false
+      },
+      {
+        "test": "unexpected_key",
+        "provider_shape_only": false,
+        "local_accepts_candidate": false,
+        "writes_authorized": false
+      },
+      {
+        "test": "bool_in_text",
+        "provider_shape_only": false,
+        "local_accepts_candidate": false,
+        "writes_authorized": false
+      },
+      {
+        "test": "unknown_evidence",
+        "provider_shape_only": true,
+        "local_accepts_candidate": false,
+        "writes_authorized": false
+      },
+      {
+        "test": "source_digest_mismatch",
+        "provider_shape_only": true,
+        "local_accepts_candidate": false,
+        "writes_authorized": false
+      },
+      {
+        "test": "wrong_target",
+        "provider_shape_only": true,
+        "local_accepts_candidate": false,
+        "writes_authorized": false
+      },
+      {
+        "test": "conflicting_disposition",
+        "provider_shape_only": true,
+        "local_accepts_candidate": false,
+        "writes_authorized": false
+      },
+      {
+        "test": "duplicate_key",
+        "provider_shape_only": null,
+        "local_accepts_candidate": false,
+        "writes_authorized": false
+      },
+      {
+        "test": "truncated",
+        "provider_shape_only": null,
+        "local_accepts_candidate": false,
+        "writes_authorized": false
+      },
+      {
+        "test": "extra_prose",
+        "provider_shape_only": null,
+        "local_accepts_candidate": false,
+        "writes_authorized": false
+      },
+      {
+        "test": "wrong_request",
+        "provider_shape_only": true,
+        "local_accepts_candidate": false,
+        "writes_authorized": false
+      },
+      {
+        "test": "length_bound",
+        "provider_shape_only": true,
+        "local_accepts_candidate": false,
+        "writes_authorized": false
+      }
+    ],
+    "parity_limit": "13 fresh synthetic parser+validator probes: two admitted without write authority, eleven rejected; six invalid outputs still conformed to provider structural schema. The old pinned profile rejected both new packet shapes. Not a full end-to-end Object Mode rollout, no provider or fixture execution."
+  },
+  "work_handoff": [
+    "Keep one shared post-response path through bounded UTF-8/JSON, single stop completion with expected model and coherent usage, no tools/refusal/truncation, strict_json then existing validate_response on original digest. Rejection, abstain or uncertainty yields no repair/verdict and no next case; retain usage/reservation, no JSON salvage or second request.",
+    "If implementing an offline prototype, make documented-object-v3 an explicit separate profile, disabled in all live grant/operator paths, with exact prompt/schema-instruction, payload, model, quota and digest pins. Transport and ledger must reject profile substitution, replay, unbound digest, provider and local failures; use the same local gate without widening any validation. Never rewrite historical artifacts.",
+    "Keep separate approval, verified encrypted backup, isolated execution, independent verification, rollback, protected transaction preservation and candidate-bound Dot verdict in place. If later separately authorized, assess first-attempt provider success versus locally admissible candidate versus independently correct repair on a paired synthetic set with matched input/model/effort/cap, tracking usage/finish/refusals and p50/p95. One remaining slot cannot establish comparative reliability.",
+    "Do not increase 4,096 to 8,192 under the existing 8,000 TPM reservation rule (3,000+8,192=11,192) or change reasoning effort without separate comparative justification and authorization. Keep current 7,096 conservative reservation per reserved attempt; no claiming lower Groq tokens from wire-byte savings."
+  ],
+  "sources": {
+    "official_structured_and_object": "https://console.groq.com/docs/structured-outputs",
+    "official_model_compatibility": "https://console.groq.com/docs/model/openai/gpt-oss-120b",
+    "official_reasoning": "https://console.groq.com/docs/reasoning",
+    "official_api": "https://console.groq.com/docs/api-reference",
+    "first_party_project_issue": {
+      "url": "https://github.com/AienTech/dossier/issues/128",
+      "limits": "Reports same provider/model family and releases diagnostic/alternate transport behavior, but different application/schema and no verified controlled before/after; its retry strategy is not acceptable under this exam."
+    }
+  },
+  "exam_restart_authorized": false,
+  "next_case_authorized": false
+}
