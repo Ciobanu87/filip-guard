@@ -1,0 +1,104 @@
+{
+  "schema": "quality-009-dot-remediation-final-ci-evidence-v1",
+  "tested_source_commit": "01ddf2fb1d52428868de9b4d8f971988a26ab0f3",
+  "ci": {
+    "run_id": 47301698286,
+    "status": "completed",
+    "conclusion": "success",
+    "jobs_success": 8,
+    "jobs_total": 8,
+    "jobs": [
+      {
+        "id": 144934562590,
+        "name": "isolated-code-repair",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 144934562801,
+        "name": "real-infrastructure",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 144934562849,
+        "name": "large-package-stream",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 144934562891,
+        "name": "real-wordpress",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 144934562967,
+        "name": "test",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 144934563020,
+        "name": "isolated-host-operations",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 144934563087,
+        "name": "container-persistence",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 144934563122,
+        "name": "functional-browser-repair",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "general_tests_passed": 1654,
+    "wordpress_mysql_tests_passed": 57,
+    "woocommerce_tests_passed": 27,
+    "counts_not_combined_as_unique_tests": true
+  },
+  "private_terminal": {
+    "runtime": "tmux3.6",
+    "test_executed_not_skipped": true,
+    "test_passed": true,
+    "cause": "Receipt existence preceded content publication; deterministic barrier now reproduces the empty-file interval and completion prompt synchronizes final read.",
+    "assertions_weakened": false,
+    "ci_evidence": [
+      "2026-12-04T08:55:06.9938230Z tmux 3.6",
+      "2026-12-04T08:55:30.1339534Z test_real_detached_terminal_keeps_hidden_prompt_and_no_secret_scrollback (test_ai_check_private_entry.PrivateEntryTests.test_real_detached_terminal_keeps_hidden_prompt_and_no_secret_scrollback) ... ok",
+      "2026-12-04T08:58:25.6611437Z Ran 1654 tests in 179.309s",
+      "2026-12-04T08:58:25.6611835Z OK"
+    ]
+  },
+  "remediation": {
+    "DOT-OBJECT-01": "Strict typed completion metadata and explicit known optional-field policy before both local validators.",
+    "DOT-OBJECT-02": "Read-only exact private-journal receipt verification with independently pinned all-table history and atomic SQLite read snapshot. No caller-tagged offline result becomes receipt. Future same-process live origin publisher/admission are still absent and blocked.",
+    "DOT-OBJECT-03": "Separate diagnostic contract fixes120B/case2/turn3/max1; generic offline API does not silently select a model.",
+    "concurrent_history_and_receipt_reads": "WAL concurrency regression passes; one read snapshot for baseline, reservation and stored receipt."
+  },
+  "final_dot_review_request": "deployment/QUALITY_009_DOT_OBJECT_FINAL_REVIEW_REQUEST.json",
+  "final_dot_response_received": false,
+  "diagnostic_plan": "deployment/QUALITY_009_OBJECT_SINGLE_DIAGNOSTIC_PREPARATION.json",
+  "diagnostic_plan_prepared": true,
+  "diagnostic_live_ready": false,
+  "owner_inference_approved": false,
+  "automatic_retry": false,
+  "automatic_fallback": false,
+  "next_case_authorized": false,
+  "exam_attempts_consumed": 3,
+  "maximum_exam_attempts": 4,
+  "case1_repeated": false,
+  "case3_executed": false,
+  "old_failed_attempts_preserved": true,
+  "original_evidence_byte_identical": 8,
+  "new_inferences": 0,
+  "oracle_operations": 0,
+  "credentials_read": 0,
+  "budget_lei": 0,
+  "main_or_production_changed": false
+}
