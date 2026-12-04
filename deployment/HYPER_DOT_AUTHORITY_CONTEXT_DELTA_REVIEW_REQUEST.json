@@ -1,0 +1,29 @@
+{
+  "schema": "hyper-dot-authority-context-delta-review-v1",
+  "status": "REVIEW_REQUESTED_NEW_PRIVATE_HOLDOUT",
+  "source_commit": "4977c3e90b3e370d790d33d95087b95867aafd27",
+  "previous_review": "HYPER-ROOT-CAUSE-DOT-INDEPENDENT-HOLDOUT",
+  "files": {
+    "lab/quality009/root_cause_interpretation_lab.py": "39e087c550113e635d6eb37c0c5df958de4b9380a9afe75fd4620a8ddffb2efc",
+    "lab/quality009/test_root_cause_authority_delta.py": "4be97dbcf4e9421d5ae26574271e1c89876b0e1bfbb7d4d8719bd77d810d080f",
+    "test_hyper_root_authority_ci.py": "1cd1e0253ac3f08b482fc7cbf3811f08ff5395d6526dcb72d22941bfc458555f"
+  },
+  "tests": {
+    "targeted_passed": 11,
+    "targeted_failed": 0,
+    "local_root_discovery_passed": true,
+    "prior_baseline_rerun": false,
+    "ci_run": 47404176069,
+    "ci_status_at_observation": "queued"
+  },
+  "review": [
+    "Revalidate the three private holdout false confirmations without exposing exact fixtures to Work; add new unknown-to-Work scenarios.",
+    "Confirm any unbound authority phase failure prevents synthetic causal confirmation, even when phase appears compatible; advisory-only positive control remains valid.",
+    "Check specific evidence requests for missing probe, conflicting authority context, phase, time window, before/after artifact binding, novel cause, and QUALITY-009 private read-only snapshot. No actual evidence acquisition authorized.",
+    "Verify root test discovery on CI exact SHA when available; distinguish local discovery proof from CI result. No runtime source, permission or access change."
+  ],
+  "exam_attempts": 4,
+  "oracle_access": false,
+  "ai_calls": 0,
+  "budget_lei": 0
+}
