@@ -1,0 +1,28 @@
+{
+  "schema": "quality-009-dot-v3-failure-lab-review-request-v1",
+  "status": "REVIEW_REQUESTED_SYNTHETIC_LAB_ONLY",
+  "source_commit": "23fda79a69c0a9daeba755a4a12ca23d0114ad6c",
+  "frozen_runtime": "8f0da1ef2bd25dcacff60f85f8dfa8c52495d241",
+  "files": {
+    "lab/quality009/quality009_failure_lab.py": "16bb3e3b0414ccb081ed8934704747e7f826a60306967059c2ab01664fd9f353",
+    "lab/quality009/test_quality009_failure_lab.py": "b1028b5d154d0ee8fccd7d5d25224cb6b250eef3f908fc61a924dd47bf81875a"
+  },
+  "offline": {
+    "command": "cd lab/quality009 && python3 -m unittest -v test_quality009_failure_lab.py",
+    "passed": 14,
+    "failed": 0,
+    "synthetic_only": true
+  },
+  "review": [
+    "Verify lab-only authorization and exact snapshot, slot, scope, actor and expiration binding; no read before authorization.",
+    "Verify immutable in-memory snapshot, selection-only SQLite authorizer, no writes, no external paths or network.",
+    "Verify only allowlisted metadata; no candidate, raw diagnostic, nonce, auth token, or key output; missing evidence never establishes cause.",
+    "Assess limitations: HMAC is a synthetic harness stand-in, projected snapshot schema is not the original authority database; no production authentication or snapshot acquisition is implemented. No install or access approved. Identify requirements for independent review of a separately proposed protected operator adapter before any real access."
+  ],
+  "exam_attempts_consumed": 4,
+  "remaining_authorized_calls": 0,
+  "oracle_access": false,
+  "installation_authorized": false,
+  "inference_authorized": false,
+  "budget_lei": 0
+}
