@@ -28,11 +28,13 @@
     "source_runner_deleted": true,
     "upload_source_deleted": true,
     "private_durable_readback_matched": true,
-    "operator_confirmation_received": false,
-    "synthetic_authority_acknowledged": false
+    "operator_confirmation_received": true,
+    "synthetic_authority_acknowledged": true,
+    "synthetic_recovery_after_ack_same_bytes": true,
+    "owner_confirmation_sha256": "19fbe886efa4d940206d614b593882e266dbe36e0f7f4232a1eaad6789ff1a4e"
   },
   "ci_status": "SUCCESS 8/8 on8f0da1ef2bd25dcacff60f85f8dfa8c52495d241",
-  "dot_verdict": "PENDING; prior NO-GO preserved",
+  "dot_verdict": "PENDING independent final review after actual owner receipt confirmation",
   "exam_attempts_consumed": 3,
   "maximum_exam_attempts": 4,
   "new_inferences": 0,
@@ -51,9 +53,11 @@
     "png_sha256": "ebb3fb2c158d6fb9289a017097d0064b51f6b5d283e248104a36dbf8511a40ac",
     "original_txt_embedded_byte_exact": true,
     "same_confirmation_code": true,
-    "operator_confirmation_received": false,
+    "operator_confirmation_received": true,
     "ai_calls": 0,
     "reason": "Owner found original private file but Android would not open it; NOT confirmed",
-    "delivery": "Same code and receipt, private PDF with exact original TXT embedded and private PNG preview; no public sharing"
-  }
+    "delivery": "Same code and receipt, private PDF with exact original TXT embedded and private PNG preview; no public sharing",
+    "owner_access_confirmed_by_private_code": true
+  },
+  "owner_confirmation_evidence": "reports/quality-009-v3-owner-private-delivery-confirmation-20261204.json"
 }

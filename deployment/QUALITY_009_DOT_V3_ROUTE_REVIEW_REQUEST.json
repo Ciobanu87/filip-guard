@@ -1,6 +1,6 @@
 {
   "schema": "quality-009-dot-v3-route-review-request-v1",
-  "status": "exact-ci-8of8-awaiting-real-owner-receipt-and-Dot-review",
+  "status": "owner-private-receipt-confirmed-exact-ci-8of8-awaiting-Dot-final-review",
   "code_bundle_sha256": "5f9944bafc7dd6ecef9577486bfc589774eaeff2692e7b3be6fa6013c804fb34",
   "scope_sha256": "7f89c807013c67138ba2cf5f448e81aa53d3c8b308f30a8f7e6f699af8c1c90a",
   "artifact_sha256": {
@@ -46,7 +46,7 @@
     "Private operator receiver verifies bounded EOF-complete transfer, exact request/origin/digests, owner-only atomic durable storage and readback. Hosted runner cannot receive or certify operator custody; recovery job removed from hosted workflow.",
     "Separate ACK proof requires exact operator receipt/received-bytes/response digest plus native-private authenticated owner confirmation digest; inference proof cannot ACK. Separate exact-message protected owner-reviewed ACK run before SSH, with all original CI/source protections.",
     "New receipt-only SSH scope fixes old receipt flags incompatibility without granting comparison/inference flags; execute and nonzero-new-call payload denied before scan/key use.",
-    "Synthetic actual owner private durable file created, upload source and simulated runner deleted, readback byte-exact. Owner found file but reported Android opening failure, NOT receipt confirmation. Same private content/code now provided as PDF (original TXT embedded byte-exact) plus PNG in private chat. Owner must personally return code; pending. Do not equate any save/readback/preview with authenticated owner acknowledgement. Independently validate final evidence after actual confirmation; no rerunning closed tests."
+    "Owner has now personally returned the exact private code in the original authenticated Work conversation, after Android PDF/preview delivery. Code mapped to verified receipt SHA; owner did NOT type full digest. Synthetic ACK executed only after that message, then identical receipt recovered with credential/AI callbacks forbidden and unchanged historical baseline. Work report is evidence, not independent Dot authentication; use original private owner-Dot channel to verify native owner confirmation if needed. No new runtime source, inference or Oracle operation. Check only remaining last-hop delta; do not repeat already validated tests."
   ],
   "required_positive_response": {
     "schema": "quality-009-dot-v3-route-review-v1",
@@ -78,5 +78,7 @@
   "ci_conclusion": "success",
   "ci_jobs": 8,
   "exact_ci_evidence": "reports/quality-009-v3-private-last-hop-final-ci-20261204.json",
-  "private_receipt_probe_evidence": "reports/quality-009-v3-private-last-hop-20261204.json"
+  "private_receipt_probe_evidence": "reports/quality-009-v3-private-last-hop-20261204.json",
+  "owner_confirmation_evidence": "reports/quality-009-v3-owner-private-delivery-confirmation-20261204.json",
+  "owner_confirmation_received": true
 }
