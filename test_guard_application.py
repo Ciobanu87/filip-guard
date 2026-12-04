@@ -99,13 +99,14 @@ class UnifiedFlowTests(unittest.TestCase):
         self.assertEqual(self.application.approve_and_apply(self.b,self.site_b,two['plan_id'],confirmed=True)['status'],'applied')
         self.assertIn('missing-destination',self.backends[self.origins[0]].read_authorized(self.origins[0],'post',1,7).content)
 
-    def test_simulated_corrupt_backup_blocks_write_and_requires_new_explicit_review(self):
+    def test_simulated_corrupt_backup_blocks_write_and_requires_reconciliation(self):
         review=self.proposal();self.store.fail='corrupt'
         with self.assertRaises(EncryptedBackupError):self.application.approve_and_apply(self.a,self.site_a,review['plan_id'],confirmed=True)
         self.store.fail=None
-        fresh=self.application.renew_review(self.a,self.site_a,review['plan_id'])
-        self.assertNotEqual(fresh['plan_id'],review['plan_id'])
-        self.assertEqual(self.application.approve_and_apply(self.a,self.site_a,fresh['plan_id'],confirmed=True)['status'],'applied')
+        recovery=self.application.recovery_review(self.a,self.site_a,review['plan_id'])
+        self.assertEqual(recovery['recorded_status'],'preparing_backup')
+        self.assertFalse(recovery['automatic_retry_allowed']);self.assertFalse(recovery['mutations_authorized'])
+        with self.assertRaises(PermissionError):self.application.renew_review(self.a,self.site_a,review['plan_id'])
 
     def test_new_login_recovers_history_but_cannot_reuse_old_approval(self):
         review=self.proposal();result=self.application.approve_and_apply(self.a,self.site_a,review['plan_id'],confirmed=True)
@@ -152,3 +153,4 @@ class ExactLinkRepairTests(unittest.TestCase):
     def test_no_script_text_or_nonmatching_anchor_is_changed(self):
         with self.assertRaises(UnsupportedRepair):replace_broken_href('<script>"<a href=\"/old\">"</script>',
             'https://fixture.test/source/','https://fixture.test/old','https://fixture.test/new')
+

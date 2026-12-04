@@ -92,13 +92,16 @@ class ResourceAdmissionTests(unittest.TestCase):
         with f.engine.db() as db:
             self.assertEqual(db.execute('SELECT state FROM common_repair_plans WHERE plan_id=?',(held,)).fetchone()[0],'outcome_unknown')
 
-    def test_known_prewrite_backup_failure_is_not_an_uncertain_write(self):
+    def test_legacy_unverified_backup_blocks_repeat_until_reconciled(self):
         f = self.f
         first,_ = f.approved()
         second,token = f.approved()
         with f.engine.db() as db:
             db.execute("UPDATE common_repair_plans SET state='backup_unverified' WHERE plan_id=?",(first,))
-        self.assertEqual(f.apply(second,token)['status'],'applied')
+        with patch.object(f.backups,'create_backup') as backup:
+            with self.assertRaises(PermissionError):f.apply(second,token)
+            backup.assert_not_called()
+        self.assertFalse(f.adapter.writes)
 
     def test_adapter_upgrade_cannot_hide_held_physical_resource(self):
         f = self.f
@@ -113,3 +116,4 @@ class ResourceAdmissionTests(unittest.TestCase):
                 f.apply(second,token)
             backup.assert_not_called()
         self.assertFalse(f.adapter.writes)
+

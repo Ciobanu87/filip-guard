@@ -226,11 +226,15 @@ class AutoFixEngine:
         except Exception:
             from operations_events import record
             record('backup','failed',plan_id)
-            # No WordPress write was admitted. Preserve the existing explicit
-            # caller retry contract; never retry here. Process death is different:
-            # BaseException is deliberately not caught and keeps the durable hold.
+            # External backup completion may be unknown even though no WordPress
+            # write was admitted. Keep the durable preparing_backup hold so neither
+            # the same plan nor another plan for this resource can repeat the upload.
+            # Only independent reconciliation can establish a known outcome.
             with self._db() as db:
-                db.execute("UPDATE repair_plans SET state='approved', result=NULL WHERE plan_id=? AND state='preparing_backup'",(plan_id,))
+                db.execute("UPDATE repair_plans SET result=? WHERE plan_id=? AND state='preparing_backup'",
+                    (_json(dict(plan_id=plan_id,status='preparing_backup',backup_id=backup_id,
+                        changes_applied=False,requires_intervention=True,
+                        detail='Backup outcome or readback unverified; reconciliation required before any repeat.')),plan_id))
             raise
         # External backup readback may outlast the approval; re-check wall time.
         # Failure after this boundary stays held, including a process death after
@@ -301,3 +305,4 @@ class AutoFixEngine:
                                     detail='Restoration could not be verified. Manual recovery required.')
             return self._finish(plan_id, 'rolled_back', backup_id, changes_applied=False)
         return self._finish(plan_id, 'applied', backup_id, changes_applied=True, verified_snapshot=written)
+

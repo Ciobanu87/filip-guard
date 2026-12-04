@@ -82,7 +82,7 @@ def backup_resource_id(target):
 def require_resource_available(db,table,plan_id,target):
     if table not in ('common_repair_plans','repair_plans'):raise ValueError('Trusted repair journal required')
     for (raw,) in db.execute("SELECT payload FROM "+table+" WHERE plan_id!=? AND state IN "
-                            "('preparing_backup','applying','outcome_unknown','rollback_unverified','rollback_conflict')",(plan_id,)):
+                            "('preparing_backup','backup_unverified','applying','outcome_unknown','rollback_unverified','rollback_conflict')",(plan_id,)):
         previous=json.loads(raw)
         if table=='common_repair_plans':
             if type(previous.get('adapter')) is not str or not previous['adapter']:
@@ -304,7 +304,14 @@ class CommonAutoFix:
         except Exception:
             from operations_events import record
             record('backup', 'failed', plan_id)
-            return self._finish(plan_id, 'backup_unverified', backup_id, changes_applied=False)
+            # A failed backup readback or lost upload receipt does not prove that
+            # the external effect did not happen. Preserve the resource hold.
+            with self.db() as db:
+                db.execute("UPDATE common_repair_plans SET result=? WHERE plan_id=? AND state='preparing_backup'",
+                    (canonical({'plan_id':plan_id,'status':'preparing_backup','backup_id':backup_id,
+                        'changes_applied':False,'requires_intervention':True,
+                        'backup_scope':'resource_content_only'}),plan_id))
+            return self.status(plan_id,actor=actor,session=session,now=now)
         self._admit(original, payload['proposed_content'], payload['evidence'], 'prewrite')
         self._authorize(actor, session, payload['target'])
         unchanged(original, self.adapter.read(payload['target']))
@@ -408,3 +415,4 @@ class CommonAutoFix:
                           (canonical(closed),plan_id,row['result'])).rowcount!=1:
                 raise PermissionError('Preparation advanced; outcome must remain held')
         return closed
+

@@ -141,10 +141,24 @@ class CommonAutoFixTests(unittest.TestCase):
         plan, token = self.approved()
         with patch.object(self.store, 'get', return_value=b'corrupt'):
             result = self.apply(plan, token)
-        self.assertEqual(result['status'], 'backup_unverified')
+        self.assertEqual(result['status'], 'preparing_backup')
         with patch.object(self.backups, 'create_backup') as backup:
             self.assertEqual(self.apply(plan, token, self.new_engine()), result)
             backup.assert_not_called()
+        self.assertFalse(self.adapter.writes)
+
+    def test_unknown_backup_effect_blocks_new_plan_after_restart(self):
+        plan,token=self.approved();create=self.backups.create_backup
+        def lost_receipt(*args,**kwargs):
+            create(*args,**kwargs)
+            raise TimeoutError('synthetic lost receipt')
+        with patch.object(self.backups,'create_backup',side_effect=lost_receipt) as upload:
+            result=self.apply(plan,token)
+            self.assertEqual(result['status'],'preparing_backup');self.assertIsNone(result['backup_id'])
+            self.assertEqual(self.apply(plan,token,self.new_engine()),result)
+            other,other_token=self.approved()
+            with self.assertRaises(PermissionError):self.apply(other,other_token,self.new_engine())
+            self.assertEqual(upload.call_count,1)
         self.assertFalse(self.adapter.writes)
 
     def test_process_death_during_backup_remains_held_across_restart(self):
@@ -289,3 +303,4 @@ class CommonAutoFixTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+

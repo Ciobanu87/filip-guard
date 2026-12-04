@@ -55,7 +55,8 @@ class VerifiedExternalBackupTests(unittest.TestCase):
                 with self.assertRaises(EncryptedBackupError):self.engine.apply(plan,token,**self.session)
                 self.assertEqual(self.gateway.read_authorized('https://example.com','post',1,7).content,'old')
                 self.store.fail=None;self.backups.store=self.scoped
-                self.assertEqual(self.engine.apply(plan,token,**self.session)['status'],'applied')
+                self.assertEqual(self.engine.apply(plan,token,**self.session)['status'],'preparing_backup')
+                self.assertEqual(self.gateway.read_authorized('https://example.com','post',1,7).content,'old')
 
     def test_recovery_survives_loss_of_local_content_database(self):
         backup_id=self.backups.create_backup('https://example.com',1,'restore independently')
@@ -91,3 +92,4 @@ class VerifiedExternalBackupTests(unittest.TestCase):
                 with self.assertRaises(PermissionError):
                     self.engine.apply(plan,token,**session)
         self.assertEqual(self.gateway.read_authorized('https://example.com','post',1,7).revision,'1')
+

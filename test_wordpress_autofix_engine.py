@@ -124,16 +124,40 @@ class AutoFixEngineTests(unittest.TestCase):
         self.assertEqual(result['status'], 'conflict')
         self.assertEqual(self.read().content, 'Concurrent edit')
 
-    def test_failed_or_corrupt_backup_blocks_write_and_preserves_approval(self):
-        for failure in (OSError('disk full'), None):
-            plan, token = self.approved()
-            with patch.object(self.backups, 'get_backup', **(
-                    {'side_effect': failure} if failure else {'return_value': None})):
-                with self.assertRaises((RuntimeError, OSError)):
-                    self.engine.apply(plan, token, **self.session)
-            result = self.engine.apply(plan, token, **self.session)
-            self.assertEqual(result['status'], 'applied')
-            self.gateway.compare_and_swap(self.read(), '<p>Old</p>\n', 7, operation_id='reset-' + plan)
+    def test_failed_or_corrupt_backup_blocks_write_and_preserves_hold(self):
+        plan,token=self.approved()
+        with patch.object(self.backups,'create_backup',wraps=self.backups.create_backup) as create, \
+             patch.object(self.backups,'get_backup',side_effect=OSError('synthetic readback failure')):
+            with self.assertRaises(OSError):self.engine.apply(plan,token,**self.session)
+            restarted=AutoFixEngine(self.path,self.backups,self.gateway)
+            result=restarted.apply(plan,token,**self.session)
+            self.assertEqual(result['status'],'preparing_backup')
+            self.assertTrue(result['requires_intervention']);self.assertFalse(result['changes_applied'])
+            self.assertIsNotNone(result['backup_id'])
+            other,other_token=self.approved()
+            with self.assertRaises(PermissionError):restarted.apply(other,other_token,**self.session)
+            self.assertEqual(create.call_count,1)
+        self.assertEqual(self.read().revision,'1')
+
+    def test_missing_backup_readback_remains_held(self):
+        plan,token=self.approved()
+        with patch.object(self.backups,'get_backup',return_value=None):
+            with self.assertRaises(RuntimeError):self.engine.apply(plan,token,**self.session)
+        self.assertEqual(self.engine.apply(plan,token,**self.session)['status'],'preparing_backup')
+        self.assertEqual(self.read().revision,'1')
+
+    def test_lost_backup_receipt_never_repeats_external_effect(self):
+        plan,token=self.approved();create=self.backups.create_backup
+        def lost_receipt(*args,**kwargs):
+            create(*args,**kwargs)
+            raise TimeoutError('synthetic lost receipt')
+        with patch.object(self.backups,'create_backup',side_effect=lost_receipt) as upload:
+            with self.assertRaises(TimeoutError):self.engine.apply(plan,token,**self.session)
+            restarted=AutoFixEngine(self.path,self.backups,self.gateway)
+            result=restarted.apply(plan,token,**self.session)
+            self.assertEqual(result['status'],'preparing_backup');self.assertIsNone(result['backup_id'])
+            self.assertTrue(result['requires_intervention']);self.assertEqual(upload.call_count,1)
+        self.assertEqual(self.read().revision,'1')
 
     def test_verification_failure_rolls_back_conditionally(self):
         plan, token = self.approved()
@@ -231,3 +255,4 @@ class AutoFixEngineTests(unittest.TestCase):
         with self.assertRaises(PermissionError):
             self.gateway.compare_and_swap(result, 'Forbidden', 8, operation_id='forbidden')
         self.assertEqual(self.read().revision, '2')
+

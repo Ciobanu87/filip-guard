@@ -116,12 +116,13 @@ class CustomerSitesTests(unittest.TestCase):
         self.service.object_store=self.store;self.service.master_keys=None
         with self.assertRaises(PermissionError):self.service.apply(self.a,self.site_a,plan,token,now=103)
 
-    def test_corrupt_external_backup_blocks_write_and_preserves_approval(self):
+    def test_corrupt_external_backup_blocks_write_and_preserves_hold(self):
         plan,token=self.approved();self.store.fail='corrupt'
         with self.assertRaises(EncryptedBackupError):self.service.apply(self.a,self.site_a,plan,token,now=103)
         self.assertEqual(self.backends[self.origins[0]].read_authorized(self.origins[0],'post',1,7).revision,'1')
         self.store.fail=None
-        self.assertEqual(self.service.apply(self.a,self.site_a,plan,token,now=104)['status'],'applied')
+        self.assertEqual(self.service.apply(self.a,self.site_a,plan,token,now=104)['status'],'preparing_backup')
+        self.assertEqual(self.backends[self.origins[0]].read_authorized(self.origins[0],'post',1,7).revision,'1')
 
     def test_wrong_customer_backup_id_and_replay_do_not_cross_boundaries(self):
         plan,token=self.approved();result=self.service.apply(self.a,self.site_a,plan,token,now=103)
@@ -144,3 +145,4 @@ class CustomerSitesTests(unittest.TestCase):
         with self.assertRaises(PermissionError):self.service.review(self.a,'../escape','forged',now=101)
         plan=self.plan()
         with self.assertRaises(PermissionError):self.service.approve(self.a,self.site_a,plan,now=102)
+
