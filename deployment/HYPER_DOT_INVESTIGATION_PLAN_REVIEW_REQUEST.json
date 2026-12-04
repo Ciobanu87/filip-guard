@@ -21,7 +21,13 @@
     "targeted_tests_passed": 10,
     "local_root_discovery_passed": true,
     "ci_run_id": 47407180488,
-    "ci_status_at_observation": "queued"
+    "ci_status_at_observation": "completed_success",
+    "ci_successful_jobs": 8,
+    "ci_total_jobs": 8,
+    "ci_test_job_id": 145300756291,
+    "ci_root_unittest_count": 1701,
+    "ci_targeted_cases_actually_executed": 10,
+    "ci_targeted_cases_passed": 10
   },
   "review": [
     "Review new evidence-request plan only: ordered priorities, artifact requirements, acceptance criteria, explicit hold and no implicit live access or action execution.",
