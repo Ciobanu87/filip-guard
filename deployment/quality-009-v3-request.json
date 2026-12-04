@@ -1,6 +1,6 @@
 {
-  "live_enabled": true,
-  "ready_for_live_execution": true,
+  "live_enabled": false,
+  "ready_for_live_execution": false,
   "owner_inference_approved": true,
   "single_v3_diagnostic_approved": true,
   "resume_after_stop_approved": true,
