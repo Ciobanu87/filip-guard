@@ -1,0 +1,63 @@
+{
+  "schema": "quality-009-dot-v2-custody-attestation-v1",
+  "status": "custodian_confirmed_exact_v2_amendment",
+  "evaluator_role": "Original Dot independent evaluator; not the external custody reviewer",
+  "reviewed_source_commit": "68fe574f2c16ed0409a4f0a9f14a559d075ae128",
+  "scope_sha256": "dbc0e37b32c73f528359bfa9eb95e045e4b4ce28a33b938bd414a93dbebf1ae9",
+  "source_bundle_sha256": "b6dc149ebcdc7062c765fd8490966f130f53119baa14164812141b5bebd3fb41",
+  "handoff_sha256": "9fbd582fe1dbb520c81085a5dc0c546590b0a73ac0f4f5c60e11a1ab7a178811",
+  "cases": {
+    "q009-exhibit-cues-v1": {
+      "body_sha256": "dfb404924ffaa5b3ffaa7e74944f95cfc222d27c03e5f4389637d527845f21ac",
+      "public_sha256": "4d0f23bc1dfe5bd3ecf86864c1ff9ed342f87106665b3acec93406dbf51e659e",
+      "oracle_sha256": "83a13db2ff6d9dc24db9ade9700abbf9335ee1c9f46bbb42a13b6bb666c15712",
+      "evaluator_sha256": "4a43256c9ca25cfa6e40c1fb06c13d76c2659f2c852abb7c70dcd76d1dd80d51",
+      "turn": 2
+    },
+    "q009-thumbnail-crop-v1": {
+      "body_sha256": "03b44a347e42e73822fd6e72bc8454fcce849aefc04eb68cb228b7c3d586a289",
+      "public_sha256": "0d593a6d1f96d78669a9fb6e7f82e48b71b10da10a659d2c96c00e8eb9b9c494",
+      "oracle_sha256": "a9d0a343e674b0e2c96d52b1ebd4372a3389c405d4a48176544569b470c78f18",
+      "evaluator_sha256": "4a43256c9ca25cfa6e40c1fb06c13d76c2659f2c852abb7c70dcd76d1dd80d51",
+      "turn": 1
+    }
+  },
+  "changed_wire_fields": [
+    "reasoning_format",
+    "include_reasoning"
+  ],
+  "source_modules": 12,
+  "checked_at_utc": "2026-12-04T07:11:56+00:00",
+  "v2_oracles_recovered_and_hash_verified": 2,
+  "evaluator_recovered_and_hash_verified": 1,
+  "original_evaluator_and_oracle_seals_preserved": true,
+  "exposure_review": {
+    "inspected": "pinned public evidence, decoded v2 wire and its user envelope, v2 config, 12-module source bundle",
+    "private_value_checks": 17,
+    "novel_private_matches": 0,
+    "expected_matches": "Two already-public fragments of the original defective source also occur in private causal metadata; no fixed source, reference, control, hidden checks, nonce or sealed evaluator bytes found.",
+    "private_files_written_or_transferred": false,
+    "platform_wide_acl_audit": false
+  },
+  "exact_v2_amendment_accepted_for_independent_evaluation": true,
+  "case1_repeated": false,
+  "case1_verdict_not_reopened": true,
+  "previous_attempts_preserved": 2,
+  "maximum_total_attempts_owner_approved": 4,
+  "ready_to_receive_case2_candidate": true,
+  "case3_only_after_authenticated_positive_case2_verdict": true,
+  "verdict_channel": {
+    "original_dot_owner_relay_required": true,
+    "direct_work_private_channel": false,
+    "verified_original_handshake": "5c080a728dd80f3e3bc08a67b9584ab4b6d83edc",
+    "public_report_alone_not_authentication": true
+  },
+  "new_candidate_received": false,
+  "new_candidate_evaluated": false,
+  "trust_gate_set": false,
+  "execution_authorized_by_this_attestation": false,
+  "provider_conditions_verified_by_dot": false,
+  "dot_inference_calls": 0,
+  "oracle_operations": 0,
+  "budget_lei": 0
+}
