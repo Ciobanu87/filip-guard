@@ -1,0 +1,93 @@
+{
+  "schema": "quality-009-dot-object-profile-review-v1",
+  "reviewed_commit": "718ca51008d07f25cdf8f5d8105930cd0ed7442d",
+  "request_checkpoint": "54a403bef8ee7a3024fdb266313401364319750d",
+  "reviewed_at_utc": "2026-12-04T08:26:13.116Z",
+  "decision": "ACCEPT offline prototype with findings; NO-GO for real case 2 now. After correction, exact CI green and a separately approved live diagnostic with an explicit one-shot scope, prefer Object Mode rather than rerunning the same strict provider path unchanged; no claim it fixes the HTTP 400 or is more reliable.",
+  "confirmations": [
+    "Four artifact SHA-256 commitments independently matched pinned commit bytes.",
+    "Strict default returns existing comparison_body bytes; Object requires explicit True; no live workflow, broker bundle or production caller imports Object module. Existing CI test logs confirm transport and frozen broker refusal before exchange. Both offline profiles eventually use strict_json and validate_response; parsed candidates carry no write, provider receipt, inference or next-case authority."
+  ],
+  "ci": {
+    "run": 47296332749,
+    "test_job": 144916684995,
+    "new_object_tests": "12/12 passed in existing log; not rerun",
+    "full_status": "not green: test job failure; real-wordpress still in progress at review",
+    "failing_test": "test_ai_check_private_entry.PrivateEntryTests.test_real_detached_terminal_keeps_hidden_prompt_and_no_secret_scrollback",
+    "observed": "expected accepted, received empty status",
+    "attribution": "Test module not changed by Object commit; cause and relation not established. Do not waive, skip, weaken or declare this a flaky test absent evidence."
+  },
+  "findings": [
+    {
+      "id": "DOT-OBJECT-01",
+      "severity": "offline compatibility gap; live integration blocker",
+      "observed": "Offline parser accepts a wrong or boolean choice index, mismatched declared completion kind and an unexpected non-null audio component when the inner text passes validation. All samples retain zero authority; no live bypass observed.",
+      "work": "For a pinned single text chat completion contract, validate the documented completion type and exact int index zero (not bool), reject present unexpected non-text/tool/refusal components, use an explicit compatibility policy for optional provider fields (do not indiscriminately reject harmless known metadata). Add targeted regressions only. Apply one shared response policy before any live acceptance."
+    },
+    {
+      "id": "DOT-OBJECT-02",
+      "severity": "live integration blocker; not an offline bug",
+      "observed": "Same synthetic envelope validates against two distinct profile packets. Reconstructing the packet proves input integrity, not origin of raw response. Existing API labels this correctly as offline.",
+      "work": "Never promote offline output or echo its caller-supplied profile as a receipt. A future pinned live broker must bind request/body/profile, exact model, case+turn, charged ledger entry and the response received on that exchange before durable publication/ACK, fail closed for absent or mismatched bindings. Keep the existing independent verdict/authorization gates."
+    },
+    {
+      "id": "DOT-OBJECT-03",
+      "severity": "experiment scope compatibility; no live model substitution",
+      "observed": "Generic offline constructor also allows GPT-OSS 20B when called explicitly; it is not an implicit fallback. Claim the experiment used 120B only, not that the generic module enforces it.",
+      "work": "Pin exact 120B for any case-2 experiment in its own admission/receipt and test that a 20B request cannot enter that scope; leave reusable offline API explicit if desired."
+    }
+  ],
+  "six_new_local_observations": [
+    {
+      "probe": "nonzero_choice_index",
+      "accepted_as_offline_contract": true,
+      "granted_any_authority": false
+    },
+    {
+      "probe": "boolean_choice_index",
+      "accepted_as_offline_contract": true,
+      "granted_any_authority": false
+    },
+    {
+      "probe": "unexpected_nonnull_audio_field",
+      "accepted_as_offline_contract": true,
+      "granted_any_authority": false
+    },
+    {
+      "probe": "mismatched_top_level_object_type",
+      "accepted_as_offline_contract": true,
+      "granted_any_authority": false
+    },
+    {
+      "probe": "same_synthetic_bytes_pass_two_distinct_profiles_by_design",
+      "response_provenance_authenticated": false,
+      "granted_any_authority": false
+    },
+    {
+      "probe": "offline_constructor_allows_20b",
+      "model": "openai/gpt-oss-20b",
+      "production_experiment_authorized": false
+    }
+  ],
+  "resources": {
+    "work_measured": "Object +361 JSON wire bytes (4552 vs 4191, 4267 vs 3906), p50 3.464–3.492 ms vs 2.854–3.042 ms, synthetic local parse/check with tracemalloc. Work moved full schema into prompt; numbers cannot reuse the compact Dot prototype. No model latency, token usage, capacity or cost improvement shown.",
+    "reservation_unchanged": 7096
+  },
+  "preconditions": [
+    "Resolve the CI failure without lowering credential protections; require 8/8 on final exact source.",
+    "Keep strict default. Only report an intentionally separate Object diagnostic after secure live integration validation and fresh explicit owner approval after STOP, attempt limit and budget honoured. Cases 2 and 3 cannot both be completed with the current one remaining slot.",
+    "Maintain same authority/ledger, no retry/fallback, new profile pinned separately, unchanged encrypted verified backup, isolation, explicit approval, independent test and rollback. Accept no candidate from malformed/uncertain result."
+  ],
+  "sources": {
+    "official_chat_completion": "https://console.groq.com/docs/api-reference",
+    "official_formats": "https://console.groq.com/docs/structured-outputs"
+  },
+  "exam_attempts_consumed": 3,
+  "exam_attempts_maximum": 4,
+  "new_ai_calls": 0,
+  "tests_already_validated_repeated": false,
+  "case1_repeated": false,
+  "next_case_authorized": false,
+  "live_readiness": false,
+  "budget_lei": 0
+}
