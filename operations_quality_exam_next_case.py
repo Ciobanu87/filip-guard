@@ -269,6 +269,8 @@ def run_v2(request_path=Path('deployment/quality-009-v2-request.json'), *, outpu
             result.update(failure_code=error.failure_code,failed_operation_dispatch_state=error.dispatch_state)
             if error.dispatch_state=='not_reserved' and result['confirmed_new_attempts'] is None:
                 result['confirmed_new_attempts']=0
+            elif error.dispatch_state=='reserved_failed' and result['confirmed_new_attempts'] is None:
+                result.update(confirmed_new_attempts=1,total_exam_attempts=before-11+1)
         save();raise ValueError('V2 supplement stopped; no repeated inference') from None
 
 

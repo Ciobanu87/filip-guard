@@ -21,13 +21,14 @@ class HostSetupError(ConnectionError):
 
 
 COMPARISON_HOLD_CODES={'authority_pacing_hold','authority_history_mismatch',
-    'authority_history_held','authority_packet_rejected','authority_unknown_hold'}
+    'authority_history_held','authority_packet_rejected','authority_unknown_hold','authority_json_rejection'}
 
 class ComparisonDispatchHeld(ConnectionError):
     def __init__(self,code,dispatch_state='unknown'):
         allowed=COMPARISON_HOLD_CODES|{'ssh_delivery_uncertain','ssh_delivery_timeout'}
         self.failure_code=code if code in allowed else 'authority_unknown_hold'
-        self.dispatch_state=dispatch_state if dispatch_state in ('not_reserved','unknown') else 'unknown'
+        self.dispatch_state=dispatch_state if (dispatch_state in ('not_reserved','unknown')
+            or (dispatch_state=='reserved_failed' and self.failure_code=='authority_json_rejection')) else 'unknown'
         super().__init__('Comparison dispatch held: '+self.failure_code)
 
 
@@ -39,7 +40,8 @@ def comparison_hold_report(raw):
         if (type(data) is not dict or set(data)!={'status','automatic_retry_allowed','key_exported','failure_code','dispatch_state'}
                 or data['status']!='comparison-held' or data['automatic_retry_allowed'] is not False
                 or data['key_exported'] is not False or data['failure_code'] not in COMPARISON_HOLD_CODES
-                or data['dispatch_state'] not in ('not_reserved','unknown')):return None
+                or data['dispatch_state'] not in ('not_reserved','unknown','reserved_failed')):return None
+        if ((data['dispatch_state']=='reserved_failed') != (data['failure_code']=='authority_json_rejection')):return None
         if data['dispatch_state']=='not_reserved' and data['failure_code']=='authority_unknown_hold':return None
         return ComparisonDispatchHeld(data['failure_code'],data['dispatch_state'])
     except Exception:return None

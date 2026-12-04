@@ -180,7 +180,7 @@ class V2SupplementTests(unittest.TestCase):
                 with self.assertRaises(ValueError):op.run_v2(path,output=Path(tmp)/'result.json',dispatch=dispatch,clock=lambda:now)
             dispatch.assert_not_called();self.assertFalse((Path(tmp)/'result.json').exists())
 
-    def run_operator(self, fail=None, *, unknown=False):
+    def run_operator(self, fail=None, *, unknown=False, dispatch_error=None):
         import os,tempfile
         import operations_quality_exam_next_case as op
         from operations_quality_exam import v2_components
@@ -209,7 +209,7 @@ class V2SupplementTests(unittest.TestCase):
             self.assertEqual(body['admission'].get('manifest_sha256'),q.digest(parts['manifest']))
             self.assertIs(body['admission']['remaining_quotas_confirmed'],not unknown)
             action=body['request']['action'];events.append(action)
-            if action==fail:raise TimeoutError('synthetic delivery uncertainty')
+            if action==fail:raise dispatch_error or TimeoutError('synthetic delivery uncertainty')
             if action=='exam-v2-enroll':return {'baseline_sha256':self.binding['baseline_sha256']}
             if action=='exam-v2-status':return {'scope_sha256':q.V2_CONFIG_SHA256,'baseline_sha256':self.binding['baseline_sha256'],
                 'ledger':{'reserved_calls':13},'first_case_permission_evidence':{'receipt_sha256':first['receipt_sha256']}}
@@ -235,6 +235,14 @@ class V2SupplementTests(unittest.TestCase):
         self.assertEqual(result['confirmed_new_attempts'],1);self.assertEqual(result['total_exam_attempts'],3)
         self.assertEqual(result['status'],'awaiting-independent-Dot-verdict')
         self.assertFalse(result['next_case_authorized'])
+
+    def test_operator_durable_json_failure_keeps_charge_and_stops_without_ack(self):
+        from operations_oracle_ssh_probe import ComparisonDispatchHeld
+        events,result=self.run_operator('execute',dispatch_error=ComparisonDispatchHeld('authority_json_rejection','reserved_failed'))
+        self.assertEqual(events,['exam-v2-enroll','exam-v2-status','execute'])
+        self.assertEqual(result['confirmed_new_attempts'],1);self.assertEqual(result['total_exam_attempts'],3)
+        self.assertFalse(result['next_case_authorized']);self.assertFalse(result['automatic_recovery_or_retry'])
+        self.assertEqual(result['status'],'stopped-v2-no-retry')
 
     def test_operator_unknown_delivery_keeps_uncertainty_without_replay(self):
         events,result=self.run_operator('execute')
@@ -275,6 +283,23 @@ class V2SupplementTests(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError,'Live admission held'):ns['main']()
                         stat.assert_not_called()
                     opened.assert_not_called()
+
+    def test_generated_launcher_preserves_committed_failure_state_without_raw_error(self):
+        import contextlib,io,shlex
+        from operations_quality_exam import v2_components,prepare_v2_operation
+        from operations_oracle_ssh_probe import comparison_hold_report
+        parts=v2_components();proof={**self.proof,'source_bundle_sha256':parts['bundle_sha256']}
+        command,_=prepare_v2_operation(parts,action='exam-v2-status',expected_calls=13,approval=proof)
+        source=shlex.split(command)[-1];prefix,footer=source.rsplit('try:main()',1)
+        ns={};exec(compile(prefix,'<reviewed launcher definitions>','exec'),ns)
+        for message,expected in (('Durable reserved JSON rejection; no retry','reserved_failed'),
+                                 ('private-secret-that-must-not-leak','unknown')):
+            def fail():raise ValueError(message)
+            ns['main']=fail;out=io.StringIO()
+            with contextlib.redirect_stdout(out),patch('os.open',side_effect=AssertionError('No key')),patch('socket.socket',side_effect=AssertionError('No network')):
+                with self.assertRaises(SystemExit):exec('try:main()'+footer,ns)
+            held=comparison_hold_report(out.getvalue());self.assertEqual(held.dispatch_state,expected)
+            self.assertNotIn('private-secret',out.getvalue())
 
     def unknown_balance(self):
         self.proof.update(quota_admission_policy='owner-approved-unknown-balance-v1',

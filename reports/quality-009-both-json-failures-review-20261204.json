@@ -1,0 +1,68 @@
+{
+  "schema": "quality-009-both-json-failures-offline-review-v1",
+  "exam_attempts_consumed": 3,
+  "maximum_exam_attempts": 4,
+  "additional_inferences": 0,
+  "oracle_operations": 0,
+  "hidden_evaluator_reads": 0,
+  "budget_lei": 0,
+  "original_v2_bundle_unchanged": "b6dc149ebcdc7062c765fd8490966f130f53119baa14164812141b5bebd3fb41",
+  "packets": [
+    {
+      "case_id": "q009-exhibit-cues-v1",
+      "frozen_v1_body_sha256": "5038131a372020656fc23e677f79c5da3961781069b432ca0f5ef35f691c2354",
+      "documented_v2_body_sha256": "dfb404924ffaa5b3ffaa7e74944f95cfc222d27c03e5f4389637d527845f21ac",
+      "changed_fields_only": [
+        "include_reasoning",
+        "reasoning_format"
+      ],
+      "schema_unchanged": true,
+      "messages_unchanged": true,
+      "wire_bytes": 4191,
+      "source_bytes": 487,
+      "schema_closed_and_all_properties_required": true,
+      "objects": 3,
+      "arrays": 4
+    },
+    {
+      "case_id": "q009-thumbnail-crop-v1",
+      "frozen_v1_body_sha256": "a9529302cb35b1b07ae35781bfe47f5d59120569b076cb8c9591e2e162b2bc0c",
+      "documented_v2_body_sha256": "03b44a347e42e73822fd6e72bc8454fcce849aefc04eb68cb228b7c3d586a289",
+      "changed_fields_only": [
+        "include_reasoning",
+        "reasoning_format"
+      ],
+      "schema_unchanged": true,
+      "messages_unchanged": true,
+      "wire_bytes": 3906,
+      "source_bytes": 278,
+      "schema_closed_and_all_properties_required": true,
+      "objects": 3,
+      "arrays": 4
+    }
+  ],
+  "confirmed": [
+    "Both case2 turns failed HTTP400/json_validate_failed, not HTTP429.",
+    "Old case2 lacks structural generation telemetry; cannot reconstruct its rejected output.",
+    "V2 explicitly reported an empty failed_generation, not a recoverable JSON candidate.",
+    "Schema closed/required constraints satisfied recursively and strict=true; no tools, streaming or stop sequences.",
+    "Changing reasoning_format to include_reasoning did not resolve the observed rejection.",
+    "Broker stored the failed charged row but launcher flattened its exception into authority_unknown_hold; fixed against exact persisted evidence."
+  ],
+  "hypotheses_not_proven": [
+    "4096 completion ceiling at high reasoning effort may exhaust the final-answer budget. include_reasoning=false only hides returned reasoning; it does not demonstrate zero reasoning work.",
+    "Provider constrained-decoding/Harmony integration defect despite documented strict support.",
+    "Prompt complexity/whole-file JSON escaping can increase required output; no rejected generation exists to demonstrate a particular malformed field."
+  ],
+  "excluded_as_direct_evidence": [
+    "No LiteLLM/SDK/tool bridge in fixed direct HTTP path; tool/stream bugs are comparison cases only.",
+    "No evidence of context-window overflow, permission refusal or rate-limit refusal for these HTTP400s.",
+    "Offline mocks prove serialization, safety and bookkeeping, not provider constrained decoding or real intelligence."
+  ],
+  "technical_action": "Repair committed-failure propagation only; preserve strict schema, prompt, high effort,4096 cap and all sealed bodies. No speculative low-effort/token-limit/schema downgrade sent.",
+  "unresolved_provider_root_cause": true,
+  "live_execution_ready": false,
+  "dot_response_received": false,
+  "offline_tests_passed": 91,
+  "new_regressions": 6
+}

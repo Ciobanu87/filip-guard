@@ -258,6 +258,21 @@ def load_comparison_bundle(bundle,*,expected_sha256,trusted_source_approved=Fals
 COMPARISON_JOURNAL='/srv/filip-guard/state/ai-comparison-20261129.sqlite'
 
 
+def persisted_json_rejection(ledger,error,model,case,turn,request_digest):
+    """Classify only a committed, exact-slot HTTP rejection, never exception text."""
+    if getattr(error,'diagnostic_persisted',False) is not True:return False
+    try:
+        with ledger._connection() as db:
+            row=db.execute('SELECT digest,state FROM calls WHERE model=? AND case_id=? AND turn=?',
+                (model,case,turn)).fetchone()
+        if row is None or tuple(row)!=(request_digest,'failed'):return False
+        diagnostic=ledger.failure_diagnostic(model,case,turn)
+        return (type(diagnostic) is dict and diagnostic.get('stage')=='http'
+            and diagnostic.get('code')=='http_error' and diagnostic.get('http_status')==400
+            and diagnostic.get('provider_code')=='json_validate_failed')
+    except Exception:return False  # Missing/corrupt storage stays uncertain.
+
+
 def process_comparison_request(runtime,data,*,expected_manifest_sha256,expected_envelopes_sha256,
         expected_renderer_sha256,journal_path,key_provider,exchange,authorize,clock,expected_reservation_policy_sha256=None):
     """Trusted one-operation authority handler; testable with network denied.
@@ -420,7 +435,11 @@ def process_comparison_request(runtime,data,*,expected_manifest_sha256,expected_
     broker=runtime.ComparisonBroker(ledger,manifest=data['manifest'],initial_envelopes=data['initial_envelopes'],
         counter=counter,key_provider=key_provider,exchange=exchange,authorize=authorize,clock=clock)
     if is_case(case):broker.attach_exam(data['exam_config'])
-    report=broker.execute(packet,model=model,case=case,turn=turn)
+    try:report=broker.execute(packet,model=model,case=case,turn=turn)
+    except Exception as error:
+        if persisted_json_rejection(ledger,error,model,case,turn,packet['request_sha256']):
+            raise ValueError('Durable reserved JSON rejection; no retry') from None
+        raise
     ledger.retain_response(report)  # Commit before stdout/SSH can lose the reply.
     return report
 
@@ -456,7 +475,7 @@ def prepare_comparison_dispatch(bundle,data,*,expected_bundle_sha256,expected_ma
     source='import json,os,pwd,re,resource,signal,stat,sys,time\n'
     source+='COMPARISON_MODULES='+repr(COMPARISON_MODULES)+'\n'
     source+='COMPARISON_JOURNAL='+repr(COMPARISON_JOURNAL)+'\nPROFILE='+repr(profile)+'\n'
-    source+=inspect.getsource(load_comparison_bundle)+'\n'+inspect.getsource(process_comparison_request)+'\n'
+    source+=inspect.getsource(load_comparison_bundle)+'\n'+inspect.getsource(persisted_json_rejection)+'\n'+inspect.getsource(process_comparison_request)+'\n'
     source+=r'''
 def main():
     from hashlib import sha256
@@ -576,14 +595,15 @@ def main():
         if fd is not None:os.close(fd)
 try:main()
 except Exception as error:
-    # Exact fixed messages raised BEFORE reservation; never serialize exceptions.
+    # Fixed admission messages or a verified committed failure; never serialize exceptions.
     failures={'Global pacing or clock regression hold':'authority_pacing_hold',
         'Authority history differs from controller anchor; stop':'authority_history_mismatch',
         'Uncertain or failed attempt requires reconciliation':'authority_history_held',
         'Fixed safe comparison profile required':'authority_packet_rejected'}
-    code=failures.get(str(error),'authority_unknown_hold')
+    durable_json=str(error)=='Durable reserved JSON rejection; no retry'
+    code='authority_json_rejection' if durable_json else failures.get(str(error),'authority_unknown_hold')
     print(json.dumps({'status':'comparison-held','automatic_retry_allowed':False,'key_exported':False,
-        'failure_code':code,'dispatch_state':'unknown' if code=='authority_unknown_hold' else 'not_reserved'}))
+        'failure_code':code,'dispatch_state':'reserved_failed' if durable_json else ('unknown' if code=='authority_unknown_hold' else 'not_reserved')}))
     raise SystemExit(1)
 '''
     compile(source,'<reviewed-comparison-launcher>','exec')
