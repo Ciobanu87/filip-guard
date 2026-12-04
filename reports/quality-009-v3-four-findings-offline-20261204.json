@@ -11,7 +11,7 @@
   },
   "stdlib_only_preparation": "PASS under python -I -S, no site packages",
   "source_paths": 33,
-  "scope_sha256": "c293b961bcfcc2ed21b1552781d325abc32b21d065d9dc4655ed33d61870fe74",
+  "scope_sha256": "8a051f55a75402219a875c8a705a25ab0a8918760c1b4c9bd3b27b97e72d11e5",
   "code_bundle_sha256": "70e5a6322171fe76fe8a2b1d55650399acab7f300d683f56d8a60a8617db9857",
   "frozen_original_bundle_sha256": "b6dc149ebcdc7062c765fd8490966f130f53119baa14164812141b5bebd3fb41",
   "ci_status": "PENDING new source commit",
@@ -20,8 +20,17 @@
     "observed_required_reviewers": false,
     "observed_admin_bypass": true,
     "observed_branch": "filip-guard-development",
-    "changes_saved": false,
-    "status": "Automatic approval review rejected exact settings change; owner explicit settings approval pending; code fails closed"
+    "changes_saved": true,
+    "status": "Saved and verified in authenticated GitHub UI after explicit owner approval; no exact-run deployment/inference approval",
+    "owner_settings_approval": "Aprob doar configurarea protec\u021biei",
+    "final_required_reviewers": [
+      "Ciobanu87"
+    ],
+    "final_admin_bypass": false,
+    "final_prevent_self_review": false,
+    "final_branch": "filip-guard-development",
+    "confirmation": "Environment \"filip-guard-oracle\" updated.",
+    "settings_url": "https://github.com/Ciobanu87/filip-guard/settings/environments/28643129652/edit"
   },
   "exam_attempts_consumed": 3,
   "maximum_exam_attempts": 4,
@@ -32,5 +41,14 @@
   "oracle_operations": 0,
   "api_key_reads": 0,
   "budget_lei": 0,
-  "main_and_production_untouched": true
+  "main_and_production_untouched": true,
+  "additional_regression": {
+    "test": "test_live_actions_are_immutable_commits_not_moving_tags",
+    "count": 1,
+    "result": "PASS"
+  },
+  "official_gate_contract_sources": [
+    "https://docs.github.com/en/rest/deployments/environments?apiVersion=2026-03-10",
+    "https://docs.github.com/en/rest/actions/workflow-runs?apiVersion=2022-11-28"
+  ]
 }

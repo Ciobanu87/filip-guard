@@ -57,6 +57,13 @@ class ExecutionGatesTests(unittest.TestCase):
         self.assertIn('needs: no-secrets-preflight',workflow)
         self.assertIn('quality_object_v3_preflight.py --approved',workflow)
 
+    def test_live_actions_are_immutable_commits_not_moving_tags(self):
+        import re
+        workflow=Path('.github/workflows/quality-009-v3.yml').read_text()
+        uses=re.findall(r'uses: ([^\s]+)',workflow)
+        self.assertEqual(len(uses),4)
+        for action in uses:self.assertRegex(action,r'^actions/(checkout|setup-python)@[a-f0-9]{40}$')
+
     def test_private_handoff_marker_never_publicly_serialized_and_file_mode_0600(self):
         marker='SYNTHETIC_PRIVATE_CANDIDATE_NONCE_RECEIPT'
         result={'status':marker,'confirmed_new_attempts':True,'exam_attempts_consumed':4,

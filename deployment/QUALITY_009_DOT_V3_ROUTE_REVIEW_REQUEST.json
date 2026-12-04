@@ -2,9 +2,9 @@
   "schema": "quality-009-dot-v3-route-review-request-v1",
   "status": "delta-review-requested-four-findings",
   "code_bundle_sha256": "70e5a6322171fe76fe8a2b1d55650399acab7f300d683f56d8a60a8617db9857",
-  "scope_sha256": "c293b961bcfcc2ed21b1552781d325abc32b21d065d9dc4655ed33d61870fe74",
+  "scope_sha256": "8a051f55a75402219a875c8a705a25ab0a8918760c1b4c9bd3b27b97e72d11e5",
   "artifact_sha256": {
-    ".github/workflows/quality-009-v3.yml": "44de4827304bb3d7c33de573e1711951b239cfe11aeb3d4bef9edcc6cd74f77e",
+    ".github/workflows/quality-009-v3.yml": "cb3e52ae13de85cb9d5f4f0ee2579f912baafee6ea697175f5dd47b5ce8f3d90",
     ".github/workflows/tests.yml": "945a3f1cb454dbb6a654a1852816a288176c6028d08e4a68bf1de9764d4c70ad",
     "advisor_credentials.py": "1d6b89840f43fd0e8c2c42a7d4955e28d06780e5f4a5a13bdcd56516d8088df8",
     "advisor_diagnostics.py": "1a6a8685a5e9a54f6db6226e1939dd5dac5928703a2f545fbdfe3a205b75f778",
@@ -29,7 +29,7 @@
     "test_groq_object_profile.py": "2c94bf2e5a3f814a061054dff79584ba92587e2745a8532260bab2dad67f4da2",
     "test_object_diagnostic_binding.py": "5bf614e5f0db6e04f029929cc9c509637d2216fae7caac7bb3169528ca8512f9",
     "test_quality_object_v3.py": "7eaf4a6dea2409717fe1376306325583c47234dc0f90bcaf8ccb00770b5b0dc5",
-    "test_quality_object_v3_preflight.py": "c42061f4d84ff7df54b0fc9ab9609b8abe8bf90960cb31de1e5dff3dd2142a19",
+    "test_quality_object_v3_preflight.py": "948322830b148a5161cc549c965517d9e036c6e2c94a8342741735fa37d157e6",
     "tests/ai_model_evaluation/budget.py": "03486723ce3e984980cc707d53c464f12d6a7fd5260a13be2d2daf26fc3132a7",
     "tests/ai_model_evaluation/corpus.json": "c5e7214d5da9d79d6a4d9d3b815f088a17dd74c543360c1338bcf9ef82aa6e06",
     "tests/ai_model_evaluation/corpus.py": "765346c13a4c1f37a91975dbd7bcb6e5eee646f45a15b5977d72b5df2208d6c1",
@@ -41,13 +41,13 @@
   "required_review": [
     "DOT-V3-01: 33 source inputs; grant-only single activation commit; stdlib-only execution with empty external distribution lock. Constructor no longer imports corpus/maintenance adapters.",
     "DOT-V3-02: no full receipt/candidate/nonce in public logs or artifacts. Private atomic 0600 controller copy; pinned SSH and authority receipt-only route.",
-    "DOT-V3-03: no-secrets preflight validates required owner reviewer ID353776321, no admin bypass, dev-only environment; protected job checks actual owner approval for exact SHA/run/workflow before SSH. Environment configuration remains unapproved/unsaved pending owner response to auto-review rejection.",
+    "DOT-V3-03: owner explicitly approved ONLY environment protection configuration; saved and UI-confirmed required-reviewers ON with sole Ciobanu87, admin bypass OFF, dev-only branch restriction unchanged. No deployment approval or inference. Inspect no-secrets guard and exact-run owner-review gate; actual run review remains future prerequisite, not fabricated evidence.",
     "DOT-V3-04: separate restricted proof and explicit --recover operator/native route; no inference flags, expiry, billing/quota or key needed. Exact scope/bundle/slot/body/baseline verified; ACK bound to retained response digest; missing/corrupt receipt STOP.",
     "Only new counterexamples or changed paths. Preserve existing independent NO-GO report until your own delta review is complete."
   ],
   "required_positive_response": {
     "schema": "quality-009-dot-v3-route-review-v1",
-    "reviewed_scope_sha256": "c293b961bcfcc2ed21b1552781d325abc32b21d065d9dc4655ed33d61870fe74",
+    "reviewed_scope_sha256": "8a051f55a75402219a875c8a705a25ab0a8918760c1b4c9bd3b27b97e72d11e5",
     "reviewed_code_bundle_sha256": "70e5a6322171fe76fe8a2b1d55650399acab7f300d683f56d8a60a8617db9857",
     "reviewed_ci_source_commit": "EXACT_FINAL_TESTED_COMMIT",
     "approved_for_single_diagnostic": true,
@@ -63,5 +63,9 @@
   "maximum_exam_attempts": 4,
   "owner_inference_approved": false,
   "public_static_review_is_not_candidate_verdict": true,
-  "supersedes": "Review ONLY differences from 70031da and findings DOT-V3-01..04 in e2c60cb. Do not rerun validated tests. No inference."
+  "supersedes": "Review ONLY differences from 70031da and findings DOT-V3-01..04 in e2c60cb. Do not rerun validated tests. No inference.",
+  "immutable_actions": {
+    "actions/checkout": "11d5960a326750d5838078e36cf38b85af677262",
+    "actions/setup-python": "a26af69be951a213d495a4c3e4e4022e16d87065"
+  }
 }
