@@ -1,0 +1,20 @@
+{
+  "automatic_fallback": false,
+  "automatic_recovery_or_retry": false,
+  "automatic_retries": 0,
+  "budget_lei": 0,
+  "case_id": "q009-exhibit-cues-v1",
+  "confirmed_new_attempts": null,
+  "failed_operation_dispatch_state": "unknown",
+  "failure_code": "authority_unknown_hold",
+  "inference_dispatch_started": true,
+  "maximum_exam_attempts": 4,
+  "maximum_new_attempts": 1,
+  "next_case_authorized": false,
+  "previous_attempts_preserved": 2,
+  "schema": "quality-009-v2-supplement-result-v1",
+  "scope_sha256": "dbc0e37b32c73f528359bfa9eb95e045e4b4ce28a33b938bd414a93dbebf1ae9",
+  "source_bundle_sha256": "b6dc149ebcdc7062c765fd8490966f130f53119baa14164812141b5bebd3fb41",
+  "status": "stopped-v2-no-retry",
+  "turn": 2
+}

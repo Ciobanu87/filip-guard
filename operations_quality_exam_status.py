@@ -10,10 +10,12 @@ import json,sqlite3,hashlib
 db=sqlite3.connect('file:/srv/filip-guard/state/ai-comparison-20261129.sqlite?mode=ro',uri=True)
 db.execute('PRAGMA query_only=ON')
 ids=('q009-editorial-queue-v1','q009-exhibit-cues-v1','q009-thumbnail-crop-v1')
-rows=db.execute('SELECT model,case_id,turn,digest,state,input_tokens,output_tokens,response_digest FROM calls WHERE case_id IN (?,?,?) ORDER BY case_id',ids).fetchall()
+rows=db.execute('SELECT model,case_id,turn,digest,state,input_tokens,output_tokens,response_digest FROM calls WHERE case_id IN (?,?,?) ORDER BY case_id,turn',ids).fetchall()
 result={'status':'quality-009-authority-read-only','authority_calls':db.execute('SELECT count(*) FROM calls').fetchone()[0],
         'exam_reserved_attempts':len(rows),'inference_calls_this_operation':0,'groq_key_reads':0,'exam_rows':[], 'verdicts':[]}
 tables={r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+result['v2_preparation_present']='quality009_v2_preparation' in tables
+result['v2_verdict_table_present']='quality009_v2_verdicts' in tables
 for model,case,turn,request_digest,state,inp,out,response in rows:
  item={'model':model,'case_id':case,'turn':turn,'state':state,'input_tokens':inp,'output_tokens':out,'response_sha256':response}
  if 'failure_diagnostics' in tables:
