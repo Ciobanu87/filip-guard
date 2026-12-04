@@ -1,0 +1,36 @@
+{
+  "schema": "hyper-investigation-plan-dot-review-v1",
+  "status": "REVIEW_REQUESTED_NEW_DELTA",
+  "source_commit": "03515763c4b3573a208c2674574577482649c8d2",
+  "files": {
+    "lab/quality009/investigation_plan_lab.py": "96d8018db262a926e12b92211b3337d21bb65b11cac168f585da96e3e6ac85a7",
+    "lab/quality009/test_investigation_plan_lab.py": "2e994857d24b20cbea954e764a84d296319e09142d987c92081fea0a0d3cbd34",
+    "test_hyper_investigation_plan_ci.py": "080e80d0085f6b7ad560f065544fdaa887f02f31af8cc26ebc4f9480b0df7b7c"
+  },
+  "prior_ci": {
+    "source_commit": "4977c3e90b3e370d790d33d95087b95867aafd27",
+    "run_id": 47404176069,
+    "test_job_id": 145290209501,
+    "successful_jobs": 8,
+    "total_jobs": 8,
+    "root_unittest_count": 1700,
+    "targeted_cases_actually_executed": 11,
+    "targeted_cases_passed": 11
+  },
+  "new_delta": {
+    "targeted_tests_passed": 10,
+    "local_root_discovery_passed": true,
+    "ci_run_id": 47407180488,
+    "ci_status_at_observation": "queued"
+  },
+  "review": [
+    "Review new evidence-request plan only: ordered priorities, artifact requirements, acceptance criteria, explicit hold and no implicit live access or action execution.",
+    "Prior independent holdout retest remains pending. Do not reveal private fixtures to Work.",
+    "For access-blocked QUALITY-009, verify plan preserves STOP, exact slot and evidence provenance questions, and defers all further requests pending separate authorized route review. No execution, access expansion or cause assignment.",
+    "Validate new unknown-to-Work scenarios and CI discovery when available."
+  ],
+  "exam_attempts": 4,
+  "oracle_access": false,
+  "ai_calls": 0,
+  "budget_lei": 0
+}
