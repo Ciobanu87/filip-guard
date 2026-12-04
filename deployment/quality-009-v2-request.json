@@ -17,7 +17,7 @@
   "free_plan_currently_verified": true,
   "no_billing_enabled": true,
   "remaining_quotas_confirmed": false,
-  "account_evidence_at": 1796368389.7927845,
+  "account_evidence_at": 1796368886.5413215,
   "requests_remaining": null,
   "tokens_remaining_minute": null,
   "tokens_remaining_day": null,
@@ -29,7 +29,7 @@
   "case1_preserved": true,
   "old_failed_case2_preserved": true,
   "inference_authorized_by_owner": true,
-  "ready_for_live_execution": false,
+  "ready_for_live_execution": true,
   "quota_admission_policy": "owner-approved-unknown-balance-v1",
   "unknown_balance_owner_approved": true,
   "unknown_balance_approval_provenance": "Existing explicit owner unknown-balance consent retained from QUALITY_009_GROQ_APPROVAL_REQUEST.json; new four-total approval changes the bounded attempt count, not the no-retry/STOP or free-plan conditions. Not reuse of a consumed launch grant.",
@@ -44,9 +44,7 @@
   "verified_ci_run_id": 47283199018,
   "verified_ci_jobs_success": 8,
   "verified_ci_jobs_total": 8,
-  "execution_blockers": [
-    "Final exact one-shot launch record and authority baseline admission before model dispatch."
-  ],
+  "execution_blockers": [],
   "sources_sha256": {
     "operations_quality_exam_next_case.py": "00100f388b5cad385c187837a2c813d17f7b28507c7861038aa4b60555518ee4",
     "operations_quality_exam.py": "18e2a47efd92e4639f511a6dabe3075584ed0ecd942293388f36ad3442833397",
@@ -58,5 +56,7 @@
     ".github/workflows/quality-009-v2.yml": "f4f960fdee9bcecbae1b7c474ba54b236e42aa6159cb950a3320270eb2c22aef"
   },
   "custody_review_path": "reports/quality-009-v2-independent-custody-review-20261204.json",
-  "custody_review_sha256": "7ab320da8c0e2e15f1ac5517a88de11bcdb89629b8fd6749c59e8fa21d0f875f"
+  "custody_review_sha256": "7ab320da8c0e2e15f1ac5517a88de11bcdb89629b8fd6749c59e8fa21d0f875f",
+  "parent_commit": "da0fcce4eb00699d7850b44f963ca3b01402ca69",
+  "account_evidence_review": "Operator current review of direct owner Free/no-payment/no-upgrade attestation, preserved with original provenance in linked evidence."
 }
