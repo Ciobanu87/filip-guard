@@ -19,21 +19,25 @@
     "budget_lei": 0,
     "reserved_tokens": 7096,
     "source_sha256": {
-      "quality_object_diagnostic.py": "f3f00858aed3044cd95b278874e1c56f846042a0a4808da4205a4523a0487474",
+      "quality_object_diagnostic.py": "90c47c0d9d1ce7647c9df96a2b4ab6d0d7d6e152ac2877caedae8aded7531049",
       "advisor_groq_object_profile.py": "b86454e54e486cd7166d3f09bc0cd1cbc727b819fd51d568700f578605f533e6",
-      "code_investigator.py": "42e2668e30a64b96d29b7e9ff762d2ec55c9e4bfdf1318c96b7b46dc3f230317"
+      "code_investigator.py": "42e2668e30a64b96d29b7e9ff762d2ec55c9e4bfdf1318c96b7b46dc3f230317",
+      "quality_object_v3_runtime.py": "268062cc7282fba5d892fe47f6378ff596a3bea7699ac390ea04845be604d1ce",
+      "quality_object_v3_transport.py": "22c3e424ea68f1832d6f2c85be041f1ffd86844977d7d802091bea2fe1d25441",
+      "operations_quality_object_v3.py": "a37f3dcc78c134f15dd4381db96bcfc6ead7a7c99460090d58d35a08b1f3b223",
+      ".github/workflows/quality-009-v3.yml": "1f22be078ef10a99187eef4016afaae2749335f72e5e2be47cfded87f9dba9bb"
     }
   },
-  "scope_sha256": "59bba1db3e8966ffc40766790b46966246cee65f907523bd463542495ee1a4d9",
+  "scope_sha256": "95d1bdf45d2e41e843e7fdac2866eac471a2e0c799b33e9b20e6396e21ba9bf9",
   "owner_inference_approved": false,
   "live_enabled": false,
   "ready_for_live_execution": false,
   "expected_authority_before_sha256": null,
   "blockers": [
-    "Owner explicitly stopped inference; no fresh approval.",
-    "Independent final Dot review and exact final CI8/8 required.",
-    "Actual unchanged14-row authority baseline must be pinned; no replacement ledger.",
-    "Frozen broker rejects prospective turn3; separately reviewed live admission required."
+    "Fresh explicit owner approval after STOP; implementation request is not inference approval.",
+    "Final independent Dot route review and actual CI8/8 on exact source.",
+    "Current account/quota evidence; fresh original14-row baseline checked by approved status before execution."
   ],
-  "next_case_authorized": false
+  "next_case_authorized": false,
+  "live_route_implemented": true
 }

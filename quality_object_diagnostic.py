@@ -35,13 +35,15 @@ def prepare_diagnostic(request):
         'authority_calls_before':14,'authority_calls_after':15,'maximum_new_calls':1,
         'automatic_retries':0,'automatic_fallback':False,'budget_lei':0,'reserved_tokens':7096,
         'source_sha256':{name:sha256((ROOT/name).read_bytes()).hexdigest() for name in
-            ('quality_object_diagnostic.py','advisor_groq_object_profile.py','code_investigator.py')}}
+            ('quality_object_diagnostic.py','advisor_groq_object_profile.py','code_investigator.py',
+             'quality_object_v3_runtime.py','quality_object_v3_transport.py',
+             'operations_quality_object_v3.py','.github/workflows/quality-009-v3.yml')}}
     return {'contract':contract,'scope_sha256':digest(contract),'owner_inference_approved':False,
         'live_enabled':False,'ready_for_live_execution':False,'expected_authority_before_sha256':None,
         'blockers':['Owner explicitly stopped inference; no fresh approval.',
             'Independent final Dot review and exact final CI8/8 required.',
             'Actual unchanged14-row authority baseline must be pinned; no replacement ledger.',
-            'Frozen broker rejects prospective turn3; separately reviewed live admission required.'],
+            'Frozen v1/v2 broker rejects prospective turn3; only separately reviewed v3 route may admit it.'],
         'next_case_authorized':False}
 
 
@@ -66,9 +68,17 @@ def verify_stored_receipt(journal,request,claimed,*,expected_authority_before_sh
     echo from claimed. This checks durable provenance to the exact charged slot;
     it does not certify TLS retrospectively or approve a live experiment.
     """
+    plan=prepare_diagnostic(request)
+    return verify_bound_receipt(journal,request,claimed,contract=plan['contract'],scope_sha256=plan['scope_sha256'],
+        expected_authority_before_sha256=expected_authority_before_sha256)
+
+
+def verify_bound_receipt(journal,request,claimed,*,contract,scope_sha256,expected_authority_before_sha256):
+    """Authority-side verifier; contract/scope are externally pinned launcher inputs."""
     if type(expected_authority_before_sha256) is not str or not re.fullmatch('[a-f0-9]{64}',expected_authority_before_sha256):
         raise InvestigationHeld('Independently pinned original authority baseline required')
-    plan=prepare_diagnostic(request);contract=plan['contract'];journal=Path(journal)
+    if digest(contract)!=scope_sha256:raise InvestigationHeld('Pinned diagnostic scope required')
+    journal=Path(journal)
     try:
         info=journal.lstat()
         if (not stat.S_ISREG(info.st_mode) or info.st_uid!=os.getuid() or info.st_mode & 0o077 or info.st_nlink!=1):raise ValueError()
@@ -97,7 +107,7 @@ def verify_stored_receipt(journal,request,claimed,*,expected_authority_before_sh
                 or (report['model'],report['case_id'],report['turn'])!=(MODEL,CASE,TURN)
                 or type(report['turn']) is not int or report['writes_authorized'] is not False):raise ValueError()
         origin=report['origin']
-        pins={'scope_sha256':plan['scope_sha256'],'profile':OBJECT,'profile_sha256':contract['profile_sha256'],
+        pins={'scope_sha256':scope_sha256,'profile':OBJECT,'profile_sha256':contract['profile_sha256'],
             'body_sha256':contract['body_sha256'],'request_sha256':contract['request_sha256'],
             'authority_before_sha256':expected_authority_before_sha256,'model':MODEL,'case_id':CASE,'turn':TURN}
         if (type(origin) is not dict or set(origin)!=set(pins)|{'raw_response_sha256','exchange_nonce'}
