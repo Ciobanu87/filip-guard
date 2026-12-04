@@ -1304,11 +1304,16 @@ return array('accepted'=>true,'message'=>$message,'post'=>$id);}));});
                 service.apply(alice, site_a, *plans[0])
             self.assertEqual(self.snapshot().content, '<p>Original</p>')
             simulated_store.fail = None
-            results = [service.apply(alice, site_a, *plans[0]), service.apply(bob, site_b, *plans[1])]
-            self.assertTrue(all(result['status'] == 'applied' for result in results))
-            self.assertEqual(service.get_backup(alice, site_a, results[0]['backup_id'])['content'], '<p>Original</p>')
+            held=service.apply(alice,site_a,*plans[0])
+            self.assertEqual(held['status'],'preparing_backup')
+            self.assertTrue(held['requires_intervention']);self.assertFalse(held['changes_applied'])
+            self.assertEqual(self.snapshot().content,'<p>Original</p>')
+            # The unresolved backup is scoped to Alice's resource, not Bob's.
+            applied=service.apply(bob,site_b,*plans[1])
+            self.assertEqual(applied['status'],'applied')
+            self.assertEqual(service.get_backup(bob,site_b,applied['backup_id'])['content'],'<p>Original</p>')
             with self.assertRaises(PermissionError):
-                service.get_backup(bob, site_b, results[0]['backup_id'])
+                service.get_backup(alice,site_a,applied['backup_id'])
             auth.logout(alice)
             with self.assertRaises(AuthenticationError):
                 service.apply(alice, site_a, *plans[0])
@@ -1434,3 +1439,4 @@ def main():
 
 
 if __name__=='__main__': raise SystemExit(main())
+
