@@ -121,14 +121,14 @@ def run(request_path=REQUEST, *, output=None, dispatch=dispatch_comparison, cloc
 
 
 # New pins never replace BUNDLE/COMMAND of the original stopped campaign.
-V2_BUNDLE = '33a5e22424359bb2ed8bf3e0e62da16fcbb65f68f0dba9b65c898dfe94569798'
+V2_BUNDLE = 'b6dc149ebcdc7062c765fd8490966f130f53119baa14164812141b5bebd3fb41'
 
 
 def validate_v2_request(parts, request, now):
     import math
     gates=('owner_approved','four_total_attempts_approved','single_case2_v2_attempt_approved',
         'resume_after_stop_approved','free_plan_currently_verified','no_billing_enabled',
-        'remaining_quotas_confirmed','v2_custody_confirmed','evaluator_channel_verified')
+        'v2_custody_confirmed','evaluator_channel_verified')
     if (type(request) is not dict or any(request.get(g) is not True for g in gates)
             or request.get('launch_authorization_consumed') is not False
             or type(request.get('maximum_exam_calls')) is not int or request['maximum_exam_calls']!=4
@@ -144,6 +144,20 @@ def validate_v2_request(parts, request, now):
     checked=request.get('account_evidence_at')
     if type(checked) not in (int,float) or not math.isfinite(checked) or not 0<=now-checked<=300:
         raise ValueError('Current verified account evidence required; historical screenshots are not current quota')
+    policy=request.get('quota_admission_policy','verified')
+    if policy=='owner-approved-unknown-balance-v1':
+        if (request.get('unknown_balance_owner_approved') is not True
+                or request.get('remaining_quotas_confirmed') is not False
+                or any(request.get(k) is not None for k in
+                    ('requests_remaining','tokens_remaining_minute','tokens_remaining_day'))):
+            raise ValueError('Existing unknown-balance consent required; no invented balance')
+        for field,minimum in (('configured_requests_per_minute',1),('configured_requests_per_day',2),
+                ('configured_tokens_per_minute',7096),('configured_tokens_per_day',14192)):
+            if type(request.get(field)) is not int or request[field]<minimum:
+                raise ValueError('Insufficient configured quotas for supplement')
+        return
+    if policy!='verified' or request.get('remaining_quotas_confirmed') is not True:
+        raise ValueError('Verified quota or explicit approved unknown-balance policy required')
     minimum_calls=2 if request['case_id']==q.IDS[1] else 1
     for field,minimum in (('requests_remaining',minimum_calls),('tokens_remaining_minute',7096),
                             ('tokens_remaining_day',minimum_calls*7096)):
@@ -197,16 +211,21 @@ def run_v2(request_path=Path('deployment/quality-009-v2-request.json'), *, outpu
         'single_case2_v2_attempt_approved','resume_after_stop_approved','custody_independently_reviewed',
         'v2_custody_confirmed','free_plan_confirmed','no_billing_enabled','oracle_inference_approved',
         'synthetic_only','tokenizer_verified','oracle_context_verified','reservation_accounting_approved',
-        'evaluator_channel_verified','remaining_quotas_confirmed')}
+        'evaluator_channel_verified')}
     # The policy constant is part of the production runtime, not a test oracle.
     # Load directly as the existing operator does, without corpus/hidden fixtures.
     import importlib.util
     spec=importlib.util.spec_from_file_location('v2_operator_budget',Path(__file__).parent/'tests/ai_model_evaluation/budget.py')
     budget=importlib.util.module_from_spec(spec);spec.loader.exec_module(budget)
     proof.update(model=q.PRIMARY,approval_scope=q.V2_SCOPE,scope_sha256=q.V2_CONFIG_SHA256,
+        manifest_sha256=q.digest(parts['manifest']),
         source_bundle_sha256=parts['bundle_sha256'],maximum_exam_calls=4,automatic_retries=0,
         automatic_fallback=False,accounting_policy_sha256=budget.RESERVATION_POLICY_SHA256,
         expires_at=clock()+240,**{k:request[k] for k in ('requests_remaining','tokens_remaining_minute','tokens_remaining_day')})
+    proof.update(remaining_quotas_confirmed=request['remaining_quotas_confirmed'])
+    for field in ('quota_admission_policy','unknown_balance_owner_approved','configured_requests_per_minute',
+                  'configured_requests_per_day','configured_tokens_per_minute','configured_tokens_per_day'):
+        if field in request:proof[field]=request[field]
     def operation(action,expected_calls,**kwargs):
         command,payload=prepare_v2_operation(parts,action=action,expected_calls=expected_calls,approval=proof,**kwargs)
         return dispatch(command,payload)

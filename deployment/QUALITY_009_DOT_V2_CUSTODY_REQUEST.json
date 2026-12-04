@@ -2,7 +2,7 @@
   "schema": "quality-009-dot-v2-amendment-custody-request-v1",
   "requested_actor": "Dot original independent evaluator",
   "scope_sha256": "dbc0e37b32c73f528359bfa9eb95e045e4b4ce28a33b938bd414a93dbebf1ae9",
-  "source_bundle_sha256": "33a5e22424359bb2ed8bf3e0e62da16fcbb65f68f0dba9b65c898dfe94569798",
+  "source_bundle_sha256": "b6dc149ebcdc7062c765fd8490966f130f53119baa14164812141b5bebd3fb41",
   "owner_approved_maximum_total_attempts": 4,
   "preserved_consumed_attempts": 2,
   "case1_must_not_be_repeated": true,
@@ -30,5 +30,7 @@
     "No repeated case1/evaluator rehearsals, no new model calls by Dot, no disclosure of hidden contents."
   ],
   "confirmation_received": false,
-  "inference_calls": 0
+  "inference_calls": 0,
+  "requested_output": "reports/quality-009-dot-v2-custody-attestation.json",
+  "followup_scope": "Only availability/separation and acceptance of public v2 amendment; do not repeat functional evaluations, case1 or completed custody rehearsals. Original private authenticated relay remains required."
 }

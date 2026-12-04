@@ -1,0 +1,69 @@
+{
+  "schema": "quality-009-free-evidence-review-v1",
+  "observation_date_local": "2026-12-04",
+  "timezone": "Europe/Bucharest",
+  "owner_approved_maximum_attempts": 4,
+  "known_consumed_attempts": 2,
+  "new_inferences": 0,
+  "new_groq_metadata_requests": 0,
+  "oracle_operations": 0,
+  "api_key_reads": 0,
+  "ci_prior_source": {
+    "commit": "4947f3ea08791d897c306d619c5ec0e1ab09c2c3",
+    "run_id": 47208261632,
+    "status": "completed",
+    "conclusion": "success",
+    "jobs_success": 8,
+    "jobs_total": 8,
+    "general_tests_passed": 1623
+  },
+  "public_sources": [
+    "https://console.groq.com/docs/api-reference",
+    "https://console.groq.com/docs/billing-faqs",
+    "https://console.groq.com/docs/rate-limits",
+    "https://console.groq.com/docs/prometheus-metrics",
+    "https://console.groq.com/docs/projects"
+  ],
+  "evidence_reused": [
+    "reports/groq-catalogue-metadata-20261203.json",
+    "reports/quality-009-groq-current-evidence-20261203.json",
+    "reports/quality-009-authority-after-case2-20261203.json",
+    "deployment/QUALITY_009_GROQ_APPROVAL_REQUEST.json"
+  ],
+  "api_finding": "No documented ordinary-key billing-tier endpoint identified. Saved models GET proves historical authentication/catalogue only. No repeated GET or guessed console/enterprise calls.",
+  "free_currently_confirmed": false,
+  "current_owner_attestation_requested": true,
+  "current_owner_attestation_received": false,
+  "no_inference_until_free_confirmed": true,
+  "quota_policy": "Existing owner-approved-unknown-balance-v1; never infer or fabricate exact current quota, never replace Free/no-billing confirmation.",
+  "native_launcher_correction": {
+    "regression_reproduced_before_fix": true,
+    "missing_v2_scope_guard_added": true,
+    "operator_manifest_binding_added": true,
+    "credential_opens_in_test": 0,
+    "local_relevant_tests_passed": 84,
+    "new_source_ci_status": "pending"
+  },
+  "scope_sha256": "dbc0e37b32c73f528359bfa9eb95e045e4b4ce28a33b938bd414a93dbebf1ae9",
+  "source_bundle_sha256": "b6dc149ebcdc7062c765fd8490966f130f53119baa14164812141b5bebd3fb41",
+  "dot": {
+    "request": "deployment/QUALITY_009_DOT_V2_CUSTODY_REQUEST.json",
+    "expected_response": "reports/quality-009-dot-v2-custody-attestation.json",
+    "response_received": false,
+    "private_artifacts_read": 0,
+    "completed_tests_not_repeated": true
+  },
+  "protected_original_evidence_sha256": {
+    "reports/quality-009-exam-result-20261203.json": "9248cc309330a3a08756cab4eb6f1f27ec59796fa9bc5476b5fbac69ad406347",
+    "reports/quality-009-live-case1-20261203.json": "4ac3aa956f0e204ac6e36179a61da4d419d07153528391ca70054094bd84d805",
+    "reports/quality-009-dot-case1-owner-relay-20261203.json": "295151b1b8c176e54060a3eedf5576dd71bf748e7b11d53964362d52aa16cbe8",
+    "reports/quality-009-case2-operator-stop-20261203.json": "e64fca6334ef117030666d226d9d49a68c3927246b7472f60a29ba6f0293b864",
+    "reports/quality-009-authority-after-case2-20261203.json": "f4fdb15a2937ab700299c70da0efb2a05163becc21e7d0ee062a111140e7cc98",
+    "deployment/quality-009-next-case-request.json": "61478a41bc27a9da3154a59605196f6c32176e1198995380dffc4c4e16513283",
+    "deployment/quality-009-live-case1-request.json": "ed1465c844dd98221c2671a9c69a55a51508e273daa3e6d460f43be0e1080338",
+    "deployment/QUALITY_009_GROQ_APPROVAL_REQUEST.json": "fab3911fe1d74e280252e87b685de940839737a077b7e85a5f28121a2df2cf48"
+  },
+  "ready_for_live_execution": false,
+  "budget_lei": 0,
+  "main_and_production_untouched": true
+}

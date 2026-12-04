@@ -531,7 +531,24 @@ def main():
                 and body['request'].get('case_id') in ('q009-editorial-queue-v1','q009-exhibit-cues-v1','q009-thumbnail-crop-v1')
                 and body['request'].get('model')=='openai/gpt-oss-120b' and body['request'].get('turn')==1
                 and all(proof.get(g) is True for g in tuple(g for g in gates if g not in ('remaining_quotas_confirmed','model_permissions_confirmed'))+('owner_inference_approved','custody_independently_reviewed','no_billing_enabled')))
-            if (not (qualification or requalification or final_qualification or controlled or normal or exam) or proof.get('manifest_sha256')!=PROFILE['manifest']):
+            exam_v2=(type(proof) is dict and exam_quota
+                and proof.get('approval_scope')=='quality-009-two-case-v2-supplement-four-total'
+                and proof.get('scope_sha256')=='dbc0e37b32c73f528359bfa9eb95e045e4b4ce28a33b938bd414a93dbebf1ae9'
+                and proof.get('source_bundle_sha256')==PROFILE['bundle']
+                and body['request'].get('model')=='openai/gpt-oss-120b'
+                and type(body['request'].get('turn')) is int
+                and (body['request'].get('case_id'),body['request']['turn']) in
+                    (('q009-exhibit-cues-v1',2),('q009-thumbnail-crop-v1',1))
+                and type(proof.get('maximum_exam_calls')) is int and proof['maximum_exam_calls']==4
+                and type(proof.get('automatic_retries')) is int and proof['automatic_retries']==0
+                and proof.get('automatic_fallback') is False
+                and all(proof.get(g) is True for g in
+                    ('owner_inference_approved','four_total_attempts_approved',
+                     'single_case2_v2_attempt_approved','resume_after_stop_approved',
+                     'custody_independently_reviewed','v2_custody_confirmed','free_plan_confirmed',
+                     'no_billing_enabled','oracle_inference_approved','synthetic_only','tokenizer_verified',
+                     'oracle_context_verified','reservation_accounting_approved','evaluator_channel_verified')))
+            if (not (qualification or requalification or final_qualification or controlled or normal or exam or exam_v2) or proof.get('manifest_sha256')!=PROFILE['manifest']):
                 raise ValueError('Live admission held before credential descriptor')
             for path in ('/etc/filip-guard','/etc/filip-guard/secrets'):
                 info=os.lstat(path)

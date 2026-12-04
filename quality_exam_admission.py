@@ -371,8 +371,22 @@ def admit_v2(broker, proof, model, case, now):
         raise ValueError('Fresh bounded v2 owner/custody/free-plan proof required')
     if proof.get('permission_receipt_sha256') != permission_evidence(broker.ledger)['receipt_sha256']:
         raise ValueError('Original retained permission receipt required')
-    if proof.get('remaining_quotas_confirmed') is not True:
-        raise ValueError('Current remaining quota required for supplement; no fabricated balance')
+    policy = proof.get('quota_admission_policy','verified')
+    if policy == 'owner-approved-unknown-balance-v1':
+        # Preserve the owner's existing unknown-balance risk consent; it cannot
+        # stand in for Free/no-billing evidence or grant an extra attempt.
+        if (proof.get('unknown_balance_owner_approved') is not True
+                or proof.get('remaining_quotas_confirmed') is not False
+                or any(proof.get(k) is not None for k in
+                    ('requests_remaining','tokens_remaining_minute','tokens_remaining_day'))):
+            raise ValueError('Explicit unknown-balance consent; no fabricated current quota')
+        for field,minimum in (('configured_requests_per_minute',1),('configured_requests_per_day',2),
+                ('configured_tokens_per_minute',7096),('configured_tokens_per_day',14192)):
+            if type(proof.get(field)) is not int or proof[field]<minimum:
+                raise ValueError('Configured limits cannot support the two-call supplement')
+        return
+    if policy != 'verified' or proof.get('remaining_quotas_confirmed') is not True:
+        raise ValueError('Verified quota or existing explicit unknown-balance consent required')
     for field, minimum in (('requests_remaining',max(1,15-len(rows))),('tokens_remaining_minute',7096),
                             ('tokens_remaining_day',max(1,15-len(rows))*7096)):
         if type(proof.get(field)) is not int or proof[field] < minimum:

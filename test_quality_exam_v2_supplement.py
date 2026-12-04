@@ -180,7 +180,7 @@ class V2SupplementTests(unittest.TestCase):
                 with self.assertRaises(ValueError):op.run_v2(path,output=Path(tmp)/'result.json',dispatch=dispatch,clock=lambda:now)
             dispatch.assert_not_called();self.assertFalse((Path(tmp)/'result.json').exists())
 
-    def run_operator(self, fail=None):
+    def run_operator(self, fail=None, *, unknown=False):
         import os,tempfile
         import operations_quality_exam_next_case as op
         from operations_quality_exam import v2_components
@@ -193,13 +193,22 @@ class V2SupplementTests(unittest.TestCase):
             automatic_retries=0,automatic_fallback=False,budget_lei=0,case_id=q.IDS[1],scope_sha256=q.V2_CONFIG_SHA256,
             source_bundle_sha256=parts['bundle_sha256'],account_evidence_at=now,
             requests_remaining=2,tokens_remaining_minute=8000,tokens_remaining_day=14192)
+        if unknown:
+            request.update(quota_admission_policy='owner-approved-unknown-balance-v1',
+                unknown_balance_owner_approved=True,remaining_quotas_confirmed=False,
+                requests_remaining=None,tokens_remaining_minute=None,tokens_remaining_day=None,
+                configured_requests_per_minute=30,configured_requests_per_day=1000,
+                configured_tokens_per_minute=8000,configured_tokens_per_day=200000)
         first=json.loads((ROOT/'reports/quality-009-live-case1-20261203.json').read_text())
         events=[]
         # Protocol-only mock authority receipt, never an evaluator verdict/repair.
         receipt={'status':'received-awaiting-client-ack','model':q.PRIMARY,'case_id':q.IDS[1],'turn':2,
             'candidate':{'status':'proposed_patch','patches':[]},'response_sha256':'a'*64}
         def dispatch(command,raw):
-            action=json.loads(raw)['request']['action'];events.append(action)
+            body=json.loads(raw)
+            self.assertEqual(body['admission'].get('manifest_sha256'),q.digest(parts['manifest']))
+            self.assertIs(body['admission']['remaining_quotas_confirmed'],not unknown)
+            action=body['request']['action'];events.append(action)
             if action==fail:raise TimeoutError('synthetic delivery uncertainty')
             if action=='exam-v2-enroll':return {'baseline_sha256':self.binding['baseline_sha256']}
             if action=='exam-v2-status':return {'scope_sha256':q.V2_CONFIG_SHA256,'baseline_sha256':self.binding['baseline_sha256'],
@@ -236,6 +245,61 @@ class V2SupplementTests(unittest.TestCase):
         events,result=self.run_operator('ack')
         self.assertEqual(events.count('execute'),1);self.assertEqual(result['confirmed_new_attempts'],1)
         self.assertEqual(result['receipt_sha256'],q.digest(result['receipt']))
+
+    def test_native_v2_launcher_admits_only_exact_owner_scope_before_credential_parent(self):
+        import io,shlex,types
+        from operations_quality_exam import v2_components, prepare_v2_operation
+        parts=v2_components()
+        for unknown in (False,True):
+            for valid in (False,True):
+                proof={**self.proof,'source_bundle_sha256':parts['bundle_sha256'],
+                    'manifest_sha256':q.digest(parts['manifest']),'free_plan_confirmed':valid}
+                if unknown:
+                    proof.update(quota_admission_policy='owner-approved-unknown-balance-v1',
+                        unknown_balance_owner_approved=True,remaining_quotas_confirmed=False,
+                        requests_remaining=None,tokens_remaining_minute=None,tokens_remaining_day=None,
+                        configured_requests_per_minute=30,configured_requests_per_day=1000,
+                        configured_tokens_per_minute=8000,configured_tokens_per_day=200000)
+                command,raw=prepare_v2_operation(parts,action='execute',expected_calls=13,approval=proof,case=q.IDS[1])
+                source=shlex.split(command)[-1].rsplit('try:main()',1)[0]
+                ns={};exec(compile(source,'<actual native v2 guard>','exec'),ns)
+                with patch('os.geteuid',return_value=0),patch('signal.alarm'),patch('resource.setrlimit'),patch('os.umask'), \
+                        patch('pwd.getpwnam',return_value=types.SimpleNamespace(pw_uid=999,pw_gid=999)), \
+                        patch('sys.stdin',types.SimpleNamespace(buffer=io.BytesIO(raw))), \
+                        patch('os.open',side_effect=AssertionError('No credential access')) as opened, \
+                        patch('os.lstat',side_effect=RuntimeError('credential-parent-check-reached')) as stat:
+                    if valid:
+                        with self.assertRaisesRegex(RuntimeError,'credential-parent-check-reached'):ns['main']()
+                        stat.assert_called_once()
+                    else:
+                        with self.assertRaisesRegex(ValueError,'Live admission held'):ns['main']()
+                        stat.assert_not_called()
+                    opened.assert_not_called()
+
+    def unknown_balance(self):
+        self.proof.update(quota_admission_policy='owner-approved-unknown-balance-v1',
+            unknown_balance_owner_approved=True,remaining_quotas_confirmed=False,
+            requests_remaining=None,tokens_remaining_minute=None,tokens_remaining_day=None,
+            configured_requests_per_minute=30,configured_requests_per_day=1000,
+            configured_tokens_per_minute=8000,configured_tokens_per_day=200000)
+
+    def test_existing_unknown_balance_consent_never_expands_four_total_ceiling(self):
+        self.unknown_balance()
+        self.test_two_new_attempts_preserve_thirteen_rows_and_never_repeat_case1()
+
+    def test_unknown_balance_cannot_replace_free_plan_or_invent_quota(self):
+        self.unknown_balance()
+        for field,value in (('free_plan_confirmed',False),('unknown_balance_owner_approved',False),
+                ('tokens_remaining_day',200000),('configured_tokens_per_minute',7095),
+                ('configured_tokens_per_day',14191),('maximum_exam_calls',5)):
+            old=self.proof[field];self.proof[field]=value
+            with self.subTest(field=field),self.assertRaises(ValueError):self.execute()
+            self.proof[field]=old
+        self.f.key.assert_not_called();self.assertEqual(self.f.rows(),self.before)
+
+    def test_operator_retains_explicit_unknown_balance_without_claiming_verified_quotas(self):
+        events,result=self.run_operator(unknown=True)
+        self.assertEqual(events.count('execute'),1);self.assertEqual(result['confirmed_new_attempts'],1)
 
 
 def load_tests(loader, tests, pattern):
