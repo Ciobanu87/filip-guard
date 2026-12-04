@@ -1,0 +1,71 @@
+{
+  "schema": "quality-009-v3-exact-source-ci-v1",
+  "code_commit": "a4a299c342ecf1e71d43d70557f3aa2d109a96a6",
+  "ci_run_id": 47333648179,
+  "ci_url": "https://github.com/Ciobanu87/filip-guard/actions/runs/47333648179",
+  "ci_conclusion": "success",
+  "completed_at_utc": "2026-12-04T12:35:17Z",
+  "jobs": [
+    {
+      "id": 145043375332,
+      "name": "container-persistence",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 145043375720,
+      "name": "isolated-host-operations",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 145043375753,
+      "name": "functional-browser-repair",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 145043375835,
+      "name": "isolated-code-repair",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 145043375870,
+      "name": "real-infrastructure",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 145043375906,
+      "name": "real-wordpress",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 145043375943,
+      "name": "test",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 145043376042,
+      "name": "large-package-stream",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "general_tests": 1690,
+  "wordpress_tests": 57,
+  "woocommerce_tests": 27,
+  "private_terminal_runtime": "tmux 3.6; general suite no skips",
+  "live_workflow_id": 47333648181,
+  "live_workflow_conclusion": "skipped",
+  "new_inferences": 0,
+  "oracle_operations": 0,
+  "api_key_reads": 0,
+  "exam_attempts_consumed": 3,
+  "maximum_exam_attempts": 4,
+  "budget_lei": 0,
+  "main_and_production_untouched": true
+}

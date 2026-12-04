@@ -14,7 +14,7 @@
   "scope_sha256": "5fce0ddd688104f48ca9e473438a01d93973878495da6c1792038d454107a725",
   "code_bundle_sha256": "70e5a6322171fe76fe8a2b1d55650399acab7f300d683f56d8a60a8617db9857",
   "frozen_original_bundle_sha256": "b6dc149ebcdc7062c765fd8490966f130f53119baa14164812141b5bebd3fb41",
-  "ci_status": "PENDING new source commit",
+  "ci_status": "SUCCESS 8/8 on final executable source a4a299c342ecf1e71d43d70557f3aa2d109a96a6",
   "dot_delta_review": "REQUESTED, not received",
   "environment_protection": {
     "observed_required_reviewers": false,
@@ -57,5 +57,7 @@
     "result": "PASS both tests",
     "public_data": "Only status, counters, immutable flags and exact historical SHA256; no receipt/candidate/nonce",
     "independent_baseline_missing": "STOP, never reconstruct from untrusted candidate"
-  }
+  },
+  "exact_source_ci_evidence": "reports/quality-009-v3-exact-source-ci-20261204.json",
+  "final_focused_suite_tests_in_ci": 36
 }

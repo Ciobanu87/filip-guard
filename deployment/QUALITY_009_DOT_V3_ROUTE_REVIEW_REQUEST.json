@@ -1,6 +1,6 @@
 {
   "schema": "quality-009-dot-v3-route-review-request-v1",
-  "status": "delta-review-requested-four-findings",
+  "status": "awaiting-independent-delta-review-after-exact-ci-8of8",
   "code_bundle_sha256": "70e5a6322171fe76fe8a2b1d55650399acab7f300d683f56d8a60a8617db9857",
   "scope_sha256": "5fce0ddd688104f48ca9e473438a01d93973878495da6c1792038d454107a725",
   "artifact_sha256": {
@@ -50,12 +50,14 @@
     "schema": "quality-009-dot-v3-route-review-v1",
     "reviewed_scope_sha256": "5fce0ddd688104f48ca9e473438a01d93973878495da6c1792038d454107a725",
     "reviewed_code_bundle_sha256": "70e5a6322171fe76fe8a2b1d55650399acab7f300d683f56d8a60a8617db9857",
-    "reviewed_ci_source_commit": "EXACT_FINAL_TESTED_COMMIT",
+    "reviewed_ci_source_commit": "a4a299c342ecf1e71d43d70557f3aa2d109a96a6",
     "approved_for_single_diagnostic": true,
     "inference_authorized": false,
     "exam_attempts_consumed": 3,
     "maximum_exam_attempts": 4,
-    "blocking_findings": []
+    "blocking_findings": [],
+    "reviewed_ci_run_id": 47333648179,
+    "reviewed_ci_conclusion": "success"
   },
   "output": "reports/quality-009-dot-v3-route-review-20261204.json",
   "new_inferences": 0,
@@ -64,9 +66,14 @@
   "maximum_exam_attempts": 4,
   "owner_inference_approved": false,
   "public_static_review_is_not_candidate_verdict": true,
-  "supersedes": "Review ONLY differences from 70031da and findings DOT-V3-01..04 in e2c60cb. Do not rerun validated tests. No inference.",
+  "supersedes": "Final exact executable source a4a299c342ecf1e71d43d70557f3aa2d109a96a6; compare ONLY deltas from70031da and DOT-V3-01..04. This checkpoint changes only documentation/evidence/request, no runtime source or grant. Source33 manifest remains byte-identical to tested commit. No inference.",
   "immutable_actions": {
     "actions/checkout": "11d5960a326750d5838078e36cf38b85af677262",
     "actions/setup-python": "a26af69be951a213d495a4c3e4e4022e16d87065"
-  }
+  },
+  "reviewed_source_requested": "a4a299c342ecf1e71d43d70557f3aa2d109a96a6",
+  "ci_run_id": 47333648179,
+  "ci_conclusion": "success",
+  "ci_jobs": 8,
+  "exact_ci_evidence": "reports/quality-009-v3-exact-source-ci-20261204.json"
 }
