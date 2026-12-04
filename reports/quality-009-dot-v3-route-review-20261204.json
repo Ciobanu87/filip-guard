@@ -1,41 +1,37 @@
 {
   "schema": "quality-009-dot-v3-route-review-v1",
-  "decision": "NO_GO_KEEP_DISABLED",
-  "reviewed_source_commit": "a4a299c342ecf1e71d43d70557f3aa2d109a96a6",
-  "reviewed_scope_sha256": "5fce0ddd688104f48ca9e473438a01d93973878495da6c1792038d454107a725",
-  "reviewed_code_bundle_sha256": "70e5a6322171fe76fe8a2b1d55650399acab7f300d683f56d8a60a8617db9857",
-  "reviewed_ci_source_commit": "a4a299c342ecf1e71d43d70557f3aa2d109a96a6",
-  "reviewed_ci_run_id": 47333648179,
-  "reviewed_ci_conclusion": "success",
-  "reviewed_ci_jobs": 8,
-  "checked_manifest_hashes": 33,
-  "live_run_id": 47333648181,
-  "live_run_conclusion": "skipped",
-  "reviewed_at_utc": "2026-12-04T12:51:35.872Z",
-  "request_commit": "16ffa6ccd325f64e0406e21f7ca7e23584a3829a",
-  "baseline_commit": "70031da56f1cedd02417eaed854c0862b0c6559b",
-  "approved_for_single_diagnostic": false,
+  "reviewed_scope_sha256": "7f89c807013c67138ba2cf5f448e81aa53d3c8b308f30a8f7e6f699af8c1c90a",
+  "reviewed_code_bundle_sha256": "5f9944bafc7dd6ecef9577486bfc589774eaeff2692e7b3be6fa6013c804fb34",
+  "reviewed_ci_source_commit": "8f0da1ef2bd25dcacff60f85f8dfa8c52495d241",
+  "approved_for_single_diagnostic": true,
   "inference_authorized": false,
   "exam_attempts_consumed": 3,
   "maximum_exam_attempts": 4,
-  "delta_results": {
-    "DOT-V3-01": "Closed for reviewed delta: exact CI pin, 33/33 manifest, grant-only activation, pinned actions and no live pip.",
-    "DOT-V3-02": "Public output leak fixed. Private end-to-end handoff to authenticated operator remains unproven.",
-    "DOT-V3-03": "GitHub read-only environment and branch-policy APIs confirm sole owner reviewer, bypass false, development-only. Code binds approval to exact run and SHA; no live approval performed.",
-    "DOT-V3-04": "Receipt-only native operation, scope/body/baseline binding and recovery after inference grant expiry are in place. Operator delivery and ACK ordering remain blocked by DOT-V3-02."
+  "blocking_findings": [],
+  "reviewed_ci_run_id": 47342706338,
+  "reviewed_ci_conclusion": "success",
+  "decision": "PASS_PRIVATE_SYNTHETIC_HANDOFF_ONLY_KEEP_LIVE_DISABLED",
+  "reviewed_source_commit": "8f0da1ef2bd25dcacff60f85f8dfa8c52495d241",
+  "request_commit": "4d5d25b3b92624e3f9d6b349b514aa96bcb4057d",
+  "reviewed_at_utc": "2026-12-04T14:14:25.013Z",
+  "review_scope": "DOT-V3-02/04 only. Technical review only; not owner approval, grant activation, real case verdict, or real authority ACK.",
+  "ci_jobs_success": 8,
+  "changed_pins_verified": 8,
+  "live_workflow": {
+    "run_id": 47342706343,
+    "conclusion": "skipped",
+    "artifacts": 0
   },
-  "blocking_findings": [
-    {
-      "id": "DOT-V3-02/04",
-      "summary": "No demonstrated private durable last hop to operator before ACK.",
-      "evidence": "Workflow launches both execute and recover on GitHub-hosted ephemeral runners. Controller saves a mode-0600 result locally, then ACKs. Only typed status is published. Pinned SSH brings the receipt to the runner, not to the human operator. Authority retains the receipt after ACK, but repeating the hosted recovery job still does not deliver it to the operator.",
-      "remediation": "Use the existing authenticated private operator route, prove with a synthetic receipt that the actual operator receives digest-matched bytes across runner loss, and ACK only after durable operator-accessible custody or operator confirmation. Keep zero-call recovery, no public artifact/log, and STOP when delivery is uncertain."
-    }
-  ],
+  "evidence": {
+    "owner_confirmation": "Independently observed the operator's native Work message after private Android handoff, and separately the operator's express confirmation to Dot. No private code quoted or published by Dot.",
+    "synthetic_ack": "Work attestation in 4d5d25b published after the native operator message; the exact-code CI regression independently verifies refusal before confirmation, receipt binding, runner/transfer loss and zero-call recovery. Dot did not read or rerun the synthetic journal transaction and did not verify any real ACK.",
+    "receipt_integrity": "Private endpoint requires complete transfer, content and receipt binding, durable readback; execute/recover no longer ACK, protected owner-reviewed ACK is separate; matching evidence digests across Work reports, no public artifact from skipped workflow.",
+    "public_evidence_file": "reports/quality-009-v3-owner-private-delivery-confirmation-20261204.json"
+  },
   "existing_tests_rerun": 0,
   "new_inferences": 0,
   "oracle_operations": 0,
-  "hidden_oracles_read": false,
+  "real_ack_sent": false,
   "budget_lei": 0,
   "main_and_production_untouched": true
 }
