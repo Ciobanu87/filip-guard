@@ -64,5 +64,32 @@
   "live_execution_ready": false,
   "dot_response_received": false,
   "offline_tests_passed": 91,
-  "new_regressions": 6
+  "new_regressions": 6,
+  "tested_fix_commit": "1bf02a43c5e13ab878bc057f5656648c821f5f9a",
+  "new_fix_ci": {
+    "run_id": 47291022800,
+    "status_at_review": "queued",
+    "conclusion": null
+  },
+  "previous_launch_source_ci": {
+    "commit": "bc8f8e812244bdd9d1e4644195e3dc6210e61c4d",
+    "run_id": 47288601213,
+    "confirmed_success_jobs": [
+      "test",
+      "isolated-code-repair",
+      "real-wordpress",
+      "functional-browser-repair",
+      "real-infrastructure",
+      "isolated-host-operations",
+      "container-persistence",
+      "large-package-stream"
+    ],
+    "success": 8,
+    "total": 8
+  },
+  "oracle_presence_workflow_for_fix": {
+    "run_id": 47291022926,
+    "conclusion": "skipped",
+    "no_credentials_or_provider_operation": true
+  }
 }
