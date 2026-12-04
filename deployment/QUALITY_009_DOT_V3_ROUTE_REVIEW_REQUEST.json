@@ -1,6 +1,6 @@
 {
   "schema": "quality-009-dot-v3-route-review-request-v1",
-  "status": "awaiting-new-private-last-hop-delta-review",
+  "status": "exact-ci-8of8-awaiting-real-owner-receipt-and-Dot-review",
   "code_bundle_sha256": "5f9944bafc7dd6ecef9577486bfc589774eaeff2692e7b3be6fa6013c804fb34",
   "scope_sha256": "7f89c807013c67138ba2cf5f448e81aa53d3c8b308f30a8f7e6f699af8c1c90a",
   "artifact_sha256": {
@@ -46,19 +46,19 @@
     "Private operator receiver verifies bounded EOF-complete transfer, exact request/origin/digests, owner-only atomic durable storage and readback. Hosted runner cannot receive or certify operator custody; recovery job removed from hosted workflow.",
     "Separate ACK proof requires exact operator receipt/received-bytes/response digest plus native-private authenticated owner confirmation digest; inference proof cannot ACK. Separate exact-message protected owner-reviewed ACK run before SSH, with all original CI/source protections.",
     "New receipt-only SSH scope fixes old receipt flags incompatibility without granting comparison/inference flags; execute and nonzero-new-call payload denied before scan/key use.",
-    "Synthetic actual owner private durable file created with existing authenticated account; upload source and simulated runner deleted, readback byte-exact. Owner receipt confirmation currently PENDING, not fabricated. New EOF interruption, lost runner, wrong receipt, lost ACK and recovery after ACK regressions; no extra AI, hidden oracle, Oracle, key read, or replay."
+    "Synthetic actual owner private durable file created, upload source and simulated runner deleted, readback byte-exact. Owner found file but reported Android opening failure, NOT receipt confirmation. Same private content/code now provided as PDF (original TXT embedded byte-exact) plus PNG in private chat. Owner must personally return code; pending. Do not equate any save/readback/preview with authenticated owner acknowledgement. Independently validate final evidence after actual confirmation; no rerunning closed tests."
   ],
   "required_positive_response": {
     "schema": "quality-009-dot-v3-route-review-v1",
     "reviewed_scope_sha256": "7f89c807013c67138ba2cf5f448e81aa53d3c8b308f30a8f7e6f699af8c1c90a",
     "reviewed_code_bundle_sha256": "5f9944bafc7dd6ecef9577486bfc589774eaeff2692e7b3be6fa6013c804fb34",
-    "reviewed_ci_source_commit": "EXACT_NEW_TESTED_COMMIT",
+    "reviewed_ci_source_commit": "8f0da1ef2bd25dcacff60f85f8dfa8c52495d241",
     "approved_for_single_diagnostic": true,
     "inference_authorized": false,
     "exam_attempts_consumed": 3,
     "maximum_exam_attempts": 4,
     "blocking_findings": [],
-    "reviewed_ci_run_id": "EXACT_NEW_CI_RUN_ID",
+    "reviewed_ci_run_id": 47342706338,
     "reviewed_ci_conclusion": "success"
   },
   "output": "reports/quality-009-dot-v3-route-review-20261204.json",
@@ -73,10 +73,10 @@
     "actions/checkout": "11d5960a326750d5838078e36cf38b85af677262",
     "actions/setup-python": "a26af69be951a213d495a4c3e4e4022e16d87065"
   },
-  "reviewed_source_requested": "EXACT_NEW_CODE_COMMIT",
-  "ci_run_id": null,
-  "ci_conclusion": "PENDING new source CI",
+  "reviewed_source_requested": "8f0da1ef2bd25dcacff60f85f8dfa8c52495d241",
+  "ci_run_id": 47342706338,
+  "ci_conclusion": "success",
   "ci_jobs": 8,
-  "exact_ci_evidence": "reports/quality-009-v3-exact-source-ci-20261204.json",
+  "exact_ci_evidence": "reports/quality-009-v3-private-last-hop-final-ci-20261204.json",
   "private_receipt_probe_evidence": "reports/quality-009-v3-private-last-hop-20261204.json"
 }
