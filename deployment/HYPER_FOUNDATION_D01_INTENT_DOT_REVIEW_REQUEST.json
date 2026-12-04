@@ -1,0 +1,28 @@
+{
+  "schema": "hyper-foundation-d01-intent-reconciliation-review-v1",
+  "status": "REVIEW_REQUESTED",
+  "source_commit": "da412814b2d76b382eb20279f4fc16d543bf33b2",
+  "previous_ci": {
+    "run_id": 47424787150,
+    "successful_jobs": 8,
+    "root_tests": 1705,
+    "segmented_state_tests": 11
+  },
+  "new_ci": {
+    "run_id": 47433996889,
+    "practical_run_id": 47433997116,
+    "status_at_observation": "in_progress"
+  },
+  "local_targeted_distinct_passed": 9,
+  "review": [
+    "Verify exact operation intent precedes upload for both existing content backup engines; failure to record intent prevents external effect.",
+    "Use private fixtures for lost PUT acknowledgement, restart, exact readback, altered scope/resource/hash, missing or corrupt object, concurrent duplicate, and unchanged holds.",
+    "Read-only reconciliation must not promote receipts, release holds, authorize retry or mutation. Absence is not proven by a failed GET. Review residual legacy/package cases and owner-reviewed closure requirements.",
+    "No actual Oracle, customer, external storage, inference, or deployment."
+  ],
+  "quality009": {
+    "status": "STOP",
+    "attempts_consumed": 4
+  },
+  "budget_lei": 0
+}
