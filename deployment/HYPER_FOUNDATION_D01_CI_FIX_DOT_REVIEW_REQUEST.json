@@ -1,0 +1,40 @@
+{
+  "schema": "hyper-foundation-d01-ci-fixture-review-v1",
+  "status": "REVIEW_REQUESTED",
+  "source_commit": "47e13d0c1ff9b1916d85c6039a2932eff2dfc066",
+  "previous_source_commit": "da412814b2d76b382eb20279f4fc16d543bf33b2",
+  "failed_ci": {
+    "run_id": 47433996889,
+    "successful_jobs": 6,
+    "failed_jobs": [
+      "isolated-code-repair",
+      "real-wordpress"
+    ],
+    "cause": "Synthetic backup hooks did not forward the durable operation_id keyword; the engine failed closed in preparing_backup."
+  },
+  "fix": {
+    "runtime_changed": false,
+    "test_hooks_forward_exact_operation_identity": true,
+    "sealed_evaluator_digest_updated": true,
+    "local_relevant_tests_passed": 31,
+    "real_wordpress_fixture_compiles": true
+  },
+  "followup_ci": {
+    "run_id": 47443209353,
+    "status_at_observation": "in_progress",
+    "real_wordpress_integration_step": "success"
+  },
+  "independent_review": [
+    "Confirm both synthetic hooks preserve operation_id without altering the backup boundary or runtime behavior.",
+    "Confirm fail-closed behavior remains intact when operation identity cannot be persisted or propagated.",
+    "Confirm the sealed flow still preserves the newer unrelated transaction through apply and rollback.",
+    "Do not close D01 until full CI and the separate exact-intent reconciliation review both pass."
+  ],
+  "quality009": {
+    "status": "STOP",
+    "attempts_consumed": 4,
+    "real_access_used": false
+  },
+  "external_inference_calls": 0,
+  "budget_lei": 0
+}
