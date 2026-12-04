@@ -45,7 +45,7 @@
   "verified_ci_jobs_success": 8,
   "verified_ci_jobs_total": 8,
   "execution_blockers": [
-    "STOP: one-shot operator returned authority_unknown_hold; reservation/delivery requires read-only reconciliation. No retry/fallback/case3."
+    "STOP: persistent authority confirms case2/turn2 failed HTTP 400 json_validate_failed; 3/4 total attempts consumed. No candidate for Dot; no case3/retry/fallback."
   ],
   "sources_sha256": {
     "operations_quality_exam_next_case.py": "00100f388b5cad385c187837a2c813d17f7b28507c7861038aa4b60555518ee4",
@@ -60,5 +60,7 @@
   "custody_review_path": "reports/quality-009-v2-independent-custody-review-20261204.json",
   "custody_review_sha256": "7ab320da8c0e2e15f1ac5517a88de11bcdb89629b8fd6749c59e8fa21d0f875f",
   "parent_commit": "da0fcce4eb00699d7850b44f963ca3b01402ca69",
-  "account_evidence_review": "Operator current review of direct owner Free/no-payment/no-upgrade attestation, preserved with original provenance in linked evidence."
+  "account_evidence_review": "Operator current review of direct owner Free/no-payment/no-upgrade attestation, preserved with original provenance in linked evidence.",
+  "reconciled_exam_attempts_consumed": 3,
+  "reconciliation_evidence_path": "reports/quality-009-authority-after-v2-case2-20261204.json"
 }

@@ -1,0 +1,113 @@
+{
+  "schema": "quality-009-v2-read-only-reconciliation-v1",
+  "source_commit": "d24cec62fcedfc81226ff89d30c43e9b891acc5d",
+  "workflow_run": 47288904817,
+  "job": 144892235789,
+  "authority": {
+    "authority_calls": 14,
+    "exam_reserved_attempts": 3,
+    "exam_rows": [
+      {
+        "case_id": "q009-editorial-queue-v1",
+        "durable_receipt_present": true,
+        "input_tokens": 1024,
+        "model": "openai/gpt-oss-120b",
+        "output_tokens": 3486,
+        "response_sha256": "7c25d90cb8750ad2da87c6750c62ec674cc2f7ae4c1c5308f2c0a80ea28811e8",
+        "state": "complete",
+        "turn": 1
+      },
+      {
+        "case_id": "q009-exhibit-cues-v1",
+        "diagnostic": {
+          "code": "http_error",
+          "http_status": 400,
+          "provider_code": "json_validate_failed",
+          "provider_type": "invalid_request_error",
+          "requests_per_day_limit": 1000,
+          "requests_per_day_remaining": 999,
+          "requests_per_day_reset_seconds": 86.4,
+          "stage": "http",
+          "tokens_per_minute_limit": 8000,
+          "tokens_per_minute_remaining": 6668,
+          "tokens_per_minute_reset_seconds": 9.99
+        },
+        "durable_receipt_present": false,
+        "input_tokens": null,
+        "model": "openai/gpt-oss-120b",
+        "output_tokens": null,
+        "response_sha256": null,
+        "state": "failed",
+        "turn": 1
+      },
+      {
+        "case_id": "q009-exhibit-cues-v1",
+        "diagnostic": {
+          "code": "http_error",
+          "contract_diagnostic": {
+            "failed_generation_bytes": 0,
+            "failed_generation_present": true,
+            "generation_kind": "invalid_json",
+            "include_reasoning": false,
+            "max_completion_tokens": 4096,
+            "model": "openai/gpt-oss-120b",
+            "reasoning_effort": "high",
+            "request_sha256": "dfb404924ffaa5b3ffaa7e74944f95cfc222d27c03e5f4389637d527845f21ac",
+            "schema_issue": "not_checked",
+            "schema_sha256": "4c351d17f455ea42b572ede44bbfb46e0f9a665684e3103e5de5aeccb9bcb713",
+            "strict": true,
+            "system_sha256": "05c694241170f510eb1493b3c02ff98e021ec138259dcc5fa3cbf21257a64f21",
+            "version": 1
+          },
+          "http_status": 400,
+          "provider_code": "json_validate_failed",
+          "provider_type": "invalid_request_error",
+          "requests_per_day_limit": 1000,
+          "requests_per_day_remaining": 999,
+          "requests_per_day_reset_seconds": 86.4,
+          "stage": "http",
+          "tokens_per_minute_limit": 8000,
+          "tokens_per_minute_remaining": 6500,
+          "tokens_per_minute_reset_seconds": 11.25
+        },
+        "durable_receipt_present": false,
+        "input_tokens": null,
+        "model": "openai/gpt-oss-120b",
+        "output_tokens": null,
+        "response_sha256": null,
+        "state": "failed",
+        "turn": 2
+      }
+    ],
+    "groq_key_reads": 0,
+    "inference_calls_this_operation": 0,
+    "status": "quality-009-authority-read-only",
+    "v2_preparation_present": true,
+    "v2_verdict_table_present": false,
+    "verdicts": [
+      {
+        "accepted": true,
+        "candidate_sha256": "b68ac099f244b00d57258074c0620b6c1d32a2392a4c4c4a616f52a12527784c",
+        "case_id": "q009-editorial-queue-v1"
+      }
+    ]
+  },
+  "confirmed_exam_attempts": 3,
+  "maximum_exam_attempts": 4,
+  "additional_inference_calls_this_read": 0,
+  "case1_repeated": false,
+  "original_failed_attempt_preserved": true,
+  "new_case2_turn2_failed": true,
+  "case3_executed": false,
+  "no_candidate_to_evaluate": true,
+  "stop_active": true,
+  "automatic_retry": false,
+  "automatic_fallback": false,
+  "original_uncertain_operator_result_preserved": "reports/quality-009-v2-case2-result.json",
+  "historical_authority_before_launch": 13,
+  "historical_exam_attempts_before_launch": 2,
+  "new_attempts_confirmed_by_persistent_ledger": 1,
+  "measured_new_token_usage": null,
+  "unknown_usage_is_not_zero": true,
+  "budget_lei": 0
+}
