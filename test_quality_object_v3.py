@@ -3,6 +3,7 @@ import copy
 from hashlib import sha256
 import io
 import json
+import os
 from pathlib import Path
 import tempfile
 import time
@@ -122,6 +123,89 @@ class LiveV3Tests(unittest.TestCase):
         with self.assertRaises(ValueError):self.call('ack')
         self.key.assert_not_called();self.exchange.assert_not_called()
 
+    def test_restricted_receipt_recovery_after_expired_consumed_inference_grant(self):
+        retained=self.call('execute')
+        prior=copy.deepcopy(self.proof);prior.update(launch_authorization_consumed=True,expires_at=0,account_evidence_at=0)
+        self.proof=prior
+        with self.assertRaises(ValueError):self.call('execute')
+        self.proof=op.receipt_access_proof(prior,self.c)
+        self.f.f.now+=86400;self.key.reset_mock();self.exchange.reset_mock()
+        self.assertEqual(self.call('recover'),retained)
+        for action in ('status','execute'):
+            with self.assertRaises(ValueError):self.call(action)
+        self.proof['response_sha256']=retained['receipt']['response_sha256'];self.call('ack');self.call('ack')
+        self.key.assert_not_called();self.exchange.assert_not_called()
+        self.assertEqual(self.snapshot()['calls'][:-1],self.before['calls'])
+
+    def test_recovery_proof_denies_changed_slot_baseline_digest_or_missing_receipt(self):
+        prior=copy.deepcopy(self.proof);self.proof=op.receipt_access_proof(prior,self.c)
+        with self.assertRaises(ValueError):self.call('recover')
+        self.proof=prior;retained=self.call('execute');self.proof=op.receipt_access_proof(prior,self.c)
+        for field,value in (('authority_before_sha256','f'*64),('scope_sha256','f'*64),('body_sha256','f'*64),
+                            ('turn',2),('maximum_new_calls',1),('response_sha256','f'*64),('owner_receipt_access_approved',False)):
+            old=self.proof[field];self.proof[field]=value
+            with self.subTest(field=field),self.assertRaises(ValueError):self.call('recover')
+            self.proof[field]=old
+        self.assertEqual(self.key.call_count,1);self.assertEqual(self.exchange.call_count,1)
+
+    def test_explicit_recovery_operator_saves_privately_before_ack_and_has_no_execute_route(self):
+        retained=self.call('execute');prior=copy.deepcopy(self.proof)
+        self.key.reset_mock();self.exchange.reset_mock();self.f.f.now+=86400
+        proof=op.receipt_access_proof(prior,self.c)
+        with tempfile.TemporaryDirectory() as tmp:
+            grant=Path(tmp)/'recovery.json';grant.write_text(json.dumps(proof));out=Path(tmp)/'receipt.json';events=[]
+            def dispatch(command,raw):
+                b=json.loads(raw);events.append(b['action']);self.proof=b['proof']
+                if b['action']=='ack':
+                    self.assertEqual(out.stat().st_mode & 0o777,0o600)
+                    self.assertEqual(json.loads(out.read_text())['authority_result'],retained)
+                return self.call(b['action'])
+            env={'FG_QUALITY_RECEIPT_AUTHORIZED':'1','GITHUB_REPOSITORY':'Ciobanu87/filip-guard','GITHUB_REF':'refs/heads/filip-guard-development'}
+            with patch.dict(os.environ,env),patch('operations_quality_object_v3.time.time',return_value=self.f.f.now):
+                result=op.recover(grant,output=out,dispatch=dispatch,clock=lambda:self.f.f.now)
+            self.assertTrue(result['acknowledged']);self.assertEqual(events,['recover','ack'])
+            self.key.assert_not_called();self.exchange.assert_not_called()
+
+    def test_generated_native_recovery_after_expiry_opens_no_credential_and_uses_no_network(self):
+        retained=self.call('execute');self.proof=op.receipt_access_proof(self.proof,self.c)
+        self.f.f.now+=86400
+        recovered=self.native('recover');self.assertEqual(recovered,retained)
+        self.proof['response_sha256']=retained['receipt']['response_sha256']
+        self.assertEqual(self.native('ack')['status'],'v3-response-acknowledged')
+
+    def test_full_no_secret_preflight_matches_tested_sources_and_exact_owner_run(self):
+        import base64
+        import quality_object_v3_preflight as gate
+        from test_quality_object_v3_preflight import ExecutionGatesTests
+        proof={**self.proof,'parent_commit':'c'*40,'ci_run_id':42,
+               'source_sha256':{name:sha256(Path(name).read_bytes()).hexdigest() for name in op.source_files()}}
+        after='d'*40;names=('test','isolated-code-repair','real-wordpress','functional-browser-repair',
+            'real-infrastructure','isolated-host-operations','container-persistence','large-package-stream')
+        api={'commits/'+after:{'sha':after,'parents':[{'sha':'c'*40}]},
+             'compare/'+'c'*40+'...'+after:{'status':'ahead','total_commits':1,'files':[{'filename':gate.GRANT,'status':'modified'}]},
+             'environments/'+gate.ENVIRONMENT:ExecutionGatesTests().environment(),
+             'environments/'+gate.ENVIRONMENT+'/deployment-branch-policies?per_page=100':ExecutionGatesTests().branches(),
+             'actions/runs/42':{'head_sha':'a'*40,'head_branch':'filip-guard-development','name':'Filip Guard Tests',
+                 'run_attempt':1,'event':'push','status':'completed','conclusion':'success'},
+             'actions/runs/42/jobs?per_page=100':{'jobs':[{'name':n,'status':'completed','conclusion':'success'} for n in names]},
+             'actions/runs/43':{'head_sha':after,'head_branch':'filip-guard-development','event':'push','run_attempt':1,
+                 'path':'.github/workflows/quality-009-v3.yml'},
+             'actions/runs/43/approvals':[{'state':'approved','user':{'id':gate.OWNER_ID,'login':gate.OWNER},
+                 'environments':[{'name':gate.ENVIRONMENT}]}]}
+        for name in op.source_files():api['contents/'+name+'?ref='+'a'*40]={'content':base64.b64encode(Path(name).read_bytes()).decode()}
+        with tempfile.TemporaryDirectory() as tmp:
+            grant=Path(tmp)/'grant';grant.write_text(json.dumps(proof));event=Path(tmp)/'event'
+            event.write_text(json.dumps({'before':'c'*40,'head_commit':{'message':gate.MESSAGES['execute']}}))
+            env={'GITHUB_SHA':after,'GITHUB_RUN_ID':'43','GITHUB_EVENT_PATH':str(event)}
+            with patch.dict(os.environ,env),patch('quality_object_v3_preflight.time.time',return_value=self.f.f.now):
+                self.assertEqual(gate.verify(api.__getitem__,require_approval=True,grant_path=grant),'execute')
+                for path,value in (('actions/runs/43/approvals',[]),
+                        ('contents/operations_oracle_ssh_probe.py?ref='+'a'*40,{'content':base64.b64encode(b'changed source').decode()}),
+                        ('actions/runs/43',{**api['actions/runs/43'],'head_sha':'f'*40})):
+                    old=api[path];api[path]=value
+                    with self.assertRaises(ValueError):gate.verify(api.__getitem__,require_approval=True,grant_path=grant)
+                    api[path]=old
+
     def test_operator_retains_before_ack_and_stops_on_lost_delivery(self):
         import os
         with tempfile.TemporaryDirectory() as tmp:
@@ -226,7 +310,9 @@ def denied(*a,**k):raise AssertionError('Real network forbidden')
 socket.socket=denied
 oldopen=os.open;oldstat=os.lstat
 def private_open(path,*a,**k):
-    if path=='/etc/filip-guard/secrets/groq-api-key':return oldopen(KEY,*a,**k)
+    if path=='/etc/filip-guard/secrets/groq-api-key':
+        if ACTION!='execute':raise AssertionError('Receipt path cannot access API key')
+        return oldopen(KEY,*a,**k)
     return oldopen(path,*a,**k)
 def private_stat(path,*a,**k):
     if str(path) in ('/etc/filip-guard','/etc/filip-guard/secrets'):
@@ -242,7 +328,7 @@ def wrapped(*a,**k):
 ns['load_comparison_bundle']=wrapped
 ns['main']()
 """
-            program='PREFIX='+repr(prefix)+'\nJOURNAL_PATH='+repr(str(self.path))+'\nKEY='+repr(str(key))+'\nNOW='+repr(self.f.f.now)+'\nWIRE='+repr(wire)+'\n'+program
+            program='ACTION='+repr(action)+'\nPREFIX='+repr(prefix)+'\nJOURNAL_PATH='+repr(str(self.path))+'\nKEY='+repr(str(key))+'\nNOW='+repr(self.f.f.now)+'\nWIRE='+repr(wire)+'\n'+program
             done=subprocess.run([sys.executable,'-c',program],input=payload,capture_output=True,timeout=20)
             self.assertEqual(done.returncode,0,done.stderr.decode()[-1500:])
             return json.loads(done.stdout)

@@ -9,8 +9,8 @@ import time
 from advisor_provider import strict_json
 from advisor_groq_object_profile import canonical
 from code_investigator import InvestigationRequest,SourceFile,Evidence
-from operations_quality_exam import v2_components
-from operations_oracle_groq_presence import COMPARISON_MODULES,COMPARISON_JOURNAL,load_comparison_bundle,dispatch_comparison
+import quality_exam_admission as q
+from operations_oracle_groq_presence import COMPARISON_MODULES,COMPARISON_JOURNAL,load_comparison_bundle,dispatch_comparison,comparison_source_bundle
 from quality_object_diagnostic import prepare_diagnostic,CASE,MODEL,TURN,digest
 from quality_object_v3_runtime import validate_proof
 
@@ -22,19 +22,27 @@ ADDONS=('advisor_groq_object_profile','quality_object_diagnostic','quality_objec
 def source_files():
     return sorted(set(path for name,path in COMPARISON_MODULES)|{name+'.py' for name in ADDONS}|
         {'operations_quality_object_v3.py','.github/workflows/quality-009-v3.yml','.github/workflows/tests.yml',
-         'test_quality_object_v3.py','test_groq_object_profile.py','test_object_diagnostic_binding.py'})
+         'test_quality_object_v3.py','test_groq_object_profile.py','test_object_diagnostic_binding.py',
+         'quality_object_v3_preflight.py','test_quality_object_v3_preflight.py','deployment/quality-009-v3-runtime.lock',
+         'operations_oracle_groq_presence.py','operations_quality_exam.py','operations_oracle_ssh_probe.py',
+         'requirements.txt','reports/quality-009-dot-public-handoff-20261203.json',
+         'tests/ai_model_evaluation/corpus.py','tests/ai_model_evaluation/corpus.json','tests/ai_model_evaluation/manifest.json'})
 
 
 def components():
-    parts=v2_components();raw=parts['config']['cases'][CASE]['envelope']['request']
+    # v3 needs the frozen case2 config/base only; do not import the old corpus launcher
+    # or its benchmark/adapters merely to reconstruct unused initial envelopes.
+    base,base_sha=comparison_source_bundle(ROOT)
+    config=q.prepare_v2((ROOT/'reports/quality-009-dot-public-handoff-20261203.json').read_bytes())
+    raw=config['cases'][CASE]['envelope']['request']
     request=InvestigationRequest(CASE,tuple(SourceFile(s['path'],s['content']) for s in raw['sources']),
         tuple(Evidence(e['evidence_id'],e['kind'],e['text']) for e in raw['observations']),raw['available_probes'])
     plan=prepare_diagnostic(request)
     addons=[{'name':name,'source':(ROOT/(name+'.py')).read_text()} for name in ADDONS]
     for a in addons:a['sha256']=sha256(a['source'].encode()).hexdigest()
-    bundle_sha=digest({'base_sha256':parts['bundle_sha256'],'addons':addons})
+    bundle_sha=digest({'base_sha256':base_sha,'addons':addons})
     context={'request':raw,'contract':plan['contract'],'scope_sha256':plan['scope_sha256'],'code_bundle_sha256':bundle_sha}
-    return {'base':parts['bundle'],'base_sha256':parts['bundle_sha256'],'addons':addons,'context':context,'plan':plan}
+    return {'base':base,'base_sha256':base_sha,'addons':addons,'context':context,'plan':plan}
 
 
 def prepare_dispatch(parts,action,proof):
@@ -162,7 +170,7 @@ def run(request_path=REQUEST,*,output=None,dispatch=dispatch_comparison,clock=ti
         'automatic_retry':False,'automatic_fallback':False,'next_case_authorized':False,'writes_authorized':False}
     def save():
         output.parent.mkdir(parents=True,exist_ok=True);tmp=output.with_suffix('.tmp')
-        tmp.write_text(json.dumps(result,sort_keys=True,indent=2)+'\n');tmp.replace(output)
+        private_save(output,result)
     def operation(action):
         command,data=prepare_dispatch(parts,action,proof);return dispatch(command,data)
     save()
@@ -177,7 +185,7 @@ def run(request_path=REQUEST,*,output=None,dispatch=dispatch_comparison,clock=ti
         report=operation('execute')
         result.update(confirmed_new_attempts=report.get('confirmed_new_attempts'),authority_result=report);save()
         receipt=validate_returned_receipt(c,report,proof['authority_before_sha256'])
-        proof['response_sha256']=receipt['response_sha256']
+        proof=receipt_access_proof(proof,c,response_sha256=receipt['response_sha256'])
         ack=operation('ack')
         if ack.get('status')!='v3-response-acknowledged':raise ValueError('ACK uncertain; STOP')
         result.update(status=('v3-awaiting-independent-Dot-verdict' if receipt['candidate']['status']=='proposed_patch' else 'v3-stopped-non-candidate'),
@@ -188,7 +196,70 @@ def run(request_path=REQUEST,*,output=None,dispatch=dispatch_comparison,clock=ti
         raise ValueError('V3 diagnostic stopped; no retry or fallback') from None
 
 
+def private_save(output,result):
+    """Never publish full private operator results or follow an existing temp link."""
+    import tempfile
+    output=Path(output);output.parent.mkdir(parents=True,exist_ok=True)
+    fd,name=tempfile.mkstemp(prefix='.quality-v3-',dir=output.parent)
+    try:
+        with os.fdopen(fd,'w') as stream:
+            stream.write(json.dumps(result,sort_keys=True,indent=2)+'\n')
+            stream.flush();os.fsync(stream.fileno())
+        os.replace(name,output)
+    finally:
+        if os.path.exists(name):os.unlink(name)
+
+
+def public_status(result):
+    """Construct an allowlist from typed values; no untrusted status string echo."""
+    allowed={'v3-preparation','v3-dispatch-started','v3-stopped-no-retry','v3-stopped-non-candidate',
+             'v3-awaiting-independent-Dot-verdict','v3-receipt-recovered','v3-response-acknowledged'}
+    out={'status':result.get('status') if type(result.get('status')) is str and result['status'] in allowed else 'v3-held',
+         'automatic_retry':False,'automatic_fallback':False,'next_case_authorized':False,'writes_authorized':False}
+    for key,values in (('confirmed_new_attempts',(0,1)),('exam_attempts_consumed',(3,4))):
+        value=result.get(key)
+        out[key]=value if type(value) is int and value in values else None
+    # No receipt, candidate, nonce, arbitrary metadata, status or exception text.
+    return out
+
+
+def receipt_access_proof(prior,context,*,response_sha256=None):
+    """Restricted capability: cannot pass status/execute or open the API key."""
+    return {'authorization_kind':'v3-receipt-only','owner_receipt_access_approved':True,
+        'scope_sha256':context['scope_sha256'],'code_bundle_sha256':context['code_bundle_sha256'],
+        'case_id':CASE,'turn':TURN,'model':MODEL,'body_sha256':context['contract']['body_sha256'],
+        'authority_before_sha256':prior['authority_before_sha256'],
+        'maximum_new_calls':0,'automatic_retries':0,'automatic_fallback':False,'budget_lei':0,
+        'response_sha256':response_sha256}
+
+
+def recover(request_path=REQUEST,*,output=None,dispatch=dispatch_comparison,clock=time.time):
+    """Explicit private recovery/ACK only. No status, execute, reserve or credential."""
+    if (os.environ.get('FG_QUALITY_RECEIPT_AUTHORIZED')!='1'
+            or os.environ.get('GITHUB_REPOSITORY')!='Ciobanu87/filip-guard'
+            or os.environ.get('GITHUB_REF')!='refs/heads/filip-guard-development'):
+        raise ValueError('Authenticated development receipt operator required')
+    proof=strict_json(Path(request_path).read_text());parts=components();c=parts['context']
+    validate_proof(proof,c['contract'],c['scope_sha256'],c['code_bundle_sha256'],clock(),'recover')
+    output=Path(output or ROOT/'reports/quality-009-v3-private-recovered.json')
+    if output.exists():raise ValueError('Use a fresh private destination; never overwrite receipt')
+    command,data=prepare_dispatch(parts,'recover',proof);report=dispatch(command,data)
+    receipt=validate_returned_receipt(c,report,proof['authority_before_sha256'])
+    result={'status':'v3-receipt-recovered','confirmed_new_attempts':0,'exam_attempts_consumed':4,
+            'authority_result':report,'automatic_retry':False,'next_case_authorized':False,'writes_authorized':False}
+    private_save(output,result)  # Durable private local copy BEFORE ACK.
+    proof['response_sha256']=receipt['response_sha256']
+    command,data=prepare_dispatch(parts,'ack',proof);ack=dispatch(command,data)
+    if ack.get('status')!='v3-response-acknowledged':raise ValueError('Recovery ACK uncertain; STOP')
+    result['acknowledged']=True;private_save(output,result)
+    return result
+
+
 if __name__=='__main__':
-    try:run()
+    try:
+        import sys
+        if sys.argv[1:]==['--recover']:recover()
+        elif not sys.argv[1:]:run()
+        else:raise ValueError('Fixed operator action required')
     except Exception:
         print('{"status":"v3-operator-held","automatic_retry":false,"inference_authorized":false}');raise SystemExit(1)

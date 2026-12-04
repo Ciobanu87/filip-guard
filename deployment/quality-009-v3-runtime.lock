@@ -1,0 +1,3 @@
+# v3 live controller and native runtime: Python 3.11 standard library only.
+# External distribution set: EMPTY. No pip install or dependency resolution in live workflow.
+# General application requirements.txt is hashed for review but is not installed here.
