@@ -20,8 +20,8 @@ class ObjectProfileTests(unittest.TestCase):
             'replacement':'def value(): return 2\n'}]}
 
     def envelope(self,candidate=None):
-        return {'model':'openai/gpt-oss-120b','usage':{'prompt_tokens':1000,'completion_tokens':100,'total_tokens':1100},
-            'choices':[{'finish_reason':'stop','message':{'role':'assistant','content':json.dumps(self.good if candidate is None else candidate)}}]}
+        return {'object':'chat.completion','model':'openai/gpt-oss-120b','usage':{'prompt_tokens':1000,'completion_tokens':100,'total_tokens':1100},
+            'choices':[{'index':0,'finish_reason':'stop','message':{'role':'assistant','content':json.dumps(self.good if candidate is None else candidate)}}]}
 
     def review(self,candidate=None,change=None):
         for profile in (STRICT,OBJECT):

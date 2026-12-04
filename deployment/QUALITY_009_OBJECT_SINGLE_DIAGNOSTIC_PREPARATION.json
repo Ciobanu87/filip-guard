@@ -1,0 +1,39 @@
+{
+  "contract": {
+    "schema": "quality-009-object-single-diagnostic-v1",
+    "case_id": "q009-exhibit-cues-v1",
+    "turn": 3,
+    "model": "openai/gpt-oss-120b",
+    "manifest_sha256": "faebe528e7cb76f47299eea39492c40dbc5e30f6c19606017a7e8bd4bd6633ec",
+    "profile": "documented-object-v3",
+    "profile_sha256": "b1294337144538c9b15d59014927d77c19f2ca53208909884627548c62aa0e9f",
+    "body_sha256": "fa55f86812380b60e3bfc93a32c56b794415a7296ad4f6c8623b8b3348c434e5",
+    "request_sha256": "643afd6fea405a8f68ecb2128f26e0e06e2502a00d0b26384f797315ba5d13fa",
+    "historical_exam_attempts": 3,
+    "maximum_exam_attempts": 4,
+    "authority_calls_before": 14,
+    "authority_calls_after": 15,
+    "maximum_new_calls": 1,
+    "automatic_retries": 0,
+    "automatic_fallback": false,
+    "budget_lei": 0,
+    "reserved_tokens": 7096,
+    "source_sha256": {
+      "quality_object_diagnostic.py": "cb515c0bd34ca61e4b1a9e74e73e402f439eb061f2d13d035c9d941463b59ad2",
+      "advisor_groq_object_profile.py": "b86454e54e486cd7166d3f09bc0cd1cbc727b819fd51d568700f578605f533e6",
+      "code_investigator.py": "42e2668e30a64b96d29b7e9ff762d2ec55c9e4bfdf1318c96b7b46dc3f230317"
+    }
+  },
+  "scope_sha256": "33245119577909990468778a00a12d24ac9d360991da2cab8fc3f8d38b12b0b9",
+  "owner_inference_approved": false,
+  "live_enabled": false,
+  "ready_for_live_execution": false,
+  "expected_authority_before_sha256": null,
+  "blockers": [
+    "Owner explicitly stopped inference; no fresh approval.",
+    "Independent final Dot review and exact final CI8/8 required.",
+    "Actual unchanged14-row authority baseline must be pinned; no replacement ledger.",
+    "Frozen broker rejects prospective turn3; separately reviewed live admission required."
+  ],
+  "next_case_authorized": false
+}

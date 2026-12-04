@@ -159,8 +159,12 @@ class PrivateEntryTests(unittest.TestCase):
         socket = str(Path(self.temporary.name) / 'tmux.sock')
         receipt = self.path.parent / 'receipt'
         value = url(3)  # synthetic value only, never an actual Ping URL
-        program = ("import getpass,pathlib;v=getpass.getpass('Hidden URL: ');"
-                   "pathlib.Path(" + repr(str(receipt)) + ").write_text('accepted' if v==" + repr(value) + " else 'invalid');"
+        release = self.path.parent / 'allow-receipt-write'
+        program = ("import getpass,pathlib,time\nv=getpass.getpass('Hidden URL: ')\n"
+                   "p=pathlib.Path(" + repr(str(receipt)) + ");p.touch()\n"
+                   # Deterministic reproduction: existing empty file before write.
+                   "while not pathlib.Path(" + repr(str(release)) + ").exists(): time.sleep(.01)\n"
+                   "p.write_text('accepted' if v==" + repr(value) + " else 'invalid')\n"
                    "input('Saved. Press Enter to close.')")
         import shlex
         command = shlex.join([sys.executable, '-c', program])
@@ -180,6 +184,17 @@ class PrivateEntryTests(unittest.TestCase):
             subprocess.run(base + ['send-keys', '-t', 'entry', 'Enter'], check=True, capture_output=True)
             deadline = time.monotonic() + 5
             while not receipt.exists() and time.monotonic() < deadline: time.sleep(.02)
+            self.assertTrue(receipt.exists(), 'Child must reach create-before-write barrier')
+            self.assertEqual(receipt.read_text(), '', 'Reproduces why existence alone is not completion')
+            release.touch()
+            deadline = time.monotonic() + 5
+            # File creation is not publication. The child's next prompt is emitted
+            # only after write_text has returned and closed the receipt.
+            while time.monotonic() < deadline:
+                pane = subprocess.run(base + ['capture-pane', '-p', '-t', 'entry'], capture_output=True, text=True, check=True).stdout
+                if 'Saved. Press Enter to close.' in pane: break
+                time.sleep(.02)
+            else: self.fail('Detached terminal did not finish writing its receipt')
             self.assertEqual(receipt.read_text(), 'accepted')
             pane = subprocess.run(base + ['capture-pane', '-p', '-S', '-', '-t', 'entry'], capture_output=True, text=True, check=True).stdout
             self.assertNotIn(value, pane)

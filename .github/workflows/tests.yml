@@ -35,8 +35,10 @@ jobs:
           php-version: '8.3'
           coverage: none
 
-      - name: Verify PHP test runtime
-        run: php --version
+      - name: Verify PHP and required private terminal test runtimes
+        run: |
+          php --version
+          tmux -V
 
       - name: Install dependencies
         run: python -m pip install -r requirements.txt

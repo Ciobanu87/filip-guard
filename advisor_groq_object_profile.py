@@ -60,6 +60,48 @@ def prepare_profile(request,model='openai/gpt-oss-120b',*,profile=STRICT,offline
     return OfflinePacket(profile,model,body,request_digest,body_digest,pin)
 
 
+def validate_chat_metadata(result):
+    """Pinned single-text completion, with typed known optional Groq metadata."""
+    import math
+    import re
+    top={'object','model','choices','usage','id','created','system_fingerprint','service_tier','x_groq'}
+    if type(result) is not dict or set(result)-top or result.get('object')!='chat.completion':raise ValueError()
+    def text(value,limit):
+        if type(value) is not str or not 0<len(value)<=limit or not re.fullmatch(r'[A-Za-z0-9._:/-]+',value):raise ValueError()
+    if 'id' in result:text(result['id'],200)
+    if 'created' in result and (type(result['created']) is not int or not 0<=result['created']<=10**11):raise ValueError()
+    if result.get('system_fingerprint') is not None:text(result['system_fingerprint'],256)
+    if result.get('service_tier') not in (None,'auto','on_demand','flex','performance','default'):raise ValueError()
+    if 'x_groq' in result:
+        extra=result['x_groq']
+        if type(extra) is not dict or set(extra)-{'id','seed'}:raise ValueError()
+        if 'id' in extra:text(extra['id'],200)
+        if 'seed' in extra and (type(extra['seed']) is not int or not 0<=extra['seed']<2**64):raise ValueError()
+    choices=result.get('choices')
+    if type(choices) is not list or len(choices)!=1 or type(choices[0]) is not dict:raise ValueError()
+    choice=choices[0]
+    if (set(choice)-{'index','message','finish_reason','logprobs'}
+            or type(choice.get('index')) is not int or choice['index']!=0
+            or choice.get('logprobs') is not None):raise ValueError()
+    message=choice.get('message')
+    if (type(message) is not dict or set(message)-{'role','content','tool_calls','function_call','refusal','reasoning','audio','annotations'}
+            or any(message.get(k) is not None for k in ('tool_calls','function_call','refusal','reasoning','audio'))
+            or ('annotations' in message and message['annotations'] not in (None,[]))):raise ValueError()
+    usage=result.get('usage')
+    allowed={'prompt_tokens','completion_tokens','total_tokens','prompt_tokens_details','completion_tokens_details',
+        'queue_time','prompt_time','completion_time','total_time'}
+    if type(usage) is not dict or set(usage)-allowed:raise ValueError()
+    for key in ('queue_time','prompt_time','completion_time','total_time'):
+        if key in usage and (type(usage[key]) not in (int,float) or not math.isfinite(usage[key]) or not 0<=usage[key]<=3600):raise ValueError()
+    for key,total,fields in (('prompt_tokens_details','prompt_tokens',{'cached_tokens'}),
+            ('completion_tokens_details','completion_tokens',{'reasoning_tokens','accepted_prediction_tokens','rejected_prediction_tokens'})):
+        if key in usage:
+            details=usage[key]
+            if type(details) is not dict or set(details)-fields:raise ValueError()
+            for value in details.values():
+                if type(value) is not int or type(usage.get(total)) is not int or not 0<=value<=usage[total]:raise ValueError()
+
+
 def review_offline_response(request,packet,raw,*,offline_object_enabled=False):
     """Same strict parser and semantic validator for both offline wire modes.
 
@@ -75,6 +117,7 @@ def review_offline_response(request,packet,raw,*,offline_object_enabled=False):
         raise InvestigationHeld('Bounded offline response bytes required')
     try:
         result=strict_json(raw.decode('utf-8'))
+        validate_chat_metadata(result)
         if type(result) is not dict or 'error' in result or result.get('model')!=packet.model:
             raise ValueError()
         usage=result.get('usage');choices=result.get('choices')
