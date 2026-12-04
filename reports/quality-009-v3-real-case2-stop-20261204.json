@@ -1,0 +1,54 @@
+{
+  "schema": "quality-009-v3-real-case2-stop-v1",
+  "activation_commit": "b4cb38acb8a3f14d1f686bf80437d7e90561986e",
+  "reviewed_code_commit": "8f0da1ef2bd25dcacff60f85f8dfa8c52495d241",
+  "workflow_run_id": 47358404658,
+  "diagnostic_job_id": 145129241286,
+  "workflow_job_conclusion": "failure",
+  "owner_exact_run_approval": {
+    "reviewer": "Ciobanu87",
+    "state": "approved",
+    "environment": "filip-guard-oracle"
+  },
+  "owner_review_and_exact_source_preflight": "success before SSH",
+  "authority_before_sha256": "ce8398e30e9764ac6f51a5d0fa5ffb26c553f98a5ff3717a2204721f7930c49a",
+  "observed_public_status": "v3-stopped-no-retry",
+  "confirmed_new_attempts": 1,
+  "previous_exam_attempts_consumed": 3,
+  "exam_attempts_consumed": 4,
+  "maximum_exam_attempts": 4,
+  "remaining_authorized_calls": 0,
+  "reservation_count_confirmed": true,
+  "provider_exchange_or_response_verified_from_public_log": false,
+  "exact_failure_cause": "UNKNOWN from allowlisted public output; requires existing private authority diagnostics, no new inference",
+  "public_evidence": [
+    {
+      "at_utc": "2026-12-04T14:53:32.9078200Z",
+      "status": "v3-dispatch-started",
+      "confirmed_new_attempts": null
+    },
+    {
+      "at_utc": "2026-12-04T14:53:44.7879666Z",
+      "status": "v3-operator-held"
+    },
+    {
+      "at_utc": "2026-12-04T14:53:44.8888216Z",
+      "status": "v3-stopped-no-retry",
+      "confirmed_new_attempts": 1
+    }
+  ],
+  "case1": "PASS preserved, not repeated",
+  "case2": "No accepted result; earlier two HTTP400 json_validate_failed failures preserved; new Object attempt STOP with private cause uninspected",
+  "case3": "not executed, blocked",
+  "exam_completed": false,
+  "real_receipt_ack_sent": false,
+  "automatic_retry": false,
+  "automatic_fallback": false,
+  "next_case_authorized": false,
+  "writes_authorized": false,
+  "grant_live_enabled": false,
+  "grant_launch_consumed": true,
+  "public_candidate_receipt_nonce_exposed": false,
+  "cost_budget_lei": 0,
+  "main_and_production_untouched": true
+}

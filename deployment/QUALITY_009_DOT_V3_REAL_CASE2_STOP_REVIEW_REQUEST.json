@@ -1,0 +1,16 @@
+{
+  "schema": "quality-009-dot-real-case2-stop-review-request-v1",
+  "status": "STOP; request independent review of existing evidence only",
+  "workflow_run_id": 47358404658,
+  "code_commit": "8f0da1ef2bd25dcacff60f85f8dfa8c52495d241",
+  "stop_evidence": "reports/quality-009-v3-real-case2-stop-20261204.json",
+  "scope": [
+    "Confirm charged final slot and preserve3 previous attempts; do not infer provider cause from generic public hold.",
+    "Only existing private authority diagnostic/receipt if available through authenticated owner relay; public code/report are not independent case2 PASS.",
+    "No new inference, retries, fallback, case1 repeat, case3, hidden material publication or extension of four-attempt budget."
+  ],
+  "exam_attempts_consumed": 4,
+  "maximum_exam_attempts": 4,
+  "remaining_authorized_calls": 0,
+  "budget_lei": 0
+}
