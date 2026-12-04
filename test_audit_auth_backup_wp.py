@@ -99,7 +99,7 @@ class AuditAuthBackupTests(unittest.TestCase):
     def test_two_wordpress_plan_workers_share_resource_claim(self):
         f=self.fixture(wp.AutoFixEngineTests);first,t1=f.approved();second,t2=f.approved()
         entered=threading.Event();release=threading.Event();original=f.backups.create_backup
-        def blocked(*args):entered.set();release.wait(3);return original(*args)
+        def blocked(*args,**kwargs):entered.set();release.wait(3);return original(*args,**kwargs)
         with patch.object(f.backups,'create_backup',side_effect=blocked),ThreadPoolExecutor(1) as pool:
             pending=pool.submit(f.engine.apply,first,t1,**f.session)
             try:
@@ -136,3 +136,4 @@ class AuditAuthBackupTests(unittest.TestCase):
         for state in ('preparing_backup','applying','outcome_unknown'):
             with f.engine.db() as db:db.execute('UPDATE common_repair_plans SET state=? WHERE plan_id=?',(state,plan))
             with self.assertRaises(PermissionError):f.engine.reconcile_prewrite(plan,actor=f.identity['actor'],session=f.identity['session'],confirmed=True)
+

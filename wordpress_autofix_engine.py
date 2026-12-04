@@ -212,7 +212,11 @@ class AutoFixEngine:
                 raise PermissionError('Repair already claimed')
         backup_id = None
         try:
-            backup_id = self.backups.create_backup(original.site_url, original.resource_id, original.content)
+            from verified_external_backups import VerifiedExternalBackups
+            if type(self.backups) is VerifiedExternalBackups:
+                backup_id = self.backups.create_backup(original.site_url,original.resource_id,original.content,operation_id=plan_id)
+            else:
+                backup_id = self.backups.create_backup(original.site_url, original.resource_id, original.content)
             with self._db() as db:
                 db.execute("UPDATE repair_plans SET result=? WHERE plan_id=? AND state='preparing_backup'",
                     (_json(dict(plan_id=plan_id, status='preparing_backup', backup_id=backup_id,

@@ -288,7 +288,10 @@ class CommonAutoFix:
                 raise PermissionError('Repair already claimed')
         backup_id = None
         try:
-            backup_id = self.backups.create_backup(original.origin, identifier, original.content)
+            if type(self.backups) is VerifiedExternalBackups:
+                backup_id = self.backups.create_backup(original.origin,identifier,original.content,operation_id=plan_id)
+            else:
+                backup_id = self.backups.create_backup(original.origin, identifier, original.content)
             with self.db() as db:
                 db.execute("UPDATE common_repair_plans SET result=? WHERE plan_id=? "
                     "AND state='preparing_backup'",

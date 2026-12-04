@@ -155,6 +155,14 @@ class CommonAutoFixTests(unittest.TestCase):
         with patch.object(self.backups,'create_backup',side_effect=lost_receipt) as upload:
             result=self.apply(plan,token)
             self.assertEqual(result['status'],'preparing_backup');self.assertIsNone(result['backup_id'])
+            from common_autofix import backup_resource_id
+            from hashlib import sha256
+            # Use the exact retained plan payload, not a caller-declared resource.
+            with self.engine.db() as db:
+                import json
+                payload=json.loads(db.execute('SELECT payload FROM common_repair_plans WHERE plan_id=?',(plan,)).fetchone()[0])
+            evidence=self.backups.reconcile_operation(plan,site_url=payload['target']['origin'],resource_id=backup_resource_id(payload['target']),content_hash=sha256(payload['original']['content'].encode()).hexdigest())
+            self.assertEqual(evidence['status'],'confirmed_effect');self.assertFalse(evidence['hold_release_authorized'])
             self.assertEqual(self.apply(plan,token,self.new_engine()),result)
             other,other_token=self.approved()
             with self.assertRaises(PermissionError):self.apply(other,other_token,self.new_engine())
@@ -263,10 +271,10 @@ class CommonAutoFixTests(unittest.TestCase):
         plan, token = self.approved()
         entered, release = threading.Event(), threading.Event()
         create = self.backups.create_backup
-        def blocked(*args):
+        def blocked(*args,**kwargs):
             entered.set()
             if not release.wait(5):raise RuntimeError('Fixture coordination timeout')
-            return create(*args)
+            return create(*args,**kwargs)
         with patch.object(self.backups, 'create_backup', side_effect=blocked) as backup, \
                 ThreadPoolExecutor(max_workers=2) as pool:
             first = pool.submit(self.apply, plan, token)

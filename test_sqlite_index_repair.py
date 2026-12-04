@@ -64,8 +64,8 @@ class SQLiteIndexRepairTests(unittest.TestCase):
         with self.assertRaises(PermissionError):engine.approve(plan['plan_id'],**self.identity)
         token=engine.approve(plan['plan_id'],confirmed=True,**self.identity)
         save=self.backups.create_backup
-        def after_backup(*args):
-            identifier=save(*args)
+        def after_backup(*args,**kwargs):
+            identifier=save(*args,**kwargs)
             with sqlite3.connect(self.adapter.path) as db:
                 db.execute("INSERT INTO protected_transactions VALUES(1001,'payment','new after backup')")
                 db.execute("INSERT INTO integration_receipts VALUES(2,'other-provider','event-1','new receipt')")
@@ -158,3 +158,4 @@ adapter.compare_and_swap(snapshot,canonical({'unique_receipts':True,'transaction
 
 
 if __name__=='__main__':unittest.main()
+

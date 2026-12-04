@@ -1,4 +1,5 @@
 from pathlib import Path
+from hashlib import sha256
 import secrets
 import tempfile
 import unittest
@@ -84,12 +85,57 @@ class VerifiedExternalBackupTests(unittest.TestCase):
                 proposed_content='new',**session)['plan_id']
             token=self.engine.approve(plan,confirmed=True,**session)
             create=self.backups.create_backup
-            def slow_backup(*args):
-                backup_id=create(*args)
+            def slow_backup(*args,**kwargs):
+                backup_id=create(*args,**kwargs)
                 clock.return_value=401
                 return backup_id
             with patch.object(self.backups,'create_backup',side_effect=slow_backup):
                 with self.assertRaises(PermissionError):
                     self.engine.apply(plan,token,**session)
         self.assertEqual(self.gateway.read_authorized('https://example.com','post',1,7).revision,'1')
+
+    def test_exact_intent_survives_lost_put_receipt_and_read_only_reconciliation(self):
+        plan,token=self.approved();put=self.store.put
+        def lost_receipt(key,value):
+            with self.backups.db() as db:
+                row=db.execute('SELECT state,object_id,ciphertext_sha256 FROM external_backup_intents WHERE operation_id=?',(plan,)).fetchone()
+                self.assertIsNotNone(row);self.assertEqual(row['state'],'pending');self.assertEqual(row['ciphertext_sha256'],sha256(value).hexdigest())
+            put(key,value);raise OSError('synthetic lost upload receipt')
+        with patch.object(self.store,'put',side_effect=lost_receipt) as upload:
+            with self.assertRaises(EncryptedBackupError):self.engine.apply(plan,token,**self.session)
+            reopened=VerifiedExternalBackups(self.root/'backups.sqlite',self.root/'receipts.sqlite','https://example.com',self.scoped,lambda _:self.key,key_id='test-key')
+            evidence=reopened.reconcile_operation(plan,site_url='https://example.com',resource_id=1,content_hash=sha256(b'old').hexdigest())
+            self.assertEqual(evidence['status'],'confirmed_effect');self.assertFalse(evidence['hold_release_authorized']);self.assertFalse(evidence['retry_authorized'])
+            with reopened.db() as db:
+                self.assertEqual(db.execute('SELECT state FROM external_backup_intents WHERE operation_id=?',(plan,)).fetchone()[0],'pending')
+                self.assertEqual(db.execute('SELECT count(*) FROM external_backups').fetchone()[0],0)
+            self.assertEqual(AutoFixEngine(self.root/'engine.sqlite',reopened,self.gateway).apply(plan,token,**self.session)['status'],'preparing_backup')
+            with self.assertRaises(PermissionError):reopened.create_backup('https://example.com',1,'old',operation_id=plan)
+            self.assertEqual(upload.call_count,1)
+        self.assertEqual(self.gateway.read_authorized('https://example.com','post',1,7).revision,'1')
+
+    def test_missing_or_unreadable_object_remains_unknown_not_absent(self):
+        plan,token=self.approved();self.store.fail='put'
+        with self.assertRaises(EncryptedBackupError):self.engine.apply(plan,token,**self.session)
+        self.store.fail=None
+        evidence=self.backups.reconcile_operation(plan,site_url='https://example.com',resource_id=1,content_hash=sha256(b'old').hexdigest())
+        self.assertEqual(evidence['status'],'unknown');self.assertEqual(evidence['reason'],'readback_unverified');self.assertFalse(evidence['retry_authorized'])
+
+    def test_reconciliation_binding_rejected_before_store_read(self):
+        plan,token=self.approved();self.store.fail='put'
+        with self.assertRaises(EncryptedBackupError):self.engine.apply(plan,token,**self.session)
+        with patch.object(self.store,'get') as read:
+            for args in ({'site_url':'https://other.example','resource_id':1,'content_hash':sha256(b'old').hexdigest()},
+                         {'site_url':'https://example.com','resource_id':2,'content_hash':sha256(b'old').hexdigest()},
+                         {'site_url':'https://example.com','resource_id':1,'content_hash':'a'*64}):
+                with self.assertRaises(PermissionError):self.backups.reconcile_operation(plan,**args)
+            read.assert_not_called()
+
+    def test_intent_failure_prevents_upload(self):
+        from wordpress_encrypted_backup import export_encrypted_copy
+        backup_id=self.backups.inner.create_backup('https://example.com',1,'old')
+        def unavailable(_):raise OSError('synthetic intent store unavailable')
+        with patch.object(self.store,'put') as put:
+            with self.assertRaises(OSError):export_encrypted_copy(self.backups.inner,self.scoped,self.key,key_id='test-key',backup_id=backup_id,intent_recorder=unavailable)
+            put.assert_not_called()
 

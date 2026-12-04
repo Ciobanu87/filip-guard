@@ -17,10 +17,10 @@ class AutoFixFailureBoundaryTests(unittest.TestCase):
         return (engine or self.f.engine).apply(self.plan,self.token,**(self.f.session|session))
     def test_concurrent_call_cannot_duplicate_backup_while_first_upload_is_in_progress(self):
         entered=threading.Event();release=threading.Event();create=self.f.backups.create_backup
-        def blocking(*args):
+        def blocking(*args,**kwargs):
             entered.set()
             if not release.wait(5):raise RuntimeError('Fixture coordination timeout')
-            return create(*args)
+            return create(*args,**kwargs)
         with patch.object(self.f.backups,'create_backup',side_effect=blocking) as backup,ThreadPoolExecutor(max_workers=2) as pool:
             first=pool.submit(self.apply);self.assertTrue(entered.wait(5))
             try:
@@ -118,3 +118,4 @@ class AutoFixFailureBoundaryTests(unittest.TestCase):
         self.assertEqual(result['status'],'rollback_unverified')
         with patch.object(self.f.gateway,'compare_and_swap') as write:
             self.assertEqual(self.apply(self.restart()),result);write.assert_not_called()
+

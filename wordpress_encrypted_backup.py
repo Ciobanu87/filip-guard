@@ -87,7 +87,7 @@ def restore_encrypted_copy(ciphertext, key, destination, *, expected_sha256=None
     return {'backup_count': count, 'verified': True, 'scope': 'resource_content_only'}
 
 
-def export_encrypted_copy(manager, store, key, *, key_id, backup_id=None):
+def export_encrypted_copy(manager, store, key, *, key_id, backup_id=None, intent_recorder=None):
     """Upload ciphertext and independently download/decrypt/verify before success.
 
     The caller must retain the external key separately and persist the nonsecret
@@ -96,6 +96,8 @@ def export_encrypted_copy(manager, store, key, *, key_id, backup_id=None):
     cipher = _cipher(key)
     if type(key_id) is not str or not re.fullmatch(r'[A-Za-z0-9_-]{1,64}', key_id):
         raise EncryptedBackupError('Invalid nonsecret key identifier')
+    if intent_recorder is not None and not callable(intent_recorder):
+        raise EncryptedBackupError('Trusted pre-upload intent recorder required')
     object_id = 'filip-guard-content-' + uuid.uuid4().hex + '.aesgcm'
     with tempfile.TemporaryDirectory(prefix='fg-backup-') as directory:
         path = Path(directory) / 'content.sqlite'
@@ -105,6 +107,11 @@ def export_encrypted_copy(manager, store, key, *, key_id, backup_id=None):
         nonce = os.urandom(12)
         ciphertext = _MAGIC + nonce + cipher.encrypt(nonce, path.read_bytes(), _MAGIC)
         digest = sha256(ciphertext).hexdigest()
+        if intent_recorder is not None:
+            # The exact encrypted object identity must be durable before PUT.
+            # If intent recording fails, no external effect is attempted.
+            intent_recorder(EncryptedBackupReceipt(object_id,digest,key_id,
+                metadata['backup_count'],readback_verified=False))
         try:
             store.put(object_id, ciphertext)
             readback = store.get(object_id)
@@ -115,3 +122,4 @@ def export_encrypted_copy(manager, store, key, *, key_id, backup_id=None):
         if result['backup_count'] != metadata['backup_count']:
             raise EncryptedBackupError('External backup recovery count mismatch')
     return EncryptedBackupReceipt(object_id, digest, key_id, result['backup_count'])
+
