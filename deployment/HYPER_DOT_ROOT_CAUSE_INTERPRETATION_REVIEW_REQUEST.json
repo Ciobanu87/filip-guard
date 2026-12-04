@@ -1,0 +1,26 @@
+{
+  "schema": "hyper-root-cause-interpretation-dot-review-v1",
+  "status": "REVIEW_REQUESTED_NEW_SYNTHETIC_DELTA",
+  "source_commit": "8fc9f5735e48a3b64ac72c9b98550ea3798c4427",
+  "files": {
+    "lab/quality009/root_cause_interpretation_lab.py": "172c4d5652714e49f928541bf37dc004e5f45792d61c7adba410c05394dd8fad",
+    "lab/quality009/test_root_cause_interpretation_lab.py": "452654fb5a519e9cc90007c852692b57e29d6f58fc95413200a3f4e039b3aaa2",
+    "lab/quality009/benchmark_root_cause_interpretation_lab.py": "393f74fee4fb9f9f967f5700443508c0794fcee97fb0f9418e7d9d3d513d815e"
+  },
+  "benchmark": "reports/hyper-root-cause-interpretation-benchmark-20261204.json",
+  "tests": {
+    "passed": 25,
+    "failed": 0,
+    "previous_tests_not_repeated": true
+  },
+  "review": [
+    "Priority QUALITY-009: resolve pending authenticated read-only diagnostic review; actual incident cause remains UNKNOWN.",
+    "Review proof standard and abstention for novel, ambiguous, contradictory, incomplete and misleading evidence, same symptoms/different causes, multiple symptoms/same cause, AI unavailable and normal negative cases.",
+    "Review two corrected edge cases: conflicting untrusted duplicates cannot manufacture alarms; successful counterfactual inconsistent with verified normal state or ruled-out cause must hold.",
+    "Assess synthetic labels and limitations. No real causal certainty, authentication, active probe, repair, notification or deployment established."
+  ],
+  "exam_attempts": 4,
+  "oracle_access": false,
+  "ai_calls": 0,
+  "budget_lei": 0
+}
