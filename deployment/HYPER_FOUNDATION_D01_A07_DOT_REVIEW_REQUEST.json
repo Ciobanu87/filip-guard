@@ -1,0 +1,36 @@
+{
+  "schema": "hyper-foundation-d01-a07-dot-review-v1",
+  "status": "REVIEW_REQUESTED_WITH_A14_PRIORITY_HOLD",
+  "master_plan": "HYPER_FOUNDATION_MASTER_PLAN.md",
+  "d01": {
+    "commit": "f65a278e4c1c9296e10dcd22517045657f5ba6c0",
+    "local_targeted_passed": 8,
+    "local_ui_test": "not run: bs4 missing in local environment",
+    "ci_run": 47423819491,
+    "practical_drill_run": 47423819425,
+    "review": [
+      "Verify durable preparing_backup hold in both engines for unknown upload/readback; restart and distinct plan cannot repeat external effect; zero customer writes before verified backup.",
+      "Review legacy backup_unverified conservative hold and recovery limitations; ensure no bypass, no blind reset, no unrelated changes."
+    ]
+  },
+  "a07": {
+    "commit": "f003ace53276ce2237a539aed707f856b5458a50",
+    "evidence": "reports/hyper-a07-segmented-state-evidence-20261204.json",
+    "local_tests": 11,
+    "review": [
+      "Verify actual synthetic day-3 >32 MiB backup/restore with existing streaming encryption primitive, authenticated manifest identity, wrong scope/key, corruption/substitution/incomplete rejects, no overwrite and no automatic resume.",
+      "Review residual production quiescence proof, durable external store, retention, full pilot RPO/RTO and migration; no runtime replacement authorized."
+    ]
+  },
+  "a14": {
+    "status": "STOP_4_OF_4_READ_ONLY_ROUTE_UNVALIDATED",
+    "review": "Priority: independent review of existing synthetic read-only mechanism; do not authorize actual access or assign cause."
+  },
+  "scope": {
+    "oracle": false,
+    "ai_calls": 0,
+    "budget_lei": 0,
+    "production": false,
+    "major_architecture_change_authorized": false
+  }
+}
