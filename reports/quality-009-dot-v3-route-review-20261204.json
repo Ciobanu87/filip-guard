@@ -1,95 +1,35 @@
 {
   "schema": "quality-009-dot-v3-route-review-v1",
   "decision": "NO_GO_KEEP_DISABLED",
-  "reviewed_source_commit": "4d5530ff63534e87951dc5a2f30bcd4585033e74",
-  "reviewed_scope_sha256": "95d1bdf45d2e41e843e7fdac2866eac471a2e0c799b33e9b20e6396e21ba9bf9",
-  "reviewed_code_bundle_sha256": "1fbe9788725f7c306d68eea059176901e799880b80f06374b0ddf0fcc6b3b84c",
-  "reviewed_ci_source_commit": "4d5530ff63534e87951dc5a2f30bcd4585033e74",
-  "reviewed_ci_run_id": 47328733874,
-  "reviewed_ci_conclusion": "in_progress at review",
-  "reviewed_at_utc": "2026-12-04T11:59:13.350Z",
-  "latest_delta": {
-    "source": "70031da56f1cedd02417eaed854c0862b0c6559b",
-    "ci_run": 47329601671,
-    "ci_conclusion": "in_progress at review",
-    "scope_sha256": "281a8a99cc3754c91e779d9bba7d170d7caa48250eacfd6bd34049fe60cca15a",
-    "change": "Non-candidate disposition now stops after retaining usage/receipt and ACK; four findings unchanged."
-  },
-  "independent_static_evidence": [
-    {
-      "sha": "4d5530ff",
-      "hashes_matched": 22,
-      "transitive_paths_not_in_ci_comparison": [
-        "operations_oracle_groq_presence.py",
-        "operations_quality_exam.py",
-        "operations_oracle_ssh_probe.py",
-        "requirements.txt",
-        "reports/quality-009-dot-public-handoff-20261203.json",
-        "tests/ai_model_evaluation/corpus.py",
-        "tests/ai_model_evaluation/manifest.json"
-      ],
-      "public_workflow_prints_full_result_b64": true,
-      "workflows_use_existing_environment": true,
-      "grant_remains_off": true,
-      "scope_sha256": "95d1bdf45d2e41e843e7fdac2866eac471a2e0c799b33e9b20e6396e21ba9bf9",
-      "bundle_sha256": "1fbe9788725f7c306d68eea059176901e799880b80f06374b0ddf0fcc6b3b84c"
-    },
-    {
-      "sha": "70031da5",
-      "hashes_matched": 22,
-      "transitive_paths_not_in_ci_comparison": [
-        "operations_oracle_groq_presence.py",
-        "operations_quality_exam.py",
-        "operations_oracle_ssh_probe.py",
-        "requirements.txt",
-        "reports/quality-009-dot-public-handoff-20261203.json",
-        "tests/ai_model_evaluation/corpus.py",
-        "tests/ai_model_evaluation/manifest.json"
-      ],
-      "public_workflow_prints_full_result_b64": true,
-      "workflows_use_existing_environment": true,
-      "grant_remains_off": true,
-      "scope_sha256": "281a8a99cc3754c91e779d9bba7d170d7caa48250eacfd6bd34049fe60cca15a",
-      "bundle_sha256": "1fbe9788725f7c306d68eea059176901e799880b80f06374b0ddf0fcc6b3b84c"
-    }
-  ],
-  "confirmed": "Both grants remain OFF; live workflows skipped. Static inspection confirms single case 2 turn 3, 120B, explicit one-shot, 14-to-15 reservation before key read/exchange, persistent charged STOP, atomic response insert and reserved-to-received update, controller local candidate validation, and no authority for writes/case 3. No live flow or customer-site behavior was tested.",
+  "reviewed_source_commit": "a4a299c342ecf1e71d43d70557f3aa2d109a96a6",
+  "reviewed_scope_sha256": "5fce0ddd688104f48ca9e473438a01d93973878495da6c1792038d454107a725",
+  "reviewed_code_bundle_sha256": "70e5a6322171fe76fe8a2b1d55650399acab7f300d683f56d8a60a8617db9857",
+  "reviewed_ci_source_commit": "a4a299c342ecf1e71d43d70557f3aa2d109a96a6",
+  "reviewed_ci_run_id": 47333648179,
+  "reviewed_ci_conclusion": "success",
+  "reviewed_ci_jobs": 8,
+  "checked_manifest_hashes": 33,
+  "live_run_id": 47333648181,
+  "live_run_conclusion": "skipped",
+  "reviewed_at_utc": "2026-12-04T12:51:35.872Z",
+  "request_commit": "16ffa6ccd325f64e0406e21f7ca7e23584a3829a",
+  "baseline_commit": "70031da56f1cedd02417eaed854c0862b0c6559b",
   "approved_for_single_diagnostic": false,
   "inference_authorized": false,
   "exam_attempts_consumed": 3,
   "maximum_exam_attempts": 4,
+  "delta_results": {
+    "DOT-V3-01": "Closed for reviewed delta: exact CI pin, 33/33 manifest, grant-only activation, pinned actions and no live pip.",
+    "DOT-V3-02": "Public output leak fixed. Private end-to-end handoff to authenticated operator remains unproven.",
+    "DOT-V3-03": "GitHub read-only environment and branch-policy APIs confirm sole owner reviewer, bypass false, development-only. Code binds approval to exact run and SHA; no live approval performed.",
+    "DOT-V3-04": "Receipt-only native operation, scope/body/baseline binding and recovery after inference grant expiry are in place. Operator delivery and ACK ordering remain blocked by DOT-V3-02."
+  },
   "blocking_findings": [
     {
-      "id": "DOT-V3-01",
-      "severity": "blocking",
-      "summary": "The exact-source gate does not cover executable transitive inputs.",
-      "location": ".github/workflows/quality-009-v3.yml and operations_quality_object_v3.py:source_files/components/prepare_dispatch",
-      "evidence": "At both reviewed SHAs the 22 declared hashes match, but the file comparison omits the SSH dispatch/generated launcher helpers, context constructor and requirements. A matching list does not prove that the launch commit runs the tested code; the workflow checks parent identity but does not restrict the launch diff to the grant.",
-      "remediation": "Enforce that the activation commit changes only the grant, and anchor a transitive runtime/launcher/dependency manifest (including native generator, SSH helper, manifests/corpus and dependency lock) to the exact 8/8 CI and independent review. Reject drift before SSH or secrets."
-    },
-    {
-      "id": "DOT-V3-02",
-      "severity": "blocking",
-      "summary": "The proposed private handoff is printed in full to a public Actions log.",
-      "location": ".github/workflows/quality-009-v3.yml:Retain sanitized result and operations_quality_object_v3.py:run",
-      "evidence": "Controller saves its complete authority_result, including the returned candidate, and the public workflow prints the whole file in Base64. Base64 is not redaction. No existing workflow executed and no actual disclosure observed.",
-      "remediation": "Publicly emit only an allowlisted status/count/digest record; never the full result/candidate/receipt or nonce. Keep the durable receipt in the private authority; deliver only via an authenticated operator route. Validate that synthetic candidate marker and receipt are absent from public log/artifact."
-    },
-    {
-      "id": "DOT-V3-03",
-      "severity": "blocking evidence requirement",
-      "summary": "Repository assertions alone do not authenticate the owner's new approval.",
-      "location": ".github/workflows/quality-009-v3.yml and quality_object_v3_runtime.py:validate_proof",
-      "evidence": "Exact message, booleans and nonempty provenance are inputs from the repository. The workflow names the existing Oracle environment, but protected reviewer rules and authenticated approval for the exact run were not evidenced in scope.",
-      "remediation": "Prove an independently enforced, cost-free owner approval gate tied to exact grant+SHA+workflow before secret release (e.g. verified environment review with restrictions, or an equivalent existing trusted mechanism). If unavailable leave OFF. Do not equate public Dot report hash with live owner authorization."
-    },
-    {
-      "id": "DOT-V3-04",
-      "severity": "blocking recovery design",
-      "summary": "Keyless receipt recovery reuses inference authorization and its 300-second account-evidence gate.",
-      "location": "quality_object_v3_runtime.py:validate_proof/process and operations_quality_object_v3.py:run",
-      "evidence": "Recover/ACK are keyless in code, but once proof expires or launch is consumed, the same gates refuse them. Controller intentionally never auto-recovers and no separate restricted operator recovery route is demonstrated.",
-      "remediation": "Document and test explicit, authenticated, receipt-only recovery/ACK after the inference grant is expired or consumed. Bind prior exact scope/baseline/slot/digests, deny key/transport/execute capability and never release another call. For missing receipt keep STOP."
+      "id": "DOT-V3-02/04",
+      "summary": "No demonstrated private durable last hop to operator before ACK.",
+      "evidence": "Workflow launches both execute and recover on GitHub-hosted ephemeral runners. Controller saves a mode-0600 result locally, then ACKs. Only typed status is published. Pinned SSH brings the receipt to the runner, not to the human operator. Authority retains the receipt after ACK, but repeating the hosted recovery job still does not deliver it to the operator.",
+      "remediation": "Use the existing authenticated private operator route, prove with a synthetic receipt that the actual operator receives digest-matched bytes across runner loss, and ACK only after durable operator-accessible custody or operator confirmation. Keep zero-call recovery, no public artifact/log, and STOP when delivery is uncertain."
     }
   ],
   "existing_tests_rerun": 0,
