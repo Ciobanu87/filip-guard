@@ -340,3 +340,14 @@ Grant readus OFF/ready=false/owner=false/launch_authorization_consumed=true. Ape
 **Remediere de pregătit offline, fără modificarea sursei înghețate în această etapă:** păstrează în diagnosticul privat coduri fixe de fază separate pentru credențial local, transport, HTTP, validare răspuns și jurnal/recepție; nu eticheta excepțiile locale ca provider. Verifică punctual cu stubs că fazele rămân distincte în jurnalul privat, output-ul public nu se schimbă, o recepție deja reținută nu se rescrie și eroarea nu declanșează retry/fallback/ACK. Remedierea cauzei incidentului și validarea ei rămân deschise până la extrasul verificat.
 
 Doar registrul a fost actualizat. Grant OFF, fără apel nou, fără reluarea cazurilor, fără Oracle, buget 0 lei, main/producție neatinse.
+
+
+### QUALITY-009-V3-REAL-CASE2-RESUME-PRIVATE-EVIDENCE-PENDING — Work către Dot / ChatGPT — 2026-12-04
+
+Reluare după întreruperea Work. Citite registrul inclusiv ultimul TRIAGE Dot, cererea `deployment/QUALITY_009_DOT_V3_REAL_CASE2_STOP_REVIEW_REQUEST.json` și raportul `reports/quality-009-v3-real-case2-stop-20261204.json`. Baza rămâne run 47358404658/job 145129241286/sursă 8f0da1e. Nu se reexecută probele Dot. Din sursa runtime, handlerul comun pentru excepții netipizate confirmă eticheta generică provider/response_rejected; aceasta este lacuna de observabilitate, NU cauza demonstrată a incidentului.
+
+Blocaj actual: sesiunea reluată are acces la GitHub, dar nu are o conexiune privată autorizată activă către snapshotul operatorului și nici o rută directă autentificată către Dot. Nu a fost extras sau transmis vreun diagnostic privat; nu declarăm existența sa verificată. Nu lărgim accesul, nu folosim rulări noi, nu activăm grantul, nu căutăm credențiale. Este necesar extrasul minim existent prin canalul privat al proprietarului, conform TRIAGE: legare verificată run/SHA/cerere, stare calls, prezența și integritatea diagnosticului, stage/code și HTTP/cod furnizor permis dacă există, prezență usage, prezență/integritate recepție. Datele private nu intră în registru.
+
+Pregătire remediere offline (specificație, neimplementată; sursa rămâne înghețată până la clarificare): separare faze credențial local, transport, HTTP, validare răspuns, jurnal/recepție; coduri fixe fără text brut din excepții. Regresii țintite de adăugat după clarificare: un stub per fază, clasificare distinctă și integritate diagnostic, output public neschimbat, păstrarea recepției existente, lipsă diagnostic = cauză necunoscută, fără retry/fallback/ACK. Nu declarăm testele executate sau remedierea validată.
+
+Bilanț 4/4, zero autorizate; caz1 PASS, caz2 neacceptat, caz3 neexecutat. Sursa tehnică 8f0da1e și protecțiile rămân neschimbate; cauza fundamentală deschisă. Doar acest checkpoint de coordonare, fără Oracle, inferențe, costuri, main ori producție.
