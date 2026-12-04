@@ -1,0 +1,188 @@
+{
+  "schema": "hyper-architecture-audit-evidence-v1",
+  "source_commit": "25b4bc71f539635a7e29b28faba18cbbe10f815d",
+  "inventory": {
+    "tree_blobs": 804,
+    "source_and_workflows_read": 490,
+    "python": 446,
+    "non_test_named_python": 201,
+    "root_non_test_python": 174,
+    "non_test_python_lines": 24162,
+    "root_internal_import_edges": 431,
+    "static_sccs": [
+      [
+        "advisor_ledger.py",
+        "code_investigator.py"
+      ],
+      [
+        "validate_cloud_advisor.py",
+        "advisor_quality_evaluation.py"
+      ],
+      [
+        "public_scan_workflow.py",
+        "website_scanner.py",
+        "monitoring_scan.py"
+      ]
+    ],
+    "method": "pinned tree enumeration and retrieval of all Python, PHP, JS, shell, HTML, YAML, Dockerfiles and requirements; regex import topology includes imports inside functions, not dynamic runtime graph; targeted semantic review"
+  },
+  "scheduler": {
+    "scope": "exact current SELECT on synthetic in-memory SQLite, not monitoring throughput or Oracle; no external calls",
+    "python": "3.12.16",
+    "sqlite": "3.53.1",
+    "arch": "x86_64",
+    "cpu_affinity_count": 1,
+    "results": [
+      {
+        "sites": 100,
+        "findings": 500,
+        "original": {
+          "median_wall_ms": 0.242,
+          "max_wall_ms": 1.345,
+          "median_cpu_ms": 0.241,
+          "plan": [
+            "SEARCH s USING INDEX monitor_due (enabled=? AND next_due<?)",
+            "CORRELATED SCALAR SUBQUERY 1",
+            "SEARCH f USING INDEX sqlite_autoindex_monitor_findings_1 (customer_id=? AND site_id=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ]
+        },
+        "candidate_index": {
+          "median_wall_ms": 0.149,
+          "max_wall_ms": 0.317,
+          "median_cpu_ms": 0.149,
+          "plan": [
+            "SEARCH s USING INDEX monitor_due (enabled=? AND next_due<?)",
+            "CORRELATED SCALAR SUBQUERY 1",
+            "SEARCH f USING INDEX candidate_open_high (customer_id=? AND site_id=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ]
+        },
+        "selection_equal": true,
+        "selected": 100,
+        "rss_peak_process_kib": 11904
+      },
+      {
+        "sites": 10000,
+        "findings": 50000,
+        "original": {
+          "median_wall_ms": 17.715,
+          "max_wall_ms": 20.62,
+          "median_cpu_ms": 17.709,
+          "plan": [
+            "SEARCH s USING INDEX monitor_due (enabled=? AND next_due<?)",
+            "CORRELATED SCALAR SUBQUERY 1",
+            "SEARCH f USING INDEX sqlite_autoindex_monitor_findings_1 (customer_id=? AND site_id=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ]
+        },
+        "candidate_index": {
+          "median_wall_ms": 4.753,
+          "max_wall_ms": 5.205,
+          "median_cpu_ms": 4.752,
+          "plan": [
+            "SEARCH s USING INDEX monitor_due (enabled=? AND next_due<?)",
+            "CORRELATED SCALAR SUBQUERY 1",
+            "SEARCH f USING INDEX candidate_open_high (customer_id=? AND site_id=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ]
+        },
+        "selection_equal": true,
+        "selected": 100,
+        "rss_peak_process_kib": 17024
+      },
+      {
+        "sites": 50000,
+        "findings": 250000,
+        "original": {
+          "median_wall_ms": 96.324,
+          "max_wall_ms": 109.979,
+          "median_cpu_ms": 96.316,
+          "plan": [
+            "SEARCH s USING INDEX monitor_due (enabled=? AND next_due<?)",
+            "CORRELATED SCALAR SUBQUERY 1",
+            "SEARCH f USING INDEX sqlite_autoindex_monitor_findings_1 (customer_id=? AND site_id=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ]
+        },
+        "candidate_index": {
+          "median_wall_ms": 34.648,
+          "max_wall_ms": 37.275,
+          "median_cpu_ms": 34.643,
+          "plan": [
+            "SEARCH s USING INDEX monitor_due (enabled=? AND next_due<?)",
+            "CORRELATED SCALAR SUBQUERY 1",
+            "SEARCH f USING INDEX candidate_open_high (customer_id=? AND site_id=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ]
+        },
+        "selection_equal": true,
+        "selected": 100,
+        "rss_peak_process_kib": 37708
+      }
+    ]
+  },
+  "hyper_bounds": {
+    "scope": "local synthetic, one x86 CPU affinity, no Oracle or network",
+    "arch": "x86_64",
+    "python": "3.12.16",
+    "cpu_affinity_count": 1,
+    "metrics_default": {
+      "configured_series": 1000,
+      "requested_series": 3500,
+      "status_counts": {
+        "observed": 1000,
+        "held_capacity": 2500
+      },
+      "wall_ms": 339.212,
+      "cpu_ms": 339.232,
+      "peak_process_rss_kib": 14336
+    },
+    "metrics_candidate_config_only": {
+      "configured_series": 4000,
+      "requested_series": 3500,
+      "status_counts": {
+        "observed": 3500
+      },
+      "wall_ms": 462.273,
+      "cpu_ms": 462.266,
+      "peak_process_rss_kib": 18048
+    },
+    "topology": [
+      {
+        "spans": 16,
+        "evaluations": 100,
+        "wall_ms": 2.597,
+        "cpu_ms": 2.6,
+        "status": "observed"
+      },
+      {
+        "spans": 64,
+        "evaluations": 100,
+        "wall_ms": 34.527,
+        "cpu_ms": 34.529,
+        "status": "observed"
+      },
+      {
+        "spans": 256,
+        "evaluations": 100,
+        "wall_ms": 522.347,
+        "cpu_ms": 522.304,
+        "status": "observed"
+      }
+    ],
+    "storm_queue_observation": {
+      "first": "queued",
+      "while_pending": "deduplicated",
+      "after_pop": "queued"
+    },
+    "rss_peak_process_kib": 18048
+  },
+  "scope": {
+    "source_modified": false,
+    "oracle": false,
+    "real_ai_calls": 0,
+    "real_customer_operations": 0,
+    "prior_tests_rerun": false
+  }
+}
