@@ -42,7 +42,7 @@
     "operator_manifest_binding_added": true,
     "credential_opens_in_test": 0,
     "local_relevant_tests_passed": 84,
-    "new_source_ci_status": "pending"
+    "new_source_ci_status": "completed/success"
   },
   "scope_sha256": "dbc0e37b32c73f528359bfa9eb95e045e4b4ce28a33b938bd414a93dbebf1ae9",
   "source_bundle_sha256": "b6dc149ebcdc7062c765fd8490966f130f53119baa14164812141b5bebd3fb41",
@@ -65,5 +65,48 @@
   },
   "ready_for_live_execution": false,
   "budget_lei": 0,
-  "main_and_production_untouched": true
+  "main_and_production_untouched": true,
+  "ci_current_source": {
+    "commit": "68fe574f2c16ed0409a4f0a9f14a559d075ae128",
+    "run_id": 47283199018,
+    "status": "completed",
+    "conclusion": "success",
+    "jobs_success": 8,
+    "jobs_total": 8,
+    "general_tests_passed": 1627,
+    "jobs": [
+      {
+        "name": "isolated-host-operations",
+        "conclusion": "success"
+      },
+      {
+        "name": "functional-browser-repair",
+        "conclusion": "success"
+      },
+      {
+        "name": "real-infrastructure",
+        "conclusion": "success"
+      },
+      {
+        "name": "test",
+        "conclusion": "success"
+      },
+      {
+        "name": "container-persistence",
+        "conclusion": "success"
+      },
+      {
+        "name": "large-package-stream",
+        "conclusion": "success"
+      },
+      {
+        "name": "real-wordpress",
+        "conclusion": "success"
+      },
+      {
+        "name": "isolated-code-repair",
+        "conclusion": "success"
+      }
+    ]
+  }
 }

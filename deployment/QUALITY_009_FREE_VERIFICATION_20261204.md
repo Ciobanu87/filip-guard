@@ -74,3 +74,14 @@ oracolele/testele ascunse și nu autentific un verdict doar din registrul public
 Confirmarea pe canalul privat original și verdictul exact al noului candidat2
 rămân condiții pentru cazul3. Aprobarea proprietarului pentru continuare nu se
 solicită din nou. Nu declar coordonarea închisă înainte de răspunsul Dot.
+
+
+## Rezultat CI final al corecției
+
+Sursa `68fe574f2c16ed0409a4f0a9f14a559d075ae128`, CI
+https://github.com/Ciobanu87/filip-guard/actions/runs/47283199018 : toate cele
+opt joburi completed/success, 1.627 teste generale trecute, inclusiv integrarea
+WordPress/WooCommerce. Nu a fost rerulat workflow-ul sursei precedente.
+Acest follow-up modifică numai documentația/raportarea, nu runtime-ul testat.
+Gratuitatea actuală și răspunsul privat Dot rămân neconfirmate; nicio inferență
+sau probă API nouă nu a fost făcută. Aprobarea max4 și bilanțul real2/4 se păstrează.
