@@ -479,8 +479,10 @@ class RealWordPressTests(unittest.TestCase):
             adapter.origin,Store(),lambda key_id:key,key_id='ephemeral-real-wp-code')
         if after_backup is not None:
             save=backups.create_backup
-            def save_then_legitimate_change(*args):
-                identifier=save(*args);after_backup(self.fixture);return identifier
+            def save_then_legitimate_change(*args,**kwargs):
+                # This test hook must remain transparent to the durable D01
+                # operation binding; it only injects a later legitimate edit.
+                identifier=save(*args,**kwargs);after_backup(self.fixture);return identifier
             backups.create_backup=save_then_legitimate_change
         def verify(before,written,phase):
             self.fixture.restart_php_server()

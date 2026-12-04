@@ -106,8 +106,11 @@ class SealedOfflineInvestigationTests(unittest.TestCase):
                     db.execute('CREATE TABLE bookings(id INTEGER PRIMARY KEY, label TEXT)')
                     db.execute("INSERT INTO bookings VALUES(1,'existing synthetic reservation')")
                 save = backups.create_backup
-                def after_backup(*args):
-                    identifier = measured('encrypted-backup-readback', lambda: save(*args))
+                def after_backup(*args, **kwargs):
+                    # Preserve the exact durable operation identity injected by
+                    # CommonAutoFix while this fixture adds an unrelated newer
+                    # transaction after the verified backup boundary.
+                    identifier = measured('encrypted-backup-readback', lambda: save(*args, **kwargs))
                     with sqlite3.connect(dbpath) as db:
                         db.execute("INSERT INTO bookings VALUES(2,'newer synthetic reservation')")
                     return identifier
