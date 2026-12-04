@@ -1,0 +1,25 @@
+{
+  "schema": "hyper-a07-segmented-state-lab-v1",
+  "tests_passed": 11,
+  "tests_failed": 0,
+  "measurement": {
+    "sites": 100,
+    "rows": 7200,
+    "plaintext_bytes": 39358464,
+    "encrypted_bundle_bytes": 39359937,
+    "export_with_readback_ms": 115.435,
+    "restore_ms": 47.57,
+    "cpu_ms_including_test_verification": 249.674,
+    "peak_process_rss_kib": 63924,
+    "all_rows_and_audit_verified": true,
+    "runtime_resume_authorized": false
+  },
+  "scope": "closed synthetic SQLite snapshot only, local x86_64, no Oracle or external storage; RSS includes test verification; runtime backup unchanged",
+  "remaining": [
+    "retention per class/bytes",
+    "consistent quiescence proof for real multi-file state",
+    "pilot-duration volume and RPO/RTO",
+    "reviewed production format migration and external store compatibility",
+    "independent Dot validation and separate owner approval"
+  ]
+}
