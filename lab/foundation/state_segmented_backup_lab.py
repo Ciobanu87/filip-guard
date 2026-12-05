@@ -149,7 +149,9 @@ def export_synthetic_snapshot(snapshot,destination,key,scope,*,publication_inten
         if publication_intent is not None:
             intent=parent/Path(publication_intent).name
             if intent != Path(publication_intent).absolute() or intent == Path(destination).absolute():raise ValueError('invalid publication intent path')
-            _write(intent,canonical({'schema':1,'scope':scope.decode(),'destination':Path(destination).name,'manifest_sha256':result['manifest_sha256']}))
+            body=canonical({'schema':1,'scope':scope.decode(),'destination':Path(destination).name,'manifest_sha256':result['manifest_sha256']})
+            intent_nonce=os.urandom(12)
+            _write(intent,intent_nonce+AESGCM(manifest_key).encrypt(intent_nonce,body,DOMAIN+b'\0publication-intent\0'+scope))
             _sync_dir(parent)
         _publish(stage,destination,'COMPLETE')
         return result
@@ -177,3 +179,21 @@ def recover_published_snapshot(bundle,key,scope,*,expected_manifest_sha256):
         _sync_dir(bundle)
         _sync_dir(bundle.parent)
         return result
+
+
+def recover_from_publication_intent(bundle,intent,key,scope):
+    """Authenticate persisted intent before read-only publication recovery."""
+    bundle=_private_directory(bundle)
+    intent=Path(intent).absolute()
+    if intent.parent!=bundle.parent:raise ValueError('intent parent mismatch')
+    scope_bytes=_scope(scope)
+    manifest_key,_=_keys(key,scope_bytes)
+    if not 28<=_file_info(intent)[2]<=4096:raise ValueError('intent size rejected')
+    data=intent.read_bytes()
+    body=AESGCM(manifest_key).decrypt(data[:12],data[12:],DOMAIN+b'\0publication-intent\0'+scope_bytes)
+    obj=_strict(body)
+    if (type(obj) is not dict or set(obj)!={'schema','scope','destination','manifest_sha256'}
+            or type(obj['schema']) is not int or obj['schema']!=1
+            or obj['scope']!=scope or obj['destination']!=bundle.name
+            or canonical(obj)!=body):raise ValueError('intent identity rejected')
+    return recover_published_snapshot(bundle,key,scope,expected_manifest_sha256=obj['manifest_sha256'])
