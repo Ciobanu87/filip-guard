@@ -155,3 +155,20 @@ def restore_synthetic_snapshot(bundle,destination,key,scope,*,expected_manifest_
         stage=Path(tmp);result=_restore_into(bundle,stage,manifest_key,part_key,scope,expected_manifest_sha256,published=True)
         _publish(stage,destination,'FG-RESTORE-REVIEW-REQUIRED')
         return result
+
+
+def recover_published_snapshot(bundle,key,scope,*,expected_manifest_sha256):
+    """Revalidate an existing complete synthetic publication without rebuilding it.
+
+    The caller must supply a trusted, previously persisted manifest identity.
+    Incomplete publications remain blocked; no deletion or overwrite occurs.
+    """
+    bundle=_private_directory(bundle)
+    scope=_scope(scope)
+    manifest_key,part_key=_keys(key,scope)
+    with tempfile.TemporaryDirectory(dir=bundle.parent) as tmp:
+        result=_restore_into(bundle,Path(tmp),manifest_key,part_key,scope,
+                             expected_manifest_sha256,published=True)
+        _sync_dir(bundle)
+        _sync_dir(bundle.parent)
+        return result
