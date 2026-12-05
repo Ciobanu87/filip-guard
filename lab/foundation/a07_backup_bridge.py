@@ -9,7 +9,7 @@ from contextlib import closing
 from a07_transaction_lab import lock, capture_locked
 
 
-def export_transaction_snapshot(root, destination, key, scope, timeout=2):
+def export_transaction_snapshot(root, destination, key, scope, timeout=2, *, publication_intent=None):
     from state_segmented_backup_lab import export_synthetic_snapshot, _private_directory
     root = _private_directory(root)
     parent = _private_directory(Path(destination).parent)
@@ -29,7 +29,7 @@ def export_transaction_snapshot(root, destination, key, scope, timeout=2):
                         dst.execute('CREATE TABLE fg_snapshot_checkpoint(generation TEXT, captured_at_ns INTEGER)')
                         dst.execute('INSERT INTO fg_snapshot_checkpoint VALUES (?,?)', (generation, stamp))
             verify_snapshot(snapshot)
-        return export_synthetic_snapshot(snapshot, destination, key, scope)
+        return export_synthetic_snapshot(snapshot, destination, key, scope, publication_intent=publication_intent)
 
 
 def verify_snapshot(snapshot):
