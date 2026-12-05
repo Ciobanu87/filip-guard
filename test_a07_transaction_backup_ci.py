@@ -128,14 +128,10 @@ class A07BackupTests(unittest.TestCase):
         def lose_receipt(stage, destination, marker):
             original(stage, destination, marker)
             raise InterruptedError('lost receipt')
-        # Pass the intent through the existing bridge without changing its API.
-        export = s.export_synthetic_snapshot
-        def with_intent(snapshot, destination, key, scope):
-            return export(snapshot, destination, key, scope, publication_intent=intent)
-        with patch.object(s, 'export_synthetic_snapshot', side_effect=with_intent):
-            with patch.object(s, '_publish', side_effect=lose_receipt):
-                with self.assertRaises(InterruptedError):
-                    export_transaction_snapshot(self.root, self.bundle, self.key, self.scope)
+        with patch.object(s, '_publish', side_effect=lose_receipt):
+            with self.assertRaises(InterruptedError):
+                export_transaction_snapshot(self.root, self.bundle, self.key, self.scope,
+                                            publication_intent=intent)
         recovered = s.recover_from_publication_intent(self.bundle, intent, self.key, self.scope)
         self.assertTrue(recovered['verified'])
         self.assertFalse(recovered['runtime_resume_authorized'])
