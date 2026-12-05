@@ -8,6 +8,8 @@ from state_segmented_backup_lab import export_synthetic_snapshot, restore_synthe
 
 KEY=b'k'*32  # Synthetic lab key only.
 SCOPE='synthetic-state'
+GENERATION='0123456789abcdef0123456789abcdef'
+CAPTURED_AT_NS=1796428800000000000
 
 class TestSegmentedSnapshot(unittest.TestCase):
     def setUp(self):
@@ -17,11 +19,15 @@ class TestSegmentedSnapshot(unittest.TestCase):
     def fixture(self,rows=10):
         path=self.source/'monitor.sqlite'
         with sqlite3.connect(path) as db:
+            db.execute('CREATE TABLE fg_snapshot_checkpoint(generation TEXT NOT NULL,captured_at_ns INTEGER NOT NULL)')
+            db.execute('INSERT INTO fg_snapshot_checkpoint VALUES(?,?)',(GENERATION,CAPTURED_AT_NS))
             db.execute('CREATE TABLE reports(site INTEGER,day INTEGER,payload TEXT)')
             db.executemany('INSERT INTO reports VALUES(?,?,?)',((i%100,i//2400,'x'*5120) for i in range(rows)))
         db.close();os.chmod(path,0o600)
         path=self.source/'audit.sqlite'
         with sqlite3.connect(path) as db:
+            db.execute('CREATE TABLE fg_snapshot_checkpoint(generation TEXT NOT NULL,captured_at_ns INTEGER NOT NULL)')
+            db.execute('INSERT INTO fg_snapshot_checkpoint VALUES(?,?)',(GENERATION,CAPTURED_AT_NS))
             db.execute('CREATE TABLE audit(event TEXT)');db.execute('INSERT INTO audit VALUES(?)',('synthetic-accepted-event',))
         db.close();os.chmod(path,0o600)
     def export(self):self.receipt=export_synthetic_snapshot(self.source,self.bundle,KEY,SCOPE);return self.receipt
@@ -31,6 +37,7 @@ class TestSegmentedSnapshot(unittest.TestCase):
         start=time.perf_counter();cpu=time.process_time();result=self.export();export_ms=(time.perf_counter()-start)*1000
         start=time.perf_counter();recovered=self.recover();restore_ms=(time.perf_counter()-start)*1000
         self.assertEqual(result,recovered);self.assertEqual(result['plaintext_bytes'],plain);self.assertFalse(result['runtime_resume_authorized'])
+        self.assertEqual(result['checkpoint_generation'],GENERATION)
         for name in ('monitor.sqlite','audit.sqlite'):
             self.assertEqual(sha256((self.source/name).read_bytes()).digest(),sha256((self.restore/name).read_bytes()).digest())
         with sqlite3.connect(self.restore/'monitor.sqlite') as db:self.assertEqual(db.execute('SELECT count(*) FROM reports').fetchone()[0],7200)
@@ -86,5 +93,22 @@ class TestSegmentedSnapshot(unittest.TestCase):
         old=self.receipt['manifest_sha256'];export_synthetic_snapshot(self.source,other,KEY,SCOPE)
         with self.assertRaises(ValueError):restore_synthetic_snapshot(other,self.restore,KEY,SCOPE,expected_manifest_sha256=old)
         self.assertFalse(self.restore.exists())
+    def test_individually_valid_databases_from_different_generations_rejected(self):
+        self.fixture()
+        with sqlite3.connect(self.source/'audit.sqlite') as db:
+            db.execute('UPDATE fg_snapshot_checkpoint SET generation=?',('fedcba9876543210fedcba9876543210',))
+        with self.assertRaisesRegex(ValueError,'cross-database checkpoint mismatch'):self.export()
+        self.assertFalse(self.bundle.exists())
+    def test_ambiguous_checkpoint_rejected(self):
+        self.fixture()
+        with sqlite3.connect(self.source/'audit.sqlite') as db:
+            db.execute('INSERT INTO fg_snapshot_checkpoint VALUES(?,?)',(GENERATION,CAPTURED_AT_NS))
+        with self.assertRaisesRegex(ValueError,'single snapshot checkpoint required'):self.export()
+        self.assertFalse(self.bundle.exists())
+    def test_missing_checkpoint_rejected(self):
+        self.fixture()
+        with sqlite3.connect(self.source/'audit.sqlite') as db:db.execute('DROP TABLE fg_snapshot_checkpoint')
+        with self.assertRaisesRegex(ValueError,'snapshot checkpoint missing'):self.export()
+        self.assertFalse(self.bundle.exists())
 
 if __name__=='__main__':unittest.main()

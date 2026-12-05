@@ -19,6 +19,7 @@ MAX_MANIFEST=65536
 DOMAIN=b'FG-STATE-SEGMENTED-LAB-V1'
 NAME=re.compile(r'[a-z0-9][a-z0-9_-]{0,60}\.sqlite\Z')
 HEX=re.compile(r'[0-9a-f]{64}\Z')
+GENERATION=re.compile(r'[0-9a-f]{32}\Z')
 
 def canonical(value):return json.dumps(value,sort_keys=True,separators=(',',':'),allow_nan=False).encode()
 def _scope(scope):
@@ -42,6 +43,23 @@ def _sqlite_check(p):
     with closing(sqlite3.connect(p.resolve().as_uri()+'?mode=ro&immutable=1',uri=True)) as db:
         db.execute('PRAGMA query_only=ON')
         if db.execute('PRAGMA quick_check(1)').fetchone()!=('ok',):raise ValueError('SQLite integrity rejected')
+def _checkpoint(p):
+    """Return the synthetic cross-database checkpoint sealed in every DB.
+
+    A collection of individually valid SQLite files is not a consistent state
+    snapshot unless every member was captured under the same generation.
+    """
+    with closing(sqlite3.connect(p.resolve().as_uri()+'?mode=ro&immutable=1',uri=True)) as db:
+        db.execute('PRAGMA query_only=ON')
+        table=db.execute("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='fg_snapshot_checkpoint'").fetchone()
+        if table!=(1,):raise ValueError('snapshot checkpoint missing')
+        rows=db.execute('SELECT generation,captured_at_ns FROM fg_snapshot_checkpoint').fetchall()
+    if len(rows)!=1:raise ValueError('single snapshot checkpoint required')
+    generation,captured_at_ns=rows[0]
+    if (type(generation) is not str or not GENERATION.fullmatch(generation)
+            or type(captured_at_ns) is not int or captured_at_ns<=0):
+        raise ValueError('snapshot checkpoint rejected')
+    return {'generation':generation,'captured_at_ns':captured_at_ns}
 def _write(p,data):
     with os.fdopen(os.open(p,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),'wb') as f:
         f.write(data);f.flush();os.fsync(f.fileno())
@@ -72,7 +90,12 @@ def _manifest(bundle,manifest_key,scope,expected_manifest_sha256):
     if type(expected_manifest_sha256) is not str or not HEX.fullmatch(expected_manifest_sha256) or sha256(data).hexdigest()!=expected_manifest_sha256:raise ValueError('trusted manifest identity rejected')
     raw=AESGCM(manifest_key).decrypt(data[:12],data[12:],DOMAIN+b'\0'+scope)
     obj=_strict(raw)
-    if type(obj) is not dict or set(obj)!={'schema','scope','total','files'} or type(obj['schema']) is not int or obj['schema']!=1 or obj['scope']!=scope.decode() or canonical(obj)!=raw:raise ValueError('manifest identity rejected')
+    if type(obj) is not dict or set(obj)!={'schema','scope','checkpoint','total','files'} or type(obj['schema']) is not int or obj['schema']!=1 or obj['scope']!=scope.decode() or canonical(obj)!=raw:raise ValueError('manifest identity rejected')
+    checkpoint=obj['checkpoint']
+    if (type(checkpoint) is not dict or set(checkpoint)!={'generation','captured_at_ns'}
+            or type(checkpoint['generation']) is not str or not GENERATION.fullmatch(checkpoint['generation'])
+            or type(checkpoint['captured_at_ns']) is not int or checkpoint['captured_at_ns']<=0):
+        raise ValueError('manifest checkpoint rejected')
     files=obj['files']
     if type(files) is not list or not 1<=len(files)<=MAX_FILES:raise ValueError('manifest file count rejected')
     names=set();total=0
@@ -93,8 +116,9 @@ def _restore_into(bundle,destination,manifest_key,part_key,scope,expected_manife
     for entry in manifest['files']:
         part=bundle/entry['part'];_file_info(part)
         with part.open('rb') as src:restore_package(src,destination/entry['name'],part_key,entry['receipt'],limit=MAX_TOTAL)
-        _sqlite_check(destination/entry['name'])
-    return {'files':len(manifest['files']),'plaintext_bytes':manifest['total'],'manifest_sha256':expected_manifest_sha256,'verified':True,'runtime_resume_authorized':False}
+        restored=destination/entry['name'];_sqlite_check(restored)
+        if _checkpoint(restored)!=manifest['checkpoint']:raise ValueError('cross-database checkpoint mismatch')
+    return {'files':len(manifest['files']),'plaintext_bytes':manifest['total'],'manifest_sha256':expected_manifest_sha256,'checkpoint_generation':manifest['checkpoint']['generation'],'verified':True,'runtime_resume_authorized':False}
 
 def export_synthetic_snapshot(snapshot,destination,key,scope):
     scope=_scope(scope);manifest_key,part_key=_keys(key,scope);snapshot=_private_directory(snapshot)
@@ -103,6 +127,9 @@ def export_synthetic_snapshot(snapshot,destination,key,scope):
     if not 1<=len(files)<=MAX_FILES or any(not NAME.fullmatch(p.name) for p in files):raise ValueError('closed flat SQLite fixture required')
     before={p.name:_file_info(p) for p in files};total=sum(v[2] for v in before.values())
     if not 0<total<=MAX_TOTAL:raise ValueError('state budget exceeded')
+    checkpoints={canonical(_checkpoint(p)) for p in files}
+    if len(checkpoints)!=1:raise ValueError('cross-database checkpoint mismatch')
+    checkpoint=json.loads(next(iter(checkpoints)))
     with tempfile.TemporaryDirectory(dir=parent) as tmp,tempfile.TemporaryDirectory(dir=parent) as verify:
         stage=Path(tmp);entries=[]
         for i,p in enumerate(files):
@@ -112,7 +139,7 @@ def export_synthetic_snapshot(snapshot,destination,key,scope):
             if receipt['size']!=before[p.name][2]:raise ValueError('snapshot changed')
             entries.append({'name':p.name,'part':part,'receipt':receipt})
         if {p.name:_file_info(p) for p in snapshot.iterdir()}!=before:raise ValueError('snapshot changed during export')
-        body=canonical({'schema':1,'scope':scope.decode(),'total':total,'files':entries});nonce=os.urandom(12)
+        body=canonical({'schema':1,'scope':scope.decode(),'checkpoint':checkpoint,'total':total,'files':entries});nonce=os.urandom(12)
         encrypted=nonce+AESGCM(manifest_key).encrypt(nonce,body,DOMAIN+b'\0'+scope)
         if len(encrypted)>MAX_MANIFEST:raise ValueError('manifest exceeds budget')
         _write(stage/'manifest.enc',encrypted)
