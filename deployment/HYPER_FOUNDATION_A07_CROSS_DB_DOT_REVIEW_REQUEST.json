@@ -1,0 +1,21 @@
+{
+  "schema": "hyper-foundation-a07-cross-db-review-v1",
+  "status": "REVIEW_REQUESTED",
+  "source_commit": "e3294316a766b85caf9fec8779ff0a5113d6e029",
+  "evidence": "reports/hyper-a07-cross-db-checkpoint-evidence-20261205.json",
+  "local_tests_passed": 14,
+  "review": [
+    "Verify independently that individually valid SQLite files from different generations cannot form an accepted bundle.",
+    "Challenge duplicate, missing, malformed and timestamp-divergent checkpoints without revealing private fixtures.",
+    "Verify restored members remain bound to the authenticated manifest checkpoint and no incomplete destination is published.",
+    "Do not close A07: runtime quiescence, retention classes, pilot window, external storage and RPO/RTO remain outside this delta."
+  ],
+  "quality009": {
+    "status": "STOP",
+    "attempts_consumed": 4
+  },
+  "runtime_changed": false,
+  "external_calls": 0,
+  "inference_calls": 0,
+  "budget_lei": 0
+}

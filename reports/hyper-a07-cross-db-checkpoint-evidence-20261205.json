@@ -1,0 +1,44 @@
+{
+  "schema": "hyper-a07-cross-db-checkpoint-evidence-v1",
+  "source_commit": "e3294316a766b85caf9fec8779ff0a5113d6e029",
+  "scope": "synthetic-offline-lab-only",
+  "tests_passed": 14,
+  "tests_failed": 0,
+  "fixture": {
+    "sites": 100,
+    "rows": 7200,
+    "plaintext_bytes": 39366656,
+    "encrypted_bundle_bytes": 39368230,
+    "all_rows_and_audit_verified": true
+  },
+  "measured_single_local_run": {
+    "export_with_readback_ms": 105.872,
+    "restore_ms": 46.542,
+    "cpu_ms_including_test_verification": 233.723,
+    "peak_process_rss_kib": 64216
+  },
+  "ci": {
+    "run_id": 47451149020,
+    "status_at_observation": "in_progress",
+    "completed_successful_jobs": 7,
+    "root_tests": 1709,
+    "targeted_a07_tests": 14,
+    "real_wordpress_integration_step": "success"
+  },
+  "verified_guards": [
+    "all SQLite members require one identical generation and captured_at_ns",
+    "checkpoint is authenticated inside the encrypted canonical manifest",
+    "restored members are rechecked against the manifest checkpoint",
+    "different, missing and ambiguous checkpoints prevent publication",
+    "runtime resume remains unauthorized"
+  ],
+  "limits": [
+    "not integrated with runtime capture",
+    "does not establish real quiescence or a 60-day retention window",
+    "does not certify external storage or ARM performance",
+    "retention classes and RPO/RTO remain open"
+  ],
+  "external_calls": 0,
+  "inference_calls": 0,
+  "budget_lei": 0
+}
