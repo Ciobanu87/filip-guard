@@ -19,8 +19,8 @@
   },
   "ci": {
     "run_id": 47451149020,
-    "status_at_observation": "in_progress",
-    "completed_successful_jobs": 7,
+    "status_at_observation": "completed_success",
+    "completed_successful_jobs": 8,
     "root_tests": 1709,
     "targeted_a07_tests": 14,
     "real_wordpress_integration_step": "success"
