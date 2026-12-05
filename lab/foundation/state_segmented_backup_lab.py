@@ -72,6 +72,7 @@ def _publish(staging,destination,marker):
     # Exclusive directory creation; marker is written last. A partial failed
     # publication is never accepted as complete and never overwrites a target.
     destination.mkdir(mode=0o700,exist_ok=False)
+    _sync_dir(parent)
     for p in sorted(staging.iterdir()):os.replace(p,destination/p.name)
     _sync_dir(destination);_write(destination/marker,b'FG-SYNTHETIC-VERIFIED\n');_sync_dir(destination);_sync_dir(parent)
     return destination
