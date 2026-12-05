@@ -4,7 +4,6 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / 'lab' / 'foundation'))
 from a07_transaction_lab import initialize, apply, recover, capture
@@ -52,6 +51,65 @@ class A07BackupTests(unittest.TestCase):
         self.assertEqual(recover(self.root), 1)
         self.restore(self.export())
         self.assertEqual(verify_snapshot(self.parent / 'restored'), 1)
+
+    def test_interrupted_publication_never_overwrites_or_resumes(self):
+        """An incomplete target is not a trusted backup, even after restart."""
+        from unittest.mock import patch
+        import state_segmented_backup_lab as segmented
+        original = segmented.os.replace
+        count = [0]
+
+        def interrupted(src, dst):
+            count[0] += 1
+            if count[0] == 2:
+                raise InterruptedError('synthetic publication interruption')
+            return original(src, dst)
+
+        with patch.object(segmented.os, 'replace', side_effect=interrupted):
+            with self.assertRaises(InterruptedError):
+                self.export()
+        self.assertTrue(self.bundle.is_dir())
+        self.assertFalse((self.bundle / 'COMPLETE').exists())
+        with self.assertRaises(FileExistsError):
+            self.export()
+        self.assertFalse((self.bundle / 'COMPLETE').exists())
+
+    def test_missing_receipt_and_tampered_cross_database_state_fail_closed(self):
+        """Matching checkpoint markers alone must not mask corrupt business history."""
+        apply(self.root, 'one')
+        with __import__('sqlite3').connect(self.root / 'b.db') as db:
+            db.execute('DELETE FROM receipts WHERE id=?', ('one',))
+        with self.assertRaisesRegex(RuntimeError, 'receipt'):
+            self.export()
+        self.assertFalse(self.bundle.exists())
+
+    def test_cross_database_writer_held_during_capture(self):
+        """The transaction barrier stops any cooperating writer until copies exist."""
+        import threading
+        import time
+        entered = threading.Event()
+        release = threading.Event()
+        outcome = []
+
+        def hold_writer():
+            from a07_transaction_lab import lock
+            with lock(self.root):
+                entered.set()
+                release.wait(timeout=3)
+
+        t = threading.Thread(target=hold_writer, daemon=True)
+        t.start()
+        self.assertTrue(entered.wait(timeout=2))
+        try:
+            with self.assertRaises(TimeoutError):
+                export_transaction_snapshot(self.root, self.bundle, self.key,
+                                            self.scope, timeout=0.03)
+            self.assertFalse(self.bundle.exists())
+        finally:
+            release.set()
+            t.join(timeout=3)
+        receipt = self.export()
+        self.assertTrue(receipt['verified'])
 
     def test_wrong_key(self):
         receipt = self.export()
