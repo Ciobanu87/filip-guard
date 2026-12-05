@@ -144,6 +144,28 @@ class A07BackupTests(unittest.TestCase):
         with self.assertRaises(InvalidTag):
             s.recover_from_publication_intent(self.bundle, intent, self.key, self.scope)
 
+    def test_authenticated_intent_does_not_authorize_partial_backup(self):
+        import state_segmented_backup_lab as s
+        from unittest.mock import patch
+        intent = self.parent / 'partial-intent.enc'
+        original = s.os.replace
+        count = [0]
+        def interrupt(src, dst):
+            count[0] += 1
+            if count[0] == 2:
+                raise InterruptedError('partial publication')
+            return original(src, dst)
+        with patch.object(s.os, 'replace', side_effect=interrupt):
+            with self.assertRaises(InterruptedError):
+                export_transaction_snapshot(self.root, self.bundle, self.key,
+                                            self.scope, publication_intent=intent)
+        self.assertTrue(intent.is_file())
+        self.assertFalse((self.bundle / 'COMPLETE').exists())
+        before = {p.name: p.read_bytes() for p in self.bundle.iterdir()}
+        with self.assertRaises((ValueError, FileNotFoundError)):
+            s.recover_from_publication_intent(self.bundle, intent, self.key, self.scope)
+        self.assertEqual(before, {p.name: p.read_bytes() for p in self.bundle.iterdir()})
+
     def test_wrong_key(self):
         receipt = self.export()
         from cryptography.exceptions import InvalidTag
