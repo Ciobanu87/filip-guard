@@ -119,6 +119,35 @@ class A07BackupTests(unittest.TestCase):
             self.restore(receipt)
         self.assertFalse((self.parent / 'restored').exists())
 
+    def test_publication_intent_recovers_lost_receipt(self):
+        import state_segmented_backup_lab as s
+        from unittest.mock import patch
+        from a07_backup_bridge import export_transaction_snapshot
+        intent = self.parent / 'intent.enc'
+        original = s._publish
+        def lose_receipt(stage, destination, marker):
+            original(stage, destination, marker)
+            raise InterruptedError('lost receipt')
+        # Pass the intent through the existing bridge without changing its API.
+        export = s.export_synthetic_snapshot
+        def with_intent(snapshot, destination, key, scope):
+            return export(snapshot, destination, key, scope, publication_intent=intent)
+        with patch.object(s, 'export_synthetic_snapshot', side_effect=with_intent):
+            with patch.object(s, '_publish', side_effect=lose_receipt):
+                with self.assertRaises(InterruptedError):
+                    export_transaction_snapshot(self.root, self.bundle, self.key, self.scope)
+        recovered = s.recover_from_publication_intent(self.bundle, intent, self.key, self.scope)
+        self.assertTrue(recovered['verified'])
+        self.assertFalse(recovered['runtime_resume_authorized'])
+        from cryptography.exceptions import InvalidTag
+        with self.assertRaises(InvalidTag):
+            s.recover_from_publication_intent(self.bundle, intent, self.key, 'synthetic-other')
+        data = bytearray(intent.read_bytes())
+        data[-1] ^= 1
+        intent.write_bytes(data)
+        with self.assertRaises(InvalidTag):
+            s.recover_from_publication_intent(self.bundle, intent, self.key, self.scope)
+
     def test_wrong_key(self):
         receipt = self.export()
         from cryptography.exceptions import InvalidTag
