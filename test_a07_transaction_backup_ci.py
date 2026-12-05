@@ -111,6 +111,14 @@ class A07BackupTests(unittest.TestCase):
         receipt = self.export()
         self.assertTrue(receipt['verified'])
 
+    def test_same_length_invalid_completion_marker(self):
+        receipt = self.export()
+        marker = self.bundle / 'COMPLETE'
+        marker.write_bytes(b'X' * len(marker.read_bytes()))
+        with self.assertRaisesRegex(ValueError, 'invalid completion marker'):
+            self.restore(receipt)
+        self.assertFalse((self.parent / 'restored').exists())
+
     def test_wrong_key(self):
         receipt = self.export()
         from cryptography.exceptions import InvalidTag
