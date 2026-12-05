@@ -122,7 +122,7 @@ def _restore_into(bundle,destination,manifest_key,part_key,scope,expected_manife
         if _checkpoint(restored)!=manifest['checkpoint']:raise ValueError('cross-database checkpoint mismatch')
     return {'files':len(manifest['files']),'plaintext_bytes':manifest['total'],'manifest_sha256':expected_manifest_sha256,'checkpoint_generation':manifest['checkpoint']['generation'],'verified':True,'runtime_resume_authorized':False}
 
-def export_synthetic_snapshot(snapshot,destination,key,scope):
+def export_synthetic_snapshot(snapshot,destination,key,scope,*,publication_intent=None):
     scope=_scope(scope);manifest_key,part_key=_keys(key,scope);snapshot=_private_directory(snapshot)
     parent=_private_directory(Path(destination).parent)
     files=sorted(snapshot.iterdir())
@@ -146,6 +146,11 @@ def export_synthetic_snapshot(snapshot,destination,key,scope):
         if len(encrypted)>MAX_MANIFEST:raise ValueError('manifest exceeds budget')
         _write(stage/'manifest.enc',encrypted)
         result=_restore_into(stage,Path(verify),manifest_key,part_key,scope,sha256(encrypted).hexdigest(),published=False)
+        if publication_intent is not None:
+            intent=parent/Path(publication_intent).name
+            if intent != Path(publication_intent).absolute() or intent == Path(destination).absolute():raise ValueError('invalid publication intent path')
+            _write(intent,canonical({'schema':1,'scope':scope.decode(),'destination':Path(destination).name,'manifest_sha256':result['manifest_sha256']}))
+            _sync_dir(parent)
         _publish(stage,destination,'COMPLETE')
         return result
 
