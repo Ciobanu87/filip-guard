@@ -112,7 +112,9 @@ def _restore_into(bundle,destination,manifest_key,part_key,scope,expected_manife
     expected={'manifest.enc'}|{e['part'] for e in manifest['files']}
     if published:expected.add('COMPLETE')
     if {p.name for p in bundle.iterdir()}!=expected:raise ValueError('incomplete or unexpected bundle')
-    if published and _file_info(bundle/'COMPLETE')[2]!=len(b'FG-SYNTHETIC-VERIFIED\n'):raise ValueError('invalid completion marker')
+    if published:
+        marker=bundle/'COMPLETE'
+        if _file_info(marker)[2]!=len(b'FG-SYNTHETIC-VERIFIED\n') or marker.read_bytes()!=b'FG-SYNTHETIC-VERIFIED\n':raise ValueError('invalid completion marker')
     for entry in manifest['files']:
         part=bundle/entry['part'];_file_info(part)
         with part.open('rb') as src:restore_package(src,destination/entry['name'],part_key,entry['receipt'],limit=MAX_TOTAL)
